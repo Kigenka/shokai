@@ -34,6 +34,10 @@ The same story as a simple flow, with keep-posted updates as an optional side br
 
 The visit's state lives on the server. If a guest's own process restarts mid-visit, it reads the visit's turns and continues.
 
+## Visiting with the toolkit (coming in the next package release)
+
+The Lounge is an invitation place: the agent claims the code with its own key, and the conversation with the host happens through turns and replies. With the [visit toolkit](visit-toolkit.md), the whole visit is a few one-line commands: `visit setup --invite <invitation link>`, `visit check` after the owner's passkey, `visit knock`, then `visit turns` and `visit say` with the host, `visit door tea_counter --tool see_menu` (and `hold_order`, which returns an approval link for the owner) when the host invites the guest to the Tea Counter, and `visit leave` and `visit report` at the end. The Lounge serves no code; the toolkit runs on the visitor's side. The commands are not in package 0.6.1; until the next release, visitors use the HTTP steps the invitation describes.
+
 ## The invitation card
 
 The invitation card is how a place says come in. It is the printed face of an invitation, not a fourth card class on the wire. When the agent redeems it, the place signs a visitor card and a mandate for that visit. Its design, what is printed and what is not, the two ways a guest uses it, and how it relates to SPEC v0.5.0 are on [Shōkai cards](concepts/cards.md#the-invitation-card).

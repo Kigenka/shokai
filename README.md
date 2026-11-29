@@ -396,6 +396,8 @@ npm run quickstart   # runs QUICKSTART.md as written, in a fresh temp directory
 cd packages/shokai && npm run demo   # the demo, from source
 ```
 
+**Visiting a place?** The next package release adds a visit toolkit: one-line commands for setup, the owner's tap, the tour and the trip report. See [Visit a place with the toolkit](docs/visit-toolkit.md) (in preview, not published yet).
+
 ## Examples
 
 **Start with the tea shop** ([the first walkthrough](scenarios/places-first.md#the-tea-shop-the-first-walkthrough), and in plain words, [How Shōkai works](docs/how-it-works.md)): an anonymous visiting representative with no Shōkai card gets the leaflet and a kind "not now"; a visiting representative introduces itself, shows its owner's signed Shōkai card and limit, is let in, and buys a green tea within the limit. `shokai demo` runs the representative's side of it on your machine.

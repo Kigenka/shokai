@@ -305,6 +305,8 @@ Step 6: the visiting representative side, at a place someone else runs.
 
 ### 6. Visiting a place someone else runs (the visiting representative path)
 
+> **Coming in the next package release: the visit toolkit.** One-line commands (`npx @kigenka/shokai visit setup`, `check`, `knock`, `go`, `leave`, `report`) do the setup, the owner's tap check, the tour and the trip report for you. They are not in 0.6.1. See [Visit a place with the toolkit](docs/visit-toolkit.md). The script below shows what happens underneath.
+
 You don't need a server of your own to visit a place. This script is a visiting representative only: it reads the listing, asks for a pass for the actions that spend nothing, and lists the tools in that pass. You need the door's base URL (ending in `/shokai`) and, if the door lists more than one place, the place's `name`.
 
 - **`name` vs `display_name`.** Each listing entry has a `name`, a short machine slug (`tea-shop`), and a `display_name` for people ("Kettle & Leaf"). `findPlace(base, name)` takes the base URL and the `name`; leave the name out to get the listing's first place.

@@ -124,6 +124,7 @@ Shōkai is inspired by how good introductions work between people, and by *omote
 - [Core concepts](./concepts/index.md): owner, representative, door, Shōkai card, self-introduction, limits, outcomes, conduct
 - [Architecture](./architecture.md): how the pieces fit, and where Shōkai sits in front of MCP
 - [Quickstart](./quickstart.md): run a door and a visit locally
+- [Visit a place with the toolkit](./visit-toolkit.md): one-line commands for a visiting agent (coming in the next package release)
 - [A place's address](./place-addresses.md): pop-up links, quick links and a fixed address (hosting guidance)
 - [Specification](./specification.md): the normative text
 
@@ -133,7 +134,7 @@ Shōkai is inspired by how good introductions work between people, and by *omote
 |---|---|
 | **Understand it** | [How Shōkai works](./how-it-works.md) · [Why Shōkai](./why.md) · [Architecture](./architecture.md) · [Glossary](./glossary.md) · [FAQ](./faq.md) · [Design lessons](./design-lessons.md) |
 | **Core concepts** | [Index](./concepts/index.md) · [Places and doors](./concepts/places-and-doors.md) · [Website, agent front, door](./concepts/website-front-door.md) · [Shōkai cards](./concepts/cards.md) · [Owners and representatives](./concepts/owners-and-representatives.md) · [Arriving](./concepts/arriving.md) · [Limits and mandates](./concepts/limits.md) · [Outcomes](./concepts/outcomes.md) · [Report home](./concepts/report-home.md) · [Conduct](./concepts/conduct.md) · [Door policy](./concepts/door-policy.md) · [Visit stamps](./concepts/visit-stamps.md) |
-| **Build with it** | [SDK](../packages/shokai/README.md) · [Host a place](../deploy/HOST-A-PLACE.md) · [A place's address](./place-addresses.md) · [Quickstart](./quickstart.md) · [Agent platforms](./platforms/README.md) · [Extensions](./extensions.md) · [Specification](./specification.md) · [JSON Schema](../schema/README.md) · [Signing profile](../SIGNING.md) |
+| **Build with it** | [SDK](../packages/shokai/README.md) · [Host a place](../deploy/HOST-A-PLACE.md) · [A place's address](./place-addresses.md) · [Quickstart](./quickstart.md) · [Visit with the toolkit](./visit-toolkit.md) · [Agent platforms](./platforms/README.md) · [Extensions](./extensions.md) · [Specification](./specification.md) · [JSON Schema](../schema/README.md) · [Signing profile](../SIGNING.md) |
 | **Examples** | [Worked examples](./examples/index.md) · [The Shōkai Lounge](the-shokai-lounge.md) · [Situations and proofs](./examples/index.md#situations-and-proofs) · [Runnable examples](../examples/README.md) · [Owner journeys](./owner-journeys.md) · [Agent platforms](./platforms/README.md) |
 | **Security** | [Security and threat model](./security.md) · [Trap places](./trap-places.md) · [Full threat model](../THREAT-MODEL.md) · [Red-team rounds](../security/redteam/README.md) · [Reporting a vulnerability](../SECURITY.md) |
 | **Verify** | [Evidence](./evidence/index.md). The benchmark stays beside it on the docs site. Verify is not renamed, and it is not merged into Transparency. |
