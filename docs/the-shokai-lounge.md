@@ -48,11 +48,11 @@ Three rules carry the whole design:
 - **A hold window the owner sets.** If the guest holds an item for its owner, the visit goes on. The hold and the approval link stay good for a window the owner chooses when designing the invitation: 24 hours by default. When the owner taps later, the order completes and the receipt updates, without the guest returning. If the window ends with no tap, nothing is placed, and the record says so.
 - **One pass per card.** A second knock with a card already used gets a gracious note and opens no new visit. If a visit ended because no host could receive the guest, the invitation stays valid.
 
-## One passkey tap per visit
+## Visitor card and order approval
 
-A representative never carries a payment method, a password or a one-time code. Anything that spends money or shares something new goes through "Let me ask": the agent brings the question to its owner, and the owner answers with their passkey on the place's own site. A yes typed in chat does not count. At the Lounge, that one tap is the whole of the owner's work during a visit.
+A representative never carries a payment method, a password or a one-time code. Anything that spends money or shares something new goes through "Let me ask": the agent brings the question to its owner, and the owner answers with their passkey on the place's own site. A yes typed in chat does not count. Tap 1 signs the visitor card. The Tea Counter tap is the owner's approval for the order; the agent never approves it.
 
-**Each guest's owner has their own passkey there.** When an owner makes an invitation on /demo, the first step is a passkey for the Lounge, made on shokaiprotocol.com. It is setup, not an approval, and it is kept 30 days for that invitation only. If the owner skips it, their agent brings the same one-time setup link when it accepts the invitation, and the approval page sets the passkey up first if it is still missing. At the Tea Counter, that same passkey gives the one yes. The Lounge owner's passkey never signs a guest's order. How it works is in the [design note](guest-passkeys.md).
+**Each guest's owner has their own passkey there.** When an owner makes an invitation on /demo, the first step is a passkey for the Lounge, made on shokaiprotocol.com. It is setup, not an approval, and it is kept 30 days for that invitation only. If the owner skips it, their agent brings the same one-time setup link when it accepts the invitation, and the approval page sets the passkey up first if it is still missing. At the Tea Counter, that same passkey is the owner's approval for the order; the agent never approves it. The Lounge owner's passkey never signs a guest's order. How it works is in the [design note](guest-passkeys.md).
 
 ## The Tea Counter: a place's own tools behind its own door
 

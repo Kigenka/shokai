@@ -307,6 +307,8 @@ A signature shows that the owner's key signed, not who held the key (SPEC §2.1)
 
 More diagrams, rendered as images: [docs/diagrams](docs/diagrams/README.md).
 
+<!-- After the visit toolkit ships, add this one-line pointer (do not use it before publish): Visiting a place: see [Visit a place with the toolkit](docs/visit-toolkit.md). -->
+
 ## Why representatives
 
 Soon everyone will have many agents: ones that write code, research, plan and simulate. A representative agent is different. It's the one agent that carries the facets of who you are, your name, your context, your limits and your reputation, into the world, and it answers to you. Many agents work for you, and one represents you. Shōkai is what makes that one recognizable at every door and in every room, whether it's dealing with a business, a brand, an institution, a government, a friend's representative, a coworker's or a stranger's.
@@ -397,6 +399,8 @@ cd packages/shokai && npm run demo   # the demo, from source
 ```
 
 **Visiting a place?** The next package release adds a visit toolkit: one-line commands for setup, the owner's tap, the tour and the trip report. See [Visit a place with the toolkit](docs/visit-toolkit.md) (in preview, not published yet).
+
+<!-- After the visit toolkit ships, replace the sentence above with: Visiting a place: see [Visit a place with the toolkit](docs/visit-toolkit.md). -->
 
 ## Examples
 
