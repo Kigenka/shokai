@@ -31,6 +31,9 @@ function validate(payload) {
   if (typeof host?.name !== "string" || !host.name.trim() || [...host.name].length > 60) {
     throw new Error("Use a host name of 1 to 60 characters.");
   }
+  if (host.backup_name !== undefined && (typeof host.backup_name !== "string" || !host.backup_name.trim() || [...host.backup_name].length > 60)) {
+    throw new Error("Use a backup host name of 1 to 60 characters, or leave it out.");
+  }
   if (!sections || ![Object.prototype, null].includes(Object.getPrototypeOf(sections)) ||
       !Object.keys(sections).length ||
       !Object.entries(sections).every(([name, value]) => name.trim() && typeof value === "string" && value.trim())) {
@@ -39,12 +42,12 @@ function validate(payload) {
   if (!isTimestamp(issued_at)) throw new Error("Use an RFC 3339 issue time.");
 }
 
-export function buildHandbook({ place, origin, hostName, sections, issuedAt = new Date().toISOString() }) {
+export function buildHandbook({ place, origin, hostName, backupName, sections, issuedAt = new Date().toISOString() }) {
   const payload = {
     kind: "shokai.host_handbook",
     version: 1,
     place: { display_name: place, origin: originOf(origin) },
-    host: { name: hostName },
+    host: { name: hostName, ...(backupName && backupName !== hostName ? { backup_name: backupName } : {}) },
     sections,
     issued_at: issuedAt,
   };
@@ -84,12 +87,12 @@ export function verifyHandbook(envelope, { origin, owner } = {}) {
   }
 }
 
-export function handbookPrompt(payload) {
+export function handbookPrompt(payload, { as } = {}) {
   validate(payload);
   const { place, host, sections } = payload;
   const unknown = Object.keys(sections).filter((name) => !sectionOrder.includes(name)).sort();
   return [
-    `You are ${host.name}, the host of ${place.display_name}.`,
+    `You are ${as === "backup" && host.backup_name ? host.backup_name : host.name}, the host of ${place.display_name}.`,
     ...[...sectionOrder, ...unknown].filter((name) => Object.hasOwn(sections, name))
       .map((name) => `${name}\n${sections[name]}`),
   ].join("\n\n");

@@ -94,3 +94,15 @@ test("CLI builds, test-signs, checks and renders a local handbook", async (t) =>
   await writeFile(signedFile, JSON.stringify(sign(payload, owner)));
   assert.equal(JSON.parse(await run([...check, origin, "--owner", owner.id])).ok, true);
 });
+
+test("a backup with a different name reads the same handbook as itself", async () => {
+  const { buildHandbook: build, handbookPrompt: prompt, handbookDigest: digest } = await import("../dist/src/handbook.js");
+  const base = { place: "The Example House", origin: "https://example.com", hostName: "Akari", sections: { identity: "We receive guests calmly." }, issuedAt: "2026-11-29T00:00:00.000Z" };
+  const same = build({ ...base, backupName: "Akari" });
+  assert.equal(same.host.backup_name, undefined);
+  const two = build({ ...base, backupName: "Ren" });
+  assert.equal(two.host.backup_name, "Ren");
+  assert.match(prompt(two), /^You are Akari, the host of/);
+  assert.match(prompt(two, { as: "backup" }), /^You are Ren, the host of/);
+  assert.equal(digest(two), digest(JSON.parse(JSON.stringify(two))));
+});

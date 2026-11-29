@@ -116,13 +116,13 @@ HostHandbook {
   kind:          "shokai.host_handbook"
   version:       1
   place:         { display_name: string, origin: string }
-  host:          { name: string }               // the name on the host card; one per handbook
+  host:          { name: string, backup_name?: string }   // names on the host cards; backup_name only if the owner chose a different name
   sections:      { [name: string]: string }     // plain-language guidance; names below
   issued_at:     RFC 3339
 }
 ```
 
-Recommended section names: `identity`, `greeting_and_tone`, `offerings` (rooms and areas), `sequence_and_pacing`, `never_do`, `taps_and_orders`, `owner_language`. A host ignores a section name it doesn't know. What goes in each section is the place's own design.
+Recommended section names: `identity`, `greeting_and_tone`, `offerings` (rooms and areas), `sequence_and_pacing`, `never_do`, `taps_and_orders`, `owner_language`. A host ignores a section name it doesn't know. What goes in each section is the place's own design. A backup host with a different name reads the same handbook as itself (`backup_name`), so the digest stays one per place.
 
 - The handbook MUST be published as a core `Signed<HostHandbook>` envelope signed by the place's **owner**, like the shelf (§2). A handbook signed with a test key MUST carry `test: true`, and is for previews only.
 - Its digest is `sha-256:<base64url>` of the payload's canonical bytes (core canonical JSON). Every host the place appoints MUST host from the handbook with the same digest; a host MUST NOT host from a handbook whose signature doesn't verify for the place's origin (§4).
