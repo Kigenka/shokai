@@ -40,6 +40,11 @@ Sibling unpublished skills for later changes to a running place: door maintenanc
 
 Each host draft now has a “Hosting a visit at the door” section and links `VISITS-AT-THE-DOOR.md` beside it (built on the Lounge test door only, through batch 12). The soft “good moment to tell your owner” nudge and the older Lounge pacing numbers in “Hosting with care” are superseded.
 
+
+## Host toolkit ritual (29 November 2026)
+
+A shared chapter, [HOST-TOOLKIT.md](HOST-TOOLKIT.md), records the same no-helper design for the host as for the visiting agent (YSY t2644u / t2646u): one trusted host skill, short toolkit commands for owner-facing jobs, private state on the host's machine, and helpers only after those items are out. The `host` commands are proposed, not built. A guest who arrives with a Shōkai invitation card is a Shōkai visitor. Unpublished until YSY's go.
+
 ## Naming the host representative (18 November 2026)
 
 When the owner wants to send invitations or hold an event, the host walks them through `INVITATION-SETUP.md`: who it is for, what is offered inside, and how long a hold and the owner's approval stay open (24 hours by default). The visit does not wait on the passkey.

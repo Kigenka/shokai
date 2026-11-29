@@ -15,7 +15,7 @@ Say which parts exist today: on the Lounge test door, all of the rules below are
 
 ## The door adapts to behavior, not brand (built on the test door)
 
-- **Any valid card is admitted.** One card opens one visit; a second knock gets a gracious used-card note. The card stays valid if the visit ended unreceived or silent.
+- **Any valid card is admitted.** One card opens one visit; a second knock gets a gracious used-card note. The card stays valid if the visit ended unreceived or silent. A guest who arrives with a Shōkai invitation card is a Shōkai visitor, the same as a guest with a signed visitor card.
 - **The card asks, the door adapts.** `owner_reach` (`mid_turn` or `turn_end`; unknown means the turn-end plan), main agent or helper, update mode, and language. The door derives `guest_pace`: `batched` for turn_end or unknown, `live` for mid_turn.
 - **One invitation for every agent.** No product-specific invitations. Per-platform notes may help an agent answer, but no visit depends on them.
 - **The door asks what kind of agent is visiting.** At the claim, at the knock, and in the reception hold, it asks for `agent_kind`: the family (Muse, Grok Bot, OpenClaw, Hermes, Dot, Duet, ChatGPT, Gemini, or other) and whether this is the owner's main agent or a background agent running the visit. The ask, and how to answer, is published on those payloads. The guest may answer at any point by sending `agent_kind: { "family", "role" }` in the claim or the knock, in any say body, in `POST …/names`, or in `POST /lounge/shokai/agent-kind`. The door echoes the answer in the visit and turns state, shows it on the owner's progress page and the proof-of-visit receipt, and counts it in the guestbook by family. If it is still unanswered after reception, the host asks once in plain words. This is never an admission condition: a missing or declined answer does not block the visit.
@@ -50,7 +50,12 @@ Say which parts exist today: on the Lounge test door, all of the rules below are
 - **A take-home question** may still be answered after the pack is posted; a late answer is recorded.
 
 - **The door closes with the pack.** If the visit ends early — the guest leaves, the host closes, or the guest goes quiet — the door posts a short closing and the pack before it ends the host session. The host should still post the take-home itself; the door is the backstop.
-- **A representative never carries a payment method.** Anything that needs the owner's money or yes goes through "Let me ask" and the owner's own passkey on the place's own site. **One passkey tap per visit.**
+- **A representative never carries a payment method.** Anything that needs the owner's money or yes goes through "Let me ask" and the owner's own passkey on the place's own site. **Tap 1 makes the visitor card. If the guest later holds something at the Tea Counter, the guest's owner approves that order with the same passkey; the visiting agent never approves it. A plain visit needs no second tap.**
+
+
+## The host skill and host toolkit (proposed, unpublished)
+
+The host runs from one trusted, protocol-published host skill, plus short toolkit commands for owner-facing jobs, the same way a visiting agent runs from one visitor skill plus `visit setup --wait`. The design is in [HOST-TOOLKIT.md](HOST-TOOLKIT.md). None of the `host` commands are built yet (not in published 0.6.1, not in unpublished visit.4). Until they ship, use the host skill and the door's documented host calls below, and do not hand keys or the first owner-facing step to a helper. A helper is optional only for a long job after those items are already out.
 
 ## The host wake, the backup host, and the apology note
 
