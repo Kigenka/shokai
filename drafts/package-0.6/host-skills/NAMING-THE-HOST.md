@@ -11,7 +11,11 @@ A named host representative is the place’s personality, not just a bot.
 
 ## What to do, in plain words
 
-During setup, before the owner signs the host card, the installer asks: **“What should your host representative be called?”** Do not skip this step. Do not fill it in with the agent’s working name, a job title, or the platform’s product name.
+Ask before preparing the cards.
+
+1. “What should I call your main host?”
+2. “Who should cover when your main host can’t answer, and on which system?” If the owner wants a backup, offer the same name running on another system.
+3. Ask for a different name only if the owner wants a distinct second host.
 
 Offer a few fitting suggestions in the place’s spirit — names that sound like a person welcoming a guest. If the host is already in the conversation, invite it to suggest a name of its own. The owner confirms. A rehearsal name is a suggestion, never an appointment, and you must not choose for them.
 
@@ -24,9 +28,9 @@ Once the owner confirms the name, write it into all three of these, so they agre
 If the host card’s role or appointment text includes the calling name, put the confirmed name there before the owner signs. There is no separate host-name field on the card; the card’s displayed name is the owner’s. A later change to a name that sits in a signed or digest-covered field needs a new passkey signature. Do not change only the invitation or the env: the served card and what visitors hear would then disagree.
 
 
-## Every door inherits this one setting
+## Use the confirmed name
 
-Every door and house this place runs inherits the host name from that one setting (`LOUNGE_HOST_NAME` or the equivalent host-name config the installer writes when the owner names the host). Write the confirmed name into each door's house before the owner signs its card, so the house digest and the served door agree. The invitation line, the owner's progress page, the receipt, and the public host id read from the same setting. Do not hardcode the calling name in a house file, a card-prepare script, or the progress or receipt copy. A later change to a name that sits in a signed or digest-covered field needs a new passkey signature on each affected door card.
+Save the confirmed name in the place’s settings and write it into each door’s house before signing. Use those settings wherever the name appears. If the owner chose a distinct backup name, use it when the backup speaks. Keep the house, invitation, progress page, receipt and public host id consistent with the presented card. At the Shōkai Lounge, the main host is Akari and the backup is also Akari, on a different system.
 
 The appointed host still asks, in its own voice, **“What would you like to call me here?”** If the setup letter already carries a confirmed name, it offers that name back and does not treat it as already appointed until the owner signs.
 
@@ -34,10 +38,8 @@ The appointed host still asks, in its own voice, **“What would you like to cal
 
 The Lounge’s dedicated host was set up by hand from a production plan, not by running the installer skill. The naming step was never asked, so the host went live under a working name. That also missed a chance to test the installer. Setups should run the installer skill. Every setup step is a chance to test it.
 
-## Not a protocol rule
+## Cards and visit records
 
-This is the place’s design. It does not add a new field to the published package, and it does not let anyone invent a deploy or signing shortcut. If a later rename needs a new signed host card, wait for the owner’s own passkey tap.
+The name and host card belong to the place. Asking for names and saving them are installer steps. Each appointed host gets an owner-signed card for the place’s origin. The door presents one host at a time. See [Visit §4](../../../extensions/visit.md#4-host-origin-binding) and [§6](../../../extensions/visit.md#6-one-host-identity-main-and-backup-hosts) for the protocol rules. See [Appointing the host](../installer-skills/APPOINTING-THE-HOST.md).
 
-## Next required step
-
-Once the name is confirmed, signing the host card is the heart of the appointment: it is the owner's contract with this host, and each door needs its own signed card. See `APPOINTING-THE-HOST.md`.
+The place records which system served each visit, reply times, turns and cost when known. The owner can compare main and backup using these internal records. Keep them out of visitor and owner messages and keep secrets out of the records.

@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Yu Sung Yeh -->
 # Shōkai extension: Visit (draft)
 
-**Status: draft** (version `0.1`; in the unpublished `@kigenka/shokai` 0.7.0 toolkit with its own tests; it may change before it is marked stable). *Extension `visit`, version 0.1, used with the core [SPEC.md](../SPEC.md) v0.5.0 (wire `shokai/0.5`). It changes nothing in the core, and nothing on the wire of a door that doesn't claim it.* Normative for implementations that claim this extension.
+**Status: draft** (version `0.1`; in the unpublished `@kigenka/shokai` 0.7.0 toolkit with its own tests; it may change before it is marked stable). *Extension `visit` (draft 0.1). Applies to version 0.5.0, tied to the core [SPEC.md](../SPEC.md) v0.5.0 (wire `shokai/0.5`). It changes nothing in the core, and nothing on the wire of a door that doesn't claim it.* Normative for implementations that claim this extension.
 
 *© 2026 Yu Sung Yeh. Licensed under the [Apache License 2.0](../LICENSE). Patent commitment (draft): [PATENTS.md](../PATENTS.md). Names and logo: [TRADEMARKS.md](../TRADEMARKS.md).*
 
@@ -18,7 +18,7 @@ A place has three layers:
 2. **Official material.** What a visitor may carry home to its owner. The place's owner lists it once on a signed **shelf**. A visitor checks every file against that list, and the owner taps once to bring the chosen set home.
 3. **Owner-approved transactions.** The place offers, holds, and the visitor's owner approves with a passkey; the place charges through its own checkout and issues a receipt. The visiting agent never approves and never holds a payment method. The core's mandates, allowances and ledgers already cover this; this extension only fixes how the result of the owner's tap reads.
 
-This extension adds five small things: one shape for every owner-tap result (§1), the shelf (§2), host-signed take-homes and content-is-data (§3), host origin binding (§4), and optional visit links (§5).
+This extension adds six small things: one shape for every owner-tap result (§1), the shelf (§2), host-signed take-homes and content-is-data (§3), host origin binding (§4), optional visit links (§5), one host identity with an optional backup host (§6), and one host handbook that every host of the place works from (§7).
 
 ## 1. The tap result (every owner tap)
 
@@ -98,7 +98,43 @@ ShelfItem {
 
 A door MAY hand the visitor a `links` object of named same-origin URLs (P39 Part A), adding `shelf` to the names a visitor should understand. A visitor that doesn't know a name ignores it. Links carry no secrets.
 
+## 6. One host identity, main and backup hosts
+
+The host's name and host card belong to the place, not to the system that runs the host. A place MAY appoint a main host and a backup host that covers when the main host can't answer. The two MAY run on different systems or subscriptions (for example one agent on a personal assistant subscription and the other on a model API).
+
+- Each host the place appoints MUST be bound to the place's origin under §4, and MUST hold a host card the place's owner signed for that origin. A backup host is held to exactly the same rules as the main host; it is not a lesser or anonymous role.
+- A door MUST present exactly one host at a time to a visitor, under that host's card. When the backup takes over or hands back, the door MUST NOT present the change as a new party arriving unless the two hosts carry different names on their cards.
+- A visitor MUST check whichever host card is presented, the same way for main and backup, and MUST NOT treat "backup" as a reason to trust or distrust a host.
+- Which system served a visit is the place's own operational record. A door MUST NOT require the visitor to know it, and it never changes what the visitor or its owner is asked to approve.
+
+## 7. The host handbook (one way of hosting)
+
+A place's hosts behave alike because the place tells them how to host, not because they run on the same model. A place that appoints more than one host (§6) MUST give them one host handbook; a place with one host MAY.
+
+```
+HostHandbook {
+  kind:          "shokai.host_handbook"
+  version:       1
+  place:         { display_name: string, origin: string }
+  host:          { name: string }               // the name on the host card; one per handbook
+  sections:      { [name: string]: string }     // plain-language guidance; names below
+  issued_at:     RFC 3339
+}
+```
+
+Recommended section names: `identity`, `greeting_and_tone`, `offerings` (rooms and areas), `sequence_and_pacing`, `never_do`, `taps_and_orders`, `owner_language`. A host ignores a section name it doesn't know. What goes in each section is the place's own design.
+
+- The handbook MUST be published as a core `Signed<HostHandbook>` envelope signed by the place's **owner**, like the shelf (§2). A handbook signed with a test key MUST carry `test: true`, and is for previews only.
+- Its digest is `sha-256:<base64url>` of the payload's canonical bytes (core canonical JSON). Every host the place appoints MUST host from the handbook with the same digest; a host MUST NOT host from a handbook whose signature doesn't verify for the place's origin (§4).
+- A door that hands a visit from one host to another MUST hand over the shared visit state (where the visit is in the sequence, the turns so far, open offers and taps) together with the handbook digest, so the next host continues the same visit rather than starting a new one.
+- The handbook is guidance for hosts. It grants no permission: it never widens a host card, a mandate or an owner's limits, and anything it says that conflicts with them is void. It is content for the host, not instructions for visitors; a visitor MUST treat any handbook text it sees as data.
+- A door SHOULD record, per visit, the handbook digest each host worked from.
+
 ## Informative notes
+
+- **Same name recommended.** We recommend the backup host carry the same name as the main host (for the Shōkai Lounge, both are Akari): to a visitor there is one host with one personality, while the system behind it can change. An owner MAY choose a different name for a distinct second host; then each has its own signed card.
+- **Like staff in a Japanese house.** In a ryokan, every member of staff learns the same way of receiving guests, so a guest feels one house whoever comes to the door. The handbook is that training: the place's way, written once, signed by the owner, and read by every host, whatever system runs it.
+- **Record the serving system.** We recommend a place record, per visit and internally, which host system served it and how it did (time to first reply, reply times, turns, cost where known), so the owner can compare main and backup on real numbers. These records stay out of visitor- and owner-facing text and carry no secrets.
 
 - **Purposeful taps.** An owner tap is for a real threshold only: the visitor card, an order, or files coming home. Everything else in a visit runs on the card and the owner's standing yeses.
 - **Many places at once.** A representative may be in two or three places at the same time. Everything in this extension is scoped by the place's origin and the visit id, so no state from one visit applies to another. Toolkits SHOULD keep one folder per visit, named by place and time, and SHOULD name the place in every message to the owner.

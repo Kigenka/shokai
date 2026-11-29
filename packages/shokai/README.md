@@ -109,7 +109,7 @@ A future Lounge adapter would use this mapping:
 
 ```
 npm install ./kigenka-shokai-0.6.1-visit.5.tgz
-npx shokai visit setup --origin <place> --owner "<name>" --agent "<your name>" --key ./rep.key --access <access link>
+npx --no-install shokai visit setup --origin <place> --owner "<name>" --agent "<your name>" --key ./rep.key --access <access link>
 ```
 
 Never download a visitor script from a place.

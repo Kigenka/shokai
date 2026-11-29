@@ -96,4 +96,13 @@ Use the labeled folder printed by `visit setup` and pass that path as `--dir` on
 - `host shelf build` prepares the shelf with the listed files' sizes and digests. Have the place's owner sign it once before publishing. Have the owner sign again when the shelf changes.
 - `host shelf test-sign` signs a test shelf. Visitors report the test signature and keep it out of official material.
 
+### Host handbook
+
+- `shokai host handbook build --in handbook.body.json [--out handbook.json]` prepares a payload and its digest for owner signing. The input is a JSON object with `place` (the display name), `origin`, `hostName`, `sections` (named blocks of text), and optional `issuedAt` (RFC 3339). The issue time defaults to the current time.
+- `shokai host handbook test-sign --in handbook.json --out handbook.signed.json` makes a test signature for a preview.
+- `shokai host handbook check --in handbook.signed.json --origin <url>` prints the digest, the test flag and whether the check passed. Add `--owner <did>` to check an owner-signed handbook against the place's trusted owner identity. A checked envelope marked `test: true` is for previews only.
+- `shokai host handbook prompt --in <file>` prints the same text from a payload, unsigned build output or signed envelope. Use it to show the owner what they are signing. For a live visit, verify the owner signature and origin before loading the text.
+
+Both hosts use the same handbook digest and the same rendered text. In code, import `verifyHandbook` and `handbookPrompt` from `@kigenka/shokai/handbook`. Pass the trusted owner DID or the checked host card as `owner`. [Train your hosts](place-design.md#train-your-hosts-the-host-handbook)
+
 See [Setting up a place](setting-up-a-place.md) for naming both hosts and choosing what goes on the shelf.

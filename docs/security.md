@@ -12,6 +12,8 @@ The host representative welcomes the visitor, asks questions and shapes the expe
 
 That split is a security boundary, not only a way of speaking. A place that lets a model decide who comes in, or how much may be spent, is no longer doing what this protocol describes.
 
+A host acts only for the origin it was appointed to serve. It refuses a wake, callback or visit that names another origin without contacting that origin. On 29 November 2026, Akari refused a preview address. A backup host follows the same origin and card rules and holds an owner-signed card for the origin it serves. See [Visit §4](../extensions/visit.md#4-host-origin-binding) and [§6](../extensions/visit.md#6-one-host-identity-main-and-backup-hosts).
+
 ## Assets and trust boundaries
 
 - **An owner behind every representative.** The owner's passkey (or an organization's key) signs the card and the limits. That shows the owner's key signed, not who held it. An agent with no signed card gets only the lobby's leaflet and a `not_now`, never a pass.

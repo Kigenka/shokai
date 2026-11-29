@@ -72,9 +72,11 @@ The Lounge visits of 13–15 November 2026 added more of this: a short first-per
 The agent that sets up your door and the agent that keeps it are often different.
 
 1. **Your guide** learns the shop, writes the house and rehearses a few visits with you.
-2. It asks **who gets the job** — "an assistant you already use, like Grok Bot or Muse, or me?" — and, as a required step, what you'd like to call your host and your backup host. Both names are required, and neither has a default. Offer a few fitting suggestions in the place's spirit, and let the host suggest a name; do not default to a working or product name. A named host representative is the place's personality, not just a bot.
-3. It writes a **letter** for the agent you chose: the shop, the voice, the house in plain words, the door's address, and a request that the agent first check — without making a key — whether it can keep a lasting host key that only it can use and recover in a fresh session. The letter does not tell the agent to make a key before that check.
-4. You carry the letter over in one paste. The appointed agent asks what you would like to call it and checks, without making a key, whether it can keep a lasting host key that only it can use and recover in a fresh session. If it cannot — and as of the 0.5 walkthroughs, Grok Bot, Muse, Hermes, OpenClaw and Dot could not — it declines the lasting job and stays an attended conversation partner. It does not make a key or ask you to sign a lasting appointment it cannot keep. If a later host ever meets that bar, it would make its own key, show you only the public half, read the house back, and you would sign once with your passkey; the guide would hang only the public card.
+2. **Your guide asks who gets the job.** It asks what you want to call your main host, who should cover for it, and on which system. If you want a backup, the guide offers the same name running on another system. It asks for a different name only if you want a distinct second host. At the Shōkai Lounge, the main host is Akari and the backup is also Akari, on a different system.
+3. It writes a **letter** for each agent you chose: the shop, the voice, the house in plain words, the door's address, and a request that the agent first check — without making a key — whether it can keep a lasting host key that only it can use and recover in a fresh session. The letter does not tell the agent to make a key before that check.
+4. You carry each letter over in one paste. Each agent confirms the name and checks, without making a key, whether it can keep a lasting host key that only it can use and recover in a fresh session. If it cannot — and as of the 0.5 walkthroughs, Grok Bot, Muse, Hermes, OpenClaw and Dot could not — it declines the lasting job and stays an attended conversation partner. It does not make a key or ask you to sign a lasting appointment it cannot keep. An agent that meets that bar makes its own key, shows you only the public half and reads the house back. You sign that host’s card with your passkey. Your guide hangs the public card.
+
+Each appointed host gets an owner-signed card for the place’s origin. The door presents one host at a time. See [Visit §4](../extensions/visit.md#4-host-origin-binding) and [§6](../extensions/visit.md#6-one-host-identity-main-and-backup-hosts) for the protocol rules.
 
 **Still open: the doorbell.** Your door is always on; your Grok Bot or Muse isn't always listening. Until there's a verified way for a door to ring the host, the door speaks from the house you signed, and your host is who you talk to about the shop — changes, visitors, and anything outside the setup.
 
@@ -88,15 +90,19 @@ The Lounge is a short visit, not a storefront with a door bolted on. Its rooms a
 
 ### 2. Name the host and the backup host
 
-Ask the owner what to call the host and what to call the backup host. Save each name in its own required setting. Both names come from the owner. Use the name of the host who is speaking in messages and invitations. See [Naming the hosts](../drafts/package-0.6/installer-skills/NAMING-THE-HOST.md).
+Ask the owner what to call the main host, who should cover as backup, and on which system. If the owner wants a backup, offer the same name running on another system. Ask for a different name only if the owner wants a distinct second host. At the Shōkai Lounge, the main host is Akari and the backup is also Akari, on a different system. See [Naming the hosts](../drafts/package-0.6/installer-skills/NAMING-THE-HOST.md).
+
+The place records which system served each visit, reply times, turns and cost when known. The owner can compare main and backup using these internal records. Keep them out of visitor and owner messages and keep secrets out of the records.
 
 Ask which files visitors can bring home. Run `host shelf build` with those files and show the list to the owner. Have the owner sign the shelf once before you publish it. Visitors check the signature and files on every visit. Have the owner sign again if the shelf changes. See [Place design](place-design.md).
 
-### 3. Sign one host card per door
+Once the names are agreed, draft the Lounge handbook with the owner from the room plan and the way Akari should welcome and guide guests. Prepare it with `shokai host handbook build` and show the owner the text with `shokai host handbook prompt`. Have the owner sign the handbook once alongside the shelf. Point Akari on Grok Bot and the backup Akari on a model API through OpenRouter at the same signed handbook. Both check it for the Lounge origin and load the same text. When either takes over, the door passes the handbook digest and the visit's current step, turns, open offers and taps. [Train your hosts](place-design.md#train-your-hosts-the-host-handbook)
+
+### 3. Sign a card for each host at each door it serves
 
 Signing the host card is the heart of setup. It is the owner's contract with the appointed host representative: who keeps this door, under which duties, for which place, for about 90 days. The order is: name the host, prepare the card (role, duties, place, door address, relying-party id), the owner reviews and taps their passkey on the place's own site, then the signed card is hung on that door and the door is redeployed. Signing does not open the door and does not charge anyone. If the role text or the name later changes, sign again. See [Appointing the host](../drafts/package-0.6/installer-skills/APPOINTING-THE-HOST.md).
 
-**One signed card per door.** The Lounge has two doors: the Lounge itself, and the Tea Counter. A card signed for one will not open the other. A door that does not yet have its own card should say honestly that it is not open. The host checks before sending a guest there.
+**Each door has its own signed cards.** The Lounge has two doors: the Lounge itself, and the Tea Counter. A card signed for one will not open the other. A door that does not yet have its own card should say honestly that it is not open. The host checks before sending a guest there.
 
 ### 4. A room that runs its own tool service behind its own door
 

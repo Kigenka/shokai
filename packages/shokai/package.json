@@ -50,6 +50,10 @@
       "types": "./dist/src/shelf.d.ts",
       "default": "./dist/src/shelf.js"
     },
+    "./handbook": {
+      "types": "./dist/src/handbook.d.ts",
+      "default": "./dist/src/handbook.js"
+    },
     "./ledger": {
       "types": "./dist/src/ledger.d.ts",
       "default": "./dist/src/ledger.js"

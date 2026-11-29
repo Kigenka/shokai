@@ -3,6 +3,8 @@ import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { flags, ledgerCli, requestJson, writeSecret } from "./visit.js";
 import { retryingFetch } from "./retry.js";
+import { generateRepresentativeKey, sign } from "./index.js";
+import { buildHandbook, handbookDigest, handbookPrompt, verifyHandbook } from "./handbook.js";
 import { hostShelf } from "./shelf.js";
 import { listingPlaceName, verifyTakeaway } from "./toolkit.js";
 
@@ -15,6 +17,10 @@ export const HOST_USAGE = `Usage: shokai host accept <visit-id> --origin <url> [
        shokai host ledger show | grant | has | revoke | caps | check | record
        shokai host shelf build --files <dir> --base-url <url> --place <name> --origin <url> [--out shelf.json]
        shokai host shelf test-sign --in shelf.json --out shelf.signed.json
+       shokai host handbook build --in handbook.body.json [--out handbook.json]
+       shokai host handbook test-sign --in handbook.json --out handbook.signed.json
+       shokai host handbook check --in handbook.signed.json --origin <url> [--owner <did>]
+       shokai host handbook prompt --in <file>
        shokai host help
 Use --dir on each command to select the same private state directory.`;
 
@@ -222,15 +228,48 @@ export async function openHost({ dir = ".", origin, key, fetch = globalThis.fetc
   };
 }
 
+async function hostHandbook(f, out, now = Date.now) {
+  const command = f._[0];
+  if (!["build", "test-sign", "check", "prompt"].includes(command)) {
+    throw new Error("Use host handbook build, test-sign, check or prompt.");
+  }
+  const input = JSON.parse(await readFile(required(f.in, "Use --in with the handbook file."), "utf8"));
+  const payload = input?.payload ?? input;
+  switch (command) {
+    case "build": {
+      const body = buildHandbook(input?.issuedAt === undefined ? { ...input, issuedAt: new Date(now()).toISOString() } : input);
+      const path = f.out === undefined ? "handbook.json" : required(f.out, "Use --out with a file name.");
+      out(await writeSecret(path, { payload: body, payload_digest: handbookDigest(body) }));
+      return 0;
+    }
+    case "test-sign": {
+      const path = required(f.out, "Use --out with the signed handbook file.");
+      await writeSecret(path, { ...sign(payload, generateRepresentativeKey()), test: true });
+      out("I used a test signature.");
+      return 0;
+    }
+    case "check": {
+      const origin = required(f.origin, "Use --origin with the place address.");
+      const verdict = verifyHandbook(input, { origin, owner: f.owner });
+      out(JSON.stringify(verdict));
+      return verdict.ok ? 0 : 1;
+    }
+    case "prompt":
+      out(handbookPrompt(payload));
+      return 0;
+  }
+}
+
 export async function runHostCli(argv, io = { out: console.log, err: console.error }) {
   const f = flags(argv.slice(1));
   const cmd = argv[0];
   if (!cmd || argv.includes("--help") || argv.includes("-h") || cmd === "help" ||
-      (cmd === "ledger" && f._[0] === "help")) {
+      (["ledger", "handbook"].includes(cmd) && f._[0] === "help")) {
     io.out(HOST_USAGE);
     return 0;
   }
   try {
+    if (cmd === "handbook") return await hostHandbook(f, io.out, io.now);
     if (cmd === "shelf") return await hostShelf(f, io.out, io.now);
     if (cmd === "ledger") {
       return ledgerCli(f._[0] ?? "show", { ...f, ledger: f.ledger ?? join(f.dir ?? ".", "host-ledger.json") }, io.out, { host: true });

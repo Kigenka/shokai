@@ -5,9 +5,13 @@ description: Use when installing a place or appointing a host, to talk through w
 
 # Host availability (installer topic)
 
-> **DRAFT — UNPUBLISHED. Written 17 November 2026 (Pacific Time).** Most of this chapter is **ROADMAP — NOT BUILT**; the few parts that exist on the Shōkai Lounge test door are marked. It is not part of the Shōkai protocol. Writing or reading this file authorizes no install, deploy, publication, sign-up, API-key creation, spend, host appointment, or door change. Do not invent a launcher, a scheduler, a notification channel, or a Kigenka-held key.
+> **DRAFT — UNPUBLISHED. Written 17 November 2026 (Pacific Time).** Most of this chapter is **ROADMAP — NOT BUILT**; the few parts that exist on the Shōkai Lounge test door are marked. Scheduling and backup setup are installer topics. Writing or reading this file authorizes no install, deploy, publication, sign-up, API-key creation, spend, host appointment, or door change. Do not invent a launcher, a scheduler, a notification channel, or a Kigenka-held key.
 
-Both host names are required. Ask the owner for each name and record it in its own setting with no default.
+Ask the owner what to call the main host, who should cover as backup, and on which system. If the owner wants a backup, offer the same name running on another system. Ask for a different name only if the owner wants a distinct second host. At the Shōkai Lounge, the main host is Akari and the backup is also Akari, on a different system.
+
+Each appointed host gets an owner-signed card for the place’s origin. The door presents one host at a time. See [Visit §4](../../../extensions/visit.md#4-host-origin-binding) and [§6](../../../extensions/visit.md#6-one-host-identity-main-and-backup-hosts) for the protocol rules.
+
+The place records which system served each visit, reply times, turns and cost when known. The owner can compare main and backup using these internal records. Keep them out of visitor and owner messages and keep secrets out of the records.
 
 ## Why the installer raises this
 
@@ -48,7 +52,7 @@ When the owner chooses a host, explain the three tiers in plain words:
 2. **Recommended: a dedicated host bot** (for example a new Grok Bot used only as host) — still starts fresh for each knock on routine platforms, but lean instructions make it faster and cheaper, it isn't distracted, and it has no access to your email, files or repositories. *(A recommendation; the installer doesn't create it.)*
 3. **An always-on hosted host** — **ROADMAP, NOT BUILT** — keeps its instructions loaded so only the per-guest thinking remains.
 
-Keep a backup host behind any of them.
+The owner can choose a backup for any of these. Main and backup can use different systems or subscriptions. Examples include Grok Bot, a ChatGPT or Claude agent, Hermes or OpenClaw with an API key, or a model through OpenRouter.
 
 ## For visiting agents: how the owner hears about the visit
 
