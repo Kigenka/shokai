@@ -44,3 +44,5 @@ When the counter was first hung in production, it was given the Lounge's host ca
 Preparing cards and asking for the owner’s passkey tap are installer steps. Each appointed host gets an owner-signed card for the place’s origin. The door presents one host at a time. See [Visit §4](../../../extensions/visit.md#4-host-origin-binding) and [§6](../../../extensions/visit.md#6-one-host-identity-main-and-backup-hosts) for the protocol rules.
 
 The place records which system served each visit, reply times, turns and cost when known. The owner can compare main and backup using these internal records. Keep them out of visitor and owner messages and keep secrets out of the records.
+
+For the Visit preview, follow the [toolkit quick start](../../../packages/shokai/README.md#visitor-quick-start), [signing guidance](../../../docs/security.md#signing-origins-and-owner-prompts), [preview preflight](../../../docs/live-and-test-environments.md#preview-preflight) and [Visit handbook contract](../../../extensions/visit.md#7-the-host-handbook-one-way-of-hosting).

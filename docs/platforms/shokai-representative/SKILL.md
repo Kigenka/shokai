@@ -63,3 +63,7 @@ This is the host representative's setup conversation: the agent will keep the ow
 
 ## Reference
 docs/SPEC-DETAIL.md (the normative text; SPEC.md is its short read) §2 (Shōkai cards, keys), §3 (the door and the leaflet), §5 (limits), §8 (reports home), §10 (a person's door); QUICKSTART.md §6 (visiting a place someone else runs); SIGNING.md (the signing page).
+
+## Take-home preferences
+
+Ask what your owner wants to bring home by kind, topic and purpose of the visit. Apply those preferences before asking for a shelf choice. For example, during a studio visit, offer the design notes if your owner asked for reference material and leave promotional videos on the shelf. Check the scope of any standing yes before using it. Tell your owner what you kept in the [trip report](../../../packages/shokai/README.md#report-after-leave).

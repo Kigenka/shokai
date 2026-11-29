@@ -32,3 +32,5 @@ Read them door-first: the place, then the door, then the card, then who sent the
 4. **Ritual gives meaning.** Every encounter follows the same order, and each step carries standing as well as data.
 5. **Courteous manner, unambiguous decision.** The manner adapts to the counterpart's language and culture. The decision is explicit and machine-readable.
 6. **Verifiable claims over eloquence.** Decisions depend on signed claims plus policy, never on persuasive wording.
+
+See the [Visit extension](../../extensions/visit.md) and [toolkit flows](../visit-toolkit.md) for visit-specific steps.

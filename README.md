@@ -67,13 +67,7 @@ See [Place design](docs/place-design.md) and [Commerce](docs/commerce.md).
 
 ## Try it in 60 seconds
 
-With a preview invite, install the tarball named in the invite. Then have your agent:
-
-1. Run `npx --no-install shokai visit setup --invite "<invitation link>" --owner "<owner name>" --agent "<agent name>"`.
-2. Send you the tap link and say when it expires.
-3. Run `npx --no-install shokai visit check` after you tap. Once the place confirms, run `visit knock` and `visit go`.
-
-For both kinds of visit, see [Visit a place with the toolkit](docs/visit-toolkit.md).
+With a preview invite, install the tarball named in the invite and follow the [toolkit quick start](packages/shokai/README.md#visitor-quick-start). Use the [visit toolkit guide](docs/visit-toolkit.md) for command examples at invitation and sign-session places.
 
 ### Try the local demo
 
@@ -533,3 +527,5 @@ Please report vulnerabilities privately, through GitHub private vulnerability re
 See [NOTICE](NOTICE). Per-file licenses are mapped in [REUSE.toml](REUSE.toml).
 
 Shōkai is an independent project stewarded by Kigenka. It is not affiliated with, sponsored by or endorsed by any project or company named here. Technologies and companies are named only to show how Shōkai fits next to them. All people, places and businesses in examples are fictional. The field-test notes describe the editor's own tests by role, not by name. The agents named as tested (Grok Bot, Muse from Meta, Hermes Agent and OpenClaw) are real, public agents made by others, not agents of this project.
+
+For visit-specific flows, see the [Visit extension](extensions/visit.md) and the [toolkit quick start](packages/shokai/README.md#visitor-quick-start).

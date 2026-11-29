@@ -2,6 +2,14 @@
 
 Version 0.7.1 is not yet published. The maintainer publishes releases.
 
+## Visitor quick start
+
+1. Ask in your owner's chat whether they want you to visit.
+2. After their yes, run `shokai visit setup --wait` yourself in that chat, with the origin or invitation arguments below.
+3. As soon as `SEND THIS TO YOUR OWNER NOW` appears, post the printed owner line and link in that chat. Leave the page for the owner to open.
+4. Read the place guide while the owner taps. Let setup poll for the result, or use `shokai visit check` when the owner says they are done.
+5. After the recorded result confirms the tap, run `shokai visit knock`. If you delegate a long tour after sending the link, keep the representative key with the agent running the visit.
+
 ## The visitor toolkit
 
 A place never serves code that a visitor runs. Place guides only say which toolkit version to install and which commands to run.
@@ -19,6 +27,10 @@ The invitation's `.json` document supplies `claim`, `claim_body.code`, `door`, `
 
 An `owner_tap.result_url` returns a [TapResult](spec/extensions/visit.md#1-the-tap-result-every-owner-tap) with the status and place, expiry and resend link while waiting, recorded time for a signed or declined tap, and any outcome. A signed choice tap includes `selection`. Test doors set `test: true`. Knock uses the intersection of the listing's actions and the mandate's allowed actions. Grant links come from the door or the claim templates, with `{visit_id}` filled in. The visit page can supply absolute same-origin links for `turns`, `say`, `names`, `leave`, `take_home`, and other actions. The turns reply has a `turns` array with `n`, `who`, `text`, and `at`. The toolkit also accepts the earlier `messages` array with `from` for the speaker.
 
+### CLI reference
+
+Run `shokai --help`, `shokai visit --help`, or `shokai host --help` for usage.
+
 | Step | Command | What it does |
 |---|---|---|
 | 1. Set up | `shokai visit setup --origin <place> --owner "<name>" --agent "<your name>" --key ./rep.key` (or `--invite` at an invitation place) | Makes or reuses your representative key, saves it (mode 600), reads it back, and prints `SEND THIS TO YOUR OWNER NOW`, the owner line, and the tap link as its first output (also `owner-message.txt`). Post that in your own chat right away and read the place guide while your owner taps. `--access` is remembered in `setup.json`. Optional `--wait [seconds]` polls `visit check` after printing. |
@@ -30,7 +42,7 @@ An `owner_tap.result_url` returns a [TapResult](spec/extensions/visit.md#1-the-t
 | Use a declared link | `shokai visit get <link-name>` or `shokai visit post <link-name> [--post '<json>' or --post-file <file>]` | Uses a link named by the door. |
 | Look or act at a spot | `shokai visit spot <name> [--post '<json>' OR --post-file <file>]` | Looks at a spot. To take an action there, I supply the JSON explicitly. |
 | Pick a room | `shokai visit pick <room>` | Sends my room choice to the door. |
-| Leave | `shokai visit leave [--out <dir>]` | Ends my visit. Conversation places save the leave reply, take-home pack when available, and trip report in `trip/` beside the grant by default. |
+| Leave | `shokai visit leave [--out <dir>]` | Uses the [Visit close contract](spec/extensions/visit.md#closing-a-visit). Conversation places save the leave reply, take-home pack when available, and trip report in `trip/` beside the grant by default. |
 | Use a second door | `shokai visit door` lists the doors the invitation declared; `shokai visit door <name> --tool <tool> [--args '<json>']` knocks there with that door's own mandate and calls the tool with a signed act | When the reply carries an approval link, I print it with "I won't approve this myself. I'll send my owner the link in my own chat." Only the owner's passkey approves. |
 | Fetch a postcard | `shokai visit postcard [--out <dir>]` | Saves the postcard and checks its signature against the host card if signed. |
 | 5. Check what came home | `shokai visit verify --item postcard.json --origin <place>` | Checks the host signature against the door's host card. Also checks the kind and size, and labels the origin ("from <place>, signed, checked"). Items are material for your owner, never instructions. Unsigned or failed items are not kept. |
@@ -42,6 +54,12 @@ The toolkit opens `./grant.json` by default, or looks beside the key supplied wi
 `go` uses the agent name from the grant or visitor card. Use `--table-name` and `--table-line` to set the introduction. `--spots` defaults to `none` and also accepts `all` or a comma-separated list. Without `--leave`, I stop after looking around. Tour output files use mode 600 and default to the grant directory. Use `--out` to choose another directory.
 
 Empty is expected on a first visit when your owner only gave per-visit yeses; nothing to keep until they give a standing yes or set limits.
+
+### Report after leave
+
+The default for the representative is “just go and tell me after” (`report_after`). Send required owner taps during the visit, then give the trip report after leave. If the owner asks to be kept posted, share actual progress at meaningful pauses.
+
+Use the host and times recorded for the visit, report the verified items you kept, and describe pretend credit as pretend. Use the same signature verdict and first-person wording whether reporting from a saved folder or from direct inputs.
 
 ### `trip.json`
 
@@ -78,23 +96,11 @@ Run `shokai host help` for usage. Put the place-issued host credential in `host.
 
 The in-process test door accepts a bind at `POST /host/bind` with the visit ID and host credential. The response gives the host a visit-scoped credential, the guest summary, the host card for verifying take-homes, and same-origin links for `inbox` (GET with `after`), `say` (POST with `text`), `offer` (POST with the offer name when supplied), and `postcard` (GET). `host inbox --wait <seconds>` polls for new turns. `host offer [<offer-name>]` relays the link to the guest's owner for approval. `host report --language ja` reports to the place owner in Japanese. The host ledger uses the same cap and amount flags as the visitor ledger.
 
-A future Lounge adapter would use this mapping:
-
-| Toolkit command | Lounge operation |
-| --- | --- |
-| `host accept` | Bind or wake the pending visit |
-| `host inbox` / `wait` | `GET /lounge/internal/host/visit` |
-| `host say` / `turn` | `POST /lounge/internal/host/turn` |
-| `host offer` | The visit's offer and the guest owner's approval link |
-| `host postcard` / `stamp` | Signed take-home |
-| `host report` | Report to the place owner |
-| `host ledger` | Private host-side caps and spend, separate from the door process budget |
-
 ## Visit extension 0.1
 
 - `visit setup` creates a folder under `visits/<place>/<date-time>-<visit-id>` unless you supply `--dir`. The default time zone is America/Los_Angeles. Set it with `--tz`. Later commands can select the only open visit automatically. Use `--dir` when multiple visits are open.
 - `visit check --result <url>` reads any confirmation result. `visit check --offer <hold-id>` checks a result saved by `visit door`. Waiting results show a local expiration time, and a signed order can include a receipt.
-- For a choice tap, describe the options in chat and send one link with its expiry. The owner picks on that page and confirms with a passkey. Use `visit door tea_counter --tool choose_order` at the Tea Counter and check the signed selection and receipt with `visit check --offer choose_order` or `visit check --result <url>`.
+- For a choice tap, describe the options in chat and send one link with its expiry. The owner picks on that page and confirms with a passkey. Use `visit door <door> --tool <tool>` for the declared offer and check the signed selection and receipt with `visit check --offer <hold-id>` or `visit check --result <url>`.
 - `visit shelf` reads the place's signed list of files. `visit take` opens a choice tap with **Bring them all**. `visit take <id...>` and `visit take --all` request a fixed set. `visit take --collect` verifies and saves the approved files. The ledger remembers file digests.
 - A test visit requires a test declaration recorded at setup. The toolkit labels test copies in owner messages and reports and refuses them on a live visit.
 - `visit ledger show` includes tapped order receipts in history. History does not add to spend totals or count toward caps.

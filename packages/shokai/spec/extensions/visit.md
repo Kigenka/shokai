@@ -101,6 +101,14 @@ ShelfItem {
 
 A door MAY hand the visitor a `links` object of named same-origin URLs (P39 Part A), adding `shelf` to the names a visitor should understand. A visitor that doesn't know a name ignores it. Links carry no secrets.
 
+### Closing a visit
+
+- For an admitted visit, processing `leave` SHOULD end that visit and release its original seat.
+- Delivering a take-home pack SHOULD leave the visit open. Ordinary terminal take-homes accompany `leave`. A tap outcome (§1) or a separately retrieved shelf selection (§2) can arrive earlier.
+- A repeat `leave` for the same visit SHOULD return the same signed terminal take-homes.
+
+**Reading the handshake (informative).** The core `farewell` with outcome `seated` that accompanies a grant closes the entry ritual. The granted seat remains available for acts. Read that message in its grant envelope. Departure is the close of the admitted visit through `leave`.
+
 ## 6. One host identity, main and backup hosts
 
 The host's name and host card belong to the place, not to the system that runs the host. A place MAY appoint a main host and a backup host that covers when the main host can't answer. The two MAY run on different systems or subscriptions (for example one agent on a personal assistant subscription and the other on a model API).
@@ -174,12 +182,14 @@ A place may run a live environment (its real origin) and test environments (prev
 - **Like test and live keys.** Payment systems keep test and live apart the same way: test keys, sandboxes and test apps that can never move real money or real identity. A place's test host (for example "Akari (test)") holds its own test-signed card for the test origin only.
 - **Choice taps.** "Pick one, then approve it" was two questions for one decision. A checkout page that shows the options and takes one passkey tap is one.
 - **Like staff in a Japanese house.** In a ryokan, every member of staff learns the same way of receiving guests, so a guest feels one house whoever comes to the door. The handbook is that training: the place's way, written once, signed by the owner, and read by every host, whatever system runs it.
-- **Record the serving system.** We recommend a place record, per visit and internally, which host system served it and how it did (time to first reply, reply times, turns, cost where known), so the owner can compare main and backup on real numbers. These records stay out of visitor- and owner-facing text and carry no secrets.
+- **Host operations.** See [recording host operations](https://github.com/Kigenka/shokai/blob/v0.7.1/docs/setting-up-a-place.md#host-operations).
 
 - **Purposeful taps.** An owner tap is for a real threshold only: the visitor card, an order, or files coming home. Everything else in a visit runs on the card and the owner's standing yeses.
 - **Many places at once.** A representative may be in two or three places at the same time. Everything in this extension is scoped by the place's origin and the visit id, so no state from one visit applies to another. Toolkits SHOULD keep one folder per visit, named by place and time, and SHOULD name the place in every message to the owner.
 - **Commerce through existing checkout.** A new place or an existing shop charges through the checkout and payment provider it already runs, after the owner's tap, within the owner's limits. The protocol carries the permission and the receipt, never a payment method (see the core and P21/P22).
 - **Channel-neutral.** Material may travel over MCP or plain HTTPS. What makes it official is the owner's signature on the shelf, not the transport.
+
+A future [tap wake proposal (P37)](https://github.com/Kigenka/shokai/blob/v0.7.1/proposals/P37-tap-wake.md) describes a signed, scoped hint to check the result. The hint carries neither a decision nor a credential. Polling and checking after the owner says “done” remain the current paths.
 
 ## Tests
 

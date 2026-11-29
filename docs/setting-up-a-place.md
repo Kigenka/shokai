@@ -5,6 +5,8 @@
 
 For the step-by-step server guide, see [Host a real place](../deploy/HOST-A-PLACE.md). This page is what the guide doesn't tell you: what tripped us up running a door for visitors. Lounge visit evidence is in [Shōkai Lounge visits, 13–15 November 2026](evidence/lounge-visits-2026-11.md). The longer operator inventory for the hosted test shop (build pin, measured checks, who can use the host key and the state store) lives under Evidence: [Kettle operator notes](evidence/kettle-operator-notes.md). A lasting unattended host is not proven; see [Known gaps](known-gaps.md).
 
+[![Where each rule lives](diagrams/svg/publication-layers.svg)](diagrams/svg/publication-layers.svg) · [PNG](diagrams/png/publication-layers.png)
+
 ## Two kinds of place
 
 - **A store or site that already exists.** The owner adds a Shōkai door to it. Most of this page is about that path.
@@ -80,6 +82,10 @@ Each appointed host gets an owner-signed card for the place’s origin. The door
 
 **Still open: the doorbell.** Your door is always on; your Grok Bot or Muse isn't always listening. Until there's a verified way for a door to ring the host, the door speaks from the house you signed, and your host is who you talk to about the shop — changes, visitors, and anything outside the setup.
 
+## Host operations
+
+For each visit and handoff, record the serving system, verified handbook digest, time to first reply, reply latency, turn count and cost where known. Use internal records to compare how the main and backup hosts serve visits. Keep credentials out of the records and operational details out of guest-facing messages. [Visit §7](../extensions/visit.md#7-the-host-handbook-one-way-of-hosting)
+
 ## Live and test environments
 
 Use the live origin for real visits and test origins for previews. Give each environment its own host appointment and keys. [Live and test environments](live-and-test-environments.md)
@@ -96,7 +102,7 @@ The Lounge is a short visit, not a storefront with a door bolted on. Its rooms a
 
 Ask the owner what to call the main host, who should cover as backup, and on which system. If the owner wants a backup, offer the same name running on another system. Ask for a different name only if the owner wants a distinct second host. At the Shōkai Lounge, the main host is Akari and the backup is also Akari, on a different system. See [Naming the hosts](../drafts/package-0.6/installer-skills/NAMING-THE-HOST.md).
 
-The place records which system served each visit, reply times, turns and cost when known. The owner can compare main and backup using these internal records. Keep them out of visitor and owner messages and keep secrets out of the records.
+See [host operations](setting-up-a-place.md#host-operations) for the visit record.
 
 Ask which files visitors can bring home. Run `host shelf build` with those files and show the list to the owner. Have the owner sign the shelf once before you publish it. Visitors check the signature and files on every visit. Have the owner sign again if the shelf changes. See [Place design](place-design.md).
 

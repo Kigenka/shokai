@@ -6,19 +6,23 @@ flowchart TD
   Q2 --> P2["OAuth 2.1, as used by<br/>MCP authorization"]
 
   P2 --> Q3["Whose representative is this,<br/>why did it come,<br/>what may it do here,<br/>and how has it behaved?"]
-  Q3 --> P3["Shōkai"]
+  Q3 --> P3["Shōkai core and optional extensions"]
+  SDK["Shōkai SDK<br/>An implementation"]
+  checkout["Merchant checkout<br/>After owner authority"]
+  P3 -.-> SDK
+  P3 -.-> checkout
 
   P3 --> Q4["Which tools and data can it use?"]
-  Q4 --> P4["MCP"]
+  Q4 --> P4["MCP · optional tool transport"]
 
   P4 --> Q5["How do agents work together<br/>on a task?"]
-  Q5 --> P5["A2A"]
+  Q5 --> P5["A2A · optional task transport"]
 
   P5 --> Q6["A personal agent working<br/>with a company"]
   Q6 --> P6["Personal Agent Protocol (draft)<br/>and PACT"]
 
   P6 --> Q7["Is this payment authorized?"]
-  Q7 --> P7["AP2 and Agentic<br/>Commerce Protocol"]
+  Q7 --> P7["AP2 and Agentic<br/>Commerce Protocol<br/>Optional payment integrations"]
 
   P7 --> Q8["Issuer-backed identity<br/>and delegation?"]
   Q8 --> P8["KYA-OS and x401"]

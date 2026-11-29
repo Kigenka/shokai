@@ -1,0 +1,17 @@
+---
+title: Where each rule lives
+---
+flowchart TD
+  subgraph contract["Contract"]
+    direction TB
+    core["Core spec · normative, frozen at v0.5.0<br/>Common wire, identity, authority and safety<br/><i>e.g. signed card and mandate, seat, never-rules</i>"]
+    visit["Visit extension · normative, draft 0.1<br/>Visit interoperability and safety<br/><i>e.g. choice taps, signed shelf, one host identity,<br/>signed handbook, live and test marking</i>"]
+    core --- visit
+  end
+  toolkit["Toolkit · @kigenka/shokai<br/>Implements the contract by default<br/><i>e.g. visit setup, take, leave, report, ledger</i>"]
+  guide["Implementer's guide · informative<br/>Explains setup and operations<br/><i>e.g. backup host, test host, pacing, signing origins</i>"]
+  places["Place design and use cases<br/>Show how places use it<br/><i>e.g. a tea counter, a gift card, a keynote, food in every room</i>"]
+  visit --- toolkit --- guide --- places
+
+  classDef contractRule fill:#2c4a6c,stroke:#2c4a6c,color:#fbf9f4
+  class core,visit contractRule

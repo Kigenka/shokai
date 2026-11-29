@@ -1,20 +1,15 @@
 flowchart TD
-  subgraph CORE["The core, the door"]
-    direction TD
-    a1["Arrive:<br/>door and leaflet"] --> a2["Introduce itself:<br/>Shōkai visitor card;<br/>a vouch only if asked"]
-    a2 --> a3["Ask:<br/>mandate and allowance"]
-    a3 --> a4["Answer:<br/>grant, conditional,<br/>deny, or considering"]
-    a4 --> a5["Act within limits:<br/>pass and caps"]
-    a5 --> a6["Report home:<br/>the owner decides"]
-    a6 --> a7["Conduct:<br/>local consequences"]
-    a7 --> a8["The inbound door:<br/>a person receiving brands.<br/>Never data for a gift."]
+  core["Frozen core v0.5.0<br/>Wire shokai/0.5<br/>Identity, mandate, seat and safety"]
+  subgraph extensions["Optional extensions · claimed independently"]
+    visit["Visit · draft 0.1<br/>§1 Tap results · §2 Signed shelf<br/>§3 Take-home provenance · §4 Origin binding<br/>§5 Visit links and close · §6 Main and backup hosts<br/>§7 Host handbook · §8 Choice taps<br/>§9 Live and test environments"]
+    rooms["Gatherings · Peer meetings<br/>Teaching visits"]
+    context["Profiles and evidence · Seeking<br/>Meaning notes · W3C VC mapping"]
+    door["Visit receipts · Door gifts<br/>Signed place listings · Revocation status"]
   end
+  core --- visit
+  core --- rooms
+  core --- context
+  core --- door
 
-  CORE --> note["An extension adds rules.<br/>It never weakens the core."]
-
-  note --> X1["The room:<br/>Gatherings, Peer meetings,<br/>Teaching visits"]
-  X1 --> X2["Knowing more:<br/>Profiles and evidence,<br/>Seeking, Meaning notes,<br/>W3C VC mapping"]
-  X2 --> X3["Door details:<br/>Visit receipts, Door gifts,<br/>Signed place listings,<br/>Revocation status"]
-
-  classDef core fill:#2c4a6c,stroke:#2c4a6c,color:#fbf9f4
-  class a1,a2,a3,a4,a5,a6,a7,a8 core
+  classDef coreRule fill:#2c4a6c,stroke:#2c4a6c,color:#fbf9f4
+  class core coreRule

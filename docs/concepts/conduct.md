@@ -38,3 +38,5 @@ An annotated visit with a misconduct notice: [Unsolicited offer, pressure declin
 There is **no global score and no central ban authority**. Each door decides, effects stay at the door that saw the conduct, and another place's host representative never applies a record it didn't witness. Good conduct is welcomed back, and opportunities close for bad conduct, one door at a time. See [Design lessons](../design-lessons.md) for why.
 
 *[Spec](../../SPEC.md): Misconduct and accountability; Sign-up limits per owner.*
+
+See the [Visit extension](../../extensions/visit.md) and [toolkit flows](../visit-toolkit.md) for visit-specific checks.

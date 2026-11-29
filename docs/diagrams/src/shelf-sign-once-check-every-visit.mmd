@@ -1,7 +1,7 @@
 flowchart TD
   A["Host builds the shelf"]
-  B["Place owner signs once"]
-  C["Visitor checks the shelf signature"]
+  B["Place owner signs once per version · §2"]
+  C["Every visit: verify the owner signature and origin<br/>Check the live or test boundary · §§4, 9"]
   D["Visitor owner picks files or Bring them all<br/>Confirms with a passkey"]
   E["Visitor checks file sizes and digests before keeping them"]
   A --> B --> C --> D --> E

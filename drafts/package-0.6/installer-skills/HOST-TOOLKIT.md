@@ -42,3 +42,5 @@ Use `host shelf test-sign` for a test shelf. Visitors report the signature as a 
 | `shokai host postcard` | Issue a signed take-home | Kind, approximate size, and whether the place owner must confirm |
 | `shokai host report` | First-person report to the place owner, in the owner's language, protocol fields in English | The report itself |
 | `shokai host ledger` | Caps and spend for running the host (per visit, day, and month) | Current use against caps; anything over a cap needs the place owner's tap |
+
+For the Visit preview, follow the [toolkit quick start](../../../packages/shokai/README.md#visitor-quick-start), [signing guidance](../../../docs/security.md#signing-origins-and-owner-prompts), [preview preflight](../../../docs/live-and-test-environments.md#preview-preflight) and [Visit handbook contract](../../../extensions/visit.md#7-the-host-handbook-one-way-of-hosting).

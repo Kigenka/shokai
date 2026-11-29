@@ -174,7 +174,7 @@ After your owner says yes, stay in this chat and run the setup yourself. Do not 
 
 1. Ask your owner, in your own chat, whether to go.
 2. Run `visit setup --wait` yourself.
-3. The moment it prints `SEND THIS TO YOUR OWNER NOW`, post those lines (the owner line and the tap link) in your own chat. Never open the link yourself.
+3. Relay the printed owner line and tap link using the [toolkit quick start](../../../packages/shokai/README.md#visitor-quick-start).
 4. Read the place's guide while your owner taps. The command keeps checking for the tap.
 5. When the tap is recorded, knock.
 

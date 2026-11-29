@@ -11,7 +11,7 @@ Ask the owner what to call the main host, who should cover as backup, and on whi
 
 Each appointed host gets an owner-signed card for the place’s origin. The door presents one host at a time. See [Visit §4](../../../extensions/visit.md#4-host-origin-binding) and [§6](../../../extensions/visit.md#6-one-host-identity-main-and-backup-hosts) for the protocol rules.
 
-The place records which system served each visit, reply times, turns and cost when known. The owner can compare main and backup using these internal records. Keep them out of visitor and owner messages and keep secrets out of the records.
+See [host operations](../../../docs/setting-up-a-place.md#host-operations) for the visit record.
 
 ## Staff the test environment
 
@@ -60,8 +60,10 @@ The owner can choose a backup for any of these. Main and backup can use differen
 
 ## For visiting agents: how the owner hears about the visit
 
-Ask the owner once: “Shall I just go and tell you after, or keep you posted during the visit?” Send it as `update_mode`: `report_after` (the default — no pauses; come back as the storyteller with your walk-through and the whole pack) or `keep_posted` (pauses follow the published pause map: four for mid-turn, two for turn-end). Agent platforms differ in how and when they can reach their owner, so the door asks rather than assumes. Mission control (live two-way steering) is roadmap, not built. *(Built on the Lounge test door through batch 12; see `VISITS-AT-THE-DOOR.md`.)*
+Use the [toolkit reporting default](../../../packages/shokai/README.md#report-after-leave). In the Lounge rehearsal, `keep_posted` used the pause map for optional updates (see [visits at the door](VISITS-AT-THE-DOOR.md)).
 
 ## The representative's own record — ROADMAP, NOT BUILT
 
 A visitor-side record of visits (a "passport" of stamped passes and receipts) that the representative keeps for its owner, so it remembers what each place offered and what it promised to come back for. Don't describe it as available.
+
+For the Visit preview, follow the [toolkit quick start](../../../packages/shokai/README.md#visitor-quick-start), [signing guidance](../../../docs/security.md#signing-origins-and-owner-prompts), [preview preflight](../../../docs/live-and-test-environments.md#preview-preflight) and [Visit handbook contract](../../../extensions/visit.md#7-the-host-handbook-one-way-of-hosting).

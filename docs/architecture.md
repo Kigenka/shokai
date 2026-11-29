@@ -51,3 +51,5 @@ Every response carries a `basis`: the policy version, a digest of the gate input
 - Replay state (greeting nonces), bounded. When full, newcomers are refused and guests are never evicted.
 
 *Spec: Roles; The signed envelope; The encounter; Determinism; Minimal HTTP binding.*
+
+See [Where each rule lives](index.md#where-each-rule-lives) for the publication layers.

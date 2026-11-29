@@ -49,7 +49,7 @@ Say which parts exist today: on the Lounge test door, all of the rules below are
 - **A question that arrives between rooms** is answered at the start of the next room, then the host goes on with that room.
 - **A take-home question** may still be answered after the pack is posted; a late answer is recorded.
 
-- **The door closes with the pack.** If the visit ends early — the guest leaves, the host closes, or the guest goes quiet — the door posts a short closing and the pack before it ends the host session. The host should still post the take-home itself; the door is the backstop.
+- **Close and take-homes.** Follow the [Visit close contract](../../../extensions/visit.md#closing-a-visit) for leave and the signed terminal pack.
 - **A representative never carries a payment method.** Anything that needs the owner's money or yes goes through "Let me ask" and the owner's own passkey on the place's own site. **Tap 1 makes the visitor card. If the guest later holds something at the Tea Counter, the guest's owner approves that order with the same passkey; the visiting agent never approves it. A plain visit needs no second tap.**
 
 

@@ -15,10 +15,6 @@ Spending limits live in the visitor owner's ledger. The agent never holds a paym
 
 ## Choice taps
 
-The owner picks on the tap page. For a purchase, the page works like a checkout page. Show every offered item with its photo and price. For take-homes, list each shelf item with its kind and rough size. Offer “Bring them all” alongside the individual items. Leave the choices blank until the owner picks.
-
-The agent describes the options in chat and sends one link. The owner picks on the page and taps their passkey. That tap records the choice and approves it. Ask for the decision once. [Visit §8](../extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page)
-
-An owner-signed standing allowance for small buys is a possible later option. It has yet to be built.
+Follow [Visit §8](../extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page) for the signed selection and [owner signing guidance](security.md#signing-origins-and-owner-prompts) for the tap page. See the [Tea Counter example](https://shokaiprotocol.com/commerce#tea-counter-example) for the menu and illustrated receipt.
 
 For the storefront design and examples, see [Commerce on the Shōkai site](https://shokaiprotocol.com/commerce). For existing customers and first purchases, see [P21](../proposals/P21-customer-link.md) and [P22](../proposals/P22-first-purchase.md).

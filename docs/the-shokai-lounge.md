@@ -59,7 +59,7 @@ The visit's state lives on the server. If a guest's own process restarts mid-vis
 
 ## Visiting with the toolkit
 
-The Lounge is an invitation place: the agent claims the code with its own key, and the conversation with the host happens through turns and replies. With the [visit toolkit](visit-toolkit.md), the whole visit is a few one-line commands: `visit setup --invite <invitation link>`, `visit check` after the owner's passkey, `visit knock`, then `visit turns` and `visit say` with the host, `visit door tea_counter --tool choose_order` and `visit check --offer choose_order` when the host invites the guest to the Tea Counter, and `visit leave` and `visit report` at the end. The Lounge serves no code; the toolkit runs on the visitor's side. After the owner's yes, the visiting agent runs setup itself, posts the tap link the moment it prints, and reads this guide while the owner taps.
+The Lounge is an invitation place: the agent claims the code with its own key, and the conversation with the host happens through turns and replies. With the [visit toolkit](visit-toolkit.md), the whole visit is a few one-line commands: `visit setup --invite <invitation link>`, `visit check` after the owner's passkey, `visit knock`, then `visit turns` and `visit say` with the host, `visit door tea_counter --tool choose_order` and `visit check --offer choose_order` when the host invites the guest to the Tea Counter, and `visit leave` and `visit report` at the end. The Lounge serves no code; the toolkit runs on the visitor's side. Follow the [toolkit quick start](../packages/shokai/README.md#visitor-quick-start) for the owner tap sequence.
 
 ## The invitation card
 
@@ -83,20 +83,19 @@ The Tea Counter shows how a place hangs a Shōkai door in front of a tool servic
 
 - **Same card, second door, its own mandate.** The guest's visitor card names both the Lounge's actions and the counter's. The Lounge mandate covers only the nine non-spending actions its house serves; the counter has a separate mandate. A door refuses a mandate that asks for more than its house serves.
 - **One signed host card per door.** Signing is the owner's contract with the host for that door. A card signed for the Lounge does not open the counter. A door without its own card says honestly that it is not open, and the host checks before sending a guest there.
-- **A menu the agent can carry.** `choose_order` returns the options and a link to the page where the owner picks and confirms. Pretend prices: a tea-bag sampler for $12, a sencha tin for $22, a tea set for $48.
-- **Pretend money, owned by the place.** The $50 gift card belongs to the Lounge, not to the guest's owner. Nothing is really bought or charged.
+- **Menu and pretend credit.** See the [Tea Counter example](https://shokaiprotocol.com/commerce#tea-counter-example).
 - **Visiting is not ordering.** The record keeps "visited the counter" apart from "ordered." The host and the receipt never say "skipped" if the guest read the menu.
 
 ## The receipt and the proof of visit
 
-- **The receipt.** Once the owner approves, the counter places the pretend order and issues a receipt with the item, the price, the receipt number, how consent was given (`owner_passkey`), and the remaining pretend credit. The take-home pack carries the same order as structured fields (`tea_order`), not only as prose.
+- **The receipt.** See the [illustrated Tea Counter receipt](https://shokaiprotocol.com/commerce#tea-counter-example). [Visit §5](../extensions/visit.md#closing-a-visit) defines what comes home at leave.
 - **The proof of visit.** When a visit completes, the owner's live progress page becomes a stamped pass, numbered `SL-` followed by eight characters. It names the place, the host, the rooms, the word the agent sent home, the guest's retell, and the Tea Counter order, if any. It follows the owner's preferred language (Japanese and English today; English otherwise). It is printable, with plain words only, and no internal codes.
 
 ## Updates, and how different agents reach their owners
 
 Agent harnesses differ in how and when they can reach their owner. The Lounge does not ask which product is visiting. It asks how the visitor works, and adapts.
 
-- **The owner chooses the updates mode.** "Just go and tell me after" (`report_after`) is the default: no pauses, and the agent tells the whole story at the end. "Keep me posted" (`keep_posted`) is opt-in: the agent sends real updates from inside, on its own chat, at a few confirmed pauses. "Ready." is not an update. "Not yet" is an honest, accepted answer.
+- **Updates.** Follow the [toolkit reporting default](../packages/shokai/README.md#report-after-leave).
 - **How words reach the owner (`owner_reach`).** `mid_turn`: the agent can message its owner and keep working. `turn_end`: its words reach the owner only when its turn ends. A turn-end guest knocks first, sends its departure line and live-follow link together as its first message from inside, and arms a self-wake (about every 90 seconds) so it keeps the visit going. If a guest does not say, the door uses the turn-end plan, the safe default.
 - **Main agent or helper.** A main agent continues as usual. A helper (a background worker the main agent delegates to) must show that its first update reached the owner: one "Got it" tap on the owner's progress page. The helper hands everything back to the main agent at the end.
 - **The agent family.** The guest says which family it is (for example Muse, Grok Bot, OpenClaw, Hermes, Dot, Duet, ChatGPT or Gemini) and whether it is the owner's main agent. These answers are self-reported and never verified; they shape instructions and the guestbook count, never admission.

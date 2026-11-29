@@ -55,6 +55,12 @@ A host acts only for the origin it was appointed to serve. It refuses a wake, ca
 
 See the [draft Visit extension](../extensions/visit.md) and the [threat model](../THREAT-MODEL.md#11-visit-extension-01-and-toolkit-070).
 
+### Signing origins and owner prompts
+
+Use a stable signing origin per place and configure the expected WebAuthn relying party (RP) ID and allowed origin. Tell the owner which site will open and what the passkey authorizes. For example, “Open Juniper Court to sign your visitor card for this representative.” Describe platform sign-in, preview access, place passkey enrollment and signing as separate steps. If enrollment is needed, explain the next signing prompt before it appears.
+
+Verify the place’s live owner binding and host card against the digest of the exact house summary the door serves. Re-sign the host card when the summary digest changes. A hosted signing service may be considered later with explicit origin and relying-party checks. Live claims that still rely on a practice principal remain an open issue until genuine live signing is in place or those claims are explicitly kept in test. [Visit §4](../extensions/visit.md#4-host-origin-binding) · [Visit §9](../extensions/visit.md#9-live-and-test-environments)
+
 ## Does Shōkai stop prompt injection?
 
 Not on its own, and no protocol can. A model that reads hostile text can still be steered. Shōkai doesn't make an agent immune; it limits how far a steered agent can get, and moves the check to the place it visits. The door, not the host representative, is that check. Section numbers below are the specification's; the full version, with every rule cited, is in the [threat model](../THREAT-MODEL.md) (section 8).

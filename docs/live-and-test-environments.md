@@ -16,3 +16,9 @@ On 29 November 2026, Akari, the live Shōkai Lounge host, correctly refused two 
 Stripe's test and live keys, the PayPal and Apple Pay sandboxes, and OAuth test apps set a precedent for keeping testing separate from live use.
 
 The installer sets up both environments. See the drafts for [appointing the host](../drafts/package-0.6/installer-skills/APPOINTING-THE-HOST.md#appoint-a-test-host), [naming the host](../drafts/package-0.6/installer-skills/NAMING-THE-HOST.md#name-the-test-host), and [host availability](../drafts/package-0.6/installer-skills/HOST-AVAILABILITY.md#staff-the-test-environment).
+
+## Preview preflight
+
+Use an invitation, access link and signing page from the same preview deployment. Check that the protected invitation resolves there, that setup and later tap checks reuse that preview access, and that the listing, claim and test host all agree on the origin.
+
+Smoke-test the packaged deployment, including the tap route and the scripts and assets it loads. In the test origin, walk through enrollment where required, a signed result and its receipt or selection, plus a pending or expired result. Check that signing uses the expected test RP and that the live visit refuses the test result. [Visit §9](../extensions/visit.md#9-live-and-test-environments)

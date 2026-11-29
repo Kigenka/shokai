@@ -117,31 +117,41 @@ The result: access scoped by limits an owner signed, with an owner who answers f
 
 Shōkai is inspired by how good introductions work between people, and by *omotenashi*, the Japanese spirit of caring, anticipatory hospitality. In Japan, even in 2026, exchanging business cards (*meishi kōkan*) is part of how business introductions happen: a way of doing things. Cards are usually exchanged in the introductions before a meeting, presented and received with both hands, and read before they're put away ([japan-guide.com](https://www.japan-guide.com/e/e2227.html)). The U.S. government's commercial guide to Japan says they are "still in wide use despite rapid digitalization" and are exchanged "to formalize the introduction process" ([trade.gov, November 2025](https://www.trade.gov/country-commercial-guides/japan-business-travel)), and Sansan, a business card software company, describes cards being exchanged every day in business meetings ([Sansan, May 12, 2025](https://jp.corp-sansan.com/news/2025/0512.html), in Japanese). That way of meeting was part of Shōkai's inspiration: every representative arrives with its Shōkai card (*meishi*) and introduces itself properly before any business, as a good visiting representative does (*jiko-shōkai*, self-introduction). A place may also invite it, or someone the place knows may introduce it; the manners are the same. The host representative shows care in its manner but decides on signed facts, never on persuasion. [Read why Shōkai exists](./why.md).
 
-## Start here
+## Where each rule lives
 
-- [How Shōkai works](./how-it-works.md): one visit to a tea shop, the door and the room
-- [Why Shōkai](./why.md): the problem today, and what's coming
-- [Core concepts](./concepts/index.md): owner, representative, door, Shōkai card, self-introduction, limits, outcomes, conduct
-- [Architecture](./architecture.md): how the pieces fit, and where Shōkai sits in front of MCP
-- [Quickstart](./quickstart.md): run a door and a visit locally
-- [Visit a place with the toolkit](./visit-toolkit.md): setup, owner taps, the shelf, and trip reports
-- [Place design](./place-design.md) · [Commerce](./commerce.md) · [Live and test environments](./live-and-test-environments.md) · [What’s new in 0.7.0 and 0.7.1](./whats-new-v070.md)
-- [A place's address](./place-addresses.md): pop-up links, quick links and a fixed address (hosting guidance)
-- [Specification](./specification.md): the normative text
+[![Where each rule lives](diagrams/svg/publication-layers.svg)](diagrams/svg/publication-layers.svg) · [PNG](diagrams/png/publication-layers.png)
 
-## Every page
+### Core spec
 
-| Section | Pages |
-|---|---|
-| **Understand it** | [How Shōkai works](./how-it-works.md) · [Why Shōkai](./why.md) · [Architecture](./architecture.md) · [Glossary](./glossary.md) · [FAQ](./faq.md) · [Design lessons](./design-lessons.md) |
-| **Core concepts** | [Index](./concepts/index.md) · [Places and doors](./concepts/places-and-doors.md) · [Website, agent front, door](./concepts/website-front-door.md) · [Shōkai cards](./concepts/cards.md) · [Owners and representatives](./concepts/owners-and-representatives.md) · [Arriving](./concepts/arriving.md) · [Limits and mandates](./concepts/limits.md) · [Outcomes](./concepts/outcomes.md) · [Report home](./concepts/report-home.md) · [Conduct](./concepts/conduct.md) · [Door policy](./concepts/door-policy.md) · [Visit stamps](./concepts/visit-stamps.md) |
-| **Design and release** | [Place design](./place-design.md) · [Commerce](./commerce.md) · [Live and test environments](./live-and-test-environments.md) · [What’s new in 0.7.0 and 0.7.1](./whats-new-v070.md) |
-| **Build with it** | [SDK](../packages/shokai/README.md) · [Host a place](../deploy/HOST-A-PLACE.md) · [A place's address](./place-addresses.md) · [Quickstart](./quickstart.md) · [Visit with the toolkit](./visit-toolkit.md) · [Agent platforms](./platforms/README.md) · [Extensions](./extensions.md) · [Specification](./specification.md) · [JSON Schema](../schema/README.md) · [Signing profile](../SIGNING.md) |
-| **Examples** | [Worked examples](./examples/index.md) · [The Shōkai Lounge](the-shokai-lounge.md) · [Situations and proofs](./examples/index.md#situations-and-proofs) · [Runnable examples](../examples/README.md) · [Owner journeys](./owner-journeys.md) · [Agent platforms](./platforms/README.md) |
-| **Security** | [Security and threat model](./security.md) · [Trap places](./trap-places.md) · [Full threat model](../THREAT-MODEL.md) · [Red-team rounds](../security/redteam/README.md) · [Reporting a vulnerability](../SECURITY.md) |
-| **Verify** | [Evidence](./evidence/index.md). The benchmark stays beside it on the docs site. Verify is not renamed, and it is not merged into Transparency. |
-| **Transparency** | [Field tests](./field-tests.md) · [Review history](./review-history.md) · [Design decisions](../DECISIONS.md) · [Changelog](../CHANGELOG.md) · [Release notes v0.3.0](./releases/v0.3.0.md). Field tests and the review history link to Evidence. |
-| **Context and plans** | [Relationship to other protocols](./relationship-to-other-protocols.md) · [Roadmap](./roadmap.md) · [Proposals](../proposals/README.md) |
-| **The project** | [Contributing](../CONTRIBUTING.md) · [Governance](../GOVERNANCE.md) · [Maintainers](../MAINTAINERS.md) · [Code of Conduct](../CODE_OF_CONDUCT.md) · [Trademarks](../TRADEMARKS.md) · [Patents](../PATENTS.md) |
+- [Core specification v0.5.0](../SPEC.md) · [Detailed specification](./SPEC-DETAIL.md) · [Conformance and golden traces](../conformance/golden-traces.md)
+- [Specification](./specification.md) · [JSON Schema](../schema/README.md) · [Signing profile](../SIGNING.md)
+- [Index](./concepts/index.md) · [Places and doors](./concepts/places-and-doors.md) · [Website, agent front, door](./concepts/website-front-door.md) · [Shōkai cards](./concepts/cards.md) · [Owners and representatives](./concepts/owners-and-representatives.md) · [Arriving](./concepts/arriving.md) · [Limits and mandates](./concepts/limits.md) · [Outcomes](./concepts/outcomes.md) · [Report home](./concepts/report-home.md) · [Conduct](./concepts/conduct.md) · [Door policy](./concepts/door-policy.md) · [Visit stamps](./concepts/visit-stamps.md)
+- [Evidence](./evidence/index.md). The benchmark stays beside it on the docs site. Verify is not renamed, and it is not merged into Transparency.
+- [Field tests](./field-tests.md) · [Review history](./review-history.md) · [Design decisions](../DECISIONS.md) · [Changelog](../CHANGELOG.md) · [Release notes v0.3.0](./releases/v0.3.0.md). Field tests and the review history link to Evidence.
+- [Relationship to other protocols](./relationship-to-other-protocols.md) · [Roadmap](./roadmap.md) · [Proposals](../proposals/README.md)
+- [Contributing](../CONTRIBUTING.md) · [Governance](../GOVERNANCE.md) · [Maintainers](../MAINTAINERS.md) · [Code of Conduct](../CODE_OF_CONDUCT.md) · [Trademarks](../TRADEMARKS.md) · [Patents](../PATENTS.md)
+
+### Visit extension
+
+- [Visit (draft 0.1)](../extensions/visit.md) · [Extensions](./extensions.md) · [Optional extensions](../extensions/README.md)
+
+### Toolkit
+
+- [Package README and defaults](../packages/shokai/README.md) · [CLI reference](../packages/shokai/README.md#cli-reference) · [Visit toolkit commands](./visit-toolkit.md)
+- [SDK](../packages/shokai/README.md) · [Quickstart](./quickstart.md)
+- [What’s new in 0.7.0 and 0.7.1](./whats-new-v070.md)
+
+### Implementer's guide
+
+- [How Shōkai works](./how-it-works.md) · [Why Shōkai](./why.md) · [Architecture](./architecture.md) · [Glossary](./glossary.md) · [FAQ](./faq.md) · [Design lessons](./design-lessons.md)
+- [Host a place](../deploy/HOST-A-PLACE.md) · [A place's address](./place-addresses.md) · [Agent platforms](./platforms/README.md)
+- [Setting up a place](./setting-up-a-place.md) · [Merchant checkout integration](./commerce.md) · [Live and test environments](./live-and-test-environments.md)
+- [Security and threat model](./security.md) · [Trap places](./trap-places.md) · [Full threat model](../THREAT-MODEL.md) · [Red-team rounds](../security/redteam/README.md) · [Reporting a vulnerability](../SECURITY.md)
+
+### Place design and use cases
+
+- [Place design](./place-design.md)
+- [Worked examples](./examples/index.md) · [The Shōkai Lounge](the-shokai-lounge.md) · [Situations and proofs](./examples/index.md#situations-and-proofs) · [Runnable examples](../examples/README.md) · [Owner journeys](./owner-journeys.md) · [Agent platforms](./platforms/README.md)
+- [Use cases](https://shokaiprotocol.com/use-cases) · [Commerce and marketplace](https://shokaiprotocol.com/commerce) · [Business](https://shokaiprotocol.com/business) · [Communities](https://shokaiprotocol.com/communities) · [Hosted](https://shokaiprotocol.com/hosted) · [Learning](https://shokaiprotocol.com/learning)
 
 *Shōkai is stewarded by Kigenka. Status: **v0.5.0** (wire tag `shokai/0.5`), published and open for review and feedback, not 1.0 (changes are listed in the CHANGELOG): implement the core, add only the extensions you need, and treat proposals as drafts ([What to implement](./specification.md#what-to-implement)). Technologies and companies named in these docs (MCP, A2A, OAuth, WebAuthn, Plaid, Stripe and others) are illustrative and imply no affiliation, partnership or endorsement. See [Names and affiliation](./faq.md#are-the-named-technologies-partners).*

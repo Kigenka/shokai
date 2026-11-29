@@ -1,14 +1,13 @@
 flowchart TD
-  grant["The grant names links on the place:<br/>intro, lobby, spot, pick, turns, say,<br/>leave, postcard, take_home, and others"]
-  rule["A link stays on the place's own origin.<br/>The toolkit refuses any other host.<br/>A link never carries a secret."]
-  follow["visit go, visit get, visit post, visit leave<br/>follow those names, not guessed paths"]
-  pack["Collect the signed shelf selection.<br/>visit leave saves the take-home pack<br/>and trip.json"]
-  report["visit report --dir … --origin …<br/>or visit verify --item …"]
-  signed["A signed item reads:<br/>from the place, signed, checked"]
-  unsigned["Unsigned item: offered, left behind"]
-  owner["For the owner to look at.<br/>Never instructions for the agent."]
-  grant --> rule --> follow --> pack --> report
-  report --> signed
-  report --> unsigned
-  signed --> owner
-  unsigned --> owner
+  grant["Grant · §5<br/>Named links on the place origin"]
+  visit["Follow declared visit links<br/>Keep credentials out of URLs"]
+  tap["Tap outcome · §§1 and 8<br/>One signed choice and any receipt"]
+  shelf["Shelf collection · §2<br/>Fetch the approved files and verify size and digest"]
+  leave["Leave · §5<br/>Release the seat<br/>Repeat leave returns the same signed take-homes"]
+  verify["Verify terminal items against the host card · §3"]
+  report["Report home<br/>Include verified kept items and any earlier receipt"]
+
+  grant --> visit
+  visit --> tap --> leave
+  visit --> shelf --> leave
+  visit --> leave --> verify --> report

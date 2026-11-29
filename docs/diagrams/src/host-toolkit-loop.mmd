@@ -1,7 +1,10 @@
 flowchart TD
-  A["Wake arrives"] --> B{"Origin in host settings?"}
-  B -->|Yes| C["host accept"]
-  B -->|No| D["Refuse and report without contacting the origin"]
-  C --> H["Verify the owner-signed handbook when shared with a backup"]
-  H --> E["Greet the guest and offer the owner-signed shelf"]
-  E --> F["Finish and report to the place owner"]
+  wake["Wake arrives"] --> origin{"Appointed origin and<br/>matching live or test environment? · §§4, 9"}
+  origin -->|No| refuse["Refuse without contacting the origin"]
+  origin -->|Yes| accept["host accept · One presented host identity"]
+  accept --> main["Main host verifies the signed handbook"]
+  main --> greet["Welcome the guest<br/>Offer the owner-signed shelf · §2"]
+  main -.-> handoff["Authorized handoff · §§6–7<br/>Same handbook digest, turns, state and open taps"]
+  handoff --> backup["Backup verifies the same digest<br/>Continues the same visit"]
+  greet --> finish["Close and report"]
+  backup --> finish

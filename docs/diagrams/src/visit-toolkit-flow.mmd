@@ -1,9 +1,10 @@
 flowchart TD
   ask["Ask the owner first,<br/>in the agent's own chat"]
   kind{"Sign-session place<br/>or invitation place?"}
-  setupS["visit setup --origin … --owner … --agent …<br/>Send the printed line and the tap link.<br/>Never open the link."]
-  setupI["visit setup --invite … --owner … --agent …<br/>Send the printed line and the link.<br/>Never open the link."]
-  done["The owner says done"]
+  setupS["visit setup --wait --origin … --owner … --agent …<br/>Prepare the owner tap."]
+  setupI["visit setup --wait --invite … --owner … --agent …<br/>Prepare invitation passkey enrollment."]
+  guide["Post the printed link immediately<br/>Read the place guide while the owner taps"]
+  done["Poll or check when the owner says done"]
   check["visit check"]
   ok["Exit 0: the place recorded the tap.<br/>Sign-session: your visitor card is signed.<br/>Invitation: your passkey for this invitation is ready."]
   wait["Exit 2: still waiting.<br/>The same link is resent."]
@@ -11,13 +12,14 @@ flowchart TD
   knock["visit knock<br/>Saves the card, the mandate and the grant.<br/>The visit token stays in the grant file, never printed."]
   rooms["Rooms and spots:<br/>visit go, visit spot, visit pick,<br/>then check the shelf"]
   talk["Conversation with a host:<br/>visit go, visit turns, visit say.<br/>A second door: visit door."]
-  leave["visit leave<br/>Saves what came home and trip.json"]
+  leave["visit leave<br/>Closes the visit and saves trip.json<br/>Repeat leave returns the same signed take-homes"]
   report["visit report --dir … --language …<br/>Checks each item and writes a first-person report"]
   ask --> kind
   kind -->|sign-session| setupS
   kind -->|invitation| setupI
-  setupS --> done
-  setupI --> done
+  setupS --> guide
+  setupI --> guide
+  guide --> done
   done --> check
   check --> ok
   check --> wait
@@ -26,8 +28,11 @@ flowchart TD
   ok --> knock
   knock --> rooms
   knock --> talk
-  take["Optional shelf choice tap<br/>Collect the signed selection"]
+  order["Optional order choice<br/>One passkey tap signs the selection"]
+  receipt["Read verified tap result and receipt"]
+  take["Optional shelf choice<br/>Collect the signed selection separately"]
   rooms --> take
   talk --> take
+  talk --> order --> receipt --> take
   take --> leave
   leave --> report

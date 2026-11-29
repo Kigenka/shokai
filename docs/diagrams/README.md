@@ -7,6 +7,8 @@ Mermaid sources in `src/`, rendered to `svg/` and `png/` (2x, 1600 px viewport) 
 | `thirty-seconds` | The whole idea in one line: owner signs a Shōkai visitor card and a mandate → the visiting representative presents its visitor card → the host representative → pass (wire: seat) → work → report home; the leaflet when not ready; an optional vouch from someone known here | README |
 | `arrival-sequence` | One visit, message by message: greetings, host-card fetch and house summary, visitor card and audience-bound proofs, the introduction message, invitation, a pass (wire: seat), optional act_held, farewell and report home | Core concepts |
 | `layers` | Where Shōkai sits: above transport identity, in front of MCP, A2A and a place's APIs | Architecture |
+| `publication-layers` | Where each rule lives, from the protocol contract to use cases | Docs index; Place design; Setting up a place |
+| `three-layers` | Three layers of a place: experience, signed shelf and checkout | Place design |
 | `protocols` | Which question each neighboring protocol answers | Relationship to other protocols |
 | `website-front-door` | A place's three layers: the website (outside Shōkai), the agent front (open to look at) and the door (anything personal) | Website, agent front, door; README; Relationship to other protocols |
 | `three-ways` | Self-introduction (the normal case), or by invitation, or introduced by someone known here, and the leaflet for an agent that isn't ready | Arriving |
@@ -14,7 +16,7 @@ Mermaid sources in `src/`, rendered to `svg/` and `png/` (2x, 1600 px viewport) 
 | `conduct` | Conduct and consequences, local to one door | Conduct |
 | `mcp-door` (and `-tall`) | Plain MCP with no door, versus a Shōkai door in front: introduce, review and decide, a pass with only the tools granted, every call checked | What is Shōkai? |
 | `purpose-lanes` (and `-tall`) | The door asks why a representative came first: learn (no spending), buy (within the signed amount, may buy nothing), or customer business (only the named actions) | Limits |
-| `core-extensions` | The core story and the eleven optional extensions | Extensions |
+| `core-extensions` | Frozen core v0.5.0 and peer extensions, including Visit §§1–9 | Extensions |
 | `example-*` | One sequence per example | Examples |
 | `example-pressure-declined` | A brand at a person's door: eight beats, then a manipulative offer declined and reported, with never's expiry and appeal (drawn for page width) | Unsolicited offer, pressure declined |
 | `example-leaflet-isnt-a-rejection` | A visitor without a Shōkai visitor card gets the leaflet and not_now (drawn for page width) | A leaflet isn't a rejection |

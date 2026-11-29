@@ -42,3 +42,5 @@ If the window ends with no tap, the hold expires and nothing is placed. The reco
 - Do not keep the farewell and the pack waiting on a passkey that may come hours later.
 - Do not close the visit while the guest is still at the counter, unless they have said they are leaving with the hold, have skipped, or have already placed the order.
 - Do not treat a self-reported readiness, or a typed "yes," as approval.
+
+For the Visit preview, follow the [toolkit quick start](../../../packages/shokai/README.md#visitor-quick-start), [signing guidance](../../../docs/security.md#signing-origins-and-owner-prompts), [preview preflight](../../../docs/live-and-test-environments.md#preview-preflight) and [Visit handbook contract](../../../extensions/visit.md#7-the-host-handbook-one-way-of-hosting).
