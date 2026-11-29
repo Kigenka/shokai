@@ -630,8 +630,8 @@ async function runDoor(f, opts, io) {
   if (approval_url) {
     const placeName = listingPlaceName(place) ?? listingPlaceName(setup) ?? (opts.language === "ja" ? "その場所" : "the place");
     const expiry = tapExpiryLine(findDoorText(redacted, ["expires_at"]), opts);
-    const line = opts.language === "ja" ? `${placeName}での注文を確認していただくため、リンクをお送りします。`
-      : `I’ll send my owner the link to confirm the order at ${placeName}.`;
+    const line = opts.language === "ja" ? `${placeName}での注文を確認していただくため、リンクをお送りします。私が自分で承認することはありません。`
+      : `I’ll send my owner the link to confirm the order at ${placeName}. I won't approve this myself.`;
     io.out([line, expiry].filter(Boolean).join(" "));
   }
   return ok ? 0 : 1;
