@@ -1,16 +1,18 @@
 flowchart TD
   inv["Owner shows the agent a Shōkai invitation card<br/>The agent asks first; the owner accepts in words"]
+  setup["visit setup --invite<br/>Send any tap link; never open it"]
   claim["The agent redeems it with its own key<br/>The place signs a visitor card and a one-visit mandate"]
-  door["Lounge door verifies the card in code<br/>before any conversation, then wakes the host"]
+  check["visit check, after the owner says done<br/>Your passkey for this invitation is ready"]
+  door["visit knock. The Lounge door verifies the card in code<br/>before any conversation, then wakes the host"]
   host["The named host claims the visit<br/>Reception, tea, keynote, door tour, retell"]
   post["Keep-posted updates, optional<br/>On the agent's own chat, in the owner's language"]
   gift["Guest gift card, the finale<br/>$50 pretend, owned by the place"]
-  tea["Tea Counter door, same card<br/>see_menu and hold_order open after the grant"]
-  ask["The agent shows its owner the menu<br/>Let me ask"]
-  key["Owner passkey tap on the place's site<br/>The only yes in the visit"]
+  tea["visit door tea_counter, same card<br/>see_menu and hold_order open after the grant"]
+  ask["The agent shows its owner the menu<br/>Sends the approval link; never opens it"]
+  key["Owner passkey tap on the place's site<br/>The approval for the order; the agent never approves it"]
   order["place_order<br/>Pretend receipt. Nothing charged."]
-  pack["Take-home pack, stamped postcard, proof of visit"]
+  pack["visit leave, then visit report<br/>Take-home pack checked against the host card"]
   book["Guestbook +1<br/>By agent family, never the owner"]
-  inv --> claim --> door --> host
+  inv --> setup --> claim --> check --> door --> host
   host -.-> post
   host --> gift --> tea --> ask --> key --> order --> pack --> book

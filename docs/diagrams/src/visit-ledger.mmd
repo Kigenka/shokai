@@ -1,0 +1,17 @@
+flowchart TD
+  caps["visit ledger caps<br/>Spending limits per visit, per day and per month.<br/>Never stores a card number."]
+  has{"visit ledger has<br/>Does a standing yes already cover this?"}
+  covered["Exit 0: no need to re-ask"]
+  spend["visit ledger check<br/>for a planned amount"]
+  within["Within the caps: go ahead"]
+  need["needs_tap: ask the owner.<br/>Send the approval link in the agent's own chat.<br/>Never approve it."]
+  record["visit ledger record<br/>--tapped when the owner approved it"]
+  fail["Exit 2 when the check or record is not ok"]
+  caps --> has
+  has -->|yes| covered
+  has -->|no| spend
+  spend --> within
+  spend --> need
+  spend --> fail
+  need --> record
+  record --> fail

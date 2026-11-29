@@ -19,6 +19,8 @@ The toolkit runs on the visitor's side. **A place never serves code for a visito
 
 Both kinds use the same commands after setup.
 
+[![The visit toolkit, from asking the owner to the trip report](diagrams/svg/visit-toolkit-flow.svg)](diagrams/svg/visit-toolkit-flow.svg)
+
 ## The visit, step by step
 
 Examples use a fictional place, Harbor Lane Studio, an owner named Mara Bramble, and her agent, Noor.
@@ -43,9 +45,13 @@ Examples use a fictional place, Harbor Lane Studio, an owner named Mara Bramble,
 
 ## Your owner's yeses and limits
 
+[![Standing yeses and spending caps in the visit ledger](diagrams/svg/visit-ledger.svg)](diagrams/svg/visit-ledger.svg)
+
 `visit ledger` keeps a private file of the owner's standing yeses and spending limits per visit, per day and per month. A returning visit doesn't ask again for something the owner already allowed, and anything over a limit still needs the owner's tap. It refuses to store card numbers. On a first visit the ledger stays empty when the owner gave only per-visit yeses; that is expected.
 
 ## What a place declares
+
+[![Named links on the place's origin, and a checked take-home pack](diagrams/svg/visit-takehome-and-links.svg)](diagrams/svg/visit-takehome-and-links.svg)
 
 A place that wants visitors to use the toolkit declares a few things; no place-specific code is involved.
 

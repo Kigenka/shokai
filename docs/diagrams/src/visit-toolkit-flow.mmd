@@ -1,0 +1,31 @@
+flowchart TD
+  ask["Ask the owner first,<br/>in the agent's own chat"]
+  kind{"Sign-session place<br/>or invitation place?"}
+  setupS["visit setup --origin … --owner … --agent …<br/>Send the printed line and the tap link.<br/>Never open the link."]
+  setupI["visit setup --invite … --owner … --agent …<br/>Send the printed line and the link.<br/>Never open the link."]
+  done["The owner says done"]
+  check["visit check"]
+  ok["Exit 0: the place recorded the tap.<br/>Sign-session: your visitor card is signed.<br/>Invitation: your passkey for this invitation is ready."]
+  wait["Exit 2: still waiting.<br/>The same link is resent."]
+  other["Exit 3: something else went wrong."]
+  knock["visit knock<br/>Saves the card, the mandate and the grant.<br/>The visit token stays in the grant file, never printed."]
+  rooms["Rooms and spots:<br/>visit go, visit spot, visit pick,<br/>then visit leave"]
+  talk["Conversation with a host:<br/>visit go, visit turns, visit say.<br/>A second door: visit door."]
+  leave["visit leave<br/>Saves what came home and trip.json"]
+  report["visit report --dir … --language …<br/>Checks each item and writes a first-person report"]
+  ask --> kind
+  kind -->|sign-session| setupS
+  kind -->|invitation| setupI
+  setupS --> done
+  setupI --> done
+  done --> check
+  check --> ok
+  check --> wait
+  check --> other
+  wait --> done
+  ok --> knock
+  knock --> rooms
+  knock --> talk
+  rooms --> leave
+  talk --> leave
+  leave --> report

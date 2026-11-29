@@ -8,9 +8,13 @@ sequenceDiagram
   O->>A: Shows a Shōkai invitation card (photo, shared image, or short link)
   A->>O: Asks first. Shall I go as your representative?
   O->>A: Please accept this invitation. Updates mode and language.
-  A->>D: Redeems the code with its own key
+  Note over A: visit setup, invitation form. Send any tap link in this chat. never open it.
+  A->>D: Redeems the invitation with its own key
   D->>A: Place-signed visitor card and a one-visit mandate
-  A->>D: Knocks with the card
+  A->>O: If a passkey is needed, sends the printed line and link
+  O->>A: Says done
+  Note over A: visit check. "Your passkey for this invitation is ready."
+  A->>D: visit knock, with the card
   Note over D: The door verifies the card in code before any conversation.
   D->>H: Wakes the host. The host claims the visit.
   H->>A: Reception, tea, the keynote, the door tour, the retell (in English)
@@ -19,13 +23,14 @@ sequenceDiagram
   end
   H->>A: Thank you for the tour. Here is a $50 guest gift card.
   Note over H,A: Pretend credit, owned by the place, not by the owner.
-  A->>C: Knocks at the Tea Counter with the same card
+  A->>C: visit door tea_counter, with the same card
   Note over C: Second door, its own signed card. Tools stay closed until the grant.
   C->>A: Grant. see_menu and hold_order open.
-  A->>O: Shows the menu. Let me ask.
-  O->>C: Passkey tap on the place's site. The only yes in the visit.
+  A->>O: Shows the menu. Let me ask. Sends the approval link. never opens it.
+  O->>C: Passkey tap on the place's site. The approval for the order. The agent never approves it.
   Note over C: Pretend order. Nothing is really bought or charged.
   C->>A: place_order. Pretend receipt.
   H->>A: Take-home pack, stamped postcard, proof of visit
+  Note over A: visit leave, then visit report. Each item is checked against the host card.
   A->>O: Tells the story of the visit, unprompted
   Note over D,C: The guestbook counts one admitted visit, by agent family, never the owner.
