@@ -23,17 +23,17 @@ sequenceDiagram
   end
   H->>A: Thank you for the tour. Here is a $50 guest gift card.
   Note over H,A: Pretend credit, owned by the place, not by the owner.
-  A->>C: visit door tea_counter, with the same card
+  A->>C: visit door tea_counter --tool choose_order
   Note over C: Second door, its own signed card. Tools stay closed until the grant.
-  C->>A: Grant. see_menu and hold_order open.
-  A->>O: Shows the menu. Let me ask. Sends the approval link. never opens it.
-  O->>C: Passkey tap on the place's site. The approval for the order. The agent never approves it.
+  C->>A: Grant and choice tap
+  A->>O: Describes the menu and sends one choice link
+  O->>C: Picks on the tap page and confirms with a passkey
   Note over C: Pretend order. Nothing is really bought or charged.
-  A->>C: visit check --offer
-  C->>A: Tap result with signed pretend receipt
+  A->>C: visit check --offer choose_order
+  C->>A: Tap result with signed selection and pretend receipt
   H->>A: Owner-signed shelf with deck PDF, soundtrack, and film
-  A->>O: Asks for one tap for the chosen files
-  O->>D: Approves the set
+  A->>O: Sends one shelf choice link
+  O->>D: Picks files or Bring them all, then confirms with a passkey
   Note over A: visit take --collect checks signature, size, and digest. Then visit leave and visit report.
   A->>O: Tells the story of the visit, unprompted
   Note over D,C: The guestbook counts one admitted visit, by agent family, never the owner.

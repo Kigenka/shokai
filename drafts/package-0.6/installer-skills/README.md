@@ -33,7 +33,7 @@ ChatGPT and Gemini are **unpublished drafts revised after the third Gemini and C
 
 ## Set up both hosts and the shelf
 
-Ask the owner for the host name and the backup host name. Save both in separate required settings with no default. Ask which files visitors may bring home. Run `host shelf build`, show the owner the items, and have the owner sign the shelf once before publishing.
+Ask the owner to name the main host and decide whether to appoint a backup. Offer the same name for both. Give each appointed host a signed card for the place’s origin and have both verify one owner-signed handbook. Set up separate cards and keys for test origins. Ask which files visitors may bring home. Run `host shelf build`, show the owner the items, and have the owner sign the shelf once before publishing.
 
 ## Two paths, kept separate
 

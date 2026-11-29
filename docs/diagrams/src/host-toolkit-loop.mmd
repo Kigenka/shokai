@@ -2,5 +2,6 @@ flowchart TD
   A["Wake arrives"] --> B{"Origin in host settings?"}
   B -->|Yes| C["host accept"]
   B -->|No| D["Refuse and report without contacting the origin"]
-  C --> E["Greet the guest and offer the signed shelf"]
+  C --> H["Verify the owner-signed handbook when shared with a backup"]
+  H --> E["Greet the guest and offer the owner-signed shelf"]
   E --> F["Finish and report to the place owner"]

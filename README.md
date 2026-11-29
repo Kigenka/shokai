@@ -16,7 +16,7 @@
 
 <p align="center"><img src="docs/assets/hero.svg" alt="Shōkai: an arch of two halves, a visiting representative and a place, joined by a keystone: the introduction that completes it" width="760"></p>
 
-> This is Shōkai **0.6.1** (specification v0.5.0, wire tag `shokai/0.5`). 0.6.1 adds visitor safety against trap places, a domain-and-certificate rule for doors, and a corrected `spec_ref.url`; the wire does not change. See the [changelog](CHANGELOG.md), [Trap places](docs/trap-places.md) and [What was new in 0.6.0](docs/whats-new-v060.md).
+> This source includes the **0.7.1 preview** of `@kigenka/shokai` and implements specification v0.5.0 (wire tag `shokai/0.5`). The preview adds choice taps and separate live and test environments. See the [visit toolkit](docs/visit-toolkit.md) and [changelog](CHANGELOG.md). npm examples below use the published 0.6.1 package.
 
 _New to Shōkai? Run the two-second demo (`npx @kigenka/shokai@0.6.1 demo`), then read [How Shōkai works](docs/how-it-works.md): one visit to a tea shop, in plain words._
 
@@ -124,7 +124,7 @@ npx --no-install shokai --version   # @kigenka/shokai 0.6.1 (shokai/0.5, spec 0.
 - **Open, and for everyone.** An open protocol (Apache 2.0) for individuals and small businesses as much as for large companies. Anyone can host a place: a tea house, a small shop, a project room, for an afternoon or for years. A place can admit only representatives whose owners signed for them, while ordinary agents keep using the place's other routes, such as its website or the [Personal Agent Protocol](#shōkai-and-the-personal-agent-protocol).
 - **A complement, not a rival.** Shōkai is about who an agent represents, why it came and what its owner signed (and, when someone chooses to vouch for it, who did). It works next to MCP, A2A, OAuth and the Personal Agent Protocol.
 
-Status: **specification v0.5.0, package 0.6.1**. Not 1.0. Author: YSY. Stewarded by Kigenka.
+Status: **specification v0.5.0, package 0.7.1 preview**. Author: YSY. Stewarded by Kigenka.
 
 ## Tested with existing public agents
 
@@ -487,7 +487,7 @@ The core is one story: arrive, introduce itself, ask, answer, act within limits,
 
 ## Status
 
-**v0.5, not 1.0.** This repository is specification v0.5.0, wire tag `shokai/0.5`, and package `@kigenka/shokai@0.6.1`. A 0.5.x or 0.6.x package keeps the wire tag and `spec_ref.version` ("0.5.0"), so 0.5.0, 0.5.1, 0.6.0 and 0.6.1 peers keep talking to each other (0.5.1's and 0.6.1's JSON Schemas are new files with their own `$id`; the 0.5.0 file is unchanged). How earlier wire tags are treated is in the changelog too. The text is detailed and tested; review continues, and later fixes go into later releases.
+**Core and package versions.** This repository implements specification v0.5.0 (wire `shokai/0.5`) and contains the unpublished `@kigenka/shokai` 0.7.1 preview. A 0.5.x or 0.6.x package keeps the wire tag and `spec_ref.version` ("0.5.0"), so 0.5.0, 0.5.1, 0.6.0 and 0.6.1 peers keep talking to each other (0.5.1's and 0.6.1's JSON Schemas are new files with their own `$id`; the 0.5.0 file is unchanged). How earlier wire tags are treated is in the changelog too. The text is detailed and tested; review continues, and later fixes go into later releases.
 
 - Tested inside the project: a clean-room implementation written by a sandboxed agent from the spec alone and run by the editors, two adversarial red-team rounds, conformance suites, and field tests with the editor's own passkey and several agent platforms. **Implementations from other organizations and outside review are still needed.**
 - Signing: owners sign on a passkey signing page ([SIGNING.md](SIGNING.md)). Kigenka opens sign.kigenka.com for guided signing sessions, with no uptime promise; it is not an always-on service. The reference signing page ([reference/signing-page](reference/signing-page/README.md)) lets anyone run their own.
@@ -513,7 +513,7 @@ We publish what we tested, what broke and what we changed, including the costs a
 
 ## Authors
 
-Shōkai was created by **YSY** (Yu Sung Yeh), its author and editor, and is stewarded by Kigenka. See [MAINTAINERS.md](MAINTAINERS.md) and [GOVERNANCE.md](GOVERNANCE.md).
+Shōkai was created by **YSY**, its author and editor, and is stewarded by Kigenka. See [MAINTAINERS.md](MAINTAINERS.md) and [GOVERNANCE.md](GOVERNANCE.md).
 
 ## Contributing
 

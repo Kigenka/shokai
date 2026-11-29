@@ -40,3 +40,9 @@ Mermaid sources in `src/`, rendered to `svg/` and `png/` (2x, 1600 px viewport) 
 | `true-story-domain` (with a `-tall` variant for phones) | A true story: what each site saw when the editor's agent bought a domain, and the same errand at a Shōkai door | Why Shōkai exists |
 
 Other art in `../assets/`: `hero.svg` (and `hero.png`), built on the arch-with-keystone mark (logo concept 1a), and three 1600×900 social cards (`social-card-1..3.png`, sources in `social-src/`, rendered with headless Chrome).
+
+### Visit extension diagrams
+
+- [Choice tap on a checkout page](svg/choice-tap-checkout.svg) · [PNG](png/choice-tap-checkout.png)
+- [Main and backup hosts share a signed handbook](svg/shared-host-handbook.svg) · [PNG](png/shared-host-handbook.png)
+- [Live and test visits use separate origins and keys](svg/live-and-test-visits.svg) · [PNG](png/live-and-test-visits.png)

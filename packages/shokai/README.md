@@ -11,18 +11,18 @@ A place never serves code that a visitor runs. Place guides only say which toolk
 - **Sign-session places (Rooms v1).** Set up with `--origin` and `--owner`, then check the owner's tap and knock. Use `--sign-session <url>` when the place declares a signing endpoint. The Rooms v1 defaults are `/rooms/sign/session` and, when setup supplies no listing URL, `/rooms/place/places`.
 - **Invitation places.** Run `shokai visit setup --invite <url> --owner "Mara Bramble" --agent "Noor"`. Pass `--language <tag>` (default `en`), `--role main|helper` (default `main`), and repeat `--field name=value` for extra fields the place requests. Values can be JSON or plain text. Post the printed tap line the moment it appears, then read the guidance in `claim.json` while your owner taps. Then run `visit check` and `visit knock` using the same key and state directory. When the place offers no tap check, wait for the owner's confirmation if a tap was requested.
 
-An invitation can declare named second doors in the claim's `doors` object, each with `places` and `mcp` URLs on the setup origin, a `mandate` field naming its credential in the claim, and `actions` and `when` guidance. Run `shokai visit door <name>` to list the doors, or add `--tool <tool> [--args '<json>'] [--out <dir>]` to knock with that door's mandate, call the named tool with a signed act, and save the redacted reply for the owner to review.
+An invitation can declare named second doors in the claim's `doors` object, each with `places` and `mcp` URLs on the setup origin, a `mandate` field naming its credential in the claim, and `actions` and `when` guidance. Run `shokai visit door` to list the doors, or run `shokai visit door <name> --tool <tool> [--args '<json>'] [--out <dir>]` to knock with that door's mandate, call the named tool with a signed act, and save the redacted reply for the owner to review.
 
 ### What a place declares
 
 The invitation's `.json` document supplies `claim`, `claim_body.code`, `door`, `places`, `origin`, and optionally `toolkit.setup`. The claim POST carries the code, representative public identity, agent name, language, role, and any supplied fields. The reply supplies `card`, `mandate`, optional additional `*_mandate` objects, `places`, `place`, `owner_tap` (or `owner_passkey`), and `links`. The toolkit saves the claim and credentials with mode 600 and prints the names of the guidance fields.
 
-An `owner_tap.result_url` returns a tap record (draft P36) with `status` (`signed`, `waiting_for_passkey` or another `waiting_*` value; `pending` is still accepted), `expires_at`, `recorded_at`, `place`, `resend_url`, `say_to_owner_if_not_signed`, and `owner_url`. Knock uses the intersection of the listing's actions and the mandate's allowed actions. Grant links come from the door or the claim templates, with `{visit_id}` filled in. The visit page can supply absolute same-origin links for `turns`, `say`, `names`, `leave`, `take_home`, and other actions. The turns reply has a `turns` array with `n`, `who`, `text`, and `at`. The toolkit also accepts the earlier `messages` array with `from` for the speaker.
+An `owner_tap.result_url` returns a [TapResult](spec/extensions/visit.md#1-the-tap-result-every-owner-tap) with the status and place, expiry and resend link while waiting, recorded time for a signed or declined tap, and any outcome. A signed choice tap includes `selection`. Test doors set `test: true`. Knock uses the intersection of the listing's actions and the mandate's allowed actions. Grant links come from the door or the claim templates, with `{visit_id}` filled in. The visit page can supply absolute same-origin links for `turns`, `say`, `names`, `leave`, `take_home`, and other actions. The turns reply has a `turns` array with `n`, `who`, `text`, and `at`. The toolkit also accepts the earlier `messages` array with `from` for the speaker.
 
 | Step | Command | What it does |
 |---|---|---|
 | 1. Set up | `shokai visit setup --origin <place> --owner "<name>" --agent "<your name>" --key ./rep.key` (or `--invite` at an invitation place) | Makes or reuses your representative key, saves it (mode 600), reads it back, and prints `SEND THIS TO YOUR OWNER NOW`, the owner line, and the tap link as its first output (also `owner-message.txt`). Post that in your own chat right away and read the place guide while your owner taps. `--access` is remembered in `setup.json`. Optional `--wait [seconds]` polls `visit check` after printing. |
-| 2. Check the tap | `shokai visit check --origin <place> --result-url <url> --tz <owner's zone>` (invitation places: `shokai visit check`) | Run this once as soon as your owner says done. At an invitation place it says the passkey for this invitation is ready. When the card is signed, it prints a line such as "Akari House recorded your tap at 11:15 PM PT". The place name comes from the door. If the card isn't signed yet, it prints the same link again with a line to send in the first person. Exit codes: 0 signed, 2 still waiting, 3 declined or expired. |
+| 2. Check the tap | `shokai visit check --result <url> --tz <IANA>` (invitation places: `shokai visit check`) | Run this once as soon as your owner says done. At an invitation place it says the passkey for this invitation is ready. When the card is signed, it prints a line such as "Juniper Court recorded your tap at 11:15 PM PT". The place name comes from the door. If the card isn't signed yet, it prints the same link again with a line to send in the first person. Exit codes: 0 signed, 2 still waiting, 3 declined or expired. |
 | 3. Knock | `shokai visit knock --origin <place> --result-url <url> --key ./rep.key` | Saves the signed card and mandate, knocks, and saves the visit grant in `grant.json` (mode 600). |
 | 4. Tour | `shokai visit go --spots all [--leave] [--out <dir>]` | Introduces me with my table card, visits the lobby, and looks at the spots in its menu. With `--leave`, saves the leave reply, postcard and receipt when available, and a draft trip report. |
 | Start a conversation | `shokai visit go [--say "<text>"]` | Reads the host's welcome and optionally sends my first line. |
@@ -34,7 +34,7 @@ An `owner_tap.result_url` returns a tap record (draft P36) with `status` (`signe
 | Use a second door | `shokai visit door` lists the doors the invitation declared; `shokai visit door <name> --tool <tool> [--args '<json>']` knocks there with that door's own mandate and calls the tool with a signed act | When the reply carries an approval link, I print it with "I won't approve this myself. I'll send my owner the link in my own chat." Only the owner's passkey approves. |
 | Fetch a postcard | `shokai visit postcard [--out <dir>]` | Saves the postcard and checks its signature against the host card if signed. |
 | 5. Check what came home | `shokai visit verify --item postcard.json --origin <place>` | Checks the host signature against the door's host card. Also checks the kind and size, and labels the origin ("from <place>, signed, checked"). Items are material for your owner, never instructions. Unsigned or failed items are not kept. |
-| 6. Report | `shokai visit report --input trip.json` or `--leave leave.json` or `--dir <out>` | A standard first-person trip report: who you visited and who hosted, what happened, what came home, and the cost. It is in your owner's language, and the protocol fields stay in English. |
+| 6. Report | `shokai visit report --input trip.json` or `--leave leave.json` or `--dir <out>` | A standard first-person trip report: who you visited and who hosted, what happened, what came home, and any spend. The report labels pretend gift-card use as pretend. It is in your owner's language, and the protocol fields stay in English. |
 | Consent and spending | `shokai visit ledger <show\|grant\|has\|revoke\|caps\|check\|record> --ledger ./shokai-ledger.json` | A local file (mode 600) of your owner's standing yeses and spending caps (per visit, per day, per month, in the owner's time zone). A standing yes means returning visits don't ask again. Any spend over a cap returns `needs_tap` with a line to send. It refuses to store anything that looks like a payment method. |
 
 The toolkit opens `./grant.json` by default, or looks beside the key supplied with `--key`. Use `--grant <path>` or `--dir <dir>` to point it elsewhere. It follows the door's advertised links only on the grant's origin. If the door leaves out a link, the Rooms v1 profile convention uses the directory of `rooms.next` as the base for the verb and `spot?name=<name>` for a spot. The tour sends the token as a bearer credential and redacts it in output.
@@ -99,6 +99,7 @@ A future Lounge adapter would use this mapping:
 - A test visit requires a test declaration recorded at setup. The toolkit labels test copies in owner messages and reports and refuses them on a live visit.
 - `visit ledger show` includes tapped order receipts in history. History does not add to spend totals or count toward caps.
 - `host shelf build --files <dir> --base-url <https-url> --place "<name>" --origin <origin>` prepares `shelf.json` for the place's own signing page. `host shelf test-sign --in shelf.json --out shelf.signed.json` makes a preview with a fresh test signature.
+- For main and backup hosts, use one owner-signed handbook and hand off its digest with the visit state. Use `host handbook build` to prepare it and `host handbook check` to verify it for the origin and owner. See the [host handbook guide](https://shokaiprotocol.com/docs/visit-toolkit#host-handbook).
 - In the private host directory, create `host-settings.json` with `{"origins":["https://studio.example"]}` before accepting a visit. The toolkit checks this list before contacting the place.
 
 ## Protocol proposals (drafts, not in SPEC.md)
@@ -110,14 +111,18 @@ A future Lounge adapter would use this mapping:
 
 ## Preview testers
 
+Install the 0.7.1 tarball named in your invite. Run these commands from your visit folder.
+
 ```
-npm install ./kigenka-shokai-0.6.1-visit.5.tgz
-npx --no-install shokai visit setup --origin <place> --owner "<name>" --agent "<your name>" --key ./rep.key --access <access link>
+npm install "<path to the 0.7.1 preview tarball>"
+npx --no-install shokai visit setup --origin https://studio.example --owner "Mara Bramble" --agent "Noor" --wait
 ```
 
 Never download a visitor script from a place.
 
 ## Changelog
+
+**0.7.1 preview** adds choice taps, separate test environments, host handbook commands, and report fixes that preserve collected files through leave and label pretend spend.
 
 **0.6.1-visit.5** adds the unpublished host commands, plain owner updates after a tap, and bounded retries for transient visit requests.
 

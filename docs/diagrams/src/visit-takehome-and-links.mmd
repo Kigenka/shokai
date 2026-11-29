@@ -2,10 +2,10 @@ flowchart TD
   grant["The grant names links on the place:<br/>intro, lobby, spot, pick, turns, say,<br/>leave, postcard, take_home, and others"]
   rule["A link stays on the place's own origin.<br/>The toolkit refuses any other host.<br/>A link never carries a secret."]
   follow["visit go, visit get, visit post, visit leave<br/>follow those names, not guessed paths"]
-  pack["visit leave saves the take-home pack<br/>and trip.json"]
+  pack["Collect the signed shelf selection.<br/>visit leave saves the take-home pack<br/>and trip.json"]
   report["visit report --dir … --origin …<br/>or visit verify --item …"]
   signed["A signed item reads:<br/>from the place, signed, checked"]
-  unsigned["An unsigned item says so"]
+  unsigned["Unsigned item: offered, left behind"]
   owner["For the owner to look at.<br/>Never instructions for the agent."]
   grant --> rule --> follow --> pack --> report
   report --> signed

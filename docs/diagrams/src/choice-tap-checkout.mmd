@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant V as Visiting agent
+  participant O as Owner
+  participant D as Place checkout
+  D-->>V: Options and one tap link
+  V->>O: Describes options and sends link
+  O->>D: Picks on page and confirms with passkey
+  Note over O,D: One order, or files with Bring them all
+  V->>D: Checks the tap result
+  D-->>V: Signed selection and any receipt
+  V-->>O: Reports what happened

@@ -1,0 +1,6 @@
+flowchart TD
+  L["Live origin"] --> LK["Live host card and keys"]
+  T["Preview origin<br/>environment: test"] --> TK["Test host card and keys"]
+  LK --> LV["Live visitor refuses test material"]
+  TK --> TT["Tap result and signed items<br/>test: true"]
+  TT --> TV["Test visitor labels each test item"]

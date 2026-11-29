@@ -30,7 +30,7 @@ The specification is a **core** ([SPEC.md](../SPEC.md)) plus these optional **ex
 | [Profiles and evidence](./profiles-and-evidence.md) | Stable | Profiles and evidence | the imprint and `evidenced` fetching | 5 | SC-S2 |
 | [Seeking](./seeking.md) | Stable | Seeking | a place's Seeking declarations | 3 | C15 |
 | [Visit receipts](./visit-receipts.md) | Stable | Visit receipts | linking an anonymous lobby visit to a later prepared one (D6), continuity in reports | 8 | receipt checks in SC-L0, L0b traces, 5 reference checks, continuity vectors |
-| [Visit](./visit.md) 0.1 | *Draft* | Visit | owner taps, signed shelves, take-homes, host origins and visit links | See extension | Toolkit tests (0.7.0 preview) |
+| [Visit](./visit.md) 0.1 | *Draft* | Visit | owner taps, signed shelves, take-homes, host origins, visit links, main and backup hosts, signed handbooks, choice taps, and live and test environments | See extension | Toolkit tests (0.7.1 preview) |
 | [Door gifts](./door-gifts.md) | Stable | Door gifts | gifts, claim tickets and gift caps at an inbound door ("no data for a gift" stays core) | 6 | gift ceiling vectors, gift checks |
 | [Signed place listings](./signed-listings.md) | Experimental | Signed place listings | a listing signed by the place's principal | 1 | inside core check C104 (the tampered-listing case) |
 | [Revocation status](./revocation-status.md) | Stable | Revocation status | how an issuer publishes allowance status, the 1-hour lifetime, stapled statuses | 5 | status vectors, stapled-status checks, C132 |

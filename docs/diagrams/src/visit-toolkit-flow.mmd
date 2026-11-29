@@ -9,7 +9,7 @@ flowchart TD
   wait["Exit 2: still waiting.<br/>The same link is resent."]
   other["Exit 3: something else went wrong."]
   knock["visit knock<br/>Saves the card, the mandate and the grant.<br/>The visit token stays in the grant file, never printed."]
-  rooms["Rooms and spots:<br/>visit go, visit spot, visit pick,<br/>then visit leave"]
+  rooms["Rooms and spots:<br/>visit go, visit spot, visit pick,<br/>then check the shelf"]
   talk["Conversation with a host:<br/>visit go, visit turns, visit say.<br/>A second door: visit door."]
   leave["visit leave<br/>Saves what came home and trip.json"]
   report["visit report --dir … --language …<br/>Checks each item and writes a first-person report"]
@@ -26,6 +26,8 @@ flowchart TD
   ok --> knock
   knock --> rooms
   knock --> talk
-  rooms --> leave
-  talk --> leave
+  take["Optional shelf choice tap<br/>Collect the signed selection"]
+  rooms --> take
+  talk --> take
+  take --> leave
   leave --> report

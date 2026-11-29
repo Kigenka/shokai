@@ -7,7 +7,7 @@ description: Use when a store owner asks the OpenClaw agent the owner would appo
 
 > **DRAFT — UNPUBLISHED. Written 2026-11-08 (Pacific Time). First unpublished host-representative draft, with targeted honesty corrections; not a Draft 5 of the installer.** Planning/rehearsal host-representative instructions — not a complete production host, not an installed skill and not a live appointment. Aligned to the OpenClaw installer draft’s platform notes and the public docs it cites (read 2026-11-08 Pacific Time). Ordinary OpenClaw chat is never lasting custody; a verified server-backed installation is “not an offer” until demonstrated. The shared owner conversation was aligned to the 2026-11-08 (Pacific Time) Grok Bot, Muse and Dot honesty corrections. It was then aligned to the 2026-11-08 (Pacific Time) Dot follow-up honesty corrections and to a later Dot wording pass the same evening; no new review, launch or billed run of OpenClaw was performed. No OpenClaw review, launch, session, Gateway change, billed run or acceptance run of this file has been performed. Examples (Mira Solano, Lanternfern Tea Room) are entirely fictional and must never be copied into real identity fields. Writing or reading this file authorizes no key generation, signing, deploy, publication, host appointment, live visit, spending, or door opening/change.
 
-## Hosting with the 0.7.0 preview
+## Hosting with the 0.7.1 preview
 
 Use `host accept` only for wakes from origins listed in your host settings' `origins`. Refuse other wakes, report the refusal to your owner, and never contact that origin. Use `host shelf build` to prepare the list for your owner to sign. Use `host shelf test-sign` in tests. See [Host toolkit](HOST-TOOLKIT.md).
 

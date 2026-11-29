@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Yu Sung Yeh -->
 # Shōkai extension: Visit (draft)
 
-**Status: draft** (version `0.1`; in the unpublished `@kigenka/shokai` 0.7.0 toolkit with its own tests; it may change before it is marked stable). *Extension `visit` (draft 0.1). Applies to version 0.5.0, tied to the core [SPEC.md](../SPEC.md) v0.5.0 (wire `shokai/0.5`). It changes nothing in the core, and nothing on the wire of a door that doesn't claim it.* Normative for implementations that claim this extension.
+**Status: draft** (version `0.1`; in the unpublished `@kigenka/shokai` 0.7.1 toolkit with its own tests; it may change before it is marked stable). *Extension `visit` (draft 0.1). Applies to version 0.5.0, tied to the core [SPEC.md](../SPEC.md) v0.5.0 (wire `shokai/0.5`). It changes nothing in the core, and nothing on the wire of a door that doesn't claim it.* Normative for implementations that claim this extension.
 
 *© 2026 Yu Sung Yeh. Licensed under the [Apache License 2.0](../LICENSE). Patent commitment (draft): [PATENTS.md](../PATENTS.md). Names and logo: [TRADEMARKS.md](../TRADEMARKS.md).*
 
@@ -18,7 +18,7 @@ A place has three layers:
 2. **Official material.** What a visitor may carry home to its owner. The place's owner lists it once on a signed **shelf**. A visitor checks every file against that list, and the owner taps once to bring the chosen set home.
 3. **Owner-approved transactions.** The place offers, holds, and the visitor's owner approves with a passkey; the place charges through its own checkout and issues a receipt. The visiting agent never approves and never holds a payment method. The core's mandates, allowances and ledgers already cover this; this extension only fixes how the result of the owner's tap reads.
 
-This extension adds six small things: one shape for every owner-tap result (§1), the shelf (§2), host-signed take-homes and content-is-data (§3), host origin binding (§4), optional visit links (§5), one host identity with an optional backup host (§6), one host handbook that every host of the place works from (§7), choice taps where the owner picks on the tap page itself (§8), and live and test environments that never mix (§9).
+This extension defines nine parts of a visit: one shape for every owner-tap result (§1), the shelf (§2), host-signed take-homes and content-is-data (§3), host origin binding (§4), optional visit links (§5), one host identity with an optional backup host (§6), one host handbook that every host of the place works from (§7), choice taps where the owner picks on the tap page itself (§8), and live and test environments that never mix (§9).
 
 ## 1. The tap result (every owner tap)
 
@@ -183,4 +183,4 @@ A place may run a live environment (its real origin) and test environments (prev
 
 ## Tests
 
-`test-toolkit/shelf.test.mjs`, `tap-result.test.mjs`, `host-origin.test.mjs` and `takeaway.test.mjs` in `@kigenka/shokai` 0.7.0 (unpublished).
+`test-toolkit/shelf.test.mjs`, `tap-result.test.mjs`, `host-origin.test.mjs` and `takeaway.test.mjs` in `@kigenka/shokai` 0.7.1 (unpublished).

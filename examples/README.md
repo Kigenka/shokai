@@ -4,7 +4,7 @@ Working doors and visitors you can run. Place stories you read, and situations a
 
 The protocol calls the grant a place gives a **pass**. On the wire the field is still `seat` in both 0.3 and 0.5. The diagrams on the main example pages were redrawn from the 11 November 2026 0.5 recordings; they say pass in the prose and `seat` only where the wire field or a reason code is shown. Use `@kigenka/shokai@0.6.1`. The public GitHub repository is [Kigenka/shokai](https://github.com/Kigenka/shokai) at v0.6.1. Some examples still need the project tree, not only the npm package.
 
-**New here?** Run `npx @kigenka/shokai@0.6.1 demo`, then read [How Shōkai works](../docs/how-it-works.md): a tea shop, an anonymous visitor who gets the leaflet, and a representative that introduces itself and buys a green tea within its owner's limit.
+**New here?** Run the published demo with `npx @kigenka/shokai@0.6.1 demo`, then read [How Shōkai works](../docs/how-it-works.md): a tea shop, an anonymous visitor who gets the leaflet, and a representative that introduces itself and buys a green tea within its owner's limit.
 
 **See also:** [worked examples](../docs/examples/index.md) and the [Quickstart](../QUICKSTART.md). Use cases live on the documentation site.
 
@@ -79,3 +79,5 @@ Place stories, not this runnable list: [Worked examples](../docs/examples/index.
 - A runnable bank or marketplace door (the bank exists as a read-through, a transcript and traces).
 - The platform recipes (Grok Bot, OpenClaw, Hermes Agent and others) are in [docs/platforms/](../docs/platforms/README.md), as drafts.
 - How the release was tested and reviewed is on [How we built and tested this](https://shokaiprotocol.com/transparency/how-we-built-this).
+
+For a full visit with owner choice taps and signed files, see [The Shōkai Lounge](../docs/the-shokai-lounge.md) and the [0.7.1 visit toolkit](../docs/visit-toolkit.md).
