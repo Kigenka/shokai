@@ -1,6 +1,8 @@
-# @kigenka/shokai 0.7.1 toolkit
+# @kigenka/shokai 0.7.1
 
-Version 0.7.1 is not yet published. The maintainer publishes releases.
+By YSY
+
+The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. Version 0.7.1 is a preview distributed as a tarball.
 
 ## Visitor quick start
 
@@ -10,9 +12,147 @@ Version 0.7.1 is not yet published. The maintainer publishes releases.
 4. Read the place guide while the owner taps. Let setup poll for the result, or use `shokai visit check` when the owner says they are done.
 5. After the recorded result confirms the tap, run `shokai visit knock`. If you delegate a long tour after sending the link, keep the representative key with the agent running the visit.
 
+## See a visit first
+
+With the 0.7.1 preview installed, run:
+
+```bash
+npx --no-install shokai demo
+```
+
+The demo runs a door and a visiting representative on loopback. It prints the introduction, the pass, an order within a 10.00 USD mandate, an over-limit refusal, and the report home. The actors are fictional and the keys are generated for the run.
+
+The SDK speaks the `shokai/0.5` wire protocol (Core specification v0.5.0). The [SDK quickstart](spec/QUICKSTART.md) walks through a door and a visitor in code. The package ships the [Core specification](spec/SPEC.md), the [normative detail](spec/docs/SPEC-DETAIL.md), protocol types, JSON Schema, and [golden traces](spec/conformance/golden-traces.md).
+
+## Put a door in front of your site
+
+Describe the place in `shokai/house.json` and use the installed CLI to generate the door files and prepare its host card.
+
+```bash
+npx --no-install shokai house new
+npx --no-install shokai house check
+npx --no-install shokai house preview
+npx --no-install shokai init
+npx --no-install shokai host-card request
+```
+
+After the owner signs the request on the [signing page](spec/SIGNING.md), save the signed card as `shokai/host-card.json` and run `npx --no-install shokai host-card verify`. The signing server lives in the source repository under `reference/signing-page/`. For agent-assisted setup, `npx --no-install shokai agent-guide` prints the [bundled installer instructions](agent-install/v1/AGENT-INSTALL.md), which use the same house file and CLI.
+
+To build the door in code, mount the Express adapter before a JSON parser so the door can verify the raw request body.
+
+```js
+import express from "express";
+import { createDoor, shokaiDoor } from "@kigenka/shokai";
+
+const door = createDoor({
+  name: "kettle",
+  displayName: "Kettle & Leaf",
+  category: "store",
+  baseUrl: "https://kettle.example/shokai",
+  purposes: [{ code: "visitation", statement: "Browse the tea selection." }],
+  actions: [{ action: "tea.browse", purposes: ["visitation"], level: "discover" }],
+  leaflet: { about: "We sell loose-leaf tea by the gram.", hostName: "Suzu Fern" },
+  preset: "standard",
+  approvedBy: { name: "Mara Bramble", role: "Owner" },
+});
+
+const app = express();
+app.use(shokaiDoor(door));
+app.use(express.json());
+```
+
+If a parser runs ahead of the door, preserve the original bytes in `req.rawBody` using the parser's `verify` hook. A parsed body without its original bytes raises `ShokaiRawBodyError`. The door uses those bytes to reject duplicate member names and noncanonical numbers before hashing or verifying signatures.
+
+Use `door.fetch` with Fetch API runtimes and Hono, `nextDoor(door)` to obtain the Next.js `GET`, `POST`, and `HEAD` handlers, or `door.handleHttp(req, res)` with Node HTTP.
+
+The leaflet gives visitors without a card an introduction to the place and its host. The house digest covers the leaflet. The `open`, `standard`, and `strict` presets set different introduction policies. Customize them with `policy`. For a door whose host card is signed by a person, supply the signed `card`, matching `keys.rep`, and expected `ownerRpId`. Use `verifyDoorCard` to check a card and `door.withdrawCard` to apply a signed revocation.
+
+## Put a door in front of an MCP server
+
+The Node HTTP gate adds a Shōkai door and advertises the MCP endpoint in the place listing. The representative visits the door for a pass and signs each tool call for its exact tool and arguments. The gate checks the `Shokai-Seat` and `Shokai-Act` headers and filters an admitted caller's `tools/list` to the pass. Initialization and listing methods are open by default. Supply an `open` predicate to customize which methods can run without a pass.
+
+On the server, use `shokaiGate` with a handler for your MCP endpoint. `statelessMcp` adapts a factory that creates a fresh MCP server for each request.
+
+```ts
+import http from "node:http";
+import { shokaiGate, statelessMcp } from "@kigenka/shokai/mcp";
+
+// door is a configured Door. buildNotesServer creates your McpServer.
+http.createServer(shokaiGate(door, statelessMcp(buildNotesServer)))
+  .listen(3000, "127.0.0.1", () => {
+    door.setBaseUrl("http://127.0.0.1:3000/shokai");
+  });
+```
+
+On the client, use `createRepresentative` and `representative.visit(place, request)` to obtain a `Visit`. Pass `{ fetch: shokaiFetch(visit) }` as the options to the MCP client's `StreamableHTTPClientTransport`. Call `await visit.farewell()` and use `visit.report()` for the report home.
+
+Run the packaged example from the project where you installed the preview:
+
+```bash
+node node_modules/@kigenka/shokai/dist/examples/toy-mcp/run.js
+```
+
+### Spending within a limit
+
+Declare spending actions with `spendingActions` on the door. A representative requests the `purchase` purpose with the action and limits. Each spending act carries an `amount` in the mandate's currency.
+
+```ts
+const visit = await representative.visit(place, {
+  purpose: "purchase",
+  actions: ["order.place"],
+  limits: {
+    max_amount: { value: "10.00", currency: "USD" },
+    max_operations: 3,
+  },
+  mandate: { statement: "Buy tea for up to 10 USD.", validSeconds: 3600 },
+});
+```
+
+An MCP `order.place` call made through `shokaiFetch(visit)` can pass `{ tea: "sencha", amount: { value: "6.00", currency: "USD" } }` as its arguments. The door checks both the pass and the mandate. A spending act missing its amount receives `REQUEST_INCOMPLETE`.
+
+The representative's mandate ledger tracks use across visits. A repeated request with matching scope can reuse the mandate and its remaining allowance. Supply an owner-signed mandate with `useMandate`, use `mandate: { fresh: true }` to request a fresh mandate, or use `fileLedger` with the same representative identity to persist the ledger across runs. `report().spent` describes the visit's spending and `report().under_mandate` summarizes visits under the mandate.
+
+The gate can release operation and spending counts when the downstream MCP server returns an error. The default `releaseOn: "rpc-or-tool-error"` includes JSON-RPC errors and tool results with `isError`. Use `"rpc-error"` for tools that may do work before reporting a tool error, or `"never"` to retain the counts. SSE responses leave the counts in place.
+
+### Before sending, refusals, and what comes home
+
+- **Place checks.** The representative checks the signed replies against the listing and the encounter. The place's host card must bind the listed principal to the representative and prove possession for the visit. Read `visit.placeCheck` for the result. An early denial before the host card arrives leaves the place unchecked.
+- **Local limits.** The representative checks the pass and the mandate before sending an act. `visit.act()` can return a refusal with `refused_by: "representative"`. With `shokaiFetch`, a locally refused call is reported as a JSON-RPC error.
+- **MCP refusals.** The gate uses JSON-RPC error `-32012` for Shōkai refusals. `data.shokai` describes who refused and why, with the door's act decision when available. `actRefusalMessage` formats a refusal for a custom gate.
+- **Signed takeaways.** The SDK can verify a returned signed object against the listed principal and record it in `visit.broughtBack` and the report's `brought_back`. Call `visit.keep(envelope)` to add one explicitly, set `visit.keepSigned = false` to disable automatic collection, or use `report(locale, { broughtBack: "reference" })` for digest references.
+
+### Finding a place
+
+`findPlace(base, name?)` reads `<base>/places` from the door's base URL. For example, `findPlace("https://notes.example/shokai", "notes")` selects the machine name `notes` for the fictional Lantern Notes door. With no name, the SDK selects the entry at index zero. For a remote visit, use an HTTPS domain with a valid certificate. The SDK permits HTTP loopback for local development.
+
+For discovery from a website URL, `discover(siteUrl)` looks for `/.well-known/shokai`, a `rel="shokai"` link in the page head, or the app-proxy pointer. `bindToSite(site, discovery, hostCard)` checks that the site advertises the door and the signed host card binds the place to that site.
+
+## What's in the box
+
+| Import | What it provides |
+|---|---|
+| `@kigenka/shokai` | `createDoor`, `createRepresentative`, `Visit`, `findPlace`, site discovery, adapters and stores. Credential helpers include `sign`, `verifySigned`, `signCard`, `signMandate`, `signVouch`, `signCardRevocation`, `signOwnerLink`, `passkeyRequest`, and `signedFromPasskeyAssertion`. |
+| `@kigenka/shokai/browser` | Browser passkey signing with `signWithPasskey`, plus `jcs` and `digestOf`. |
+| `@kigenka/shokai/mcp` | `shokaiGate`, `statelessMcp`, `shokaiFetch`, `ShokaiGate`, `actRefusalMessage`, and the refusal constants `SHOKAI_REFUSED` and `SHOKAI_NOT_SEATED`. |
+| `@kigenka/shokai/core` | The shared protocol types, verification, policy, deterministic gate, host, and inbound door. |
+| `@kigenka/shokai/conformance` | The conformance runner library. |
+| `@kigenka/shokai/schema.json` | The bundled JSON Schema. |
+| `@kigenka/shokai/visit`, `/tour`, `/toolkit`, `/ledger` | Visitor setup, tours, verification, reports, and local consent and spending records. |
+| `@kigenka/shokai/host-toolkit`, `/shelf`, `/handbook` | Host sessions, signed shelves, and host handbooks. |
+
+The package installs the `shokai` and `shokai-conformance` binaries. The MCP SDK is an optional peer dependency for MCP integrations. `generateRepresentativeKey`, `exportRepresentativeKey`, and `importRepresentativeKey` create and persist a representative identity. Store exported keys in a private keyring or a file with mode 600.
+
+`developmentPasskey()` supplies a software stand-in for local examples and tests. `createRepresentative()` uses a development owner when given neither an owner nor a card. For a real owner signature, use WebAuthn as described in the [signing guide](spec/SIGNING.md).
+
+## Implementation and scaling
+
+`memoryStore()` holds door state in process. `fileStore(path)` uses a lock for writes and can be shared by processes on the same machine. For multiple instances, use `kvStore({ get, set, cas })` with an atomic compare-and-set. The door persists live visits and replay state together and refuses work with a retry when a concurrent write makes its state stale. Size the store for recent visit traffic and the credential replay windows. The door's `onEvent` callback exposes operational events such as arrivals, decisions, and busy responses.
+
+The [implementation and scaling notes](../../docs/implementation-and-scaling.md) describe the design. The [core and richer-place benchmark](../../docs/benchmarks/core-vs-rich.md) measures in-process work.
+
 ## The visitor toolkit
 
-A place never serves code that a visitor runs. Place guides only say which toolkit version to install and which commands to run.
+A place never serves code that a visitor runs. Place guides tell visitors which toolkit version to install and which commands to run.
 
 ### Two kinds of places
 
@@ -33,7 +173,7 @@ Run `shokai --help`, `shokai visit --help`, or `shokai host --help` for usage.
 
 | Step | Command | What it does |
 |---|---|---|
-| 1. Set up | `shokai visit setup --origin <place> --owner "<name>" --agent "<your name>" --key ./rep.key` (or `--invite` at an invitation place) | Makes or reuses your representative key, saves it (mode 600), reads it back, and prints `SEND THIS TO YOUR OWNER NOW`, the owner line, and the tap link as its first output (also `owner-message.txt`). Post that in your own chat right away and read the place guide while your owner taps. `--access` is remembered in `setup.json`. Optional `--wait [seconds]` polls `visit check` after printing. |
+| 1. Set up | `shokai visit setup --origin <place> --owner "<name>" --agent "<your name>" --key ./rep.key` (or `--invite` at an invitation place) | Makes or reuses your representative key, saves it (mode 600), reads it back, and prints `SEND THIS TO YOUR OWNER NOW`, the owner line, and the tap link before polling (also in `owner-message.txt`). Post that in your own chat right away and read the place guide while your owner taps. `--access` is remembered in `setup.json`. Optional `--wait [seconds]` polls `visit check` after printing. |
 | 2. Check the tap | `shokai visit check --result <url> --tz <IANA>` (invitation places: `shokai visit check`) | Run this once as soon as your owner says done. At an invitation place it says the passkey for this invitation is ready. When the card is signed, it prints a line such as "Juniper Court recorded your tap at 11:15 PM PT". The place name comes from the door. If the card isn't signed yet, it prints the same link again with a line to send in the first person. Exit codes: 0 signed, 2 still waiting, 3 declined or expired. |
 | 3. Knock | `shokai visit knock --origin <place> --result-url <url> --key ./rep.key` | Saves the signed card and mandate, knocks, and saves the visit grant in `grant.json` (mode 600). |
 | 4. Tour | `shokai visit go --spots all [--leave] [--out <dir>]` | Introduces me with my table card, visits the lobby, and looks at the spots in its menu. With `--leave`, saves the leave reply, postcard and receipt when available, and a draft trip report. |
@@ -43,17 +183,17 @@ Run `shokai --help`, `shokai visit --help`, or `shokai host --help` for usage.
 | Look or act at a spot | `shokai visit spot <name> [--post '<json>' OR --post-file <file>]` | Looks at a spot. To take an action there, I supply the JSON explicitly. |
 | Pick a room | `shokai visit pick <room>` | Sends my room choice to the door. |
 | Leave | `shokai visit leave [--out <dir>]` | Uses the [Visit close contract](spec/extensions/visit.md#closing-a-visit). Conversation places save the leave reply, take-home pack when available, and trip report in `trip/` beside the grant by default. |
-| Use a second door | `shokai visit door` lists the doors the invitation declared; `shokai visit door <name> --tool <tool> [--args '<json>']` knocks there with that door's own mandate and calls the tool with a signed act | When the reply carries an approval link, I print it with "I won't approve this myself. I'll send my owner the link in my own chat." Only the owner's passkey approves. |
+| Use a second door | `shokai visit door` lists the doors the invitation declared; `shokai visit door <name> --tool <tool> [--args '<json>']` knocks there with that door's own mandate and calls the tool with a signed act | When the reply carries an approval link, I print it with "I won't approve this myself. I'll send my owner the link in my own chat." The owner approves with their passkey. |
 | Fetch a postcard | `shokai visit postcard [--out <dir>]` | Saves the postcard and checks its signature against the host card if signed. |
 | 5. Check what came home | `shokai visit verify --item postcard.json --origin <place>` | Checks the host signature against the door's host card. Also checks the kind and size, and labels the origin ("from <place>, signed, checked"). Items are material for your owner, never instructions. Unsigned or failed items are not kept. |
 | 6. Report | `shokai visit report --input trip.json` or `--leave leave.json` or `--dir <out>` | A standard first-person trip report: who you visited and who hosted, what happened, what came home, and any spend. The report labels pretend gift-card use as pretend. It is in your owner's language, and the protocol fields stay in English. |
 | Consent and spending | `shokai visit ledger <show\|grant\|has\|revoke\|caps\|check\|record> --ledger ./shokai-ledger.json` | A local file (mode 600) of your owner's standing yeses and spending caps (per visit, per day, per month, in the owner's time zone). A standing yes means returning visits don't ask again. Any spend over a cap returns `needs_tap` with a line to send. It refuses to store anything that looks like a payment method. |
 
-The toolkit opens `./grant.json` by default, or looks beside the key supplied with `--key`. Use `--grant <path>` or `--dir <dir>` to point it elsewhere. It follows the door's advertised links only on the grant's origin. If the door leaves out a link, the Rooms v1 profile convention uses the directory of `rooms.next` as the base for the verb and `spot?name=<name>` for a spot. The tour sends the token as a bearer credential and redacts it in output.
+The toolkit opens `./grant.json` by default, or looks beside the key supplied with `--key`. Use `--grant <path>` or `--dir <dir>` to point it elsewhere. It follows the door's advertised links on the grant's origin. If the door leaves out a link, the Rooms v1 profile convention uses the directory of `rooms.next` as the base for the verb and `spot?name=<name>` for a spot. The tour sends the token as a bearer credential and redacts it in output.
 
 `go` uses the agent name from the grant or visitor card. Use `--table-name` and `--table-line` to set the introduction. `--spots` defaults to `none` and also accepts `all` or a comma-separated list. Without `--leave`, I stop after looking around. Tour output files use mode 600 and default to the grant directory. Use `--out` to choose another directory.
 
-Empty is expected on a first visit when your owner only gave per-visit yeses; nothing to keep until they give a standing yes or set limits.
+The ledger can be empty after a visit approved for that occasion. It records standing consent and spending limits when your owner sets them.
 
 ### Report after leave
 
@@ -77,9 +217,9 @@ A trip needs non-empty `place_name` and `host_name` strings, an array of first-p
 
 `visit report --dir <out>` reads the saved trip and any leave reply, postcard, or receipt in the directory. Use `--origin` to look up the host card, or provide a saved `host-card.json`.
 
-Conversation takeaways are labeled signed and checked only after verification against the host card. The saved pack keeps asset URLs, and the trip report describes the items.
+After verifying conversation takeaways against the host card, the toolkit labels them signed and checked. The saved pack keeps asset URLs, and the trip report describes the items.
 
-Add `--access <access link>` on a preview-protected test copy; after `visit setup`, later commands in the same folder reuse it from `setup.json` and do not print it. `--help` on any subcommand only prints usage.
+Add `--access <access link>` on a preview-protected test copy; after `visit setup`, later commands in the same folder reuse it from `setup.json` and do not print it. `--help` on any subcommand prints usage.
 
 Library use (the same helpers):
 
@@ -98,7 +238,7 @@ The in-process test door accepts a bind at `POST /host/bind` with the visit ID a
 
 ## Visit extension 0.1
 
-- `visit setup` creates a folder under `visits/<place>/<date-time>-<visit-id>` unless you supply `--dir`. The default time zone is America/Los_Angeles. Set it with `--tz`. Later commands can select the only open visit automatically. Use `--dir` when multiple visits are open.
+- `visit setup` creates a folder under `visits/<place>/<date-time>-<visit-id>` unless you supply `--dir`. The default time zone is America/Los_Angeles. Set it with `--tz`. Later commands can select a single open visit automatically. Use `--dir` when multiple visits are open.
 - `visit check --result <url>` reads any confirmation result. `visit check --offer <hold-id>` checks a result saved by `visit door`. Waiting results show a local expiration time, and a signed order can include a receipt.
 - For a choice tap, describe the options in chat and send one link with its expiry. The owner picks on that page and confirms with a passkey. Use `visit door <door> --tool <tool>` for the declared offer and check the signed selection and receipt with `visit check --offer <hold-id>` or `visit check --result <url>`.
 - `visit shelf` reads the place's signed list of files. `visit take` opens a choice tap with **Bring them all**. `visit take <id...>` and `visit take --all` request a fixed set. `visit take --collect` verifies and saves the approved files. The ledger remembers file digests.
@@ -108,12 +248,12 @@ The in-process test door accepts a bind at `POST /host/bind` with the visit ID a
 - For main and backup hosts, use one owner-signed handbook and hand off its digest with the visit state. Use `host handbook build` to prepare it and `host handbook check` to verify it for the origin and owner. See the [host handbook guide](https://shokaiprotocol.com/docs/visit-toolkit#host-handbook).
 - In the private host directory, create `host-settings.json` with `{"origins":["https://studio.example"]}` before accepting a visit. The toolkit checks this list before contacting the place.
 
-## Protocol proposals (drafts, not in SPEC.md)
+## Protocol proposals (drafts)
 
-- `spec/proposals/P36-tap-result.md`: the shape of a tap result (place name, recorded time, re-send link) and how a visitor reports it.
-- `spec/proposals/P37-tap-wake.md`: a signal sent when the owner taps, so nobody has to type "done". Design only; not built.
-- `spec/proposals/P38-takehome-provenance.md`: take-home items are signed by the host and are data for the owner.
-- `spec/proposals/P39-visit-links-and-stamp-times.md`: the links a door declares for a visit, the invitation claim fields, and real stamp times.
+- Tap result fields such as the place name, recorded time, and resend link, plus how a visitor reports them. [P36](../../proposals/P36-tap-result.md)
+- A proposed signal that tells the visitor when the owner taps. [P37](../../proposals/P37-tap-wake.md)
+- Host signatures on take-home items for the owner. [P38](../../proposals/P38-takehome-provenance.md)
+- Door-declared visit links, invitation claim fields, and recorded stamp times. [P39](../../proposals/P39-visit-links-and-stamp-times.md)
 
 ## Preview testers
 
@@ -132,4 +272,48 @@ Never download a visitor script from a place.
 
 **0.6.1-visit.5** adds the unpublished host commands, plain owner updates after a tap, and bounded retries for transient visit requests.
 
-**0.6.1-visit.4** (working name; the published version name is decided at release) prints the owner tap line first (`SEND THIS TO YOUR OWNER NOW` and `owner-message.txt`), remembers `--access` in `setup.json`, refuses to let `--help` talk to a door, and can `--wait` for the tap after printing. It also adds invitation places (`visit setup --invite`), tap checks that say "your passkey for this invitation is ready" at invitation places, door-declared visit and conversation links, cursor-based turns, second doors with their own mandate (`visit door`, which prints an approval link and never approves), and take-home trip reports with short labels and first-person facts only. Rooms v1 signing and tours are unchanged.
+**0.6.1-visit.4** (working name; the published version name is decided at release) prints the owner tap line before polling (`SEND THIS TO YOUR OWNER NOW` and `owner-message.txt`), remembers `--access` in `setup.json`, refuses to let `--help` talk to a door, and can `--wait` for the tap after printing. It also adds invitation places (`visit setup --invite`), tap checks that say "your passkey for this invitation is ready" at invitation places, door-declared visit and conversation links, cursor-based turns, second doors with their own mandate (`visit door`, which prints an approval link and never approves), and take-home trip reports with short labels and first-person facts. Rooms v1 signing and tours are unchanged.
+
+## Conformance runner
+
+The installed runner accepts a door base URL or a local module. Use a fixture door with mock money for spending checks.
+
+```bash
+npx --no-install shokai-conformance http://127.0.0.1:3000/shokai
+npx --no-install shokai-conformance http://127.0.0.1:3000/shokai --ext all
+npx --no-install shokai-conformance ./my-door.js --vectors
+npx --no-install shokai-conformance --self-test
+```
+
+`--ext all` requests Visit receipts and Signed place listings. `--mcp <url>` selects an MCP endpoint explicitly. `--place <name>` selects a listing entry. `--spend <amount>` enables spending checks, and `--spend-args <json>` supplies the action's additional arguments. `--json` emits machine-readable output.
+
+A module can export a door, handler, or factory, plus an `implementation` for `--vectors`. With a URL target, the vectors exercise the runner's crypto. `--self-test` runs those vectors without a door. Use `--help` for the module contract and claim options.
+
+For a door that requires real owner signatures, pass a directory with `--visitor-fixtures <dir>` or provide `--card <file> --key <file>` and repeated `--mandate <role>=<file>` arguments. The runner uses these signatures as supplied and marks checks requiring unavailable fixtures as skipped.
+
+Exit codes are 0 for a conformant core verdict, 1 for a core failure, 2 for usage, 3 for a requested extension failure with a conformant core, 4 for an unestablished claim, and 5 for a requested vector failure. Extension and vector results are reported separately from the core verdict.
+
+The historical run against the fictional Kettle & Leaf test door reported 30 of 164 Core Door checks measured, all 30 passed, 132 unmeasured. This run predates 0.7.1. See the [bundled changelog](spec/CHANGELOG.md).
+
+## API stability
+
+Use the documented SDK, toolkit, and CLI entry points above. The root entry also exports implementation helpers used by the reference server and tests. Treat those helpers as internal. Use `@kigenka/shokai/core` for direct access to the protocol core.
+
+## Development
+
+Use Node.js 22 or later. With the repository dependencies installed, run these commands from `packages/shokai`.
+
+```bash
+npm run sync
+node scripts/sync-core.mjs --check
+npm run build
+npm test
+```
+
+The sync script copies the shared core from `reference/engawa/src` and refreshes the bundled spec and quickstart files. Make core changes in the reference source. The test script checks sync, compiles the SDK, and runs the SDK and toolkit suites, including loopback tests. Use `npm run demo` and `npm run example` to run the demo and toy MCP example from the source checkout.
+
+The source package is marked `private`. The release script `tools/pack-release.sh` stages a temporary package for packing. See the [release guide](../../RELEASING.md).
+
+## License
+
+The code and bundled specification use Apache-2.0. See [LICENSE](LICENSE), [NOTICE](NOTICE), and the [specification license](spec/LICENSE). The package also includes a [documentation license](LICENSE-docs), [patent policy](spec/PATENTS.md), and [trademark policy](spec/TRADEMARKS.md).
