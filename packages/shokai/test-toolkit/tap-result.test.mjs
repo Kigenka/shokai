@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { checkTap } from "../dist/src/toolkit.js";
 import { runVisitCli } from "../dist/src/visit.js";
@@ -18,11 +21,13 @@ test("a waiting result formats expiry in English and Japanese in the owner's zon
   const ja = await checkTap({ fetch, now, resultUrl, language: "ja", timeZone: "Asia/Tokyo" });
   assert.match(ja.say_to_owner, /Harbor Lane Studio.*このリンクは.*10:30.*まで使えます/);
 });
-test("an order result prints its receipt once after one GET", async () => {
+test("an order result prints its receipt once after one GET", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "shokai-tap-result-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
   const lines = [];
   let calls = 0;
   const line = "Harbor Lane Studio received $4.00 for tea.";
-  assert.equal(await runVisitCli(["check", "--result", resultUrl], {
+  assert.equal(await runVisitCli(["check", "--result", resultUrl, "--dir", dir, "--ledger", join(dir, "ledger.json")], {
     out: (text) => lines.push(text), err: (text) => lines.push(text),
     fetch: async (url, init) => {
       calls++;

@@ -46,7 +46,7 @@ test("dispatches visit help and ledger commands without contacting a door", asyn
   const data = JSON.parse(show.stdout);
   assert.equal(data.schema, "shokai-owner-ledger/0");
   assert.deepEqual(data.standing, []);
-  assert.equal(data.note, "Empty is expected on a first visit when your owner only gave per-visit yeses; nothing to keep until they give a standing yes or set limits.");
+  assert.equal(data.note, "The ledger is empty. I have no tapped receipts, standing yeses, or spending limits saved yet.");
   const path = join(dir, "ledger.json");
   const caps = await cli("ledger", "caps", "--ledger", path, "--currency", "USD",
     "--per-visit", "0.25", "--per-day", "0.50", "--per-month", "1");

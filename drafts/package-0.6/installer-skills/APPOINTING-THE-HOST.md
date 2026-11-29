@@ -21,6 +21,10 @@ If the role text or the calling name later changes, prepare a new card and wait 
 
 Use the confirmed name for each appointment. Prepare each card from a house that already carries the name visitors will hear.
 
+## Appoint a test host
+
+Ask the owner to confirm a name such as `<host> (test)`. Set up the live appointment and a separate appointment for each test origin. Give the test host a separate test-signed card bound to the test origin. Mark the card `test: true`. The test host reads the same handbook from a test-signed copy. Keep its identity and keys separate from live. [Visit §9](../../../extensions/visit.md#9-live-and-test-environments)
+
 ## A signed card for each host at each door it serves
 
 Every door needs its own signed card for each host it presents. That includes the main door and any room or shop with its own door.

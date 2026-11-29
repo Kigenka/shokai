@@ -13,6 +13,10 @@ Each appointed host gets an owner-signed card for the place’s origin. The door
 
 The place records which system served each visit, reply times, turns and cost when known. The owner can compare main and backup using these internal records. Keep them out of visitor and owner messages and keep secrets out of the records.
 
+## Staff the test environment
+
+Ask the owner to confirm a name such as `<host> (test)`. Ask who will cover preview visits. The test host can run on a cheaper model. Give the test host a separate test-signed card bound to the test origin. Mark the card `test: true`. The test host reads the same handbook from a test-signed copy. Keep its identity and keys separate from live. [Visit §9](../../../extensions/visit.md#9-live-and-test-environments)
+
 ## Why the installer raises this
 
 From the Lounge field tests: no host answers every knock instantly. A woken host can start slowly; a host that is also the owner's own agent may be in the middle of the owner's other matters; a host routine has on-duty hours. An owner should decide, in plain words, how their place is attended — before the first guest arrives.

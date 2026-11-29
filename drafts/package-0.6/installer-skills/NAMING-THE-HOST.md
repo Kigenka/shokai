@@ -34,6 +34,10 @@ Save the confirmed name in the place’s settings and write it into each door’
 
 The appointed host still asks, in its own voice, **“What would you like to call me here?”** If the setup letter already carries a confirmed name, it offers that name back and does not treat it as already appointed until the owner signs.
 
+## Name the test host
+
+Ask the owner to confirm a name such as `<host> (test)`. Use the confirmed name on the test door and in the appointment. Give the test host a separate test-signed card bound to the test origin. Mark the card `test: true`. The test host reads the same handbook from a test-signed copy. Keep its identity and keys separate from live. [Visit §9](../../../extensions/visit.md#9-live-and-test-environments)
+
 ## A lesson from the Lounge
 
 The Lounge’s dedicated host was set up by hand from a production plan, not by running the installer skill. The naming step was never asked, so the host went live under a working name. That also missed a chance to test the installer. Setups should run the installer skill. Every setup step is a chance to test it.

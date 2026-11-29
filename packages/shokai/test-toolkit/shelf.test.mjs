@@ -29,16 +29,21 @@ test("shelf accepts the owner's signature and identifies test and failed signatu
   assert.equal(verifyShelf(sign({ ...body, expires_at: body.issued_at }, owner), hostCard, { now: body.issued_at }).official, false);
 });
 
-async function fixture(t, { data = "abc", foreign = false, tampered = false, standing = true } = {}) {
+async function fixture(t, { data = "abc", foreign = false, tampered = false, standing = true, choice = false, testShelf = false, environment, selection = ["guide"] } = {}) {
   const dir = await mkdtemp(join(tmpdir(), "visit-shelf-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const ledgerPath = join(dir, "ledger.json");
   const ledger = openLedger(ledgerPath);
   if (standing) ledger.grant({ place: origin, scope: "pamphlet", max_size: 3, granted_via: "owner_words" });
-  const grant = { origin, place_name: place.display_name, host_card: hostCard, links: { shelf: "/shelf", take_home_tap: "/take" } };
+  const token = "shelf-seat-fixture";
+  const grant = { origin, token, place_name: place.display_name, host_card: hostCard, links: { shelf: "/shelf", take_home_tap: "/take" } };
   await writeFile(join(dir, "grant.json"), JSON.stringify(grant));
+  await writeFile(join(dir, "setup.json"), JSON.stringify({ environment }));
   const item = { ...body.items[0], url: (foreign ? "https://materials.example" : origin) + "/guide" };
-  const signed = sign({ ...body, items: [tampered ? body.items[0] : item] }, owner);
+  const other = { ...item, id: "extra", url: origin + "/extra" };
+  const signed = sign({ ...body, items: [tampered ? body.items[0] : item, ...(choice ? [other] : [])] },
+    testShelf ? generateRepresentativeKey() : owner);
+  if (testShelf) signed.test = true;
   if (tampered) signed.payload.items = [item];
   const output = [];
   const calls = [];
@@ -47,10 +52,16 @@ async function fixture(t, { data = "abc", foreign = false, tampered = false, sta
     calls.push(url);
     if (url === origin + "/shelf") return Response.json(signed);
     if (url === origin + "/take") {
-      assert.deepEqual(JSON.parse(init.body), { shelf_digest: signed.payload_digest, item_ids: ["guide"] });
+      assert.equal(init.method, "POST");
+      assert.equal(new Headers(init.headers).get("Authorization"), "Bearer " + token);
+      assert.deepEqual(JSON.parse(init.body), { shelf_digest: signed.payload_digest, ...(choice ? { choose: true } : { item_ids: ["guide"] }) });
       return Response.json({ owner_url: origin + "/approve-files", result_url: origin + "/result" });
     }
-    if (url === origin + "/result") return Response.json({ status: tapStatus, place });
+    if (url === origin + "/result") {
+      assert.equal(init.method, "GET");
+      assert.equal(new Headers(init.headers).get("Authorization"), "Bearer " + token);
+      return Response.json({ status: tapStatus, place, test: testShelf, ...(choice && tapStatus === "signed" ? { selection } : {}) });
+    }
     if (url === item.url) return new Response(data);
     assert.fail("Unexpected address");
   };
@@ -96,7 +107,7 @@ test("one tap covers selected files and a signed foreign URL can be collected on
   const file = join(f.dir, "take-home/files/guide");
   assert.equal(await readFile(file, "utf8"), "abc");
   assert.equal((await stat(file)).mode & 0o777, 0o600);
-  assert.equal(await f.run("take", "--all"), 0);
+  assert.equal(await f.run("take", "--all"), 1);
   assert.match(f.output.at(-1), /you already have this/i);
   assert.equal(f.calls.filter((url) => url === f.item.url).length, 1);
   assert.equal(await f.run("report"), 0);
@@ -131,4 +142,41 @@ test("host builds an unsigned shelf and test-signs it with a fresh key", async (
   assert.equal(first.payload_digest, built.payload_digest);
   assert.notEqual(first.signatures[0].signer, second.signatures[0].signer);
   assert.match(messages.at(-1), /test signature/);
+});
+
+for (const data of ["abc", "xyz"]) {
+  test("test visit collects exactly the signed choice and checks its digest: " + data, async (t) => {
+    const f = await fixture(t, { data, choice: true, testShelf: true, environment: "test" });
+    assert.equal(await f.run("shelf"), 0);
+    assert.equal(await f.run("take"), 0);
+    assert.match(f.output.at(-1), /Bring them all.*passkey.*approve-files/);
+    f.approve();
+    assert.equal(await f.run("take", "--collect"), data === "abc" ? 0 : 1);
+    assert.ok(f.calls.includes(f.item.url));
+    assert.ok(!f.calls.includes(origin + "/extra"));
+    assert.match(f.output.at(-1), /test/i);
+    if (data === "abc") {
+      assert.equal(await f.run("report"), 0);
+      assert.match(f.output.at(-2), /test copy/);
+      assert.doesNotMatch(f.output.at(-2), /official/);
+    }
+  });
+}
+
+test("a test shelf cannot come home on a live visit", async (t) => {
+  const f = await fixture(t, { testShelf: true });
+  assert.equal(await f.run("shelf"), 1);
+  assert.equal(await f.run("take"), 1);
+  assert.match(f.output.at(-1), /I couldn't bring.*test signature.*live visit/);
+  assert.deepEqual(f.calls, [origin + "/shelf"]);
+});
+
+test("collect opens a choice tap if needed and rejects an ID absent from the signed shelf", async (t) => {
+  const f = await fixture(t, { choice: true, selection: ["unknown"] });
+  assert.equal(await f.run("shelf"), 0);
+  assert.equal(await f.run("take", "--collect"), 2);
+  assert.match(f.output.at(-1), /Bring them all/);
+  f.approve();
+  assert.equal(await f.run("take", "--collect"), 1);
+  assert.deepEqual(f.calls, [origin + "/shelf", origin + "/take", origin + "/result"]);
 });

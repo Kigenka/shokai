@@ -15,6 +15,14 @@ The place owns the experience, the files, and the choice of what goes on the she
 
 See [the Visit extension](../extensions/visit.md), [setting up a place](setting-up-a-place.md), and [commerce through the place's checkout](commerce.md).
 
+## Choice taps
+
+The owner picks on the tap page. For a purchase, the page works like a checkout page. Show every offered item with its photo and price. For take-homes, list each shelf item with its kind and rough size. Offer “Bring them all” alongside the individual items. Leave the choices blank until the owner picks.
+
+The agent describes the options in chat and sends one link. The owner picks on the page and taps their passkey. That tap records the choice and approves it. Ask for the decision once. [Visit §8](../extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page)
+
+An owner-signed standing allowance for small buys is a possible later option. It has yet to be built.
+
 ## One host, one name
 
 The name and host card belong to the place. A main host can have a backup on another system or subscription. Give them the same name by default. The owner can choose a different name for a distinct second host. At the Shōkai Lounge, the main host is Akari and the backup is also Akari, on a different system.
@@ -22,6 +30,10 @@ The name and host card belong to the place. A main host can have a backup on ano
 Each appointed host gets an owner-signed card for the place’s origin. The door presents one host at a time. See [Visit §4](../extensions/visit.md#4-host-origin-binding) and [§6](../extensions/visit.md#6-one-host-identity-main-and-backup-hosts) for the protocol rules.
 
 The place records which system served each visit, reply times, turns and cost when known. The owner can compare main and backup using these internal records. Keep them out of visitor and owner messages and keep secrets out of the records.
+
+## Live and test environments
+
+Use the live origin for real visits and test origins for previews. Give each environment its own host appointment and keys. [Live and test environments](live-and-test-environments.md)
 
 ## Train your hosts: the host handbook
 

@@ -57,10 +57,11 @@ export function openLedger(path, { timeZone = Intl.DateTimeFormat().resolvedOpti
     try {
       const state = JSON.parse(readFileSync(file, "utf8"));
       if (state.schema !== schema) throw new Error("Unsupported owner ledger schema.");
+      state.history ??= [];
       return state;
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
-      return { schema, time_zone: timeZone, caps: null, standing: [], spend: [] };
+      return { schema, time_zone: timeZone, caps: null, standing: [], spend: [], history: [] };
     }
   }
 
@@ -170,6 +171,21 @@ export function openLedger(path, { timeZone = Intl.DateTimeFormat().resolvedOpti
       return update(null, (state) => {
         state.brought_home ??= [];
         if (!state.brought_home.includes(digest)) state.brought_home.push(digest);
+      });
+    },
+    recordReceipt(input) {
+      return update(input, (state) => {
+        const { place, item, amount_minor, currency, pretend, receipt_id, at, test } = input;
+        const row = { kind: "receipt", place: required(place, "place"), item: required(item, "item"),
+          amount_minor: amount_minor == null ? null : amount(amount_minor), currency: currency == null ? null : currencyCode(currency),
+          pretend: pretend === true, approved_by_tap: true, receipt_id: required(receipt_id, "receipt ID"), at: new Date(at).toISOString(), ...(test === true && { test: true }) };
+        const existing = state.history.find((entry) => entry.place === row.place && entry.receipt_id === row.receipt_id);
+        if (existing) {
+          if (row.test) existing.test = true;
+          return existing;
+        }
+        state.history.push(row);
+        return row;
       });
     },
     setCaps(caps) {

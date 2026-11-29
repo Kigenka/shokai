@@ -30,6 +30,15 @@ test("reports the visit, checked takeaways and cost in English and Japanese", ()
 
 test("unsigned materials stay under Offered, not brought home", () => {
   const text = tripReport({ place_name: "Birch Hall", host_name: "Noor", takeaways: [
-    { kind: "proof_of_visit", report: "A stamped pass (from Birch Hall, not signed)", kept: true }] }).text;
+    { kind: "proof_of_visit", report: "A stamped pass (from Birch Hall, not signed)", kept: false }] }).text;
   assert.match(text, /Offered, not brought home:\n- I did not keep a proof of visit \(A stamped pass \(from Birch Hall, not signed\)/);
+});
+
+test("kept receipts stay kept and pretend spend is reported as gift card use", () => {
+  const result = tripReport({ place_name: "The Lounge", host_name: "Mara",
+    takeaways: [{ kind: "receipt", report: "Tea sampler", kept: true }],
+    spend: { amount_minor: 1200, currency: "USD", pretend: true } });
+  assert.equal(result.protocol.takeaways[0].kept, true);
+  assert.match(result.text, /I used \$12 of the pretend gift card \(nothing was charged\)/);
+  assert.doesNotMatch(result.text, /Offered, not brought home|It cost/);
 });

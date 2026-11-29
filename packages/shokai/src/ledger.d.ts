@@ -32,12 +32,25 @@ export type SpendDecision = { ok: true } | {
   say_to_owner: string;
 };
 export interface Totals { today_minor: number; month_minor: number; visit_minor: number }
+export interface ReceiptHistory {
+  kind: "receipt";
+  place: string;
+  item: string;
+  amount_minor: number | null;
+  currency: string | null;
+  pretend: boolean;
+  approved_by_tap: true;
+  test?: true;
+  receipt_id: string;
+  at: string;
+}
 export interface LedgerSummary extends Totals {
   schema: "shokai-owner-ledger/0";
   brought_home?: string[];
   time_zone: string;
   caps: Caps | null;
   standing: StandingGrant[];
+  history: ReceiptHistory[];
   spend: (SpendInput & { at: string })[];
   currency: string | null;
   by_currency: Record<string, Totals>;
@@ -50,6 +63,7 @@ export interface Ledger {
   hasStanding(place: string, scope: string, opts?: { size?: number }): boolean;
   setCaps(caps: Caps | null): Caps | null;
   checkSpend(input: SpendInput): SpendDecision;
+  recordReceipt(input: Omit<ReceiptHistory, "kind" | "approved_by_tap" | "at"> & { at: DateInput }): ReceiptHistory;
   recordSpend(input: SpendInput & { approved_by_tap?: boolean }, opts?: { approved_by_tap?: boolean }): SpendDecision;
   summary(opts?: { at?: DateInput; place?: string; visit_id?: string }): LedgerSummary;
 }

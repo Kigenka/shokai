@@ -8,7 +8,7 @@
 
 **Conformance level: Visit.** An implementation conforms when it conforms to the core and meets every requirement below for the roles it plays (door, host representative, visiting representative). An implementation that doesn't claim it never relies on the members below, and the core is complete without it.
 
-**Requires:** the core. **Folds in:** [P36](https://github.com/Kigenka/shokai/blob/v0.7.0/proposals/P36-tap-result.md) (tap result), [P38](https://github.com/Kigenka/shokai/blob/v0.7.0/proposals/P38-takehome-provenance.md) (take-home provenance) and [P39](https://github.com/Kigenka/shokai/blob/v0.7.0/proposals/P39-visit-links-and-stamp-times.md) (visit links, stamp times). Those pages stay as history. [P37](https://github.com/Kigenka/shokai/blob/v0.7.0/proposals/P37-tap-wake.md) (tap wake) stays a separate design proposal.
+**Requires:** the core. **Folds in:** [P36](https://github.com/Kigenka/shokai/blob/v0.7.1/proposals/P36-tap-result.md) (tap result), [P38](https://github.com/Kigenka/shokai/blob/v0.7.1/proposals/P38-takehome-provenance.md) (take-home provenance) and [P39](https://github.com/Kigenka/shokai/blob/v0.7.1/proposals/P39-visit-links-and-stamp-times.md) (visit links, stamp times). Those pages stay as history. [P37](https://github.com/Kigenka/shokai/blob/v0.7.1/proposals/P37-tap-wake.md) (tap wake) stays a separate design proposal.
 
 ## In plain words
 

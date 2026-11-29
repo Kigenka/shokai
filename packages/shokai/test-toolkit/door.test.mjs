@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createDoor, generateRepresentativeKey, signCard, signMandate } from "../dist/src/index.js";
@@ -14,7 +14,7 @@ test("a second door lists without knocking and verifies signed calls on fresh se
   t.after(() => rm(dir, { recursive: true, force: true }));
   const origin = "https://bramble.example";
   const purpose = "refreshments";
-  const actions = ["see_menu", "hold_order"];
+  const actions = ["see_menu", "hold_order", "choose_order"];
   const owner = generateRepresentativeKey();
   const door = createDoor({ testProfile: true, baseUrl: origin + "/counter", name: "counter",
     displayName: "Counter", approvedBy: { name: "Finch Reed", role: "Owner" }, category: "community",
@@ -27,6 +27,7 @@ test("a second door lists without knocking and verifies signed calls on fresh se
   let listings = 0;
   let resultReads = 0;
   let crossOriginField;
+  let useTeaCounter = false;
   const output = [];
   const rpc = (name, args = {}) => ({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } });
   const fetch = async (input, init) => {
@@ -43,7 +44,7 @@ test("a second door lists without knocking and verifies signed calls on fresh se
         const counter_mandate = signMandate(rep, owner, card, { purpose, actions, limits: { max_operations: 5 } });
         const counter = { places: origin + "/directory", mcp: origin + "/mcp", mandate: "counter_mandate", actions, when: "During the visit" };
         if (crossOriginField) counter[crossOriginField] = "https://elsewhere.example/door";
-        return Response.json({ card, mandate, counter_mandate, doors: { counter } });
+        return Response.json({ card, mandate, counter_mandate, ...(useTeaCounter && { environment: "test" }), doors: useTeaCounter ? { tea_counter: counter } : { counter } });
       }
       case "/directory":
         listings++;
@@ -52,6 +53,11 @@ test("a second door lists without knocking and verifies signed calls on fresh se
         if (++resultReads === 1) return new Response(null, { status: 503 });
         return Response.json({ status: "signed", place: { origin, display_name: "Harbor Lane Studio" },
           recorded_at: "2026-11-29T17:00:00Z", outcome: { kind: "receipt", line: "Harbor Lane Studio recorded your tea order." } });
+      case "/choice-result":
+        return Response.json({ status: "signed", test: true, place: { origin, display_name: "The Tea Counter" },
+          recorded_at: "2026-11-29T17:00:00Z", selection: ["sampler"],
+          outcome: { kind: "receipt", receipt_id: "receipt-sampler", item: "Tea sampler",
+            amount_minor: 1200, currency: "USD", pretend: true, line: "I brought home the tea receipt." } });
       case "/mcp": {
         const body = JSON.parse(init.body);
         const headers = Object.fromEntries(new Headers(init.headers));
@@ -61,6 +67,10 @@ test("a second door lists without knocking and verifies signed calls on fresh se
         calls.push({ tool: verdict.tool, args: verdict.arguments, seat: verdict.seatId });
         const result = verdict.tool === "see_menu"
           ? { structuredContent: { menu: ["Jasmine"], token, seat_id: verdict.seatId, note: "Menu " + token } }
+          : verdict.tool === "choose_order" ? { structuredContent: { approval_url: approval,
+            result_url: origin + "/choice-result", expires_at: "2026-11-30T17:00:00Z",
+            choice: { select: "one", options: [{ id: "sampler", label: "Tea sampler" }] },
+            say_to_owner: "Which tea would you like?" } }
           : { content: [{ type: "text", text: JSON.stringify({ hold: { hold_id: "h1" }, offer: { approve_link: approval, result_url: origin + "/order-result" }, say_to_owner: "I held your tea." }) }] };
         return Response.json({ jsonrpc: "2.0", id: body.id, result });
       }
@@ -74,7 +84,7 @@ test("a second door lists without knocking and verifies signed calls on fresh se
     assert.ok(!line.includes(token), "A tool token appeared in CLI output");
     output.push(line);
   };
-  const run = (...args) => runVisitCli([...args, "--dir", dir, "--key", join(dir, "rep.key")], { fetch, out: capture, err: capture, sleep: async () => {} });
+  const run = (...args) => runVisitCli([...args, "--dir", dir, "--key", join(dir, "rep.key"), "--ledger", join(dir, "ledger.json")], { fetch, out: capture, err: capture, sleep: async () => {} });
   const setup = () => run("setup", "--invite", origin + "/invite", "--agent", "Noor");
   const unsigned = await fetch(origin + "/mcp", { body: JSON.stringify(rpc("see_menu")) });
   assert.equal((await unsigned.json()).error.data.shokai.reason_code, "CREDENTIAL_REQUIRED");
@@ -110,4 +120,36 @@ test("a second door lists without knocking and verifies signed calls on fresh se
     assert.match(output.at(-1), /same origin/);
   }
   assert.equal(listings, 2);
+
+  crossOriginField = undefined;
+  useTeaCounter = true;
+  assert.equal(await setup(), 0);
+  assert.equal(await run("door", "tea-counter", "--tool", "choose_order"), 1);
+  assert.match(output.at(-1), /visit_id/);
+  await writeFile(join(dir, "grant.json"), JSON.stringify({ visit_id: "lounge-seat", origin,
+    place_name: "The Lounge", actual_host_name: "Mara" }));
+  assert.equal(await run("door", "tea-counter", "--tool", "choose_order"), 0, output.at(-1));
+  assert.deepEqual(calls.at(-1).args, { visit_id: "lounge-seat" });
+  assert.match(output.at(-1), /pick on this page.*passkey.*This link works until/);
+  assert.equal(output.at(-1).split(approval).length - 1, 1);
+  assert.match(output.at(-1), /I found Tea sampler/);
+  assert.doesNotMatch(output.at(-1), /which tea|tell me|in chat/i);
+  assert.equal(await run("check", "--offer", "choose_order"), 0);
+  assert.match(output.at(-2), /I brought home the tea receipt/);
+  assert.match(output.at(-2), /I received your selection: Tea sampler/);
+  assert.equal(await run("check", "--result", origin + "/choice-result"), 0);
+  assert.equal(calls.filter(({ tool }) => tool === "choose_order").length, 1);
+  assert.ok(!calls.some(({ tool }) => tool === "place_order"));
+  assert.equal(await run("ledger", "show"), 0);
+  const ledger = JSON.parse(output.at(-1));
+  assert.deepEqual(ledger.history.at(-1), { kind: "receipt", place: "The Tea Counter", item: "Tea sampler",
+    amount_minor: 1200, currency: "USD", pretend: true, approved_by_tap: true, receipt_id: "receipt-sampler",
+    at: "2026-11-29T17:00:00.000Z", test: true });
+  assert.equal(ledger.history.filter(({ receipt_id }) => receipt_id === "receipt-sampler").length, 1);
+  assert.equal(ledger.today_minor, 0);
+  assert.equal(ledger.month_minor, 0);
+  assert.ok(!ledger.note);
+  assert.equal(await run("report"), 0);
+  assert.match(output.at(-2), /I couldn't find leave.json/);
+  assert.match(output.at(-2), /I used \$12 of the pretend gift card/);
 });

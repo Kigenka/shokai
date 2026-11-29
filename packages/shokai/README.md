@@ -1,6 +1,6 @@
-# @kigenka/shokai 0.7.0 toolkit
+# @kigenka/shokai 0.7.1 toolkit
 
-Version 0.7.0 is not yet published. Only the maintainer publishes releases.
+Version 0.7.1 is not yet published. The maintainer publishes releases.
 
 ## The visitor toolkit
 
@@ -94,7 +94,10 @@ A future Lounge adapter would use this mapping:
 
 - `visit setup` creates a folder under `visits/<place>/<date-time>-<visit-id>` unless you supply `--dir`. The default time zone is America/Los_Angeles. Set it with `--tz`. Later commands can select the only open visit automatically. Use `--dir` when multiple visits are open.
 - `visit check --result <url>` reads any confirmation result. `visit check --offer <hold-id>` checks a result saved by `visit door`. Waiting results show a local expiration time, and a signed order can include a receipt.
-- `visit shelf` reads the place's signed list of files. `visit take <id...>` or `visit take --all` selects the files. After owner confirmation or a standing yes for the origin, kind and byte count, `visit take --collect` verifies and saves the files. The ledger remembers digests so a file comes home only once.
+- For a choice tap, describe the options in chat and send one link with its expiry. The owner picks on that page and confirms with a passkey. Use `visit door tea_counter --tool choose_order` at the Tea Counter and check the signed selection and receipt with `visit check --offer choose_order` or `visit check --result <url>`.
+- `visit shelf` reads the place's signed list of files. `visit take` opens a choice tap with **Bring them all**. `visit take <id...>` and `visit take --all` request a fixed set. `visit take --collect` verifies and saves the approved files. The ledger remembers file digests.
+- A test visit requires a test declaration recorded at setup. The toolkit labels test copies in owner messages and reports and refuses them on a live visit.
+- `visit ledger show` includes tapped order receipts in history. History does not add to spend totals or count toward caps.
 - `host shelf build --files <dir> --base-url <https-url> --place "<name>" --origin <origin>` prepares `shelf.json` for the place's own signing page. `host shelf test-sign --in shelf.json --out shelf.signed.json` makes a preview with a fresh test signature.
 - In the private host directory, create `host-settings.json` with `{"origins":["https://studio.example"]}` before accepting a visit. The toolkit checks this list before contacting the place.
 

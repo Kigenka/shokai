@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runVisitCli } from "../dist/src/visit.js";
@@ -89,10 +89,19 @@ test("invitation knock intersects actions and follows the door's conversation li
   const deck = { kind: "deck", size: "small", data_for_owner: true, source: { place: "Bramble House" },
     body: signedBody, digest: digestOf(signedBody) };
   deck.provenance = sign({ kind: "deck", size: "small", digest: deck.digest, place: "Bramble House" }, door.keys.rep);
+  const proof = { ...deck, kind: "proof_of_visit",
+    provenance: sign({ ...deck.provenance.payload, kind: "proof_of_visit" }, door.keys.rep) };
+  const hostCard = { representative_id: deck.provenance.signatures[0].signer };
   const token = "private-visit-token-fixture";
   let request;
   let knockAttempts = 0;
   const retryDelays = [];
+  const postcard = { ...deck, kind: "postcard",
+    provenance: sign({ ...deck.provenance.payload, kind: "postcard" }, door.keys.rep) };
+  let alreadyEnded = false;
+  let directLeave = false;
+  let noFallback = false;
+  let homeReads = 0;
   let latest = 1;
   let pollCount = 0;
   let transientTurnFailure = false;
@@ -119,9 +128,11 @@ test("invitation knock intersects actions and follows the door's conversation li
       case "/directory": {
         const listing = door.listing();
         listing.places[0].actions = listing.places[0].actions.map((entry) => entry.action === meet ? meet : entry);
-        return Response.json(listing);
+        return Response.json({ ...listing, environment: "test" });
       }
-      case "/conversation/visit": return Response.json({ links: roomLinks, host_name: "Finch Reed" });
+      case "/conversation/visit":
+        if (noFallback) return new Response(null, { status: 404 });
+        return Response.json({ links: roomLinks, host_name: "Finch Reed", ...(alreadyEnded && { proof_of_visit: proof, host_card: hostCard }) });
       case "/conversation/turns": {
         assert.ok(init.headers.authorization === "Bearer " + token);
         if (latest === 2 && !transientTurnFailure) {
@@ -140,8 +151,14 @@ test("invitation knock intersects actions and follows the door's conversation li
         return Response.json({ ok: true, status: "sent", note: "Message saved." });
       case "/conversation/names": return Response.json({ host_name: "Finch Reed", token });
       case "/conversation/checkpoint": return Response.json({ ok: true, body: JSON.parse(init.body) });
-      case "/conversation/leave": return Response.json({ status: "left", happened: ["I talked with the host."], summary: "Bramble House is a place where agents visit." });
+      case "/conversation/leave":
+        if (alreadyEnded) return Response.json({ error: "visit_ended" }, { status: 410 });
+        if (directLeave) return Response.json({ status: "left", postcard, proof_of_visit: proof,
+          deck: { ...deck, test: true, body: "refused fixture material" }, host_card: hostCard });
+        return Response.json({ status: "left", happened: ["I talked with the host."], summary: "Bramble House is a place where agents visit." });
       case "/conversation/take_home":
+        homeReads++;
+        if (alreadyEnded) return new Response(null, { status: 404 });
         return Response.json({ postcard: { alt: "A stamped postcard", url: origin + "/asset" },
           deck, film: { what: "A film " + origin + "/watch" }, tea_order: { status: "ordered", pretend: true, charged: false } });
     }
@@ -159,7 +176,10 @@ test("invitation knock intersects actions and follows the door's conversation li
     if (!result) throw new Error("Unexpected stub request");
     const reply = JSON.parse(result.body);
     if (reply.messages?.some((entry) => entry.payload?.type === "invitation_response" && entry.payload.decision === "grant")) {
-      reply.rooms = { token };
+      reply.rooms = { token, owner_progress: { status: "waiting" }, first_message: "A nested fallback." };
+      reply.first_message = "The first message.";
+      reply.next = roomLinks.turns;
+      reply.lobby = roomLinks.visit;
     }
     return Response.json(reply, { status: result.status });
   };
@@ -169,6 +189,7 @@ test("invitation knock intersects actions and follows the door's conversation li
   };
   const run = (...args) => runVisitCli([args[0], "--dir", dir, ...args.slice(1), "--key", join(dir, "rep.key")], { fetch, out: capture, err: capture, sleep: async (ms) => { retryDelays.push(ms); } });
   assert.equal(await run("setup", "--invite", origin + "/invitation.json", "--agent", "Noor"), 0);
+  assert.equal(JSON.parse(await readFile(join(dir, "setup.json"), "utf8")).environment, "test");
   assert.equal(await run("knock"), 0, JSON.parse(output.at(-1)).place_check?.why ?? output.at(-2));
   assert.equal(knockAttempts, 2);
   assert.deepEqual(retryDelays, [1000]);
@@ -178,6 +199,15 @@ test("invitation knock intersects actions and follows the door's conversation li
   const grant = JSON.parse(await readFile(grantPath, "utf8"));
   assert.equal((await stat(grantPath)).mode & 0o777, 0o600);
   assert.equal(grant.host_name, "Finch Reed");
+  assert.equal(grant.first_message, "The first message.");
+  assert.deepEqual(grant.owner_progress, { status: "waiting" });
+  assert.deepEqual(grant.conversation, { next: roomLinks.turns, lobby: roomLinks.visit });
+  assert.equal(grant.next, null);
+  assert.equal(grant.lobby, null);
+  const knock = JSON.parse(output.at(-1));
+  assert.equal(knock.first_message, grant.first_message);
+  assert.deepEqual(knock.owner_progress, grant.owner_progress);
+  assert.equal(knock.next, roomLinks.turns);
   assert.equal(await run("go", "--say", "Hello."), 0);
   assert.ok(output.includes("host: Welcome, Noor."));
   latest = 2;
@@ -202,15 +232,43 @@ test("invitation knock intersects actions and follows the door's conversation li
     assert.equal((await stat(join(tripDir, name))).mode & 0o777, 0o600);
   }
   const trip = JSON.parse(await readFile(join(tripDir, "trip.json"), "utf8"));
-  assert.equal(trip.takeaways[0].report, "not signed");
-  assert.equal(trip.takeaways.find((item) => item.kind === "deck").report, "from Bramble House, signed by its host");
-  assert.equal(trip.takeaways.find((item) => item.kind === "film").report, "not signed");
+  assert.equal(trip.takeaways[0].report, "test copy (not signed)");
+  assert.equal(trip.takeaways.find((item) => item.kind === "deck").report, "test copy (from Bramble House, signed by its host)");
+  assert.equal(trip.takeaways.find((item) => item.kind === "film").report, "test copy (not signed)");
   assert.ok(trip.happened.includes("I used the pretend gift card; nothing was charged."));
   assert.ok(trip.happened.includes("I talked with the host."));
   assert.ok(!trip.happened.some((line) => line.startsWith("Bramble House is")), "a place's general summary is not a fact about the visit");
   assert.equal(trip.spend, null);
   assert.equal(await run("report", "--dir", tripDir), 0);
   assert.ok(!output.join("\n").includes("undefined"));
+  const setupPath = join(dir, "setup.json");
+  const setup = JSON.parse(await readFile(setupPath, "utf8"));
+  await writeFile(setupPath, JSON.stringify({ ...setup, environment: "live" }));
+  directLeave = true;
+  const readsBeforeLeave = homeReads;
+  const direct = join(dir, "direct");
+  assert.equal(await run("leave", "--out", direct), 0, output.at(-1));
+  assert.equal(homeReads, readsBeforeLeave);
+  const savedHome = await readFile(join(direct, "take-home.json"), "utf8");
+  assert.doesNotMatch(savedHome, /refused fixture material/);
+  const accepted = JSON.parse(savedHome);
+  assert.equal(accepted.postcard.digest, postcard.digest);
+  assert.equal(accepted.proof_of_visit.digest, proof.digest);
+  assert.equal(accepted.deck, undefined);
+  assert.match(accepted.refusals[0].report, /test signature refused on a live visit/);
+  assert.equal(JSON.parse(await readFile(join(direct, "trip.json"), "utf8")).takeaways.filter((item) => item.kept).length, 2);
+
+  alreadyEnded = true;
+  const recovered = join(dir, "recovered");
+  assert.equal(await run("leave", "--out", recovered), 0, output.at(-1));
+  assert.equal(JSON.parse(await readFile(join(recovered, "leave.json"), "utf8")).status, "ended");
+  assert.ok(JSON.parse(await readFile(join(recovered, "trip.json"), "utf8")).takeaways.some((item) => item.kind === "proof_of_visit" && item.kept));
+  assert.equal(await run("postcard"), 0, output.at(-1));
+  assert.ok(await stat(join(dir, "postcard.json")));
+  noFallback = true;
+  const empty = join(dir, "no-fallback");
+  assert.equal(await run("leave", "--out", empty), 0, output.at(-1));
+  assert.deepEqual(JSON.parse(await readFile(join(empty, "trip.json"), "utf8")).takeaways, []);
 });
 
 test("sign-session URL override saves the door's declared listing", async (t) => {

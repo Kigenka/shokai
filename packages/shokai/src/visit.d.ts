@@ -1,5 +1,5 @@
 import type { RetryOptions } from "./retry.js";
-import type { TapRecord } from "./toolkit.js";
+import type { Environment, TapRecord } from "./toolkit.js";
 
 export type CookieJar = Map<string, { value: string; domain?: string }>;
 export interface VisitOptions {
@@ -15,6 +15,7 @@ export interface VisitOptions {
   dir?: string;
 }
 export interface SetupResult {
+  environment: Environment;
   place_name: string | null;
   visit_id?: string;
   key_path: string;
@@ -27,6 +28,7 @@ export interface SetupResult {
   next: string;
 }
 export interface InviteSetupResult {
+  environment: Environment;
   visit_id?: string;
   expires_at?: string | null;
   key_path: string;
@@ -55,6 +57,8 @@ export type KnockResult = {
   rooms: { visit_id?: string; next?: string; lobby?: string; handshake?: unknown } | null;
   next: string | null;
   lobby: string | null;
+  first_message?: unknown;
+  owner_progress?: unknown;
   note: string;
 });
 export function cookieHeader(jar: CookieJar, url: string): { cookie?: string };
