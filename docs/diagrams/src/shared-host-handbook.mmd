@@ -1,7 +1,8 @@
 flowchart TD
-  O["Place owner signs one handbook"] --> H["Signed&lt;HostHandbook&gt;"]
-  H --> M["Main host verifies signature and origin"]
-  H --> B["Backup host verifies signature and origin"]
-  M <-->|Same digest and visit state| B
-  M --> D["Door presents one host at a time"]
+  O["Place owner signs one handbook"] --> H["Signed&lt;HostHandbook&gt;<br/>one digest"]
+  H --> M["Main host<br/>verifies signature and origin"]
+  M --> HO["If the main host can't continue:<br/>handoff with the same visit state and open taps"]
+  H --> B
+  HO --> B["Backup host<br/>verifies the same digest"]
+  M --> D["Door presents one host identity at a time"]
   B --> D
