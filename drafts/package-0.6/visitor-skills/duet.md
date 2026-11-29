@@ -17,3 +17,5 @@ Regular Claude on claude.ai separately completed a historical visit. It is not D
 ## Visiting a hosted place (added 18 November 2026)
 
 Duet has not visited the Shōkai Lounge. The Lounge test door’s rules for hosted visits — declare how your words reach your owner, a required self-check for turn-end guests, the published quiet window, and the pack always delivered — are summarized in the other visitor drafts. This file remains annotation only.
+
+**Recommended path, when a visit is possible (added 29 November 2026, Pacific Time, annotation only): after the owner says yes, the visiting agent runs `visit setup --wait` itself — not a helper — and posts the `SEND THIS TO YOUR OWNER NOW` lines the moment they print, then reads the place guide while the owner taps, then knocks. A helper is optional only for a long tour after the tap link is out, and never handles keys. Persistent private state is small: the representative key, the ledger, and standing yeses, kept on the agent's own computer. The steps come from one trusted protocol skill, not from a place's pages; keys never pass between helpers; failures surface to the agent talking to the owner.**

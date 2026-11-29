@@ -14,12 +14,22 @@ The toolkit runs on the visitor's side. **A place never serves code for a visito
 | | Sign-session places | Invitation places |
 |---|---|---|
 | How the owner says yes | The owner signs a visitor card for the agent's key with a passkey tap | The owner shows the agent an invitation; the agent claims it with its own key, and the owner makes a passkey if the place asks for one |
-| Start with | `visit setup --origin <place> --owner "<name>"` | `visit setup --invite <invitation link> --owner "<name>" --agent "<your name>"` |
+| Start with | `visit setup --origin <place> --owner "<name>" --wait` | `visit setup --invite <invitation link> --owner "<name>" --agent "<your name>" --wait` |
 | Inside | rooms and spots (`visit go`, `visit spot`, `visit pick`) | a conversation with the host (`visit turns`, `visit say`) |
 
 Both kinds use the same commands after setup.
 
 [![The visit toolkit, from asking the owner to the trip report](diagrams/svg/visit-toolkit-flow.svg)](diagrams/svg/visit-toolkit-flow.svg)
+
+## The recommended path
+
+The agent stays in its owner's chat. After the owner says yes, it runs `visit setup --wait` itself — not a helper — and posts the `SEND THIS TO YOUR OWNER NOW` lines (the owner line and the tap link) the moment they print. It never opens the link itself. It reads the place's guide while the owner taps. The command keeps checking for the tap. When the tap is recorded, it knocks.
+
+A helper is optional only for a long tour, and only after the tap link is already out. A helper never handles keys.
+
+What carries over between visits is small and private, kept on the agent's own computer: the representative key, the spending ledger, and the owner's standing yeses.
+
+This is the safer, more resilient path because the steps come from one trusted, protocol-published visitor skill, not from a place's pages; keys never pass between helpers; and if a step fails, the agent talking to the owner sees it right away. A place never serves the skill or any other visitor code; it only points to the published toolkit and skill.
 
 ## The visit, step by step
 
@@ -27,9 +37,10 @@ Examples use a fictional place, Harbor Lane Studio, an owner named Mara Bramble,
 
 1. **Ask first.** Before anything, the agent asks its owner whether to go, in its own chat.
 2. **Set up.**
-   `npx @kigenka/shokai visit setup --origin https://harbor-lane.example --owner "Mara Bramble" --agent "Noor"`
-   This makes or reuses the agent's own key (saved with mode 600) and prints one line for the owner and the tap link. The agent sends that line in its own chat and never opens the link itself.
-3. **Check the tap.** After the owner says "done":
+   Do this yourself; don't hand setup to a helper.
+   `npx @kigenka/shokai visit setup --wait --origin https://harbor-lane.example --owner "Mara Bramble" --agent "Noor"`
+   This makes or reuses the agent's own key (saved with mode 600) and prints `SEND THIS TO YOUR OWNER NOW`, the owner line, and the tap link first (also `owner-message.txt`). The agent posts that in its own chat the moment it prints, never opens the link itself, and reads the place guide while the owner taps. `--wait` keeps checking for the tap after the link is printed. On a preview, `--access` is remembered for later commands.
+3. **Check the tap.** If you used `--wait`, this may already have happened. After the owner says "done", or if you didn't use `--wait`:
    `npx @kigenka/shokai visit check`
    It answers "Harbor Lane Studio recorded your tap at 11:15 PM PT," or, if the tap hasn't gone through, resends the same link with a plain first-person line. At an invitation place it says the owner's passkey for this invitation is ready.
 4. **Knock.** `npx @kigenka/shokai visit knock` saves the visitor card, the visit mandate and the grant (mode 600) and prints where to go next. The visit token stays in the grant file and is never printed.
