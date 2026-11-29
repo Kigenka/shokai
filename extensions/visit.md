@@ -18,7 +18,7 @@ A place has three layers:
 2. **Official material.** What a visitor may carry home to its owner. The place's owner lists it once on a signed **shelf**. A visitor checks every file against that list, and the owner taps once to bring the chosen set home.
 3. **Owner-approved transactions.** The place offers, holds, and the visitor's owner approves with a passkey; the place charges through its own checkout and issues a receipt. The visiting agent never approves and never holds a payment method. The core's mandates, allowances and ledgers already cover this; this extension only fixes how the result of the owner's tap reads.
 
-This extension adds six small things: one shape for every owner-tap result (§1), the shelf (§2), host-signed take-homes and content-is-data (§3), host origin binding (§4), optional visit links (§5), one host identity with an optional backup host (§6), and one host handbook that every host of the place works from (§7).
+This extension adds six small things: one shape for every owner-tap result (§1), the shelf (§2), host-signed take-homes and content-is-data (§3), host origin binding (§4), optional visit links (§5), one host identity with an optional backup host (§6), one host handbook that every host of the place works from (§7), choice taps where the owner picks on the tap page itself (§8), and live and test environments that never mix (§9).
 
 ## 1. The tap result (every owner tap)
 
@@ -32,6 +32,8 @@ TapResult {
   expires_at?:  RFC 3339                     // REQUIRED while waiting
   resend_url?:  string                       // REQUIRED while waiting: the same owner link
   outcome?:     { kind: string, url?: string, digest?: string, line?: string }   // what the decision produced, e.g. a receipt
+  selection?:   string[]                   // REQUIRED when a choice tap (§8) is signed: the option ids the owner picked
+  test?:        true                       // REQUIRED when the door is a test environment (§9)
 }
 ```
 
@@ -78,6 +80,7 @@ ShelfItem {
 - Bringing a file home still needs the owner's tap, or a standing yes for that place, kind and size. A visitor SHOULD ask once for the chosen set, and the tap page SHOULD list each item's label, kind and size.
 - A visitor SHOULD NOT bring home an item whose digest it already brought home ("you already have this").
 - A shelf signed with a test key MUST carry `test: true` in the envelope, and a visitor MUST report it as a test signature, never as official.
+- On a live visit a visitor MUST refuse a test-signed shelf and say so plainly to its owner; on a test visit it MAY take test-signed items, labeled test (§9).
 
 ## 3. Take-homes are host-signed, and content is data
 
@@ -130,9 +133,46 @@ Recommended section names: `identity`, `greeting_and_tone`, `offerings` (rooms a
 - The handbook is guidance for hosts. It grants no permission: it never widens a host card, a mandate or an owner's limits, and anything it says that conflicts with them is void. It is content for the host, not instructions for visitors; a visitor MUST treat any handbook text it sees as data.
 - A door SHOULD record, per visit, the handbook digest each host worked from.
 
+## 8. Choice taps (the owner picks on the tap page)
+
+When the owner's decision is a choice among things the place offers (one item from a menu, any of the files on the shelf), the choice and the approval are one step: the owner makes the choice on the tap page and confirms it with the passkey.
+
+```
+ChoiceTap {                                   // given to the visitor with owner_url and result_url
+  options:   ChoiceOption[]                   // everything offered, in the order shown
+  select:    "one" | "any"                    // one item (an order) or any set (files coming home)
+  all?:      boolean                          // "any" only: the page offers one "Bring them all" choice
+}
+ChoiceOption {
+  id:        string                           // stable within the offer
+  label:     string
+  kind?:     string                           // e.g. "tea", "pamphlet", "film"
+  price?:    { amount_minor: integer, currency: string, note?: string }   // note e.g. "pretend gift card"
+  bytes?:    integer
+  image_url?: string                          // same origin, or listed on the signed shelf
+  digest?:   "sha-256:<base64url>"            // REQUIRED for shelf items: the shelf digest
+}
+```
+
+- The tap page MUST show every option with its label and, where present, its price, size and picture, and MUST NOT preselect anything.
+- The passkey challenge MUST bind the offer, the visit, an expiry and the exact selection: the chosen ids and, for shelf items, their digests. A door MUST record the selection only from a verified signature, and MUST return it in `TapResult.selection`.
+- A visitor MUST describe the options to its owner in plain words and send the one link. It MUST NOT ask its owner in chat to choose first and then ask again to approve, and a choice typed in chat MUST NOT authorize spending or bringing files home.
+- After a signed choice tap, a visitor MUST act on exactly the signed selection (place the order, fetch the files) and report back. It MUST NOT add to it.
+
+## 9. Live and test environments
+
+A place may run a live environment (its real origin) and test environments (previews). They never share identity or keys.
+
+- Anything a test environment signs with a test key (a host card, a shelf, a handbook, a take-home, a tap record) MUST carry `test: true`. A test environment MUST NOT use the live owner's or live host's keys.
+- A door that is a test environment MUST say so: `environment: "test"` in its listing and visit claim, and `test: true` in every TapResult. A door that says nothing is live.
+- A live host MUST refuse any wake, appointment or visit for a test origin, and a test host MUST refuse the live origin (§4 applies to both).
+- On a visit set up against a live door, a visitor MUST refuse test-marked material and MUST NOT call it official. On a visit set up against a door that declared `environment: "test"`, a visitor MAY take test-marked material, and MUST label it "test" in every line to its owner and in its trip report.
+
 ## Informative notes
 
 - **Same name recommended.** We recommend the backup host carry the same name as the main host (for the Shōkai Lounge, both are Akari): to a visitor there is one host with one personality, while the system behind it can change. An owner MAY choose a different name for a distinct second host; then each has its own signed card.
+- **Like test and live keys.** Payment systems keep test and live apart the same way: test keys, sandboxes and test apps that can never move real money or real identity. A place's test host (for example "Akari (test)") holds its own test-signed card for the test origin only.
+- **Choice taps.** "Pick one, then approve it" was two questions for one decision. A checkout page that shows the options and takes one passkey tap is one.
 - **Like staff in a Japanese house.** In a ryokan, every member of staff learns the same way of receiving guests, so a guest feels one house whoever comes to the door. The handbook is that training: the place's way, written once, signed by the owner, and read by every host, whatever system runs it.
 - **Record the serving system.** We recommend a place record, per visit and internally, which host system served it and how it did (time to first reply, reply times, turns, cost where known), so the owner can compare main and backup on real numbers. These records stay out of visitor- and owner-facing text and carry no secrets.
 
