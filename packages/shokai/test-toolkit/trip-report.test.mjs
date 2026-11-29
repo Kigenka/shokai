@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { tripReport } from "../dist/src/toolkit.js";
+
+globalThis.fetch = async () => { throw new Error("Network disabled"); };
+const input = { place_name: "Birch Hall", host_name: "Noor", happened: ["I met the host."], takeaways: [
+  { kind: "postcard", origin: "Birch Hall", kept: true, report: "from Birch Hall, signed, checked", body: "private" },
+  { kind: "letter", report: "unsigned, not kept" },
+], spend: { amount_minor: 25, currency: "USD" } };
+
+test("reports the visit, checked takeaways and cost in English and Japanese", () => {
+  const en = tripReport(input);
+  assert.match(en.text, /^I visited Birch Hall. Noor, the host, welcomed me./);
+  assert.match(en.text, /- I met the host\./);
+  assert.match(en.text, /- I did not keep a letter \(unsigned, not kept\)/);
+  assert.match(en.text, /What came home:\n- a postcard \(from Birch Hall, signed, checked\)/);
+  assert.match(en.text, /It cost \$0\.25\./);
+  assert.match(en.text, /Nothing is waiting for you\.$/);
+  const ja = tripReport({ ...input, language: "ja", happened: ["私はホストに会いました。"] });
+  assert.match(ja.text, /私はBirch Hallを訪問しました。ホストのNoor/);
+  assert.match(ja.text, /from Birch Hall, signed, checked/);
+  assert.match(ja.text, /費用は.*0\.25/);
+  assert.deepEqual(ja.protocol, en.protocol);
+  assert.equal(en.protocol.kind, "shokai.trip-report");
+  assert.equal(en.protocol.takeaways[1].kept, false);
+  assert.ok(!JSON.stringify(en.protocol).includes("private"));
+  assert.match(tripReport({ ...input, spend: null }).text, /It cost nothing\./);
+  assert.match(tripReport({ ...input, takeaways: [] }).text, /What came home:\n- Nothing this time\./);
+});
+
+test("unsigned materials stay under Offered, not brought home", () => {
+  const text = tripReport({ place_name: "Birch Hall", host_name: "Noor", takeaways: [
+    { kind: "proof_of_visit", report: "A stamped pass (from Birch Hall, not signed)", kept: true }] }).text;
+  assert.match(text, /Offered, not brought home:\n- I did not keep a proof of visit \(A stamped pass \(from Birch Hall, not signed\)/);
+});

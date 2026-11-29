@@ -1795,6 +1795,8 @@ export class Visit {
   summaryRead?: S.HouseSummary;
   /** v0.5.0 (§2.3, §11.1): why this visit withdrew before its request (farewell `withdrawn`), if it did. */
   withdrew?: string;
+  /** Place-specific next steps from a grant body (for example Akari House / Rooms). Official 0.6.1 dropped this. */
+  rooms?: Record<string, unknown>;
   private placeFails(why: string) { if (this.placeCheck.ok) { (this.placeCheck as { ok: boolean }).ok = false; this.placeCheck.why = why; } }
   /** The place answered before it showed its card: nothing about it was checked, so the check can't count as passed. */
   private placeUnchecked() { if (this.placeCheck.ok && !this.placeCheck.checked.some((c) => !c.endsWith("(C268)"))) {   // C268: the published card alone proves no possession
@@ -1817,6 +1819,8 @@ export class Visit {
     if (acknowledgementOnly(m)) throw Object.assign(new Error("not sent: an acknowledgement-only message (§6.6); the next message with a decision or a fact acknowledges it"), { code: SHOKAI_ACKNOWLEDGEMENT_ONLY });
     const w = this.signed(m); this.transcript.push({ dir: "out", message: w });
     const env = await this.transport(this.entry, w); const out = env.messages.map((x: any) => x?.payload ?? x);
+    // Keep a top-level `rooms` object from the raw grant body (official 0.6.1 dropped it).
+    if ((env as any).rooms) this.rooms = (env as any).rooms;
     for (const x of env.messages) {
       this.transcript.push({ dir: "in", message: x });
       // §3.1 / C104: everything the place says must be signed by the representative its listing names.
@@ -2275,7 +2279,10 @@ export function placeLabel(principalId: string | undefined, displayName: string 
   const id = !principalId ? undefined : principalId.startsWith("did:web:") ? decodeURIComponent(principalId.slice(8).split(":")[0])
     : `the place with key …${principalId.split("#")[0].slice(-8)}`;
   const shown = displayName === undefined ? undefined : stripInvisible(displayName); const name = shown ? `"${shown}"` : undefined;
-  if (id && verified) return name ? `${id} (claims to be ${name}; not verified)` : id;
+  // A passing place check (the Shōkai host card checked out) is not the same as "not verified".
+  // Site binding (verifiedSite / sitePlaceLabel) is a stronger check and is used when it applies.
+  // C104: the display name stays the place's own claim, even when its Shōkai host card checked out.
+  if (verified) return name ? (id ? `${id} (claims to be ${name}; its Shōkai host card checked out)` : `a place that claims to be ${name} (its Shōkai host card checked out)`) : (id ?? "a place");
   return name ? `a place that claims to be ${name} (not verified)` : "an unverified place";
 }
 export function visitReport(v: Visit, locale = "en-US", opts: ReportOptions = {}): S.VisitReport {
@@ -2364,6 +2371,7 @@ export function visitReport(v: Visit, locale = "en-US", opts: ReportOptions = {}
   const asks = [...new Set(declared.flatMap((a) => a.data_asks ?? []))];
   const asksText = !v.seat ? "" : declared.length ? (asks.length ? ` For these actions the place said it would ask you for: ${list(asks)}.` : " Its listing said these actions ask you for nothing beyond the card.") : "";
   const nextText = !v.placeCheck.ok && !v.placeCheck.unchecked ? "Nothing is waiting for you. I won't go back to this address unless you tell me to."
+    : v.rooms && (v.rooms as { next?: unknown }).next ? "The visit continues at the place. Follow rooms.next (read `rooms` from the grant, or from the raw reply)."
     : r.decision === "grant" ? "Nothing is waiting for your approval. If you'd like me to go back or do more, tell me; I won't act until you do."
     : r.decision === "considering" ? "Nothing to do now. I'll tell you when the place answers."
     : "Review what the place asked for; I won't try again until you say so.";
@@ -2406,3 +2414,5 @@ export { AllowanceLedger, type AllowanceRef, type GrantSpendUnits as GrantSpend,
 export { toCents, AllowanceLedger as DecimalAllowanceLedger } from "./allowance-cap.js";
 /** v0.5.0 (Conventions, C289): must-understand members (`crit`) and fail-closed reading of unknown enum values. */
 export { checkCritical, readDecision, readDisposition, readReasonCode, readRetryKind, actOnType, RESTRICTIVE_MEMBERS, KNOWN_DECISIONS, KNOWN_DISPOSITIONS, KNOWN_RETRY_KINDS, type CritVerdict } from "./critical.js";
+
+export { visitSetup, knockFromResult, openAccess, saveRepresentativeKey, loadOrCreateKey, cookieTransport, runVisitCli } from "./visit.js";

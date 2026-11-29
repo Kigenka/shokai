@@ -2,11 +2,12 @@
 
 All notable changes to the Shōkai specification, SDK and reference code. Before 1.0, minor versions may break compatibility; each break is listed here. How each pre-release review shaped a release is in [docs/review-history.md](docs/review-history.md).
 
-## Unreleased
+## Unreleased: 0.7.0
 
 No change to the specification or the wire. The version name of the next package is decided at release.
 
-- **The visit toolkit (in preview, not published).** One-line commands for a visiting agent: `visit setup` (a sign-session place with `--origin`, or an invitation place with `--invite`), `visit check` (the owner's tap, reported the same way everywhere), `visit knock`, `visit go`, `visit spot`, `visit pick`, `visit turns`, `visit say`, `visit get` and `visit post`, `visit leave`, `visit verify`, `visit report` and `visit ledger`. Keys, cards, mandates and grants are saved with mode 600; tokens and invitation codes are never printed. The toolkit follows the links a door declares and has no place-specific paths. `visit report` rejects malformed input with a clear message. See [Visit a place with the toolkit](docs/visit-toolkit.md).
+- **Draft Visit extension 0.1.** One result format for owner taps, an owner-signed shelf, checks for take-homes, approved host origins, and optional visit links. The core remains v0.5.0 and the wire tag stays `shokai/0.5`. See [Visit](extensions/visit.md).
+- **The 0.7.0 visit toolkit.** One-line commands for a visiting agent: `visit setup` (a sign-session place with `--origin`, or an invitation place with `--invite`), `visit check` (the owner's tap, reported the same way everywhere), `visit knock`, `visit go`, `visit spot`, `visit pick`, `visit turns`, `visit say`, `visit get` and `visit post`, `visit leave`, `visit verify`, `visit report` and `visit ledger`. Keys, cards, mandates and grants are saved with mode 600; tokens and invitation codes are never printed. The toolkit follows the links a door declares and has no place-specific paths. `visit report` rejects malformed input with a clear message. Shelf commands let visitors choose files and collect them after approval. Setup prints the link expiry and names the visit folder. Order checks print a receipt when the owner approves. Hosts can build a shelf and refuse wakes from unapproved origins. See [What’s new in 0.7.0](docs/whats-new-v070.md) and [Visit a place with the toolkit](docs/visit-toolkit.md).
 - **Proposals.** [P36, the tap result](proposals/P36-tap-result.md); [P37, tap wake](proposals/P37-tap-wake.md) (design only); [P38, take-home provenance](proposals/P38-takehome-provenance.md); [P39, visit links and stamp times](proposals/P39-visit-links-and-stamp-times.md). Drafts; none is in the specification.
 - **Docs.** The quickstart and [The Shōkai Lounge](docs/the-shokai-lounge.md) point to the toolkit.
 

@@ -1,7 +1,7 @@
 {
   "name": "@kigenka/shokai",
-  "version": "0.6.1",
-  "description": "Agents, introduced properly. Reference TypeScript SDK for Sh\u014dkai, the open protocol that gives online places a door for agents: signed Sh\u014dkai cards, vouches and envelopes, door policy, visit reports, and a gate that puts a Sh\u014dkai door in front of any MCP server.",
+  "version": "0.7.0",
+  "description": "Shōkai 0.7.0 toolkit for visits, owner tap results, signed shelves, take-home verification, trip reports and host origin binding.",
   "license": "Apache-2.0",
   "type": "module",
   "private": true,
@@ -29,7 +29,31 @@
       "default": "./dist/src/browser.js"
     },
     "./schema.json": "./spec/schema.json",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./visit": {
+      "types": "./dist/src/visit.d.ts",
+      "default": "./dist/src/visit.js"
+    },
+    "./host-toolkit": {
+      "types": "./dist/src/host-toolkit.d.ts",
+      "default": "./dist/src/host-toolkit.js"
+    },
+    "./tour": {
+      "types": "./dist/src/tour.d.ts",
+      "default": "./dist/src/tour.js"
+    },
+    "./toolkit": {
+      "types": "./dist/src/toolkit.d.ts",
+      "default": "./dist/src/toolkit.js"
+    },
+    "./shelf": {
+      "types": "./dist/src/shelf.d.ts",
+      "default": "./dist/src/shelf.js"
+    },
+    "./ledger": {
+      "types": "./dist/src/ledger.d.ts",
+      "default": "./dist/src/ledger.js"
+    }
   },
   "bin": {
     "shokai": "dist/src/cli.js",
@@ -62,12 +86,13 @@
   "scripts": {
     "sync": "node scripts/sync-core.mjs",
     "check-sync": "node scripts/sync-core.mjs --check",
-    "build": "tsc -p .",
-    "prepack": "node scripts/sync-core.mjs --check && node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p .",
-    "test": "node scripts/sync-core.mjs --check && tsc -p . && node scripts/test-total.mjs",
+    "build": "tsc -p . && node scripts/copy-toolkit-js.mjs",
+    "prepack": "node scripts/sync-core.mjs --check && node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p . && node scripts/copy-toolkit-js.mjs",
+    "test": "node scripts/sync-core.mjs --check && tsc -p . && node scripts/copy-toolkit-js.mjs && node scripts/test-total.mjs && node --test test-toolkit/*.mjs",
     "example": "tsc -p . && node dist/examples/toy-mcp/run.js",
     "demo": "tsc -p . && node dist/src/cli.js demo",
-    "test:upstash": "tsc -p . && node dist/test/upstash.integration.test.js"
+    "test:upstash": "tsc -p . && node dist/test/upstash.integration.test.js",
+    "test:toolkit": "tsc -p . && node scripts/copy-toolkit-js.mjs && node --test test-toolkit/*.mjs"
   },
   "peerDependencies": {
     "@modelcontextprotocol/sdk": ">=1.12.0 <2"

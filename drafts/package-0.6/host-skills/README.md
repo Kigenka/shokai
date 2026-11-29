@@ -2,6 +2,10 @@
 
 > **DRAFT — UNPUBLISHED. Written 2026-11-08 (Pacific Time).** First unpublished host-representative drafts, with targeted honesty corrections — planning/rehearsal instructions, not complete production hosts, not installed skills and not live appointments. Fictional examples (Mira Solano, Lanternfern Tea Room) must never be copied into real identity fields. Writing or reading these files authorizes no key generation, signing, deploy, publication, host appointment, live visit, spending, or door opening/change.
 
+## Hosting with the 0.7.0 preview
+
+Use `host accept` only for wakes from origins listed in your host settings' `origins`. Refuse other wakes, report the refusal to your owner, and never contact that origin. Use `host shelf build` to prepare the list for your owner to sign. Use `host shelf test-sign` in tests. See [Host toolkit](HOST-TOOLKIT.md).
+
 ## Three kinds of skill
 
 - **Visitor skill** (`../visitor-skills/`): a representative agent that goes out to other places for its owner, with its own visitor key.

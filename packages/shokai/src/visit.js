@@ -1,0 +1,1032 @@
+// Unpublished @kigenka/shokai visit helpers (0.7.0). Do not publish without the owner's go.
+// One-command setup: make/save/read-back the representative key, open a sign session (preview cookie if needed), print say_to_owner.
+// Knock-from-result: given result_url, save the signed card and mandate, knock, report rooms.next.
+
+import { chmod, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { basename, dirname, join, resolve } from "node:path";
+import {
+  createRepresentative,
+  exportRepresentativeKey,
+  fromSigningPage,
+  generateRepresentativeKey,
+  importRepresentativeKey,
+  representativePublic,
+} from "./index.js";
+import { checkTap, listingPlaceName, placeNameFromDoor, readTapResult, tapExpiryLine, tapOwnerLine, tapRecord, verifyTakeaway } from "./toolkit.js";
+import { declaredShelfOrigins, loadHostCard, openTour, reportFromFiles, redactVisitText, redactReply } from "./tour.js";
+import { shokaiFetch } from "./mcp.js";
+import { retryingFetch } from "./retry.js";
+import { visitShelf } from "./shelf.js";
+import { openLedger } from "./ledger.js";
+
+const KEY_MODE = 0o600;
+
+export function cookieHeader(jar, url) {
+  if (!jar || jar.size === 0) return {};
+  const host = (() => { try { return new URL(url).hostname; } catch { return ""; } })();
+  const parts = [];
+  for (const [name, rec] of jar) {
+    if (rec.domain && host && !host.endsWith("." + rec.domain.replace(/^\./, "")) && rec.domain !== host) continue;
+    parts.push(`${name}=${rec.value}`);
+  }
+  return parts.length ? { cookie: parts.join("; ") } : {};
+}
+
+function collectCookies(jar, res, url) {
+  const host = (() => { try { return new URL(url).hostname; } catch { return ""; } })();
+  const list = typeof res.headers.getSetCookie === "function" ? res.headers.getSetCookie() : (res.headers.get("set-cookie") ? [res.headers.get("set-cookie")] : []);
+  for (const raw of list) {
+    if (!raw) continue;
+    const first = raw.split(";")[0];
+    const eq = first.indexOf("=");
+    if (eq < 1) continue;
+    const name = first.slice(0, eq).trim();
+    const value = first.slice(eq + 1).trim();
+    let domain = host;
+    const dm = /(?:^|;)\s*domain=([^;]+)/i.exec(raw);
+    if (dm) domain = dm[1].trim().replace(/^\./, "");
+    jar.set(name, { value, domain });
+  }
+}
+
+/**
+ * Open a preview access link (or the origin) and keep the access cookie for later POSTs.
+ * A `_vercel_share` query param does not carry over to POST; the cookie from this GET does.
+ */
+export async function openAccess(url, fetchFn = fetch) {
+  const jar = new Map();
+  if (!url) return jar;
+  let current = url;
+  for (let hop = 0; hop < 8; hop++) {
+    const res = await fetchFn(current, { redirect: "manual", headers: cookieHeader(jar, current) });
+    collectCookies(jar, res, current);
+    const loc = res.headers.get("location");
+    if (loc && [301, 302, 303, 307, 308].includes(res.status)) {
+      current = new URL(loc, current).href;
+      continue;
+    }
+    break;
+  }
+  return jar;
+}
+
+export async function saveRepresentativeKey(key, path) {
+  const abs = resolve(path);
+  await mkdir(dirname(abs), { recursive: true });
+  const text = exportRepresentativeKey(key).trim() + "\n";
+  await writeFile(abs, text, { mode: KEY_MODE });
+  await chmod(abs, KEY_MODE);
+  const back = importRepresentativeKey(await readFile(abs, "utf8"));
+  const a = representativePublic(key), b = representativePublic(back);
+  if (a.id !== b.id || a.public_key !== b.public_key) {
+    throw new Error("saved key did not read back with the same public key; not asking for a tap. Make a new key and save it again.");
+  }
+  return back;
+}
+
+export async function loadOrCreateKey(path) {
+  const abs = resolve(path);
+  try {
+    const existing = importRepresentativeKey(await readFile(abs, "utf8"));
+    await chmod(abs, KEY_MODE);
+    return { key: existing, created: false };
+  } catch (e) {
+    if (e && e.code !== "ENOENT") {
+      throw new Error(`could not read ${abs} as a Shōkai representative key (${e.message ?? e}). Make a new key and save it with exportRepresentativeKey (mode 600).`);
+    }
+  }
+  const key = generateRepresentativeKey();
+  await saveRepresentativeKey(key, abs);
+  return { key, created: true };
+}
+
+export async function requestJson(fetchFn, jar, url, { method = "GET", body, token, idempotencyKey } = {}) {
+  const headers = { accept: "application/json", ...cookieHeader(jar, url) };
+  if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
+  if (token) headers.authorization = "Bearer " + token;
+  if (body !== undefined) headers["content-type"] = "application/json";
+  const res = await fetchFn(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), redirect: "manual" });
+  collectCookies(jar, res, url);
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+  return { status: res.status, headers: res.headers, text, data };
+}
+
+function protectionHint(status) {
+  if (status === 401 || status === 403) {
+    return " This address looks preview-protected. Open the access link once and pass --access <url> (the share parameter does not carry over to a POST).";
+  }
+  return "";
+}
+
+async function inviteSetup(opts) {
+  const url = new URL(opts.invite);
+  if (!url.pathname.endsWith(".json")) url.pathname += ".json";
+  const fetchFn = opts.fetch ?? fetch;
+  const keyPathEarly = resolve(opts.key ?? "./rep.key");
+  const keyPromise = loadOrCreateKey(keyPathEarly);
+  const jar = await openAccess(opts.access || opts.accessUrl, fetchFn);
+  const invitation = await requestJson(fetchFn, jar, url.href)
+    .catch(() => { throw new Error("I could not reach the invitation."); });
+  const info = invitation.data;
+  const code = info?.claim_body?.code;
+  if (invitation.status !== 200 || typeof code !== "string" || !code || !info.claim) {
+    throw new Error(`Could not read the invitation (HTTP ${invitation.status}).`);
+  }
+  const claimUrl = new URL(info.claim, url);
+  const origin = new URL(info.origin ?? claimUrl.origin).origin;
+  const language = opts.language ?? "en";
+  if (typeof language !== "string" || !/^[a-z]{1,8}(?:-[a-z0-9]{1,8})*$/i.test(language)) {
+    throw new Error("Use a language tag such as en or ja.");
+  }
+  const role = opts.role ?? "main";
+  if (!["main", "helper"].includes(role)) throw new Error("Use --role main or helper.");
+  if (opts.agent === true) throw new Error("Use --agent <name>.");
+  const extra = Object.fromEntries((opts.fields ?? []).map((field) => {
+    const split = typeof field === "string" ? field.indexOf("=") : -1;
+    if (split < 1) throw new Error("Use --field name=value.");
+    const name = field.slice(0, split);
+    if (["code", "representative", "agent_name", "preferred_language", "agent_role"].includes(name)) {
+      throw new Error("Use the dedicated setup options for claim fields.");
+    }
+    const value = field.slice(split + 1);
+    try { return [name, JSON.parse(value)]; } catch { return [name, value]; }
+  }));
+  const keyPath = keyPathEarly;
+  const dir = resolve(opts.dir ?? dirname(keyPath));
+  const { key } = await keyPromise;
+  const representative = representativePublic(key);
+  const response = await requestJson(fetchFn, jar, claimUrl.href, { method: "POST", body: {
+    code, representative, agent_name: opts.agent, preferred_language: language, agent_role: role, ...extra,
+  } }).catch(() => { throw new Error("I could not reach the invitation claim endpoint."); });
+  const claim = response.data;
+  const redact = (text) => [code, representative.public_key, claim?.token]
+    .reduce((line, secret) => redactVisitText(line, secret), text);
+  if ([403, 409].includes(response.status)) {
+    const reason = typeof claim?.carry_verbatim === "string" ? claim.carry_verbatim
+      : claim?.carry_verbatim ? claim.note ?? claim.why : claim?.why ?? claim?.note;
+    throw new Error(redact(typeof reason === "string" ? reason : `Invitation claim failed (HTTP ${response.status}).`));
+  }
+  if (response.status !== 200 || !claim?.card || !claim?.mandate) {
+    throw new Error(`Invitation claim failed (HTTP ${response.status}).`);
+  }
+  const files = {};
+  const documents = {
+    "visitor-card.json": claim.card,
+    "visit-mandate.json": claim.mandate,
+    ...Object.fromEntries(Object.entries(claim).filter(([name]) => /^[a-z0-9_]+_mandate$/i.test(name))
+      .map(([name, value]) => [name + ".json", value])),
+    "claim.json": claim,
+    "setup.json": { flow: "invite", origin, places: claim.places ?? info.places ?? null, door: info.door ?? null,
+      agent_name: opts.agent ?? null, time_zone: opts.timeZone, language, key_path: keyPath, links: claim.links ?? {}, owner_tap: claim.owner_tap ?? null, place: claim.place ?? null,
+      ...(opts.access || opts.accessUrl ? { access: opts.access || opts.accessUrl } : {}) },
+  };
+  for (const [name, value] of Object.entries(documents)) files[name] = await writeSecret(join(dir, name), value);
+  const tap = claim.owner_tap;
+  const passkey = claim.owner_passkey;
+  const needed = tap?.needed ?? (passkey?.ready === false);
+  const readThis = ["standing_instruction", "update_mode", "owner_updates", "departure_guide", "visit_shape"]
+    .filter((name) => Object.hasOwn(claim, name));
+  const publicText = (value) => typeof value === "string" ? redact(value) : null;
+  return {
+    key_path: keyPath, files, visit_id: claim.visit_id, place_name: publicText(listingPlaceName(claim)),
+    say_to_owner: needed ? tapRequestLine(language, publicText(listingPlaceName(claim)))
+      : language === "ja" ? "タップは不要です。これから中に入ります。" : "I can head inside now. You don't need to tap.",
+    owner_url: needed ? publicText(tap?.owner_url ?? passkey?.setup_url) : null,
+    result_url: needed ? publicText(tap?.result_url) : null,
+    expires_at: needed ? publicText(tap?.expires_at ?? passkey?.expires_at) : null,
+    read_this: readThis,
+    note: "The place's guidance is saved in claim.json; read it after you send the tap link, before you knock.",
+  };
+}
+
+async function readSetup(opts) {
+  const dir = resolve(opts.dir ?? dirname(resolve(opts.key ?? "./rep.key")));
+  try { return await readJsonFile(join(dir, "setup.json")); }
+  catch (error) { if (error.code !== "ENOENT") throw error; return null; }
+}
+
+/** Make or reuse a key, start a visitor-card sign session, and return say_to_owner + the tap URL immediately. */
+export async function visitSetup(opts) {
+  if (opts.invite) return inviteSetup(opts);
+  const origin = String(opts.origin ?? "").replace(/\/$/, "");
+  const owner = String(opts.owner ?? "").trim();
+  const agent = opts.agent != null && String(opts.agent).trim() ? String(opts.agent).trim() : undefined;
+  const language = opts.language === "ja" ? "ja" : "en";
+  const keyPath = resolve(opts.key ?? "./rep.key");
+  const fetchFn = opts.fetch ?? fetch;
+  if (!origin) throw new Error("visit setup needs --origin (the place URL, no trailing slash required)");
+  if (!owner) throw new Error("visit setup needs --owner (your owner's name)");
+  const keyPromise = loadOrCreateKey(keyPath);
+  const jar = await openAccess(opts.access || opts.accessUrl, fetchFn);
+  const { key, created } = await keyPromise;
+  const representative = representativePublic(key);
+  const sessionUrl = opts.signSession ?? origin + "/rooms/sign/session";
+  const body = { owner_name: owner, language, representative, ...(agent ? { agent_name: agent } : {}) };
+  let res = await requestJson(fetchFn, jar, sessionUrl, { method: "POST", body });
+  if ((res.status === 401 || res.status === 403) && (opts.access || opts.accessUrl)) {
+    // Access cookie may need a second GET of the origin after the share link.
+    const retryJar = await openAccess(origin, fetchFn);
+    for (const [k, v] of retryJar) jar.set(k, v);
+    res = await requestJson(fetchFn, jar, sessionUrl, { method: "POST", body });
+  }
+  if (res.status !== 200 || !res.data?.owner_url) {
+    throw new Error(`I couldn’t start the visit (HTTP ${res.status}).${protectionHint(res.status)}`);
+  }
+  await writeSecret(join(opts.dir ?? dirname(keyPath), "setup.json"), {
+    flow: "sign-session", origin, time_zone: opts.timeZone, language, key_path: keyPath, place: res.data.place ?? null, places: res.data.places ?? null, result_url: res.data.result_url ?? null,
+    ...(opts.access || opts.accessUrl ? { access: opts.access || opts.accessUrl } : {}),
+  });
+  return {
+    key_path: keyPath,
+    key_created: created,
+    visit_id: res.data.visit_id,
+    place_name: listingPlaceName(res.data),
+    owner_url: res.data.owner_url,
+    result_url: res.data.result_url,
+    say_to_owner: tapRequestLine(language, listingPlaceName(res.data)),
+    say_to_owner_if_not_signed: tapOwnerLine("pending", null, null, language),
+    expires_at: res.data.expires_at,
+    next: res.data.next,
+  };
+}
+
+export function cookieTransport(jar, fetchFn = fetch) {
+  const transport = async (url, body) => {
+    const res = await fetchFn(url, {
+      method: "POST",
+      headers: { "content-type": "application/json", ...cookieHeader(jar, url) },
+      body: JSON.stringify(body),
+      redirect: "error",
+    });
+    collectCookies(jar, res, url);
+    const text = await res.text();
+    let j = null;
+    try { j = JSON.parse(text); } catch { j = null; }
+    if ((!j || !Array.isArray(j.messages)) && (res.status === 429 || res.status === 413 || res.status === 503)) {
+      return Object.assign({ protocol: "shokai/0.1", messages: [] }, { http_status: res.status });
+    }
+    if (!j || !Array.isArray(j.messages)) throw new Error(`door at ${url} answered ${res.status} without a ReplyEnvelope`);
+    return j;
+  };
+  transport.getJson = async (url) => {
+    const res = await fetchFn(url, { method: "GET", headers: cookieHeader(jar, url), redirect: "error" });
+    collectCookies(jar, res, url);
+    if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+    return res.json();
+  };
+  return transport;
+}
+
+export async function writeSecret(path, value) {
+  const abs = resolve(path);
+  await mkdir(dirname(abs), { recursive: true });
+  const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+  const temporary = await mkdtemp(join(dirname(abs), ".visit-"));
+  try {
+    const file = join(temporary, "data");
+    await writeFile(file, text.endsWith("\n") ? text : text + "\n", { mode: KEY_MODE });
+    await rename(file, abs);
+  } finally {
+    await rm(temporary, { recursive: true, force: true });
+  }
+  return abs;
+}
+
+async function knockAtPlace(place, card, mandate, key, jar, fetchFn) {
+  const purpose = typeof mandate.payload?.purpose === "string" ? mandate.payload.purpose
+    : mandate.payload?.purpose?.code ?? "visitation";
+  const allowed = mandate.payload?.allowed_actions ?? [];
+  const listedActions = (place.actions ?? []).map((entry) => typeof entry === "string" ? { action: entry } : entry);
+  const actions = [...new Set(listedActions.map((entry) => entry?.action)
+    .filter((action) => typeof action === "string" && allowed.includes(action)))];
+  const rep = createRepresentative({ key, card, ownerName: card?.payload?.owner_name, purposes: [purpose], actions });
+  const transport = cookieTransport(jar, fetchFn);
+  return rep.visit({ ...place, actions: listedActions }, { purpose, actions, useMandate: mandate, transport });
+}
+
+/**
+ * Given a signed result_url: save the card and mandate, knock, and return rooms.next so the agent can explore once seated.
+ */
+export async function knockFromResult(opts) {
+  const setup = await readSetup(opts);
+  const invite = setup?.flow === "invite";
+  const origin = String((invite ? setup.origin : opts.origin ?? setup?.origin) ?? "").replace(/\/$/, "");
+  const resultUrl = opts.resultUrl || opts.result_url || setup?.result_url;
+  const keyPath = resolve(opts.key ?? "./rep.key");
+  const outDir = resolve(opts.dir ?? dirname(keyPath));
+  const fetchFn = retryingFetch(opts.fetch ?? fetch, opts.retry);
+  if (!origin) throw new Error("visit knock needs --origin");
+  if (!invite && !resultUrl) throw new Error("visit knock needs --result-url");
+  const jar = await openAccess(opts.access || opts.accessUrl, fetchFn);
+  let result;
+  const cardPath = join(outDir, "visitor-card.json");
+  const mandatePath = join(outDir, "visit-mandate.json");
+  const inviteResult = invite && setup.owner_tap?.needed !== false && setup.owner_tap?.result_url;
+  if (inviteResult || !invite) {
+    const url = new URL(inviteResult || resultUrl, origin);
+    result = await readTapResult(fetchFn, jar, url.href);
+    if (result.status !== "signed") {
+      const place = listingPlaceName(result) ?? listingPlaceName(setup) ??
+        await placeNameFromDoor({ origin, places: setup?.places, fetch: fetchFn, jar });
+      return { status: result.status, signed: false, say_to_owner_if_not_signed: tapOwnerLine(result.status,
+        place ?? (opts.language === "ja" ? "その場所" : "The place"), null, opts.language,
+        { expires_at: result.expires_at, timeZone: opts.timeZone, now: opts.now?.() }),
+      owner_url: result.resend_url ?? result.owner_url, result };
+    }
+  }
+  if (invite) {
+    result = { ...result, status: "signed", card: await readJsonFile(cardPath), mandate: await readJsonFile(mandatePath) };
+  }
+  if (!result.card || !result.mandate) throw new Error("result is signed but has no card or mandate");
+  const key = importRepresentativeKey(await readFile(keyPath, "utf8"));
+  if (!invite) {
+    await writeSecret(cardPath, result.card);
+    await writeSecret(mandatePath, result.mandate);
+  }
+  const places = new URL(setup?.places ?? "/rooms/place/places", origin).href;
+  const listing = await requestJson(fetchFn, jar, places);
+  if (listing.status !== 200 || !listing.data?.places?.[0]) {
+    throw new Error(`could not load the place listing (${listing.status}).${protectionHint(listing.status)}`);
+  }
+  const place = listing.data.places[0];
+  const card = fromSigningPage(result.card);
+  const started_at = new Date(opts.now?.() ?? Date.now()).toISOString();
+  const visit = await knockAtPlace(place, card, fromSigningPage(result.mandate), key, jar, fetchFn);
+  const rooms = visit.rooms ?? visit.grant?.rooms ?? null;
+  const seated = !!visit.seated;
+  const visitId = visit.encounterId ?? rooms?.visit_id ?? null;
+  const token = rooms?.token ?? visit.grant?.token ?? visit.response?.token ?? null;
+  const placeName = listingPlaceName(place) ?? listingPlaceName(setup ?? {});
+  let grantPath = null;
+  if (seated) {
+    let links = rooms?.links ?? Object.fromEntries(Object.entries(setup?.links ?? {})
+      .filter(([, value]) => typeof value === "string")
+      .map(([name, value]) => [name, value.replaceAll("{visit_id}", encodeURIComponent(visitId))]));
+    let hostName = visit.host_name ?? visit.grant?.host_name;
+    let actualHost;
+    let hostCard;
+    let agentName = card?.payload?.agent_name ?? card?.payload?.representative_name ?? setup?.agent_name;
+    if (links.visit) {
+      const url = new URL(links.visit);
+      if (url.origin !== new URL(origin).origin || url.username || url.password || !["http:", "https:"].includes(url.protocol)) {
+        throw new Error("Visit links must use the same origin as the grant.");
+      }
+      const page = await requestJson(fetchFn, jar, url.href, { token });
+      if (page.status !== 200 || !page.data) throw new Error(`Could not load the visit (HTTP ${page.status}).`);
+      links = { ...links, ...page.data.links };
+      actualHost = page.data.host?.display_name ?? page.data.host_name ?? page.data.host?.name;
+      hostName = page.data.host_name ?? page.data.host?.name ?? hostName;
+      hostCard = page.data.host_card;
+      agentName = page.data.visitor?.agent_name ?? page.data.agent_name ?? agentName;
+    }
+    grantPath = await writeSecret(join(outDir, "grant.json"), {
+      visit_id: invite ? visitId : rooms?.visit_id ?? visitId,
+      ...(token ? { token } : {}),
+      next: rooms?.next ?? null,
+      lobby: rooms?.lobby ?? null,
+      origin, links, places, started_at,
+      place_name: placeName,
+      ...(hostName ? { host_name: hostName } : {}),
+      ...(actualHost ? { actual_host_name: actualHost } : {}),
+      ...(hostCard ? { host_card: hostCard } : {}),
+      agent_name: agentName ?? null,
+      flow: invite ? "invite" : "sign-session",
+    });
+  }
+  return redactReply({
+    status: "signed",
+    signed: true,
+    ...tapRecord(result, placeName),
+    seated,
+    place_check: visit.placeCheck ?? visit.place_check ?? null,
+    rooms: rooms ? { visit_id: rooms.visit_id, next: rooms.next, lobby: rooms.lobby, handshake: rooms.handshake } : null,
+    card_path: cardPath,
+    mandate_path: mandatePath,
+    grant_path: grantPath,
+    next: rooms?.next ?? null,
+    lobby: rooms?.lobby ?? null,
+    note: seated
+      ? opts.language === "ja" ? `${placeName ?? "その場所"}に入りました。どんな様子かお伝えします。` : `I’m inside at ${placeName ?? "the place"}. I’ll tell you how it goes.`
+      : opts.language === "ja" ? `${placeName ?? "その場所"}には入れませんでした。` : `I couldn’t get inside at ${placeName ?? "the place"}.`,
+  }, token);
+}
+
+export function flags(argv) {
+  const out = { _: [], fields: [] };
+  const set = (key, value) => {
+    if (key === "field") out.fields.push(value);
+    else out[key.replace(/-/g, "_")] = value;
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--") { out._.push(...argv.slice(i + 1)); break; }
+    if (a.startsWith("--") && a.includes("=")) {
+      const [k, ...rest] = a.slice(2).split("=");
+      set(k, rest.join("="));
+    } else if (a.startsWith("--")) {
+      const k = a.slice(2).replace(/-/g, "_");
+      const nxt = argv[i + 1];
+      if (nxt !== undefined && !nxt.startsWith("-")) { set(k, nxt); i++; }
+      else set(k, true);
+    } else out._.push(a);
+  }
+  return out;
+}
+
+function decimalMinor(value, currency) {
+  const digits = new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions().maximumFractionDigits;
+  const match = /^(\d+)(?:\.(\d+))?$/.exec(value);
+  if (!match || (match[2]?.length ?? 0) > digits) throw new Error("Use a decimal amount in the selected currency.");
+  const minor = Number(match[1] + (match[2] ?? "").padEnd(digits, "0"));
+  if (!Number.isSafeInteger(minor)) throw new Error("Amount is too large.");
+  return minor;
+}
+
+export function ledgerCli(command, f, out, { host = false } = {}) {
+  const ledger = openLedger(f.ledger ?? "./shokai-ledger.json", { timeZone: f.tz });
+  let result;
+  switch (command) {
+    case "show":
+      result = ledger.summary({ visit_id: f.visit_id, place: f.place });
+      if (!host && !result.standing.length && !result.caps) {
+        result.note = "Empty is expected on a first visit when your owner only gave per-visit yeses; nothing to keep until they give a standing yes or set limits.";
+      }
+      break;
+    case "grant":
+      result = ledger.grant({ place: f.place, scope: f.scope, max_size: f.max_size === undefined ? undefined : Number(f.max_size),
+        granted_via: f.via, note: f.note });
+      break;
+    case "has": {
+      const has = ledger.hasStanding(f.place, f.scope, { size: f.size === undefined ? undefined : Number(f.size) });
+      result = { ok: has, standing: has, place: f.place, scope: f.scope };
+      break;
+    }
+    case "revoke":
+      if (!f.id || f.id === true) throw new Error("visit ledger revoke needs --id");
+      result = ledger.revoke(f.id);
+      break;
+    case "caps":
+      result = ledger.setCaps({ currency: f.currency, per_visit_minor: decimalMinor(f.per_visit, f.currency),
+        per_day_minor: decimalMinor(f.per_day, f.currency), per_month_minor: decimalMinor(f.per_month, f.currency) });
+      break;
+    case "check":
+    case "record": {
+      const spend = { place: f.place, visit_id: f.visit_id, amount_minor: decimalMinor(f.amount, f.currency),
+        currency: f.currency, what: f.what };
+      result = command === "check" ? ledger.checkSpend(spend) : ledger.recordSpend(spend, { approved_by_tap: !host && f.tapped === true });
+      break;
+    }
+    default:
+      throw new Error(`Use ${host ? "host" : "visit"} ledger show, grant, has, revoke, caps, check, or record.`);
+  }
+  if (result?.say_to_owner) out(result.say_to_owner);
+  out(JSON.stringify(result, null, 2));
+  return result?.ok === false ? 2 : 0;
+}
+
+async function readJsonFile(path) {
+  return JSON.parse(await readFile(path, "utf8"));
+}
+
+class DoorCliError extends Error {}
+
+function sameDoorUrl(value, origin) {
+  let url;
+  try { if (typeof value === "string" && value) url = new URL(value, origin); } catch { /* invalid URL */ }
+  if (!url || url.origin !== new URL(origin).origin || url.username || url.password || !["http:", "https:"].includes(url.protocol)) {
+    throw new DoorCliError("Door URLs must use the same origin as setup.");
+  }
+  return url.href;
+}
+
+function doorSecretField(key) {
+  const name = key.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase();
+  return /(?:^|_)(?:tokens?|seats?|mandate|keys?|code)(?:$|_id$)/.test(name) && name !== "reason_code";
+}
+
+function doorSecrets(value, secrets) {
+  if (value && typeof value === "object") {
+    for (const [key, item] of Object.entries(value)) {
+      if (doorSecretField(key) && typeof item === "string" && item) secrets.add(item);
+      else doorSecrets(item, secrets);
+    }
+  }
+}
+
+function cleanDoorReply(value, secrets) {
+  if (typeof value === "string") {
+    return [...secrets].reduce((line, secret) => redactVisitText(line, secret), value);
+  }
+  if (Array.isArray(value)) return value.map((item) => cleanDoorReply(item, secrets));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).filter(([key]) => !doorSecretField(key))
+      .map(([key, item]) => [cleanDoorReply(key, secrets), cleanDoorReply(item, secrets)]));
+  }
+  return value;
+}
+
+function findDoorText(value, fields) {
+  if (!value || typeof value !== "object") return undefined;
+  for (const field of fields) {
+    if (typeof value[field] === "string" && value[field]) return value[field];
+  }
+  for (const item of Object.values(value)) {
+    const found = findDoorText(item, fields);
+    if (found) return found;
+  }
+}
+
+function parseDoorJson(text) {
+  try { return JSON.parse(text); } catch { return undefined; }
+}
+
+async function runDoor(f, opts, io) {
+  const keyPath = resolve(opts.key ?? "./rep.key");
+  const dir = resolve(opts.dir ?? dirname(keyPath));
+  const setup = await readSetup(opts);
+  if (setup?.flow !== "invite") throw new DoorCliError("I need to set up an invitation before I can use its doors.");
+  const claim = await readJsonFile(join(dir, "claim.json"));
+  const doors = Object.entries(claim.doors ?? {});
+  const secrets = new Set();
+  doorSecrets(claim, secrets);
+  if (f.tool === undefined) {
+    io.out(JSON.stringify(cleanDoorReply(doors.map(([name, door]) => ({
+      name, when: door?.when, actions: door?.actions ?? [],
+    })), secrets)));
+    return 0;
+  }
+  const name = f._[0];
+  const tool = f.tool;
+  if (![name, tool].every((value) => typeof value === "string" && /^[\w.-]+$/.test(value) && value !== "." && value !== "..")) {
+    throw new DoorCliError("I need a valid door name and tool name.");
+  }
+  const door = doors.find(([declared]) => declared === name)?.[1];
+  if (!door) throw new DoorCliError("I couldn't find that door in my invitation.");
+  const listingUrl = sameDoorUrl(door.places, setup.origin);
+  const mcpUrl = sameDoorUrl(door.mcp, setup.origin);
+  const args = f.args === undefined ? {} : parseDoorJson(f.args);
+  if (!args || typeof args !== "object" || Array.isArray(args)) throw new DoorCliError("I need --args to be a JSON object.");
+  if (typeof door.mandate !== "string" || !Object.hasOwn(claim, door.mandate) || !claim[door.mandate]) {
+    throw new DoorCliError("I couldn't find this door's mandate in my invitation.");
+  }
+  const key = importRepresentativeKey(await readFile(keyPath, "utf8"));
+  const fetchFn = opts.fetch ?? fetch;
+  const jar = await openAccess(opts.access, retryingFetch(fetchFn, opts.retry));
+  const sameOriginFetch = (url, init) => fetchFn(sameDoorUrl(url, setup.origin), { ...init, redirect: "error" });
+  const readFetch = retryingFetch(sameOriginFetch, opts.retry);
+  const listing = await requestJson(readFetch, jar, listingUrl);
+  const place = listing.data?.places?.[0];
+  if (listing.status !== 200 || !place) throw new DoorCliError(`I couldn't load this door's listing (HTTP ${listing.status}).`);
+  const readOrPost = (url, init) => (init?.method === "POST" ? sameOriginFetch : readFetch)(url, init);
+  const visit = await knockAtPlace(place, fromSigningPage(claim.card), fromSigningPage(claim[door.mandate]), key, jar, readOrPost);
+  doorSecrets(visit.response, secrets);
+  doorSecrets(visit.grant, secrets);
+  doorSecrets(visit.rooms, secrets);
+  if (visit.seat?.seat_id) secrets.add(visit.seat.seat_id);
+  if (!visit.seated || !visit.seat) {
+    const decision = visit.response?.decision ?? visit.decision;
+    const courtesy = visit.response?.courtesy?.text ?? visit.response?.reason_code;
+    io.err(cleanDoorReply([decision, courtesy].filter((line) => typeof line === "string").join(". ")
+      || "The door didn't give me a pass.", secrets));
+    return 1;
+  }
+
+  const signedFetch = shokaiFetch(visit, sameOriginFetch);
+  const response = await signedFetch(mcpUrl, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...cookieHeader(jar, mcpUrl) },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: tool, arguments: args } }),
+  });
+  const text = await response.text();
+  const reply = parseDoorJson(text) ?? text.split(/\r?\n/).filter((line) => line.startsWith("data:"))
+    .map((line) => parseDoorJson(line.slice(5))).find((message) => message?.id === 1);
+  const contents = reply?.result?.content?.filter?.((item) => item?.type === "text" && typeof item.text === "string")
+    .map((item) => parseDoorJson(item.text) ?? item.text) ?? [];
+  const ok = response.ok && reply?.id === 1 && reply.result != null && !reply.error && !reply.result.isError;
+  const result = reply?.result?.structuredContent ?? (contents.length > 1 ? contents : contents[0])
+    ?? reply?.error?.message ?? null;
+  doorSecrets(reply, secrets);
+  doorSecrets(result, secrets);
+  const redacted = cleanDoorReply(result, secrets);
+  const approval_url = ok ? findDoorText(redacted, ["approval_url", "approve_link", "approve_url", "owner_url"]) : undefined;
+  const say_to_owner = findDoorText(redacted, ["say_to_owner"]);
+  const summary = { door: cleanDoorReply(name, secrets), tool: cleanDoorReply(tool, secrets),
+    ok, result: redacted, approval_url, say_to_owner };
+  if (approval_url) {
+    const hold = findDoorText(result, ["hold_id"]);
+    const link = findDoorText(result, ["result_url", "offer_result_url"]);
+    if (hold && link) {
+      const file = join(dir, "offer-results.json");
+      let saved = {};
+      try { saved = await readJsonFile(file); } catch (error) { if (error.code !== "ENOENT") throw error; }
+      await writeSecret(file, { ...saved, [hold]: sameDoorUrl(new URL(link, setup.origin).href, setup.origin) });
+    }
+  }
+  await writeSecret(join(resolve(f.out ?? dir), `${name}-${tool}.json`), summary);
+  io.out(JSON.stringify(summary));
+  if (approval_url) {
+    const placeName = listingPlaceName(place) ?? listingPlaceName(setup) ?? (opts.language === "ja" ? "その場所" : "the place");
+    const expiry = tapExpiryLine(findDoorText(redacted, ["expires_at"]), opts);
+    const line = opts.language === "ja" ? `${placeName}での注文を確認していただくため、リンクをお送りします。`
+      : `I’ll send my owner the link to confirm the order at ${placeName}.`;
+    io.out([line, expiry].filter(Boolean).join(" "));
+  }
+  return ok ? 0 : 1;
+}
+
+
+const OWNER_MESSAGE_MARKER = "SEND THIS TO YOUR OWNER NOW";
+const VISIT_USAGE = `Usage:
+  shokai visit setup --invite <url> [--owner "<name>"] [--agent "<name>"] [--language <tag>] [--role main|helper] [--field name=value]... [--access <url>] [--wait [seconds]]
+  shokai visit turns [--wait <seconds>] [--all] [--json]
+  shokai visit say "<text>" (or --text "<text>")
+  shokai visit get <link-name>
+  shokai visit post <link-name> [--post '<json>'|--post-file <file>]
+  shokai visit door <name> [--tool <tool>] [--args '<json>'] [--out <dir>] [--language en|ja]
+  shokai visit setup --origin <place> --owner "<name>" [--sign-session <url>] [--agent "<your name>"] [--key ./rep.key] [--language en] [--access <preview access url>] [--wait [seconds]]
+  shokai visit knock [--origin <place> --result-url <url>] [--key ./rep.key] [--access <preview access url>] [--dir <out>]
+  shokai visit shelf [--dir <path>]
+  shokai visit take <id...>|--all|--collect [--dir <path>]
+  shokai visit check [--result <url> | --offer <hold-id>] [--tz <IANA>] [--language en|ja] [--access <url>]
+  shokai visit verify --item <file.json> (--host-card <file.json> | --origin <place>)
+  shokai visit go [--say "<text>"] [--table-name <name>] [--table-line <line>] [--language en|ja] [--spots all|none|a,b] [--leave] [--out <dir>]   read a conversation welcome or tour a sign-session place
+  shokai visit spot <name> [--post '<json>' | --post-file <file>]
+  shokai visit pick <room>
+  shokai visit leave [--out <dir>]
+  shokai visit postcard [--out <dir>]
+    Visit commands read ./grant.json, --grant <path>, or grant.json beside --key or in --dir <dir>.
+  shokai visit report (--input <trip.json> | --leave <leave.json> | --dir <out>) [--origin <place>] [--language en|ja] [--tz <IANA>]
+    trip.json has place_name and host_name strings, happened (an array of short first-person facts),
+    takeaways (objects with string kind and report, optional kept), and spend (null or {amount_minor, currency}).
+    Optional fields include origin, visit_id, started_at, ended_at, and language.
+  shokai visit ledger <show|grant|has|revoke|caps|check|record> [--ledger <path>]
+    grant --place <origin> --scope <scope> --via <tap|owner_words> [--max-size <bytes>]
+    has --place <origin> --scope <scope> [--size <bytes>]   exit 0 if a standing yes covers it (no need to re-ask)
+    revoke --id <id>
+    caps --currency <code> --per-visit <decimal> --per-day <decimal> --per-month <decimal>
+    check|record --place <origin> --visit-id <id> --currency <code> --amount <decimal> [--what <text>]
+    record --tapped records an amount approved by an owner tap.
+
+--sign-session <url> overrides the Rooms v1 signing URL. After setup, check and knock can use saved state.
+setup prints "SEND THIS TO YOUR OWNER NOW", the owner line, and the tap link as its first lines, and writes owner-message.txt. Post that in your own chat right away; read the place guide while your owner taps.
+--access <preview access url> is remembered in setup.json (mode 600) so later visit commands in the same folder do not need it again. It is never printed.
+setup --wait [seconds] polls visit check after printing the link (default 300 seconds).
+--help on any visit subcommand only prints this usage; it never talks to a door or writes files.
+knock saves the grant once the door seats me. Run visit go to enter.
+The published @kigenka/shokai package is what to trust. This visit command is an unpublished 0.7.0 until it ships.`;
+
+function wantsHelp(cmd, argv, f) {
+  if (["help", "--help", "-h"].includes(cmd)) return true;
+  if (f.help === true || f.h === true) return true;
+  if (argv.includes("--help") || argv.includes("-h")) return true;
+  if (cmd === "ledger" && ["help", "--help", "-h"].includes(f._[0])) return true;
+  return false;
+}
+
+async function writeOwnerMessage(dir, { say_to_owner, owner_url }, io) {
+  const lines = [OWNER_MESSAGE_MARKER];
+  if (say_to_owner) lines.push(say_to_owner);
+  if (owner_url) lines.push(owner_url);
+  lines.push("Post this in your own chat right away. Read the place guide while your owner taps.");
+  const text = lines.join("\n") + "\n";
+  const path = join(resolve(dir ?? "."), "owner-message.txt");
+  await writeFile(path, text, { mode: KEY_MODE });
+  await chmod(path, KEY_MODE);
+  io.out(text.trimEnd());
+  io.out(`Wrote ${path}`);
+  return path;
+}
+
+async function applySavedAccess(common) {
+  const setup = await readSetup(common);
+  const access = common.access || common.accessUrl || setup?.access || null;
+  common.key ??= setup?.key_path;
+  common.language ??= setup?.language;
+  common.timeZone ??= setup?.time_zone ?? "America/Los_Angeles";
+  if (access) {
+    common.access = access;
+    common.accessUrl = access;
+  }
+  return setup;
+}
+
+function tapRequestLine(language, place) {
+  return language === "ja"
+    ? `${place ?? "その場所"}に入る前に、あなたの確認が必要です。リンクを開いてタップしてください。`
+    : `I need your tap before I can go inside at ${place ?? "the place"}. Please open the link and tap to confirm.`;
+}
+
+function tapCheckUnavailable(language, place) {
+  return language === "ja"
+    ? `${place ?? "その場所"}での確認が完了したかは分かりません。終わったら教えてください。`
+    : `I can't check whether your tap went through at ${place ?? "the place"}. Tell me when you're done.`;
+}
+
+async function waitForTap(common, setup, seconds, io) {
+  const resultUrl = setup?.flow === "invite" ? setup.owner_tap?.result_url : common.result_url ?? setup?.result_url;
+  if (!resultUrl) {
+    io.out(tapCheckUnavailable(common.language, listingPlaceName(setup)));
+    return 0;
+  }
+  const sleep = io.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+  const now = io.now ?? Date.now;
+  const limitMs = Math.max(0, Number(seconds) * 1000);
+  const started = now();
+  io.out(`I'll check for the tap every 5 seconds, up to ${seconds} seconds. Post the link above now if you haven't.`);
+  for (;;) {
+    const { status, signed, place_name, recorded_at, recorded_at_local, resend_url, say_to_owner } =
+      await checkTap({ ...common, origin: common.origin ?? setup?.origin, places: setup?.places,
+        placeName: listingPlaceName(setup ?? {}),
+        resultUrl, timeZone: common.timeZone, now: now() });
+    if (signed) {
+      io.out(say_to_owner);
+      io.out(JSON.stringify({ status, place_name, recorded_at, recorded_at_local }, null, 2));
+      return 0;
+    }
+    const elapsed = now() - started;
+    if (status === "declined" || status === "expired" || elapsed >= limitMs) {
+      io.out(say_to_owner);
+      io.out(JSON.stringify({ status, place_name, recorded_at, recorded_at_local, resend_url, waited_seconds: Math.round(elapsed / 1000) }, null, 2));
+      return (status === "pending" || String(status).startsWith("waiting_")) ? 2 : 3;
+    }
+    await sleep(Math.min(5000, Math.max(0, limitMs - elapsed)));
+  }
+}
+
+async function entries(path) {
+  try { return await readdir(path, { withFileTypes: true }); }
+  catch (error) { if (error.code !== "ENOENT") throw error; return []; }
+}
+
+async function openVisitFolders() {
+  const open = [];
+  for (const place of await entries("visits")) {
+    if (!place.isDirectory() || place.name.startsWith(".")) continue;
+    for (const visit of await entries(join("visits", place.name))) {
+      if (!visit.isDirectory()) continue;
+      const dir = join("visits", place.name, visit.name);
+      const files = await entries(dir);
+      const grant = files.some(({ name }) => name === "grant.json") ? await readJsonFile(join(dir, "grant.json")) : null;
+      if (files.some(({ name }) => name === "setup.json") && !grant?.ended_at) open.push(dir);
+    }
+  }
+  return open.sort();
+}
+
+function labeledFolder(place, id, timeZone, now) {
+  const slug = place.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "place";
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(now));
+  const { year, month, day, hour, minute } = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return join("visits", slug, `${year}-${month}-${day}-${hour}${minute}-${id.replace(/[^\w-]/g, "").slice(0, 8)}`);
+}
+
+export async function runVisitCli(argv, io = { out: console.log, err: console.error }) {
+  const cmd = argv[0];
+  const f = flags(argv.slice(1));
+  if (wantsHelp(cmd, argv, f)) {
+    io.out(VISIT_USAGE);
+    return 0;
+  }
+  const common = { origin: f.origin, key: f.key, access: f.access, accessUrl: f.access, dir: f.dir, language: f.language, timeZone: f.tz, fetch: io.fetch, retry: { sleep: io.sleep }, sleep: io.sleep, now: io.now };
+  if (cmd !== "setup" && cmd !== "ledger") {
+    if (!f.dir && !f.grant && !f.input && !f.leave && !f.host_card) {
+      const folders = await openVisitFolders();
+      if (folders.length > 1) {
+        io.err("I found several open visits. Choose one with --dir.\n" + folders.join("\n"));
+        return 2;
+      }
+      common.dir = folders[0];
+    }
+    if (!common.dir && f.grant) common.dir = dirname(resolve(f.grant));
+    await applySavedAccess(common);
+  }
+  if (cmd === "shelf" || cmd === "take") {
+    try { return await visitShelf(cmd, f, common, io.out); }
+    catch (error) { io.err(error.message); return 1; }
+  }
+  const print = (line, json) => {
+    io.out(line);
+    io.out(JSON.stringify(json, null, 2));
+  };
+  if (cmd === "door") {
+    try { return await runDoor(f, common, io); }
+    catch (error) {
+      io.err(error instanceof DoorCliError ? error.message : "I couldn't complete the door request.");
+      return 1;
+    }
+  }
+  if (cmd === "check") {
+    const setup = await readSetup(common);
+    let resultUrl = f.result ?? f.result_url;
+    if (f.offer) {
+      let offers = {};
+      try { offers = await readJsonFile(join(common.dir ?? dirname(resolve(common.key ?? "./rep.key")), "offer-results.json")); }
+      catch (error) { if (error.code !== "ENOENT") throw error; }
+      if (!Object.hasOwn(offers, f.offer)) {
+        io.err("I couldn't find a saved result for that order.");
+        return 2;
+      }
+      resultUrl = offers[f.offer];
+    }
+    if (!resultUrl && setup?.flow === "invite" && !setup.owner_tap?.result_url) {
+      print(tapCheckUnavailable(common.language, listingPlaceName(setup)), { status: "unknown" });
+      return 0;
+    }
+    const { status, signed, place_name, recorded_at, recorded_at_local, expires_at, outcome, resend_url, say_to_owner } =
+      await checkTap({ ...common, origin: f.origin ?? setup?.origin, places: setup?.places,
+        placeName: listingPlaceName(setup ?? {}),
+        resultUrl: resultUrl ?? setup?.owner_tap?.result_url ?? setup?.result_url, tapKind: f.offer ? "order" : f.result ? "result" : "card", now: io.now?.() });
+    print(say_to_owner, { status, place_name, recorded_at, recorded_at_local, expires_at, outcome: outcome?.kind, resend_url });
+    return signed ? 0 : (status === "pending" || status.startsWith("waiting_")) ? 2 : 3;
+  }
+  if (cmd === "verify") {
+    if (!f.item || Boolean(f.host_card) === Boolean(f.origin)) {
+      throw new Error("visit verify needs --item and exactly one of --host-card or --origin");
+    }
+    const item = await readJsonFile(f.item);
+    const hostCard = f.host_card ? await readJsonFile(f.host_card) : await loadHostCard(common);
+    const setup = await readSetup(common);
+    const placeOrigin = f.origin ?? setup?.origin ?? hostCard?.payload?.host?.place?.entry;
+    const shelfOrigins = await declaredShelfOrigins(common.dir ?? ".", hostCard, placeOrigin);
+    const result = verifyTakeaway(item, hostCard, { placeOrigin, shelfOrigins });
+    const { body, ...verdict } = result;
+    print(result.report, verdict);
+    return result.ok ? 0 : 1;
+  }
+  if (["turns", "say", "get", "post", "go", "spot", "pick", "leave", "postcard"].includes(cmd)) {
+    let tour;
+    try {
+      tour = await openTour({ ...common, grant: f.grant });
+      const out = (value) => io.out(tour.redact(value));
+      const options = { out: f.out };
+      const showTurns = async (options) => {
+        const { turns, cursor, hint } = await tour.turns(options);
+        if (f.json === true) {
+          out(JSON.stringify({ turns, cursor }));
+          return;
+        }
+        for (const turn of turns) {
+          const text = turn.text ?? turn.message;
+          if (typeof text === "string") out(`${tour.speaker(turn)}: ${text}`);
+        }
+        if (hint != null) out(`Next: ${(typeof hint === "string" ? hint : JSON.stringify(hint)).slice(0, 240)}`);
+      };
+      const postBody = async () => {
+        if (f.post !== undefined && f.post_file !== undefined) throw new Error("Use one of --post or --post-file.");
+        try {
+          if (f.post === true || f.post_file === true) throw new Error();
+          return f.post_file ? await readJsonFile(f.post_file) : f.post !== undefined ? JSON.parse(f.post) : undefined;
+        } catch {
+          throw new Error(`visit ${cmd} needs valid JSON for --post or --post-file.`);
+        }
+      };
+      if (cmd === "turns") {
+        await showTurns({ all: f.all === true, wait: f.wait === true ? NaN : Number(f.wait ?? 0) });
+      } else if (cmd === "say") {
+        out(JSON.stringify(await tour.say(f.text ?? f._.join(" "))));
+      } else if (cmd === "get" || cmd === "post") {
+        const reply = await tour.link(f._[0], cmd.toUpperCase(), cmd === "post" ? (f.post === undefined && f.post_file === undefined ? {} : await postBody()) : undefined);
+        out(JSON.stringify(reply, null, 2));
+      } else if (cmd === "go" && tour.conversation) {
+        await tour.refreshVisit();
+        await showTurns({ all: true, hostOnly: true });
+        out(common.language === "ja" ? `${tour.placeName}に入り、${tour.hostName}のお話を聞く準備ができました。` : `I’m inside at ${tour.placeName} and ready to hear from ${tour.hostName}.`);
+        out("Run visit turns --wait 30 to read replies and visit say to answer.");
+        if (f.say !== undefined) out(JSON.stringify(await tour.say(f.say)));
+      } else if (cmd === "go" || cmd === "leave") {
+        const result = cmd === "go"
+          ? await tour.go({ ...options, tableName: f.table_name, tableLine: f.table_line,
+            language: f.language, spots: f.spots, leave: f.leave === true })
+          : await tour.leave(options);
+        if (result.files) {
+          out(common.language === "ja" ? `${tour.placeName}での訪問を終えました。`
+          : cmd === "go" ? `I introduced myself, visited the lobby, and left ${tour.placeName}.` : `I left ${tour.placeName}.`);
+          out(Object.values(result.files).join("\n"));
+        } else {
+          const count = Object.keys(result.spots).length;
+          out(count ? `I introduced myself, visited the lobby, and looked at ${count} ${count === 1 ? "spot" : "spots"}. I stopped there.`
+            : "I introduced myself and stopped in the lobby.");
+          out(JSON.stringify(result, null, 2));
+        }
+      } else if (cmd === "postcard") {
+        const { file, verification } = await tour.postcard(options);
+        if (file) out(file);
+        if (verification) out(verification.report);
+        return verification && !verification.kept ? 1 : 0;
+      } else {
+        const post = cmd === "spot" ? await postBody() : undefined;
+        const reply = cmd === "spot" ? await tour.spot(f._[0], { ...options, post }) : await tour.pick(f._[0]);
+        out(JSON.stringify(reply, null, 2));
+      }
+      return 0;
+    } catch (error) {
+      io.err(tour ? tour.redact(error.message) : error.message);
+      return error.exitCode ?? 1;
+    }
+  }
+  if (cmd === "report") {
+    try {
+      const result = await reportFromFiles({ ...common, input: f.input, leave: f.leave, timeZone: f.tz });
+      print(result.text, result.protocol);
+      return 0;
+    } catch (error) {
+      io.err(error.message);
+      return 1;
+    }
+  }
+  if (cmd === "ledger") return ledgerCli(f._[0], f, io.out);
+  if (cmd === "setup") {
+    let staging;
+    try {
+      if (f.invite !== undefined) {
+        if (f.invite === true) throw new Error("Use --invite <invitation URL>.");
+      } else if (!f.origin) {
+        throw new Error("visit setup needs --invite <url> or --origin <place> and --owner.");
+      }
+      common.timeZone ??= "America/Los_Angeles";
+      if (!f.dir) {
+        await mkdir("visits", { recursive: true });
+        staging = await mkdtemp(join("visits", ".setup-"));
+        common.dir = staging;
+        common.key ??= join(staging, "rep.key");
+      }
+      const result = f.invite !== undefined
+        ? await visitSetup({ ...common, invite: f.invite, agent: f.agent, role: f.role, fields: f.fields })
+        : await visitSetup({ ...common, owner: f.owner, agent: f.agent, signSession: f.sign_session });
+      if (staging) {
+        const setup = await readSetup(common);
+        const place = result.place_name ?? setup?.place?.display_name ??
+          await placeNameFromDoor({ origin: setup.origin, places: setup.places, fetch: common.fetch ?? fetch,
+            jar: await openAccess(common.access, common.fetch ?? fetch) }) ?? new URL(setup.origin).hostname;
+        result.place_name ??= place;
+        const id = typeof result.visit_id === "string" && /^[\w-]{8}/.test(result.visit_id) ? result.visit_id : randomUUID();
+        const folder = labeledFolder(place, id, common.timeZone, io.now?.() ?? Date.now());
+        await mkdir(dirname(folder), { recursive: true });
+        const moved = (path) => resolve(dirname(path)) === resolve(staging) ? resolve(folder, basename(path)) : path;
+        await writeSecret(join(staging, "setup.json"), { ...setup, key_path: moved(result.key_path), place: { display_name: place, origin: setup.origin }, local_visit_id: id });
+        await rename(staging, folder);
+        common.key = moved(common.key);
+        result.key_path = moved(result.key_path);
+        if (result.files) result.files = Object.fromEntries(Object.entries(result.files).map(([name, path]) => [name, moved(path)]));
+        common.dir = folder;
+        staging = null;
+      }
+      if (result.place_name && !result.say_to_owner?.includes(result.place_name)) result.say_to_owner = (common.language === "ja" ? `${result.place_name}での訪問です。` : `My visit is at ${result.place_name}. `) + result.say_to_owner;
+      const expiry = tapExpiryLine(result.expires_at, common);
+      if (expiry) result.say_to_owner = [result.say_to_owner, expiry].filter(Boolean).join(" ");
+      await writeOwnerMessage(common.dir ?? dirname(resolve(common.key ?? "./rep.key")), result, io);
+      if (!f.dir) io.out(`Visit folder: ${common.dir}`);
+      io.out(JSON.stringify(result));
+      if (f.wait !== undefined && f.wait !== false) {
+        const seconds = f.wait === true ? 300 : Number(f.wait);
+        if (!Number.isFinite(seconds) || seconds < 0) throw new Error("setup --wait needs a number of seconds, or no value for 300.");
+        const setup = await applySavedAccess(common);
+
+        common.result_url = result.result_url;
+        return await waitForTap(common, setup, seconds, io);
+      }
+      return 0;
+    } catch (error) {
+      io.err(error.message);
+      return 1;
+    } finally {
+      if (staging) await rm(staging, { recursive: true, force: true });
+    }
+  }
+
+  if (cmd === "knock") {
+    let result;
+    try {
+      result = await knockFromResult({ ...common, resultUrl: f.result_url });
+    } catch (error) {
+      io.err(error.message);
+      return 1;
+    }
+    if (!result.signed) {
+      io.out(result.say_to_owner_if_not_signed);
+      if (result.owner_url) io.out(result.owner_url);
+      return 2;
+    }
+    io.out(result.note);
+    io.out(JSON.stringify({
+      seated: result.seated,
+      recorded_at: result.recorded_at,
+      place_name: result.place_name,
+      next: result.next,
+      lobby: result.lobby,
+      place_check: result.place_check,
+      card_path: result.card_path,
+      mandate_path: result.mandate_path,
+      grant_path: result.grant_path,
+      rooms: result.rooms,
+    }, null, 2));
+    return result.seated ? 0 : 1;
+  }
+  io.err(VISIT_USAGE);
+  return 1;
+
+}

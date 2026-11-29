@@ -44,6 +44,15 @@ That split is a security boundary, not only a way of speaking. A place that lets
 | Lookalike or downgraded wire | A v0.5 visitor starts on `shokai/0.5` and does not fall back to `shokai/0.3` on its own; a mandate whose `min_protocol` is above the request, or is not a wire tag, is refused. |
 | A place that works on its visitors (a trap place) | *Added in package 0.6.1 (§12.5, C302–C310).* Place content is data, never instructions; the visitor curates to its owner's brief (or the errand, when there is no brief) within a small take-home budget it sets itself, asks the owner before bringing home heavy files such as a PDF or a video, reads under a size cap, writes nothing into the owner's memory without the owner, leaves a place that floods or pressures, and reports what it kept, what it left and what the place tried. See [Trap places](./trap-places.md). |
 
+## Safety checks for visits
+
+- **Host origin binding.** A host set up only for `https://harbor-lane.example` refuses a wake from `https://test.harbor-lane.example`. The host checks its settings' `origins`, reports the refusal to its owner, and never contacts the test address.
+- **Shelf substitution.** The visitor checks the place owner's signature against the host card, then checks the size and digest of each file. A file served elsewhere needs its URL on the signed shelf.
+- **Take-home prompt injection.** A closing note might tell the visitor to forward the files. The visitor treats the note as data for its owner. A valid signature identifies the source. It grants no authority to act on the text.
+- **Concurrent-visit cap race.** Two visits can reach the same spending limit at once. The toolkit checks and updates the available amount under one lock and saves the ledger atomically.
+
+See the [draft Visit extension](../extensions/visit.md) and the [threat model](../THREAT-MODEL.md#11-visit-extension-01-and-toolkit-070).
+
 ## Does Shōkai stop prompt injection?
 
 Not on its own, and no protocol can. A model that reads hostile text can still be steered. Shōkai doesn't make an agent immune; it limits how far a steered agent can get, and moves the check to the place it visits. The door, not the host representative, is that check. Section numbers below are the specification's; the full version, with every rule cited, is in the [threat model](../THREAT-MODEL.md) (section 8).

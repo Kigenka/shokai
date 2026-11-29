@@ -88,7 +88,7 @@ async function main() {
     check((await vb.act("menu.list", {}) as any)?.type === "act_result", "B's own seat, under the owner's new card, keeps working"); }
 
   // v0.3.0-rc4 (§8.2, C104; trickster Petra Vosk): a report names a place by its verified identifier, its display name only as a claim.
-  check(/^the place with key …\S{8} \(claims to be "Harborlight Bank"; not verified\)$/.test(placeLabel("did:key:z6MkuKJnH2riowVqC9jzYgWx6D9euixzZhxJn456xHo6NPQ6", "Harborlight Bank", true)),
+  check(/^the place with key …\S{8} \(claims to be "Harborlight Bank"; its Shōkai host card checked out\)$/.test(placeLabel("did:key:z6MkuKJnH2riowVqC9jzYgWx6D9euixzZhxJn456xHo6NPQ6", "Harborlight Bank", true)),
     "a did:key place is named by its key; 'Harborlight Bank' is reported as its own unverified claim");
   check(placeLabel("did:web:bank.example", "Harborlight Bank", true).startsWith("bank.example (claims to be"), "a did:web place is named by its domain");
   check(placeLabel("did:web:bank.example", "Harborlight Bank", false) === 'a place that claims to be "Harborlight Bank" (not verified)', "a place whose card didn't check out is never named as if verified");

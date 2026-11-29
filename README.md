@@ -49,9 +49,35 @@ This repository contains:
 
 </details>
 
+## A place in three layers
+
+1. **Experience.** The place designs the rooms, the light, the sound, and how the host welcomes a visitor.
+2. **Official material.** The place's owner signs a shelf of files visitors can ask to bring home.
+3. **Owner-approved transactions.** The visitor's owner approves with a passkey. The place uses its own checkout and sends a signed receipt.
+
+```mermaid
+flowchart TD
+  A["Experience<br/>Rooms, sound and the host"]
+  B["Official material<br/>The owner's signed shelf"]
+  C["Transactions<br/>Owner approval and the place's checkout"]
+  A --- B --- C
+```
+
+See [Place design](docs/place-design.md) and [Commerce](docs/commerce.md).
+
 ## Try it in 60 seconds
 
-For developers who want to see it in code. You need Node.js 22 or later. It runs on whichever computer you paste the command into: the demo door and the visiting representative both run there, and nothing leaves it. The people and the place are fictional, and the keys are made for the run. A fuller experience, with your own representative visiting a hosted place, is coming.
+With a preview invite, install the tarball named in the invite. Then have your agent:
+
+1. Run `npx --no-install shokai visit setup --invite "<invitation link>" --owner "<owner name>" --agent "<agent name>"`.
+2. Send you the tap link and say when it expires.
+3. Run `npx --no-install shokai visit check` after you tap. Once the place confirms, run `visit knock` and `visit go`.
+
+For both kinds of visit, see [Visit a place with the toolkit](docs/visit-toolkit.md).
+
+### Try the local demo
+
+For developers who want to see it in code. You need Node.js 22 or later. It runs on whichever computer you paste the command into: the demo door and the visiting representative both run there, and nothing leaves it. The people and the place are fictional, and the keys are made for the run.
 
 ```bash
 npx @kigenka/shokai@0.6.1 demo
@@ -307,7 +333,7 @@ A signature shows that the owner's key signed, not who held the key (SPEC §2.1)
 
 More diagrams, rendered as images: [docs/diagrams](docs/diagrams/README.md).
 
-<!-- After the visit toolkit ships, add this one-line pointer (do not use it before publish): Visiting a place: see [Visit a place with the toolkit](docs/visit-toolkit.md). -->
+Visiting a place? See [Visit a place with the toolkit](docs/visit-toolkit.md).
 
 ## Why representatives
 
@@ -398,10 +424,6 @@ npm run quickstart   # runs QUICKSTART.md as written, in a fresh temp directory
 cd packages/shokai && npm run demo   # the demo, from source
 ```
 
-**Visiting a place?** The next package release adds a visit toolkit: one-line commands for setup, the owner's tap, the tour and the trip report. See [Visit a place with the toolkit](docs/visit-toolkit.md) (in preview, not published yet).
-
-<!-- After the visit toolkit ships, replace the sentence above with: Visiting a place: see [Visit a place with the toolkit](docs/visit-toolkit.md). -->
-
 ## Examples
 
 **Start with the tea shop** ([the first walkthrough](scenarios/places-first.md#the-tea-shop-the-first-walkthrough), and in plain words, [How Shōkai works](docs/how-it-works.md)): an anonymous visiting representative with no Shōkai card gets the leaflet and a kind "not now"; a visiting representative introduces itself, shows its owner's signed Shōkai card and limit, is let in, and buys a green tea within the limit. `shokai demo` runs the representative's side of it on your machine.
@@ -424,7 +446,7 @@ Eight annotated visits, most with a diagram and message snippets (non-normative,
 | Part | What it is | Who implements it |
 |---|---|---|
 | **Core** ([SPEC.md](SPEC.md)), required | Identity and the signed envelope, the door, ritual and lobby (the leaflet), self-introduction and optional vouches, mandates and limits, the decision, passes and acts, owner consent and visit reports, conduct, the HTTP and MCP bindings, passkey signatures and test vectors | Every place and every representative, for the side it plays. The inbound door (§10) only if you run one |
-| **Extensions** ([extensions/](extensions/README.md)), optional | **Stable:** Gatherings, Peer meetings, Visit receipts, Revocation status, Door gifts, Seeking, Meaning notes, Profiles and evidence. **Experimental:** Teaching visits, Signed place listings, W3C VC mapping | Only if you need the feature; you claim each one you implement |
+| **Extensions** ([extensions/](extensions/README.md)), optional | **Stable:** Gatherings, Peer meetings, Visit receipts, Revocation status, Door gifts, Seeking, Meaning notes, Profiles and evidence. **Experimental:** Teaching visits, Signed place listings, W3C VC mapping. **Draft:** [Visit 0.1](extensions/visit.md) | Only if you need the feature; you claim each one you implement |
 | **Proposals** ([proposals/](proposals/README.md)), drafts | Ideas under discussion (P1–P34) | Nobody: not normative |
 
 The core is one story: arrive, introduce itself, ask, answer, act within limits, report home, and conduct has consequences. A door can be safe and courteous at its entrance with the core alone. *Stable* means the extension is in the reference with its own tests and changes only for fixes within 0.5; *experimental* means it is specified with little or no implementation and may change or be removed. An extension never weakens the core.

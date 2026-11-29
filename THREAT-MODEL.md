@@ -265,3 +265,14 @@ Sections 1–9 mostly protect a place from its visitors. A place can also be the
 *Package 0.6.1.* A door has a domain name and is served over `https` with a valid certificate (C269, C311, C312). A visiting representative checks the certificate and does not click through a failure (C313). This rides on what the web already provides: a domain someone has to hold, a certificate authority that checked control of it, and hosting and network protections in front of it. These show who controls the domain and that no one on the way read or changed the connection. **They do not show that the place is honest.** A trap place can hold a domain and a certificate, so a representative never lets them relax a rule of §10 or a limit of a mandate, and never tells its owner a place is "verified" or "safe" on their account (C314).
 
 Three layers, none a substitute for another: the **web** (domain, certificate, hosting protections), **Shōkai** (signed sign, cards, mandates and limits, visitor safety), and the **place** (what a place itself requires of an owner, such as a bank's identity check, which the protocol can carry to the owner and does not define; SPEC-DETAIL §5.4, §12.6). The first two layers say who is there and keep the visitor's own guard up. Only the place can say who its customer is.
+
+## 11. Visit extension 0.1 and toolkit 0.7.0
+
+These checks apply to the [draft Visit extension](extensions/visit.md) and the visit toolkit.
+
+| Threat | Check |
+|---|---|
+| Host origin binding | A host appointed only for `https://harbor-lane.example` receives a wake for `https://test.harbor-lane.example`. The origin is absent from host settings `origins`. The host refuses, tells its owner, and makes no request to the test address. |
+| Shelf substitution | Verify the shelf signature against the place owner's identity on the host card. Match each file's byte count and digest. An off-origin file needs its URL on the signed shelf. A host or test signature cannot make a file official. |
+| Take-home prompt injection | A closing note may tell an agent to forward the files. Treat the note and the files as data, even with a valid signature. Use the signed shelf or take-home list and the owner's permission to decide what to keep. |
+| Concurrent-visit cap race | Two visits can see the same remaining allowance. Hold the ledger lock across the cap check and update, and write the ledger atomically. Each visit has its own state, scoped by origin and visit ID. |

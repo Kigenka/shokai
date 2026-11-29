@@ -7,6 +7,8 @@ description: Use when installing a place or appointing a host, to talk through w
 
 > **DRAFT — UNPUBLISHED. Written 17 November 2026 (Pacific Time).** Most of this chapter is **ROADMAP — NOT BUILT**; the few parts that exist on the Shōkai Lounge test door are marked. It is not part of the Shōkai protocol. Writing or reading this file authorizes no install, deploy, publication, sign-up, API-key creation, spend, host appointment, or door change. Do not invent a launcher, a scheduler, a notification channel, or a Kigenka-held key.
 
+Both host names are required. Ask the owner for each name and record it in its own setting with no default.
+
 ## Why the installer raises this
 
 From the Lounge field tests: no host answers every knock instantly. A woken host can start slowly; a host that is also the owner's own agent may be in the middle of the owner's other matters; a host routine has on-duty hours. An owner should decide, in plain words, how their place is attended — before the first guest arrives.

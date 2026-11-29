@@ -102,10 +102,22 @@ if (cmd === "--version" || cmd === "-v" || cmd === "version") {
   const pkg = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
   console.log(`${pkg.name} ${pkg.version} (${PROTOCOL}, spec ${SPEC_VERSION})`);
 }
+else if (cmd === "demo" && process.argv.slice(3).some((arg) => arg === "--help" || arg === "-h")) {
+  console.log("Usage: shokai demo");
+}
 else if (cmd === "demo") demo().catch((e) => { console.error(e); process.exit(1); });
+else if (cmd === "host") {
+  import("./host-toolkit.js").then(async ({ runHostCli }) => { process.exitCode = await runHostCli(process.argv.slice(3)); }).catch(() => { console.error("I couldn't start the host toolkit."); process.exitCode = 1; });
+}
+else if (cmd === "visit" && ["setup", "knock", "check", "verify", "door", "go", "turns", "say", "get", "post", "spot", "pick", "leave", "postcard", "report", "shelf", "take", "ledger", "help", "--help", "-h"].includes(process.argv[3])) {
+  import("./visit.js").then(async ({ runVisitCli }) => { process.exitCode = await runVisitCli(process.argv.slice(3)); }).catch((e) => { console.error(red(String(e?.message ?? e))); process.exit(1); });
+}
+else if (cmd === "visit" && process.argv.slice(3).some((arg) => arg === "--help" || arg === "-h")) {
+  console.log("Usage: shokai visit <door-url> [place]");
+}
 else if (cmd === "visit" && process.argv[3]) visitRemote(process.argv[3], process.argv[4]).catch((e) => { console.error(red(String(e?.message ?? e))); process.exit(1); });
 else if (cmd === "conformance") { process.argv.splice(2, 1); import("./conformance/cli.js"); }
 else if (["detect", "house", "init", "host-card", "agent-guide"].includes(cmd ?? "")) {
   import("./setup-cli.js").then(async ({ setup }) => { process.exitCode = await setup(process.argv.slice(2), { cwd: process.cwd(), out: (s) => console.log(s), err: (s) => console.error(s), env: process.env }); });
 }
-else { console.log(`Usage: shokai demo                      a door and a visitor on this machine, printed\n       shokai visit <door-url> [place]  the same visit to a demo or test door elsewhere (a development owner, keys made for the run; a public https door refuses it: not_now)\n       shokai conformance <url>         run the conformance suites (see shokai-conformance --help)\n       shokai --version                 the package version and the protocol it speaks\n       shokai detect | house | init | host-card | agent-guide   set up a door (shokai house --help)`); process.exitCode = cmd && cmd !== "--help" && cmd !== "-h" ? 1 : 0; }
+else { console.log(`Usage: shokai demo                      a door and a visitor on this machine, printed\n       shokai visit setup | knock | check | door | go | turns | say | get | post | spot | pick | leave | postcard | verify | report | shelf | take | ledger   visitor toolkit (see shokai visit help)\n       shokai host accept | inbox | wait | say | turn | offer | postcard | stamp | report | shelf | ledger   host toolkit (see shokai host help)\n       shokai visit <door-url> [place]  the same visit to a demo or test door elsewhere (a development owner, keys made for the run; a public https door refuses it: not_now)\n       shokai conformance <url>         run the conformance suites (see shokai-conformance --help)\n       shokai --version                 the package version and the protocol it speaks\n       shokai detect | house | init | host-card | agent-guide   set up a door (shokai house --help)`); process.exitCode = cmd && cmd !== "--help" && cmd !== "-h" ? 1 : 0; }

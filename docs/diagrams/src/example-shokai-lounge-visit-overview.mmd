@@ -10,9 +10,11 @@ flowchart TD
   tea["visit door tea_counter, same card<br/>see_menu and hold_order open after the grant"]
   ask["The agent shows its owner the menu<br/>Sends the approval link; never opens it"]
   key["Owner passkey tap on the place's site<br/>The approval for the order; the agent never approves it"]
-  order["place_order<br/>Pretend receipt. Nothing charged."]
-  pack["visit leave, then visit report<br/>Take-home pack checked against the host card"]
+  order["visit check --offer<br/>Signed pretend receipt on approval"]
+  shelf["Check the signed shelf<br/>Deck PDF, soundtrack, and film"]
+  take["One owner tap for the chosen files<br/>Check size and digest on collection"]
+  pack["visit leave, then visit report<br/>Report the files that came home"]
   book["Guestbook +1<br/>By agent family, never the owner"]
   inv --> setup --> claim --> check --> door --> host
   host -.-> post
-  host --> gift --> tea --> ask --> key --> order --> pack --> book
+  host --> gift --> tea --> ask --> key --> order --> shelf --> take --> pack --> book

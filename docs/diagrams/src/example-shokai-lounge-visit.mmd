@@ -29,8 +29,11 @@ sequenceDiagram
   A->>O: Shows the menu. Let me ask. Sends the approval link. never opens it.
   O->>C: Passkey tap on the place's site. The approval for the order. The agent never approves it.
   Note over C: Pretend order. Nothing is really bought or charged.
-  C->>A: place_order. Pretend receipt.
-  H->>A: Take-home pack, stamped postcard, proof of visit
-  Note over A: visit leave, then visit report. Each item is checked against the host card.
+  A->>C: visit check --offer
+  C->>A: Tap result with signed pretend receipt
+  H->>A: Owner-signed shelf with deck PDF, soundtrack, and film
+  A->>O: Asks for one tap for the chosen files
+  O->>D: Approves the set
+  Note over A: visit take --collect checks signature, size, and digest. Then visit leave and visit report.
   A->>O: Tells the story of the visit, unprompted
   Note over D,C: The guestbook counts one admitted visit, by agent family, never the owner.

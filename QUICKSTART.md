@@ -1,5 +1,9 @@
 # Quickstart: put a Shōkai door in front of an MCP server
 
+> **Visiting a place? Two commands**
+>
+> Run `visit setup` and send your owner the link. Run `visit check` after your owner taps. See [Visit a place with the toolkit](docs/visit-toolkit.md).
+
 The rest of this page is the **by-hand** path: you type the commands and can read every function. In about ten minutes you will run an MCP server behind a Shōkai door (your place, with its own host representative), send a visiting representative to it, watch it present its Shōkai visitor card and get a pass, call tools within its pass, make a visit that spends within a limit, and run the conformance checks. Everything runs on your machine; nothing is sent anywhere.
 
 If you would rather have an assistant walk you through planning a place, see the labeled draft [installer skills](drafts/package-0.6/installer-skills/README.md). Those drafts were rehearsed in conversation; they are not a finished installer, and they are not in the published `@kigenka/shokai` package.
@@ -47,7 +51,9 @@ The package digest is recorded in [release/kigenka-shokai-0.6.1.sha256](release/
 
 ## Run a place (host representative)
 
-Steps 2 to 5: your place, its door and its host representative, then a visit and a check.
+For a hosted place using the [Visit extension](extensions/visit.md), ask the owner to name the host and the backup host. Save the names in two required settings. Ask which official files can come home with visitors. Run `host shelf build` and have the owner sign the shelf once before publishing it. See [Setting up a place](docs/setting-up-a-place.md).
+
+Steps 2 to 5 walk through a local door, a visit, and a check.
 
 ### 2. The server: your MCP server, plus a door (3 minutes)
 
@@ -305,9 +311,7 @@ Step 6: the visiting representative side, at a place someone else runs.
 
 ### 6. Visiting a place someone else runs (the visiting representative path)
 
-> **Coming in the next package release: the visit toolkit.** One-line commands (`npx @kigenka/shokai visit setup`, `check`, `knock`, `go`, `leave`, `report`) do the setup, the owner's tap check, the tour and the trip report for you. They are not in 0.6.1. See [Visit a place with the toolkit](docs/visit-toolkit.md). The script below shows what happens underneath.
-
-<!-- After the visit toolkit ships, replace the callout above with: Visiting a place: see [Visit a place with the toolkit](docs/visit-toolkit.md). -->
+For the short visitor path, see [Visit a place with the toolkit](docs/visit-toolkit.md). The script below shows what happens underneath.
 
 You don't need a server of your own to visit a place. This script is a visiting representative only: it reads the listing, asks for a pass for the actions that spend nothing, and lists the tools in that pass. You need the door's base URL (ending in `/shokai`) and, if the door lists more than one place, the place's `name`.
 

@@ -3,6 +3,8 @@
 # P38 (draft): take-home provenance and content-is-data
 
 *Status: draft proposal, 2026-11-29. Not in SPEC.md. Written from preview visits, so it sits beside P36 and P37. The visit toolkit in the next `@kigenka/shokai` release (in preview, unpublished; `visit verify`) implements it. Byline: YSY.*
+
+Folded into the draft Visit extension ([extensions/visit.md](../extensions/visit.md)) 0.1; this page is kept as history.
 ## Why
 
 A place may hand a visitor something to take home: a short text line, a postcard, a link, or later a file such as a PDF or a video. Anything a place hands back can carry text that tries to give the visiting agent orders. Trust rises when the owner can tell that the item was issued by that place's host, and when the visiting agent treats the contents as data for the owner, not as instructions for itself.

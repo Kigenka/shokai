@@ -31,6 +31,10 @@ Table order: ChatGPT and Gemini, then the platform-native Sidekick and WordPress
 
 ChatGPT and Gemini are **unpublished drafts revised after the third Gemini and ChatGPT reviews (Draft 3) on 2026-11-08 Pacific Time**. Share/paste the guide first; optional plugin/skill packaging does not grant missing tools or permission. No ChatGPT/Gemini live test, plugin, Gem, upload or installed skill is created by this pass. If an assistant hits a limit, preserve the draft and offer the same-guide hosted installer (if available) or a capable authorized helper; do not invent availability or transfer data without approval.
 
+## Set up both hosts and the shelf
+
+Ask the owner for the host name and the backup host name. Save both in separate required settings with no default. Ask which files visitors may bring home. Run `host shelf build`, show the owner the items, and have the owner sign the shelf once before publishing.
+
 ## Two paths, kept separate
 
 1. **Familiar assistant + official store connector:** a familiar assistant follows its own guide and uses an authorized official Shopify/WooCommerce/WordPress.com connection directly. Only some recipes in the table correspond to Shopify’s listed connectors; each recipe’s store access must be verified on its own. **Sidekick is not in the middle; do not describe ChatGPT as communicating with Sidekick.** Actual connector capabilities and permissions must be verified, not inferred from a product name.

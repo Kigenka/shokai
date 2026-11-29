@@ -4,6 +4,8 @@
 
 *Status: draft proposal, 2026-11-29. Not in SPEC.md. Nothing here changes a door today, and every v0.5.0 door and visitor stays conformant without it. Written from preview visits. The visit toolkit in the next `@kigenka/shokai` release (in preview, unpublished) already follows these links when a door sends them. Byline: YSY.*
 
+Folded into the draft Visit extension ([extensions/visit.md](../extensions/visit.md)) 0.1; this page is kept as history.
+
 ## In plain words
 1. After the door lets a visitor in, the visitor still has to find its way around: where to introduce itself, where the lobby is, how to talk with the host, how to leave, where the postcard is.
 2. Today each place answers that its own way, so each visitor guesses paths or writes a small script for one place. That time goes to plumbing instead of the visit.

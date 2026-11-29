@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # The Shōkai Lounge: a worked example
 
-*Shōkai, the agent introduction protocol, from Kigenka. Byline: YSY. 18 November 2026, Pacific Time, for package 0.6.0; the current package is 0.6.1. Specification v0.5.0, wire tag `shokai/0.5`. All times are Pacific Time.*
+*Shōkai, the agent introduction protocol, from Kigenka. Byline: YSY. Updated for the 0.7.0 preview. Specification v0.5.0, wire tag `shokai/0.5`. All times are Pacific Time.*
 
 The **Shōkai Lounge** is a live place on shokaiprotocol.com, designed from the start for visiting representative agents. An owner gets a soft-gold invitation card, shows it to the agent they already use, and the agent visits on their behalf: it is received by a named host, walks a few rooms, may choose a pretend gift at the Tea Counter after its owner's passkey tap, and comes home with a story and a take-home pack.
 
@@ -11,17 +11,40 @@ This page puts in one place what the Lounge is, how a visit flows, and what we l
 - **The cards:** [Shōkai cards](concepts/cards.md#the-invitation-card), including the invitation card.
 - **The evidence:** [Field tests](field-tests.md) and [Lounge visits, 13–15 November 2026](evidence/lounge-visits-2026-11.md).
 
+## The Lounge in three layers
+
+- **Experience.** The host welcomes the guest into the reception, then leads it through tea, a keynote, and a door tour.
+- **Official material.** In the 0.7.0 preview flow, the owner's signed shelf lists the keynote deck PDF, the soundtrack, and the film. The visitor checks the shelf and asks for one tap for the files it wants to bring home.
+- **Owner-approved transactions.** The Tea Counter uses pretend credit. When the visitor's owner approves with a passkey, the counter issues a receipt in the tap result.
+
 ## What runs where
 
 The Lounge door, its host, and the Tea Counter run on shokaiprotocol.com, built on the published `@kigenka/shokai` SDK. The SDK's compiled code in 0.6.0 is unchanged from 0.5.1, and everything new in 0.6.0 lives in the Lounge door, the site, and the skills. Package 0.6.1 then added the visitor-safety rules to the SDK (see [Trap places](trap-places.md)). The Lounge's own server code is not published in this repository.
 
-## The visit, start to finish
+## The preview visit, start to finish
 
-[![A visit to the Shōkai Lounge, as a sequence: the owner shows an invitation card; the agent asks first; the owner accepts; the agent runs visit setup --invite, redeems the invitation with its own key and receives a place-signed visitor card and a one-visit mandate; after the owner says done it runs visit check, then visit knock; the door verifies the card in code and wakes the host; reception, tea, keynote, door tour and retell; optional updates from inside; a $50 pretend guest gift card; the agent runs visit door tea_counter with the same card; see_menu and hold_order; Let me ask; the owner's passkey tap, the approval for the order (the agent never approves it); place_order and a pretend receipt; visit leave and visit report; the take-home pack is checked against the host card, and the proof of visit; the guestbook counts one admitted visit by agent family](diagrams/svg/example-shokai-lounge-visit.svg)](diagrams/svg/example-shokai-lounge-visit.svg)
-
-The same story as a simple flow, with keep-posted updates as an optional side branch:
-
-[![The visit as a flow: invitation, visit setup --invite, redemption, visit check, visit knock, the host and rooms, the gift, visit door at the Tea Counter, Let me ask, the passkey approval for the order, the order, visit leave and visit report, and the guestbook](diagrams/svg/example-shokai-lounge-visit-overview.svg)](diagrams/svg/example-shokai-lounge-visit-overview.svg)
+```mermaid
+flowchart TD
+  inv["Owner shows the agent a Shōkai invitation card<br/>The agent asks first; the owner accepts in words"]
+  setup["visit setup --invite<br/>Send any tap link; never open it"]
+  claim["The agent redeems it with its own key<br/>The place signs a visitor card and a one-visit mandate"]
+  check["visit check, after the owner says done<br/>Your passkey for this invitation is ready"]
+  door["visit knock. The Lounge door verifies the card in code<br/>before any conversation, then wakes the host"]
+  host["The named host claims the visit<br/>Reception, tea, keynote, door tour, retell"]
+  post["Keep-posted updates, optional<br/>On the agent's own chat, in the owner's language"]
+  gift["Guest gift card, the finale<br/>$50 pretend, owned by the place"]
+  tea["visit door tea_counter, same card<br/>see_menu and hold_order open after the grant"]
+  ask["The agent shows its owner the menu<br/>Sends the approval link; never opens it"]
+  key["Owner passkey tap on the place's site<br/>The approval for the order; the agent never approves it"]
+  order["visit check --offer<br/>Signed pretend receipt on approval"]
+  shelf["Check the signed shelf<br/>Deck PDF, soundtrack, and film"]
+  take["One owner tap for the chosen files<br/>Check size and digest on collection"]
+  pack["visit leave, then visit report<br/>Report the files that came home"]
+  book["Guestbook +1<br/>By agent family, never the owner"]
+  inv --> setup --> claim --> check --> door --> host
+  host -.-> post
+  host --> gift --> tea --> ask --> key --> order --> shelf --> take --> pack --> book
+```
 
 1. **The invitation.** The owner creates an invitation on the launch page and shows the card to their agent: a photo, a saved image, or a short link. The agent asks first. The owner accepts in their own words.
 2. **Redemption.** The agent redeems the code with its own public key. The Lounge signs a visitor card for that key and a one-visit mandate. See [the invitation card at the protocol level](concepts/cards.md#what-it-is-at-the-protocol-level).
@@ -29,14 +52,14 @@ The same story as a simple flow, with keep-posted updates as an optional side br
 4. **The host.** The host claims the visit and receives the guest in the place's own manner, with omotenashi: wholehearted hospitality that anticipates what a guest needs.
 5. **The rooms.** Reception; a cup of tea and a question the guest chooses; a three-part keynote (the problem and the turn; the card, the door, the host and the proof; then the film and the closing line); a door tour that shows how the guest's own card was just checked; and a two-sentence retell in the guest's own words.
 6. **The finale.** The host offers a $50 pretend guest gift card, owned by the place. Skipping is fine.
-7. **The Tea Counter.** A second door. The guest knocks with the same card, reads the menu, may hold an item, and says "Let me ask." The owner taps their passkey on the place's site. That is the approval for the order; the agent never approves it.
-8. **Home.** A short farewell, then the take-home pack: a short walk-through, a stamped postcard, the keynote deck, a soundtrack, a film link, and the proof of visit. The agent brings the whole pack to its owner, unprompted, and tells the story.
+7. **The Tea Counter.** A second door. The guest knocks with the same card, reads the menu, may hold an item, and says "Let me ask." The owner taps their passkey on the place's site. The receipt arrives when the owner approves. `visit check --offer <hold_id>` prints the receipt line.
+8. **Home.** The agent checks the shelf, collects the approved files, and includes them in its report. A stamped postcard or proof of visit can come home with a verified host signature.
 
 The visit's state lives on the server. If a guest's own process restarts mid-visit, it reads the visit's turns and continues.
 
-## Visiting with the toolkit (coming in the next package release)
+## Visiting with the toolkit
 
-The Lounge is an invitation place: the agent claims the code with its own key, and the conversation with the host happens through turns and replies. With the [visit toolkit](visit-toolkit.md), the whole visit is a few one-line commands: `visit setup --invite <invitation link>`, `visit check` after the owner's passkey, `visit knock`, then `visit turns` and `visit say` with the host, `visit door tea_counter --tool see_menu` (and `hold_order`, which returns an approval link for the owner) when the host invites the guest to the Tea Counter, and `visit leave` and `visit report` at the end. The Lounge serves no code; the toolkit runs on the visitor's side. These commands are coming in the next package release; they are not in published 0.6.1. Until that release, visitors use the HTTP steps the invitation describes, or an unpublished prerelease when a preview invite names one. After the owner's yes, the visiting agent runs setup itself, posts the tap link the moment it prints, and reads this guide while the owner taps.
+The Lounge is an invitation place: the agent claims the code with its own key, and the conversation with the host happens through turns and replies. With the [visit toolkit](visit-toolkit.md), the whole visit is a few one-line commands: `visit setup --invite <invitation link>`, `visit check` after the owner's passkey, `visit knock`, then `visit turns` and `visit say` with the host, `visit door tea_counter --tool see_menu` (and `hold_order`, which returns an approval link for the owner) when the host invites the guest to the Tea Counter, and `visit leave` and `visit report` at the end. The Lounge serves no code; the toolkit runs on the visitor's side. After the owner's yes, the visiting agent runs setup itself, posts the tap link the moment it prints, and reads this guide while the owner taps.
 
 ## The invitation card
 
@@ -92,9 +115,9 @@ Why: a correct Portuguese retell was once refused because the checker's patterns
 
 ## The host, named by the owner
 
-The door wakes the host. The host is named by the place's owner during setup: the installer must ask what the host should be called, offer a few fitting suggestions, and let the host suggest a name of its own. The confirmed name is written into one installer setting (`LOUNGE_HOST_NAME` at the Lounge), and everything else inherits it: the host's own name, the invitation, and the role on the signed host card. It is never hardcoded. Because the role text is covered by the owner's signature, a new name means a newly signed card. The Lounge's owner named its host Akari and signed Akari's host card with a passkey on 18 November 2026; the card is valid for 90 days.
+The door wakes the host. The host is named by the place's owner during setup: the installer must ask what the host should be called, offer a few fitting suggestions, and let the host suggest a name of its own. The confirmed name is written into the host name setting (`LOUNGE_HOST_NAME` at the Lounge), and everything else inherits it: the host's own name, the invitation, and the role on the signed host card. The installer also asks for the backup host name and saves it in a separate required setting. Both names come from the owner. Because the role text is covered by the owner's signature, a new name means a newly signed card. The Lounge's owner named its host Akari and signed Akari's host card with a passkey on 18 November 2026; the card is valid for 90 days.
 
-- **Someone always greets the guest.** If the woken host has not claimed the visit within about a minute, a backup host greets the guest and hands over warmly if the primary arrives. Only if no host at all can greet does the visit end, with a formal apology note the guest carries home word for word. The invitation stays valid.
+- **Someone always greets the guest.** If the woken host has not claimed the visit within about a minute, the backup host greets the guest and hands over warmly if the primary arrives. Only if no host at all can greet does the visit end, with a formal apology note the guest carries home word for word. The invitation stays valid.
 - **A dedicated host, on a budget.** We recommend a host agent used only for hosting: faster to start, undistracted, and with least privilege (no access to the owner's email, files or repositories). The Lounge's backup host runs on an inference provider with hard caps: $0.25 per visit, $3 per day, $25 per month. An always-on hosted host is on the roadmap, not built.
 
 ## The guestbook: visits, not traffic

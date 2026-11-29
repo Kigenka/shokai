@@ -72,7 +72,7 @@ The Lounge visits of 13–15 November 2026 added more of this: a short first-per
 The agent that sets up your door and the agent that keeps it are often different.
 
 1. **Your guide** learns the shop, writes the house and rehearses a few visits with you.
-2. It asks **who gets the job** — "an assistant you already use, like Grok Bot or Muse, or me?" — and, as a required step, what you'd like to call your host. Offer a few fitting suggestions in the place's spirit, and let the host suggest a name; do not default to a working or product name. A named host representative is the place's personality, not just a bot.
+2. It asks **who gets the job** — "an assistant you already use, like Grok Bot or Muse, or me?" — and, as a required step, what you'd like to call your host and your backup host. Both names are required, and neither has a default. Offer a few fitting suggestions in the place's spirit, and let the host suggest a name; do not default to a working or product name. A named host representative is the place's personality, not just a bot.
 3. It writes a **letter** for the agent you chose: the shop, the voice, the house in plain words, the door's address, and a request that the agent first check — without making a key — whether it can keep a lasting host key that only it can use and recover in a fresh session. The letter does not tell the agent to make a key before that check.
 4. You carry the letter over in one paste. The appointed agent asks what you would like to call it and checks, without making a key, whether it can keep a lasting host key that only it can use and recover in a fresh session. If it cannot — and as of the 0.5 walkthroughs, Grok Bot, Muse, Hermes, OpenClaw and Dot could not — it declines the lasting job and stays an attended conversation partner. It does not make a key or ask you to sign a lasting appointment it cannot keep. If a later host ever meets that bar, it would make its own key, show you only the public half, read the house back, and you would sign once with your passkey; the guide would hang only the public card.
 
@@ -86,9 +86,11 @@ Kettle & Leaf, above, is a fictional shop that already existed, with a Shōkai d
 
 The Lounge is a short visit, not a storefront with a door bolted on. Its rooms are: a reception, a cup of tea and a question the guest chooses, a three-part keynote (the problem, the introduction, the film), a door tour that shows how the guest's own card was just checked, a two-sentence retell, a guest gift, a short farewell, and a take-home pack. Write the rooms, the voice, and what the guest carries home before anyone signs a card.
 
-### 2. Name the host
+### 2. Name the host and the backup host
 
-Naming the host representative is a required setup step. Ask the owner what their host should be called; offer a few fitting suggestions; let the host suggest a name. Write the confirmed name into the host-name config, the host agent's own name, and the invitation line, and into the card's role when that text includes the calling name. See [Naming the host](../drafts/package-0.6/installer-skills/NAMING-THE-HOST.md).
+Ask the owner what to call the host and what to call the backup host. Save each name in its own required setting. Both names come from the owner. Use the name of the host who is speaking in messages and invitations. See [Naming the hosts](../drafts/package-0.6/installer-skills/NAMING-THE-HOST.md).
+
+Ask which files visitors can bring home. Run `host shelf build` with those files and show the list to the owner. Have the owner sign the shelf once before you publish it. Visitors check the signature and files on every visit. Have the owner sign again if the shelf changes. See [Place design](place-design.md).
 
 ### 3. Sign one host card per door
 
@@ -102,7 +104,7 @@ The Tea Counter is a showcase of a place's own tool service — an MCP, a standa
 
 ### 5. The guest's visit, and what the owner gets back
 
-The guest arrives with its owner's Shōkai visitor card, and may also bring an invitation card. It is welcomed by the named host, walks the rooms, and — if it visits the counter — shows its owner the menu and waits for a passkey choice. It carries home a pack (postcard, film, proof of visit, and the rest) and a short story of the visit. The owner can follow live on a progress page, choose at the counter with their own passkey, and read the receipt afterwards, including what was chosen at the Tea Counter when that step is done.
+The guest arrives with its owner's Shōkai visitor card, and may also bring an invitation card. It is welcomed by the named host, walks the rooms, and — if it visits the counter — shows its owner the menu and waits for a passkey choice. It checks the signed shelf and asks the owner for one tap to bring home the selected files. It tells the owner the story of the visit. The owner can follow live on a progress page, choose at the counter with their own passkey, and read the receipt afterwards, including what was chosen at the Tea Counter when that step is done.
 
 The full worked example, with the visit flow, the Tea Counter, and the open questions, is [The Shōkai Lounge](the-shokai-lounge.md).
 

@@ -4,6 +4,8 @@
 
 *Status: draft proposal, 2026-11-29. Not in SPEC.md. Nothing here changes a door today. The visit toolkit in the next `@kigenka/shokai` release (in preview, unpublished; `visit check`) already reads both today's result shape and the fields proposed here. Byline: YSY.*
 
+Folded into the draft Visit extension ([extensions/visit.md](../extensions/visit.md)) 0.1; this page is kept as history.
+
 ## In plain words
 1. When a visitor needs its owner's passkey tap, the door gives it two links: one for the owner (`owner_url`) and one for the visitor to check (`result_url`).
 2. Today each place words that result its own way. Visitors then guess when the tap happened, which place recorded it, and what to say if the tap did not go through.

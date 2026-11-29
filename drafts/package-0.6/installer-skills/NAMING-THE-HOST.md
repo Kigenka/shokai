@@ -5,13 +5,13 @@ description: Use when installing a place or appointing a host, to treat naming t
 
 # Naming the host representative (shared chapter)
 
-> **DRAFT — UNPUBLISHED. Written 18 November 2026 (Pacific Time).** A shared chapter for the installer and host-representative drafts. Naming the host is a required setup step. Writing or reading this file authorizes no install, deploy, publication, host appointment, live visit, spending, or door change. Examples are fictional.
+> **DRAFT — UNPUBLISHED. Written 18 November 2026 (Pacific Time).** A shared chapter for the installer and host-representative drafts. Naming the host and the backup host is a required setup step. Writing or reading this file authorizes no install, deploy, publication, host appointment, live visit, spending, or door change. Examples are fictional.
 
 A named host representative is the place’s personality, not just a bot.
 
 ## What to do, in plain words
 
-During setup, before the owner signs the host card, the installer asks: **“What should your host representative be called?”** Do not skip this step. Do not fill it in with the agent’s working name, a job title, or the platform’s product name.
+During setup, before the owner signs the host card, the installer asks: **“What should I call your host and your backup host?”** Both names are required. Save them in two separate settings with no default. Do not skip this step. Do not fill it in with the agent’s working name, a job title, or the platform’s product name.
 
 Offer a few fitting suggestions in the place’s spirit — names that sound like a person welcoming a guest. If the host is already in the conversation, invite it to suggest a name of its own. The owner confirms. A rehearsal name is a suggestion, never an appointment, and you must not choose for them.
 
@@ -24,9 +24,9 @@ Once the owner confirms the name, write it into all three of these, so they agre
 If the host card’s role or appointment text includes the calling name, put the confirmed name there before the owner signs. There is no separate host-name field on the card; the card’s displayed name is the owner’s. A later change to a name that sits in a signed or digest-covered field needs a new passkey signature. Do not change only the invitation or the env: the served card and what visitors hear would then disagree.
 
 
-## Every door inherits this one setting
+## Each host uses its own name
 
-Every door and house this place runs inherits the host name from that one setting (`LOUNGE_HOST_NAME` or the equivalent host-name config the installer writes when the owner names the host). Write the confirmed name into each door's house before the owner signs its card, so the house digest and the served door agree. The invitation line, the owner's progress page, the receipt, and the public host id read from the same setting. Do not hardcode the calling name in a house file, a card-prepare script, or the progress or receipt copy. A later change to a name that sits in a signed or digest-covered field needs a new passkey signature on each affected door card.
+Every door and house reads the configured name for the host who is speaking. Write the confirmed name into each door's house before the owner signs its card, so the house digest and the served door agree. The invitation line, the owner's progress page, the receipt, and the public host id use the name of the host who is speaking. Do not hardcode the calling name in a house file, a card-prepare script, or the progress or receipt copy. A later change to a name that sits in a signed or digest-covered field needs a new passkey signature on each affected door card.
 
 The appointed host still asks, in its own voice, **“What would you like to call me here?”** If the setup letter already carries a confirmed name, it offers that name back and does not treat it as already appointed until the owner signs.
 
@@ -41,3 +41,7 @@ This is the place’s design. It does not add a new field to the published packa
 ## Next required step
 
 Once the name is confirmed, signing the host card is the heart of the appointment: it is the owner's contract with this host, and each door needs its own signed card. See `APPOINTING-THE-HOST.md`.
+
+## Choose the shelf items
+
+Ask the owner which files visitors may bring home. Build the shelf with `host shelf build`. Show the owner the list and ask them to sign it once before you publish it. This is a separate signature from the host card.
