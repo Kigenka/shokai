@@ -4,11 +4,11 @@
 
 **Specification v0.5.0 (core).** Published. Status: not 1.0 (changes are listed in the CHANGELOG). Editor: YSY.
 
-*Package 0.5.1 (11 November 2026) amends this text in place without changing its version on the wire:* the wire tag stays `shokai/0.5`, `spec_ref.version` stays `"0.5.0"`, and the v0.5.0 JSON Schema file is unchanged. It adds two optional members to a binding `never` (when it lifts and where to appeal; SPEC-DETAIL §9.3, C288) and one MUST-level rule: a place must not ask, in its context questions, for a password, a recovery phrase or seed, or a card number (SPEC-DETAIL §6.12). The two members are in a new schema file, [schema/v0.5.1/schema.json](https://github.com/Kigenka/shokai/blob/v0.7.1/schema/v0.5.1/schema.json), with its own `$id`. A validator that uses the 0.5.0 schema rejects a `never` that carries `until` and `appeal`; to accept them, validate with the 0.5.1 schema file. The CHANGELOG lists what a 0.5.0 peer sees differently.
+*Package 0.5.1 (11 November 2026) amends this text in place without changing its version on the wire:* the wire tag stays `shokai/0.5`, `spec_ref.version` stays `"0.5.0"`, and the v0.5.0 JSON Schema file is unchanged. It adds two optional members to a binding `never` (when it lifts and where to appeal; SPEC-DETAIL §9.3, C288) and one MUST-level rule: a place must not ask, in its context questions, for a password, a recovery phrase or seed, or a card number (SPEC-DETAIL §6.12). The two members are in a new schema file, [schema/v0.5.1/schema.json](https://github.com/Kigenka/shokai/blob/v0.7.3/schema/v0.5.1/schema.json), with its own `$id`. A validator that uses the 0.5.0 schema rejects a `never` that carries `until` and `appeal`; to accept them, validate with the 0.5.1 schema file. The CHANGELOG lists what a 0.5.0 peer sees differently.
 
-*Package 0.6.1 amends this text in place the same way* (the wire tag stays `shokai/0.5`, `spec_ref.version` stays `"0.5.0"`). It adds visitor safety against trap places (SPEC-DETAIL §12.5, C302–C310; THREAT-MODEL §10) and the rule that a door has a domain name and a valid certificate (§11.1, C311–C314): Core Visitor goes from 120 to 132 checks, and Core Door from 164 to 166 (C311, C312). The visitor sets its own small take-home from the errand and never asks the owner for numbers (C304); heavy content such as a PDF or a video asks the owner first (C310). It adds one optional report member, `take_home`, on the owner's report (not a wire message), in a new schema file, [schema/v0.6.1/schema.json](https://github.com/Kigenka/shokai/blob/v0.7.1/schema/v0.6.1/schema.json). It changes the URL the reference implementation puts in `spec_ref.url`: the published text instead of a placeholder (§3.1; there is still no canonical URL a place must use).
+*Package 0.6.1 amends this text in place the same way* (the wire tag stays `shokai/0.5`, `spec_ref.version` stays `"0.5.0"`). It adds visitor safety against trap places (SPEC-DETAIL §12.5, C302–C310; THREAT-MODEL §10) and the rule that a door has a domain name and a valid certificate (§11.1, C311–C314): Core Visitor goes from 120 to 132 checks, and Core Door from 164 to 166 (C311, C312). The visitor sets its own small take-home from the errand and never asks the owner for numbers (C304); heavy content such as a PDF or a video asks the owner first (C310). It adds one optional report member, `take_home`, on the owner's report (not a wire message), in a new schema file, [schema/v0.6.1/schema.json](https://github.com/Kigenka/shokai/blob/v0.7.3/schema/v0.6.1/schema.json). It changes the URL the reference implementation puts in `spec_ref.url`: the published text instead of a placeholder (§3.1; there is still no canonical URL a place must use).
 
-**How to read this.** In plain words the grant a place gives is a **pass**; the published wire field and the SPEC field remain `seat`. This file is the short core: a staged human read of what Shōkai is and how a visit works (~15 minutes). The full normative text — every MUST, every check id, every edge case — lives in [`docs/SPEC-DETAIL.md`](./docs/SPEC-DETAIL.md). **Which document wins:** the tagged release in the GitHub repository (`github.com/Kigenka/shokai`, tag `v0.5.0`) is canonical, and within it `docs/SPEC-DETAIL.md` is the normative text; the site and the npm package mirror it, and § numbers in every Shōkai document refer to it. Agents and implementers use the detail; people start here. Requirement ids (`C…`, `SC-…`, `G…`, `D…`) are stable across both. Wire tag: `shokai/0.5` (places still accept `shokai/0.3` for 90 days after release). History: [CHANGELOG.md](./CHANGELOG.md). Extensions: [extensions/README.md](./extensions/README.md). Shapes: [schema.json](https://github.com/Kigenka/shokai/blob/v0.7.1/schema/v0.5.0/schema.json).
+**How to read this.** In plain words the grant a place gives is a **pass**; the published wire field and the SPEC field remain `seat`. This file is the short core: a staged human read of what Shōkai is and how a visit works (~15 minutes). The full normative text — every MUST, every check id, every edge case — lives in [`docs/SPEC-DETAIL.md`](./docs/SPEC-DETAIL.md). **Which document wins:** the tagged release in the GitHub repository (`github.com/Kigenka/shokai`, tag `v0.5.0`) is canonical, and within it `docs/SPEC-DETAIL.md` is the normative text; the site and the npm package mirror it, and § numbers in every Shōkai document refer to it. Agents and implementers use the detail; people start here. Requirement ids (`C…`, `SC-…`, `G…`, `D…`) are stable across both. Wire tag: `shokai/0.5` (places still accept `shokai/0.3` for 90 days after release). History: [CHANGELOG.md](./CHANGELOG.md). Extensions: [extensions/README.md](./extensions/README.md). Shapes: [schema.json](https://github.com/Kigenka/shokai/blob/v0.7.3/schema/v0.5.0/schema.json).
 
 *© 2026 Yu Sung Yeh. Licensed under the [Apache License 2.0](./LICENSE). Patent commitment (draft): [PATENTS.md](./PATENTS.md). Names and logo: [TRADEMARKS.md](./TRADEMARKS.md).*
 
@@ -79,7 +79,7 @@ An **invitation_request** names purpose and actions inside a mandate (or under a
 
 ### 4. Answer
 
-The place returns a machine-readable decision: admit with a **seat** (pass), deny, `not_now` with a reason and retry hint, or take it inside for consideration. Eloquence never decides; signed claims plus policy do. Detail: §6.
+The door returns a machine-readable decision: `grant` (which may include a **seat**, or pass), `conditional`, `deny` (with a disposition such as `not_now` and a retry hint), or `considering`. Eloquence never decides; signed claims plus policy do. Detail: §6.
 
 ### 5. Act within limits
 
@@ -114,7 +114,7 @@ Typical message order under HTTP:
 1. `greeting` → host nonce + host card (or pointer)
 2. `introduction` (card, possession proof, optional vouch)
 3. `invitation_request` (purpose, actions, mandate)
-4. Decision: `invitation` + `seat_grant`, or `deny` / `not_now` / considering
+4. Decision: `invitation_response` with `grant` (may include a seat), `conditional`, `deny` (for example, disposition `not_now`), or `considering`
 5. Zero or more `act` / `act_result` (or `act_held` → `act_confirmation`)
 6. `farewell`
 
@@ -206,7 +206,7 @@ If a second instance of the door had answered step 5, step 6’s intervening bro
 | Lobby briefing | Kind guidance for an unprepared visitor, for its owner |
 | House digest | Digest of the place’s policy the host card binds |
 | Summary digest | Digest of the short house summary served to visitors |
-| Crit | Must-understand member list on a signed artefact |
+| Crit | Must-understand member list on a signed artifact |
 
 ---
 
@@ -244,7 +244,7 @@ A claim names the class plus any extensions. Appendix F in the detail document m
 
 ## Security in three lines
 
-1. Decisions depend on signed artefacts and policy, never on persuasive wording.
+1. Decisions depend on signed artifacts and policy, never on persuasive wording.
 2. Single-use items are claimed atomically with the decision they allow (C270).
 3. Owner-facing text uses verified identifiers, never display names alone (C199). Full threat model: [THREAT-MODEL.md](./THREAT-MODEL.md). Detail: §12.
 
@@ -255,7 +255,7 @@ A claim names the class plus any extensions. Appendix F in the detail document m
 | Need | Go to |
 |---|---|
 | Every MUST / check / edge case | [docs/SPEC-DETAIL.md](./docs/SPEC-DETAIL.md) |
-| Message shapes | [schema/v0.6.1/schema.json](https://github.com/Kigenka/shokai/blob/v0.7.1/schema/v0.6.1/schema.json) (package 0.6.1; the released [v0.5.1](https://github.com/Kigenka/shokai/blob/v0.7.1/schema/v0.5.1/schema.json) and [v0.5.0](https://github.com/Kigenka/shokai/blob/v0.7.1/schema/v0.5.0/schema.json) files are unchanged), [protocol-shapes.ts](./protocol-shapes.ts) |
+| Message shapes | [schema/v0.6.1/schema.json](https://github.com/Kigenka/shokai/blob/v0.7.3/schema/v0.6.1/schema.json) (package 0.6.1; the released [v0.5.1](https://github.com/Kigenka/shokai/blob/v0.7.3/schema/v0.5.1/schema.json) and [v0.5.0](https://github.com/Kigenka/shokai/blob/v0.7.3/schema/v0.5.0/schema.json) files are unchanged), [protocol-shapes.ts](./protocol-shapes.ts) |
 | Golden traces & checklist | [conformance/golden-traces.md](./conformance/golden-traces.md) |
 | Passkey signing UX | [SIGNING.md](./SIGNING.md) |
 | Optional features | [extensions/README.md](./extensions/README.md) |

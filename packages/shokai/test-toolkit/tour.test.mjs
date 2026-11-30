@@ -97,6 +97,17 @@ test("report validates takeaways and derives facts from leave and directory inpu
   assert.match(f.output.at(-2), /I visited Juniper Court/);
 });
 
+test("report updates the wording in a saved trip story", async (t) => {
+  const f = await fixture(t);
+  await writeFile(join(f.dir, "trip.json"), JSON.stringify({
+    place_name: "Juniper Court", host_name: "Lina",
+    happened: ["I brought home a file from the shelf."], takeaways: [],
+  }));
+  assert.equal(await f.run(["report"]), 0);
+  assert.match(f.output.at(-2), /from Juniper Court's take-home files/);
+  assert.doesNotMatch(f.output.at(-2), /\bshelf\b/i);
+});
+
 test("postcard fetches the stored result and verifies against the listed host card", async (t) => {
   const { digestOf, generateRepresentativeKey, representativePublic, sign } = await import("../dist/src/index.js");
   const f = await fixture(t, { postcard_result_url: origin + "/result", links: { postcard: origin + "/unused" } });
@@ -111,7 +122,7 @@ test("postcard fetches the stored result and verifies against the listed host ca
     seen.push(path);
     if (path === "/result") {
       assert.ok(init.headers.authorization === "Bearer " + token, "Postcard authenticates with the grant");
-      return json({ postcard: item, token });
+      return json({ postcard: item, host_name: "Lina", token });
     }
     assert.ok(!init.headers.authorization, "Public host-card requests omit the visit token");
     if (path === "/rooms/place/places") return json({ places: [{ entry: origin + "/door/entry" }] });
@@ -121,5 +132,46 @@ test("postcard fetches the stored result and verifies against the listed host ca
   assert.equal(await f.run(["postcard"], fetch), 0);
   assert.deepEqual(seen, ["/result", "/rooms/place/places", "/door/entry/host-card.json"]);
   assert.equal(f.output.at(-1), "from Juniper Court, signed by its host");
-  assert.deepEqual(JSON.parse(await readFile(join(f.dir, "postcard.json"), "utf8")), item);
+  assert.deepEqual(JSON.parse(await readFile(join(f.dir, "postcard.json"), "utf8")), { ...item, host_name: "Lina" });
+});
+
+test("report recovers the trip story from visit records", async (t) => {
+  const f = await fixture(t, { host_name: "Lina", started_at: "2026-11-29T18:00:00Z", ended_at: "2026-11-29T18:12:00Z" });
+  await writeFile(join(f.dir, "turns.log"), [
+    "Lina: Welcome, Noor.",
+    "Lina: I pour the sencha. What question would you like me to answer?",
+    "visitor: Why did the door check my card?",
+    "Lina: Let me give the keynote.",
+    "Lina: This small door is the one you came through.",
+    "Lina: How would you explain Shōkai to your owner?",
+    "visitor: Shōkai introduces me as your representative.",
+  ].join("\n"));
+  await writeFile(join(f.dir, "leave.json"), JSON.stringify({ status: "left", rooms_done: ["Garden"], backup_answered: true }));
+  await writeFile(join(f.dir, "trip.json"), JSON.stringify({ place_name: "Juniper Court", host_name: "Lina", happened: ["I left."], takeaways: [] }));
+  assert.equal(await f.run(["report"]), 0);
+  assert.match(f.output.at(-2), /I was welcomed by Lina, the host\.[\s\S]*I asked a question at tea\.[\s\S]*I heard the keynote\.[\s\S]*I took the door tour\.[\s\S]*I retold what Shōkai is\.[\s\S]*I visited Garden\.[\s\S]*I left\./);
+  assert.doesNotMatch(f.output.at(-2), /backup/);
+});
+
+test("tour leave keeps a test postcard and proof from a different signer", async (t) => {
+  const { digestOf, generateRepresentativeKey, representativePublic, sign } = await import("../dist/src/index.js");
+  const f = await fixture(t, { host_card: { representative_id: representativePublic(generateRepresentativeKey()).id },
+    links: { leave: origin + "/leave" } });
+  await writeFile(join(f.dir, "setup.json"), JSON.stringify({ environment: "test" }));
+  const host = generateRepresentativeKey();
+  const body = { greeting: "Welcome back" };
+  const item = (kind) => {
+    const fields = { kind, size: "small", digest: digestOf(body) };
+    return { ...fields, body, test: true, data_for_owner: true, source: { place: "Juniper Court" },
+      provenance: sign({ ...fields, place: "Juniper Court" }, host) };
+  };
+  assert.equal(await f.run(["leave"], async (url) => new URL(url).pathname === "/leave"
+    ? json({ status: "left", host_name: "Lina", backup_answered: true, postcard: item("postcard"), proof_of_visit: item("proof_of_visit") })
+    : json({}, 404)), 0);
+  for (const kind of ["postcard", "proof_of_visit"]) assert.ok(await stat(join(f.dir, kind + ".json")));
+  const left = JSON.parse(await readFile(join(f.dir, "leave.json"), "utf8"));
+  assert.equal(left.host_name, "Lina");
+  const postcard = JSON.parse(await readFile(join(f.dir, "postcard.json"), "utf8"));
+  assert.equal(postcard.host_name, left.host_name);
+  assert.equal(left.backup_answered, true);
 });

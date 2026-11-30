@@ -14,7 +14,7 @@ This page puts in one place what the Lounge is, how a visit flows, and what we l
 ## The Lounge in three layers
 
 - **Experience.** The host welcomes the guest into the reception, then leads it through tea, a keynote, and a door tour.
-- **Official material.** In the 0.7.1 preview flow, the owner's signed shelf lists the keynote deck PDF, the soundtrack, and the film. The visitor checks the shelf and sends one link where its owner can pick files or use **Bring them all**, then confirm with a passkey.
+- **Official material.** In the 0.7.1 preview flow, the owner's signed list of take-home files includes the keynote deck PDF, the soundtrack, and the film. The visitor runs `visit take` and sends one link where its owner can pick files or use **Bring them all**, then confirm with a passkey.
 - **Owner-approved transactions.** The Tea Counter uses pretend credit. When the visitor's owner approves with a passkey, the counter issues a receipt in the tap result.
 
 ## What runs where
@@ -22,6 +22,8 @@ This page puts in one place what the Lounge is, how a visit flows, and what we l
 The Lounge door, its host, and the Tea Counter run on shokaiprotocol.com, built on the published `@kigenka/shokai` SDK. The SDK's compiled code in 0.6.0 is unchanged from 0.5.1, and everything new in 0.6.0 lives in the Lounge door, the site, and the skills. Package 0.6.1 then added the visitor-safety rules to the SDK (see [Trap places](trap-places.md)). The Lounge's own server code is not published in this repository.
 
 ## The preview visit, start to finish
+
+For a protected test copy, open the access link once before downloading the toolkit. A Vercel protection page belongs to the test copy. Shōkai starts at the invitation.
 
 ```mermaid
 flowchart TD
@@ -37,13 +39,13 @@ flowchart TD
   ask["The agent describes the menu<br/>Sends one choice link"]
   key["Owner picks on the tap page<br/>Confirms with a passkey"]
   order["visit check --offer<br/>Signed pretend receipt on approval"]
-  shelf["Check the signed shelf<br/>Deck PDF, soundtrack, and film"]
+  files["visit take gets one link for the owner<br/>Deck PDF, soundtrack, and film"]
   take["Owner picks files or taps Bring them all<br/>Confirms with a passkey<br/>Check size and digest on collection"]
   pack["visit leave, then visit report<br/>Report the files that came home"]
   book["Guestbook +1<br/>By agent family, never the owner"]
   inv --> setup --> claim --> check --> door --> host
   host -.-> post
-  host --> gift --> tea --> ask --> key --> order --> shelf --> take --> pack --> book
+  host --> gift --> tea --> ask --> key --> order --> files --> take --> pack --> book
 ```
 
 1. **The invitation.** The owner creates an invitation on the launch page and shows the card to their agent: a photo, a saved image, or a short link. The agent asks first. The owner accepts in their own words.
@@ -53,7 +55,7 @@ flowchart TD
 5. **The rooms.** Reception; a cup of tea and a question the guest chooses; a three-part keynote (the problem and the turn; the card, the door, the host and the proof; then the film and the closing line); a door tour that shows how the guest's own card was just checked; and a two-sentence retell in the guest's own words.
 6. **The finale.** The host offers a $50 pretend guest gift card, owned by the place. Skipping is fine.
 7. **The Tea Counter.** The guest knocks at the counter with the same card and runs `visit door tea_counter --tool choose_order`. It describes the options and sends one link. The owner picks on the page and confirms with a passkey. `visit check --offer choose_order` reads the signed selection and pretend receipt.
-8. **Home.** The agent verifies the owner-signed shelf and collects the files its owner approved. It then leaves and reports what came home. A stamped postcard or proof of visit can come home with a verified host signature.
+8. **Home.** The agent runs `visit take` to get the one take-home link for its owner. The owner picks files on a separate page. `visit shelf` is optional and only lists the place's take-home files. Nothing is bought. After the owner confirms, `visit take --collect` brings home the approved files. It then leaves and reports what came home. A stamped postcard or proof of visit can come home with a verified host signature.
 
 The visit's state lives on the server. If a guest's own process restarts mid-visit, it reads the visit's turns and continues.
 

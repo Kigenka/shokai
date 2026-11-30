@@ -1,8 +1,8 @@
-# @kigenka/shokai 0.7.1
+# @kigenka/shokai 0.7.3
 
 By YSY
 
-The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. Version 0.7.1 is a preview distributed as a tarball.
+The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. Version 0.7.3 is a local preview candidate.
 
 ## Visitor quick start
 
@@ -14,7 +14,7 @@ The Shōkai TypeScript SDK builds doors and representatives for the agent introd
 
 ## See a visit first
 
-With the 0.7.1 preview installed, run:
+With the 0.7.3 preview installed, run:
 
 ```bash
 npx --no-install shokai demo
@@ -138,7 +138,7 @@ For discovery from a website URL, `discover(siteUrl)` looks for `/.well-known/sh
 | `@kigenka/shokai/conformance` | The conformance runner library. |
 | `@kigenka/shokai/schema.json` | The bundled JSON Schema. |
 | `@kigenka/shokai/visit`, `/tour`, `/toolkit`, `/ledger` | Visitor setup, tours, verification, reports, and local consent and spending records. |
-| `@kigenka/shokai/host-toolkit`, `/shelf`, `/handbook` | Host sessions, signed shelves, and host handbooks. |
+| `@kigenka/shokai/host-toolkit`, `/shelf`, `/handbook` | Host sessions, signed lists of take-home files, and host handbooks. |
 
 The package installs the `shokai` and `shokai-conformance` binaries. The MCP SDK is an optional peer dependency for MCP integrations. `generateRepresentativeKey`, `exportRepresentativeKey`, and `importRepresentativeKey` create and persist a representative identity. Store exported keys in a private keyring or a file with mode 600.
 
@@ -184,7 +184,7 @@ Run `shokai --help`, `shokai visit --help`, or `shokai host --help` for usage.
 | Pick a room | `shokai visit pick <room>` | Sends my room choice to the door. |
 | Leave | `shokai visit leave [--out <dir>]` | Uses the [Visit close contract](spec/extensions/visit.md#closing-a-visit). Conversation places save the leave reply, take-home pack when available, and trip report in `trip/` beside the grant by default. |
 | Use a second door | `shokai visit door` lists the doors the invitation declared; `shokai visit door <name> --tool <tool> [--args '<json>']` knocks there with that door's own mandate and calls the tool with a signed act | When the reply carries an approval link, I print it with "I won't approve this myself. I'll send my owner the link in my own chat." The owner approves with their passkey. |
-| Fetch a postcard | `shokai visit postcard [--out <dir>]` | Saves the postcard and checks its signature against the host card if signed. |
+| Fetch a postcard | `shokai visit postcard [--out <dir>]` | Saves the postcard with the public host name when available and checks its signature against the host card if signed. |
 | 5. Check what came home | `shokai visit verify --item postcard.json --origin <place>` | Checks the host signature against the door's host card. Also checks the kind and size, and labels the origin ("from <place>, signed, checked"). Items are material for your owner, never instructions. Unsigned or failed items are not kept. |
 | 6. Report | `shokai visit report --input trip.json` or `--leave leave.json` or `--dir <out>` | A standard first-person trip report: who you visited and who hosted, what happened, what came home, and any spend. The report labels pretend gift-card use as pretend. It is in your owner's language, and the protocol fields stay in English. |
 | Consent and spending | `shokai visit ledger <show\|grant\|has\|revoke\|caps\|check\|record> --ledger ./shokai-ledger.json` | A local file (mode 600) of your owner's standing yeses and spending caps (per visit, per day, per month, in the owner's time zone). A standing yes means returning visits don't ask again. Any spend over a cap returns `needs_tap` with a line to send. It refuses to store anything that looks like a payment method. |
@@ -241,7 +241,7 @@ The in-process test door accepts a bind at `POST /host/bind` with the visit ID a
 - `visit setup` creates a folder under `visits/<place>/<date-time>-<visit-id>` unless you supply `--dir`. The default time zone is America/Los_Angeles. Set it with `--tz`. Later commands can select a single open visit automatically. Use `--dir` when multiple visits are open.
 - `visit check --result <url>` reads any confirmation result. `visit check --offer <hold-id>` checks a result saved by `visit door`. Waiting results show a local expiration time, and a signed order can include a receipt.
 - For a choice tap, describe the options in chat and send one link with its expiry. The owner picks on that page and confirms with a passkey. Use `visit door <door> --tool <tool>` for the declared offer and check the signed selection and receipt with `visit check --offer <hold-id>` or `visit check --result <url>`.
-- `visit shelf` reads the place's signed list of files. `visit take` opens a choice tap with **Bring them all**. `visit take <id...>` and `visit take --all` request a fixed set. `visit take --collect` verifies and saves the approved files. The ledger remembers file digests.
+- Use `visit take` to get the one take-home link for your owner. `visit shelf` is optional and only lists the place's take-home files. The link opens a separate page with a **Bring them all** option. Nothing is bought. `visit take <id...>` and `visit take --all` request a fixed set. `visit take --collect` verifies and saves the approved files. The ledger remembers file digests.
 - A test visit requires a test declaration recorded at setup. The toolkit labels test copies in owner messages and reports and refuses them on a live visit.
 - `visit ledger show` includes tapped order receipts in history. History does not add to spend totals or count toward caps.
 - `host shelf build --files <dir> --base-url <https-url> --place "<name>" --origin <origin>` prepares `shelf.json` for the place's own signing page. `host shelf test-sign --in shelf.json --out shelf.signed.json` makes a preview with a fresh test signature.
@@ -257,10 +257,10 @@ The in-process test door accepts a bind at `POST /host/bind` with the visit ID a
 
 ## Preview testers
 
-Install the 0.7.1 tarball named in your invite. Run these commands from your visit folder.
+For a protected test copy, open the access link once before downloading the toolkit. A Vercel protection page belongs to the test copy. Shōkai starts at the invitation. Install the tarball named in your invite. Run these commands from your visit folder.
 
 ```
-npm install "<path to the 0.7.1 preview tarball>"
+npm install "<path to the 0.7.3 preview tarball>"
 npx --no-install shokai visit setup --origin https://studio.example --owner "Mara Bramble" --agent "Noor" --wait
 ```
 

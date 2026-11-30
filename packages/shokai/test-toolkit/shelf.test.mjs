@@ -29,7 +29,7 @@ test("shelf accepts the owner's signature and identifies test and failed signatu
   assert.equal(verifyShelf(sign({ ...body, expires_at: body.issued_at }, owner), hostCard, { now: body.issued_at }).official, false);
 });
 
-async function fixture(t, { data = "abc", foreign = false, tampered = false, standing = true, choice = false, testShelf = false, environment, selection = ["guide"] } = {}) {
+async function fixture(t, { data = "abc", foreign = false, tampered = false, standing = true, choice = false, testShelf = false, environment, selection = ["guide"], fields = {} } = {}) {
   const dir = await mkdtemp(join(tmpdir(), "visit-shelf-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const ledgerPath = join(dir, "ledger.json");
@@ -39,7 +39,7 @@ async function fixture(t, { data = "abc", foreign = false, tampered = false, sta
   const grant = { origin, token, place_name: place.display_name, host_card: hostCard, links: { shelf: "/shelf", take_home_tap: "/take" } };
   await writeFile(join(dir, "grant.json"), JSON.stringify(grant));
   await writeFile(join(dir, "setup.json"), JSON.stringify({ environment }));
-  const item = { ...body.items[0], url: (foreign ? "https://materials.example" : origin) + "/guide" };
+  const item = { ...body.items[0], ...fields, url: (foreign ? "https://materials.example" : origin) + "/guide" };
   const other = { ...item, id: "extra", url: origin + "/extra" };
   const signed = sign({ ...body, items: [tampered ? body.items[0] : item, ...(choice ? [other] : [])] },
     testShelf ? generateRepresentativeKey() : owner);
@@ -83,7 +83,7 @@ for (const [name, options, expected] of [
     assert.equal(await f.run("take", "--collect"), 1);
     assert.match(f.output.at(-1), expected);
     assert.equal(f.ledger.hasBroughtHome(f.item.digest), false);
-    await assert.rejects(stat(join(f.dir, "take-home/files/guide")), { code: "ENOENT" });
+    await assert.rejects(stat(join(f.dir, "take-home/files/guide.txt")), { code: "ENOENT" });
   });
 }
 
@@ -104,7 +104,7 @@ test("one tap covers selected files and a signed foreign URL can be collected on
   assert.ok(!f.calls.includes(f.item.url));
   f.approve();
   assert.equal(await f.run("take", "--collect"), 0);
-  const file = join(f.dir, "take-home/files/guide");
+  const file = join(f.dir, "take-home/files/guide.txt");
   assert.equal(await readFile(file, "utf8"), "abc");
   assert.equal((await stat(file)).mode & 0o777, 0o600);
   assert.equal(await f.run("take", "--all"), 1);
@@ -112,6 +112,8 @@ test("one tap covers selected files and a signed foreign URL can be collected on
   assert.equal(f.calls.filter((url) => url === f.item.url).length, 1);
   assert.equal(await f.run("report"), 0);
   assert.match(f.output.at(-2), /official material from Harbor Lane Studio, signed by its owner/);
+  assert.match(f.output.at(-2), /from Harbor Lane Studio's take-home files/);
+  assert.doesNotMatch(f.output.join("\n"), /\bshelf\b/i);
 });
 
 test("host builds an unsigned shelf and test-signs it with a fresh key", async (t) => {
@@ -149,7 +151,7 @@ for (const data of ["abc", "xyz"]) {
     const f = await fixture(t, { data, choice: true, testShelf: true, environment: "test" });
     assert.equal(await f.run("shelf"), 0);
     assert.equal(await f.run("take"), 0);
-    assert.match(f.output.at(-1), /Bring them all.*passkey.*approve-files/);
+    assert.match(f.output.at(-1), /different page for take-home files\. Nothing is bought\..*Bring them all.*passkey.*approve-files/);
     f.approve();
     assert.equal(await f.run("take", "--collect"), data === "abc" ? 0 : 1);
     assert.ok(f.calls.includes(f.item.url));
@@ -168,6 +170,7 @@ test("a test shelf cannot come home on a live visit", async (t) => {
   assert.equal(await f.run("shelf"), 1);
   assert.equal(await f.run("take"), 1);
   assert.match(f.output.at(-1), /I couldn't bring.*test signature.*live visit/);
+  assert.doesNotMatch(f.output.join("\n"), /\bshelf\b/i);
   assert.deepEqual(f.calls, [origin + "/shelf"]);
 });
 
@@ -179,4 +182,58 @@ test("collect opens a choice tap if needed and rejects an ID absent from the sig
   f.approve();
   assert.equal(await f.run("take", "--collect"), 1);
   assert.deepEqual(f.calls, [origin + "/shelf", origin + "/take", origin + "/result"]);
+});
+
+test("listing take-home files ends with the command that gets the owner link", async (t) => {
+  const f = await fixture(t);
+  assert.equal(await f.run("shelf"), 0);
+  assert.deepEqual(f.calls, [origin + "/shelf"]);
+  assert.match(f.output.at(-1), /visit take.*link.*owner/);
+  assert.doesNotMatch(f.output.join("\n"), /\bshelf\b/i);
+});
+
+test("take fetches and saves the shelf if it has not been read", async (t) => {
+  const f = await fixture(t, { choice: true });
+  assert.equal(await f.run("take"), 0);
+  assert.deepEqual(f.calls, [origin + "/shelf", origin + "/take"]);
+  assert.ok(await stat(join(f.dir, "shelf.json")));
+});
+
+test("take reports a plain error if the place has no shelf link", async (t) => {
+  const f = await fixture(t);
+  await writeFile(join(f.dir, "grant.json"), JSON.stringify({ origin }));
+  assert.equal(await f.run("take"), 1);
+  assert.match(f.output.at(-1), /take-home files/);
+  assert.doesNotMatch(f.output.at(-1), /\bshelf\b/i);
+});
+
+test("collect uses the soundtrack extension and verify labels test visit records", async (t) => {
+  const f = await fixture(t, { choice: true, testShelf: true, environment: "test",
+    selection: ["soundtrack"], fields: { id: "soundtrack", kind: "soundtrack", media_type: "audio/mpeg" } });
+  assert.equal(await f.run("take"), 0);
+  f.approve();
+  assert.equal(await f.run("take", "--collect"), 0);
+  const folder = join(f.dir, "take-home");
+  assert.equal(await readFile(join(folder, "files", "soundtrack.mp3"), "utf8"), "abc");
+  const card = join(f.dir, "host-card.json");
+  await writeFile(card, JSON.stringify(hostCard));
+  const receipt = join(folder, "receipt-" + "a".repeat(64) + ".json");
+  await writeFile(receipt, JSON.stringify({ test: true, item: "Tea", receipt_id: "fixture", kept: true, report: "Tea receipt" }));
+  const verify = (file) => f.run("verify", "--host-card", card, "--item", file);
+  const selection = join(folder, "selection.json");
+  const reports = join(folder, "reports.json");
+  for (const file of [receipt, selection, reports]) {
+    assert.equal(await verify(file), 0);
+    assert.equal(f.output.at(-2), "test copy (preview only)");
+  }
+  const saved = JSON.parse(await readFile(selection, "utf8"));
+  delete saved.test;
+  await writeFile(selection, JSON.stringify(saved));
+  assert.equal(await verify(selection), 0);
+  await writeFile(selection, JSON.stringify({ ...saved, test: true }));
+  await writeFile(join(f.dir, "setup.json"), JSON.stringify({ environment: "live" }));
+  for (const file of [receipt, selection, reports]) {
+    assert.equal(await verify(file), 1);
+    assert.match(f.output.at(-1), /test signature refused on a live visit/);
+  }
 });

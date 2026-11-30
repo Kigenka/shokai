@@ -1,4 +1,4 @@
-// Unpublished @kigenka/shokai visit helpers (0.7.1). Do not publish without the owner's go.
+// Unpublished @kigenka/shokai visit helpers (0.7.3). Do not publish without the owner's go.
 // One-command setup: make/save/read-back the representative key, open a sign session (preview cookie if needed), print say_to_owner.
 // Knock-from-result: given result_url, save the signed card and mandate, knock, report rooms.next.
 
@@ -733,8 +733,8 @@ const VISIT_USAGE = `Usage:
   shokai visit door <name> [--tool <tool>] [--args '<json>'] [--out <dir>] [--language en|ja]
   shokai visit setup --origin <place> --owner "<name>" [--sign-session <url>] [--agent "<your name>"] [--key ./rep.key] [--language en] [--access <preview access url>] [--wait [seconds]]
   shokai visit knock [--origin <place> --result-url <url>] [--key ./rep.key] [--access <preview access url>] [--dir <out>]
-  shokai visit shelf [--dir <path>]
-  shokai visit take [<id...>|--all|--collect] [--dir <path>]
+  shokai visit shelf [--dir <path>]   lists the place's take-home files (optional)
+  shokai visit take [<id...>|--all|--collect] [--dir <path>]   gets the take-home link for your owner
   shokai visit check [--result <url> | --offer <hold-id>] [--tz <IANA>] [--language en|ja] [--access <url>]
   shokai visit verify --item <file.json> (--host-card <file.json> | --origin <place>)
   shokai visit go [--say "<text>"] [--table-name <name>] [--table-line <line>] [--language en|ja] [--spots all|none|a,b] [--leave] [--out <dir>]   read a conversation welcome or tour a sign-session place
@@ -761,7 +761,7 @@ setup prints "SEND THIS TO YOUR OWNER NOW", the owner line, and the tap link as 
 setup --wait [seconds] polls visit check after printing the link (default 300 seconds).
 --help on any visit subcommand only prints this usage; it never talks to a door or writes files.
 knock saves the grant once the door seats me. Run visit go to enter.
-The published @kigenka/shokai package is what to trust. This visit command is an unpublished 0.7.1 until it ships.`;
+The published @kigenka/shokai package is what to trust. This visit command is an unpublished 0.7.3 until it ships.`;
 
 function wantsHelp(cmd, argv, f) {
   if (["help", "--help", "-h"].includes(cmd)) return true;
@@ -951,9 +951,13 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
     if (!f.item || Boolean(f.host_card) === Boolean(f.origin)) {
       throw new Error("visit verify needs --item and exactly one of --host-card or --origin");
     }
-    const item = await readJsonFile(f.item);
+    let item = await readJsonFile(f.item);
     const hostCard = f.host_card ? await readJsonFile(f.host_card) : await loadHostCard(common);
     const setup = await readSetup(common);
+    // Early test visits saved their selection before the test flag was recorded there.
+    if (setup?.environment === "test" && resolve(f.item) === resolve(common.dir ?? ".", "take-home", "selection.json")) {
+      item = { ...item, test: true };
+    }
     const placeOrigin = f.origin ?? setup?.origin ?? hostCard?.payload?.host?.place?.entry;
     const shelfOrigins = await declaredShelfOrigins(common.dir ?? ".", hostCard, placeOrigin);
     const result = verifyTakeaway(item, hostCard, { placeOrigin, shelfOrigins, environment: setup?.environment });

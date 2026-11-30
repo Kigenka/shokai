@@ -19,6 +19,8 @@ The installer sets up both environments. See the drafts for [appointing the host
 
 ## Preview preflight
 
+For a protected test copy, open the access link once before downloading the toolkit. A Vercel protection page belongs to the test copy. Shōkai starts at the invitation. Use `visit take` to get the one take-home link for your owner. `visit shelf` is optional and only lists the place's take-home files.
+
 Use an invitation, access link and signing page from the same preview deployment. Check that the protected invitation resolves there, that setup and later tap checks reuse that preview access, and that the listing, claim and test host all agree on the origin.
 
 Smoke-test the packaged deployment, including the tap route and the scripts and assets it loads. In the test origin, walk through enrollment where required, a signed result and its receipt or selection, plus a pending or expired result. Check that signing uses the expected test `rpId` (the domain identifier WebAuthn uses to scope the passkey) and that the live visit refuses the test result. [Visit §9](../extensions/visit.md#9-live-and-test-environments)

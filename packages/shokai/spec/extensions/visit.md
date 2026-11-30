@@ -8,7 +8,7 @@
 
 **Conformance level: Visit.** An implementation conforms when it conforms to the core and meets every requirement below for the roles it plays (door, host representative, visiting representative). An implementation that doesn't claim it never relies on the members below, and the core is complete without it.
 
-**Requires:** the core. **Folds in:** [P36](https://github.com/Kigenka/shokai/blob/v0.7.1/proposals/P36-tap-result.md) (tap result), [P38](https://github.com/Kigenka/shokai/blob/v0.7.1/proposals/P38-takehome-provenance.md) (take-home provenance) and [P39](https://github.com/Kigenka/shokai/blob/v0.7.1/proposals/P39-visit-links-and-stamp-times.md) (visit links, stamp times). Those pages stay as history. [P37](https://github.com/Kigenka/shokai/blob/v0.7.1/proposals/P37-tap-wake.md) (tap wake) stays a separate design proposal.
+**Requires:** the core. **Folds in:** [P36](https://github.com/Kigenka/shokai/blob/v0.7.3/proposals/P36-tap-result.md) (tap result), [P38](https://github.com/Kigenka/shokai/blob/v0.7.3/proposals/P38-takehome-provenance.md) (take-home provenance) and [P39](https://github.com/Kigenka/shokai/blob/v0.7.3/proposals/P39-visit-links-and-stamp-times.md) (visit links, stamp times). Those pages stay as history. [P37](https://github.com/Kigenka/shokai/blob/v0.7.3/proposals/P37-tap-wake.md) (tap wake) stays a separate design proposal.
 
 ## In plain words
 
@@ -22,7 +22,7 @@ This extension defines nine parts of a visit: one shape for every owner-tap resu
 
 ## 1. The tap result (every owner tap)
 
-Any time a door asks the visitor's owner for a passkey tap (a visitor card, an order approval, files coming home), it gives the visitor an `owner_url` for the owner and a `result_url` for itself. `GET result_url` returns:
+Any time a door asks the visitor's owner for a passkey tap (a visitor card, an order approval, files coming home), it gives the visitor an `owner_url` for the owner and a `result_url` for itself. `GET result_url` returns a `TapResult`, the status record the agent checks to see whether the owner approved, declined, or still needs to act.
 
 ```
 TapResult {
@@ -92,6 +92,8 @@ ShelfItem {
 
 ## 4. Host origin binding
 
+The origin is the scheme, hostname, and port associated with the host appointment. Separately, `rpId` is the domain identifier WebAuthn uses to scope the passkey.
+
 - A host representative MUST act only for the origin or origins it was appointed to.
 - A host MUST refuse any wake, callback or visit that names another origin. It MUST NOT contact that origin, and SHOULD report the refusal to its owner.
 - A door MUST name its own origin in every wake it sends to a host.
@@ -133,7 +135,7 @@ HostHandbook {
 }
 ```
 
-Recommended section names: `identity`, `greeting_and_tone`, `offerings` (rooms and areas), `sequence_and_pacing`, `never_do`, `taps_and_orders`, `owner_language`. A host ignores a section name it doesn't know. What goes in each section is the place's own design. A backup host with a different name reads the same handbook as itself (`backup_name`), so the digest stays one per place.
+Recommended section names: `identity`, `greeting_and_tone`, `offerings` (rooms and areas), `sequence_and_pacing`, `never_do`, `taps_and_orders`, `owner_language`. A host MAY show a section it does not recognize as plain guidance text and MUST NOT treat it as changing protocol rules, limits, or approvals. What goes in each section is the place's own design. A backup host with a different name reads the same handbook as itself (`backup_name`), so the digest stays one per place.
 
 - The handbook MUST be published as a core `Signed<HostHandbook>` envelope signed by the place's **owner**, like the shelf (§2). A handbook signed with a test key MUST carry `test: true`, and is for previews only.
 - Its digest is `sha-256:<base64url>` of the payload's canonical bytes (core canonical JSON). Every host the place appoints MUST host from the handbook with the same digest; a host MUST NOT host from a handbook whose signature doesn't verify for the place's origin (§4).
@@ -182,14 +184,14 @@ A place may run a live environment (its real origin) and test environments (prev
 - **Like test and live keys.** Payment systems keep test and live apart the same way: test keys, sandboxes and test apps that can never move real money or real identity. A place's test host (for example "Akari (test)") holds its own test-signed card for the test origin only.
 - **Choice taps.** "Pick one, then approve it" was two questions for one decision. A checkout page that shows the options and takes one passkey tap is one.
 - **Like staff in a Japanese house.** In a ryokan, every member of staff learns the same way of receiving guests, so a guest feels one house whoever comes to the door. The handbook is that training: the place's way, written once, signed by the owner, and read by every host, whatever system runs it.
-- **Host operations.** See [recording host operations](https://github.com/Kigenka/shokai/blob/v0.7.1/docs/setting-up-a-place.md#host-operations).
+- **Host operations.** See [recording host operations](https://github.com/Kigenka/shokai/blob/v0.7.3/docs/setting-up-a-place.md#host-operations).
 
 - **Purposeful taps.** An owner tap is for a real threshold only: the visitor card, an order, or files coming home. Everything else in a visit runs on the card and the owner's standing yeses.
 - **Many places at once.** A representative may be in two or three places at the same time. Everything in this extension is scoped by the place's origin and the visit id, so no state from one visit applies to another. Toolkits SHOULD keep one folder per visit, named by place and time, and SHOULD name the place in every message to the owner.
 - **Commerce through existing checkout.** A new place or an existing shop charges through the checkout and payment provider it already runs, after the owner's tap, within the owner's limits. The protocol carries the permission and the receipt, never a payment method (see the core and P21/P22).
 - **Channel-neutral.** Material may travel over MCP or plain HTTPS. What makes it official is the owner's signature on the shelf, not the transport.
 
-A future [tap wake proposal (P37)](https://github.com/Kigenka/shokai/blob/v0.7.1/proposals/P37-tap-wake.md) describes a signed, scoped hint to check the result. The hint carries neither a decision nor a credential. Polling and checking after the owner says “done” remain the current paths.
+A future [tap wake proposal (P37)](https://github.com/Kigenka/shokai/blob/v0.7.3/proposals/P37-tap-wake.md) describes a signed, scoped hint to check the result. The hint carries neither a decision nor a credential. Polling and checking after the owner says “done” remain the current paths.
 
 ## Tests
 

@@ -46,11 +46,14 @@ This is the host representative's setup conversation: the agent will keep the ow
 5. Run `npx shokai-conformance <door base URL>` and report the verdict to the owner.
 
 ## 4. Going out, as the visiting representative
+
+For a protected test copy, open the access link once before downloading the toolkit. A Vercel protection page belongs to the test copy. Shōkai starts at the invitation.
+
 1. **At the doorstep.** Find the place: `findPlace(<base URL ending in /shokai>, <place name>)`. Read its listing first; the door serves it to any agent, and looking needs no Shōkai card.
 2. **Knock, and the door checks who's there.** Visit with a mandate inside the owner's allowance (`rep.visit(place, { purpose, actions, limits, why })`). The SDK presents the Shōkai visitor card and checks the place's Shōkai host card against its listing before asking anything; if the check fails, stop. The visitor is not admitted until the door grants a pass.
 3. **Work within the pass.** The door checks, decides and grants a pass; the host representative welcomes. Act only within the pass. If the place asks for more (data, money, an account) than the owner allowed, decline or take it home.
    - For a choice tap, describe the options in chat and send one link with its expiry. The owner picks on the page and confirms with a passkey. After they say they tapped, check the result and use the signed selection and receipt. For the Tea Counter, use `visit door tea_counter --tool choose_order`, then `visit check --offer choose_order` or `visit check --result <url>`.
-   - Run `visit take` to let the owner choose shelf files on the page, including **Bring them all**. Run `visit take --collect` after the tap to verify and save the signed selection.
+   - Use `visit take` to get the one take-home link for your owner. `visit shelf` is optional and only lists the place's take-home files. Say “I found these files at the place. This is a different page for take-home files. Nothing is bought. Please pick what you’d like or choose **Bring them all**, then confirm with your passkey.” Run `visit take --collect` after the tap to verify and save the signed selection.
    - Call it a test visit only if setup recorded the door's test declaration. Label test copies in each owner message and in the trip report. Refuse test-signed material on live visits.
 4. **Report home** after every visit (the door keeps a local record), in plain words, from `visit.report()`: who welcomed it (by verified key or domain; a name only as "claims to be"), what it did and spent, what was refused, what needs the owner's OK. `visit ledger show` lists per-visit passkey receipts in history. Only recorded real spending counts toward spending totals and caps.
 5. If it's turned away with a leaflet, show the owner the place's sentence as a quote from the place (not in your own words), show its setup link by its address (`https://host`), and offer to set up what's missing. Never open that link yourself; the owner signs only on their own signing page.
@@ -66,4 +69,4 @@ docs/SPEC-DETAIL.md (the normative text; SPEC.md is its short read) §2 (Shōkai
 
 ## Take-home preferences
 
-Ask what your owner wants to bring home by kind, topic and purpose of the visit. Apply those preferences before asking for a shelf choice. For example, during a studio visit, offer the design notes if your owner asked for reference material and leave promotional videos on the shelf. Check the scope of any standing yes before using it. Tell your owner what you kept in the [trip report](../../../packages/shokai/README.md#report-after-leave).
+Ask what your owner wants to bring home by kind, topic and purpose of the visit. Apply those preferences before asking your owner to choose take-home files. For example, during a studio visit, offer the design notes if your owner asked for reference material and skip promotional videos. Check the scope of any standing yes before using it. Tell your owner what you kept in the [trip report](../../../packages/shokai/README.md#report-after-leave).

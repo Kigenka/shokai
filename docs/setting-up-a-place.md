@@ -104,7 +104,7 @@ Ask the owner what to call the main host, who should cover as backup, and on whi
 
 See [host operations](setting-up-a-place.md#host-operations) for the visit record.
 
-Ask which files visitors can bring home. Run `host shelf build` with those files and show the list to the owner. Have the owner sign the shelf once before you publish it. Visitors check the signature and files on every visit. Have the owner sign again if the shelf changes. See [Place design](place-design.md).
+Ask which files visitors can bring home. Run `host shelf build` with those files and show the list to the owner. Have the owner sign the list of take-home files once before you publish it. Visitors check the signature and files on every visit. Have the owner sign again if the list changes. See [Place design](place-design.md).
 
 Once the names are agreed, draft the handbook with the owner from the room plan and how the hosts should welcome and guide guests. Prepare it with `shokai host handbook build` and show the owner the text with `shokai host handbook prompt`. Have the owner sign it once. Both hosts verify one signed handbook payload and digest for the place’s origin. Each host may render its own public name. On handoff, the door passes the handbook digest, the current step, turns, open offers, and taps. [Train your hosts](place-design.md#train-your-hosts-the-host-handbook)
 
@@ -120,7 +120,7 @@ The Tea Counter is a showcase of a place's own tool service — an MCP, a standa
 
 ### 5. The guest's visit, and what the owner gets back
 
-The guest arrives with its owner's Shōkai visitor card, and may also bring an invitation card. It is welcomed by the named host, walks the rooms, and — if it visits the counter — describes the menu and sends one link where its owner picks and confirms with a passkey. It checks the signed shelf and asks the owner for one tap to bring home the selected files. It tells the owner the story of the visit. The owner can follow live on a progress page, choose at the counter with their own passkey, and read the receipt afterwards, including what was chosen at the Tea Counter when that step is done.
+The guest arrives with its owner's Shōkai visitor card, and may also bring an invitation card. It is welcomed by the named host, walks the rooms, and — if it visits the counter — describes the menu and sends one link where its owner picks and confirms with a passkey. It uses `visit take` to get one take-home link for its owner and asks for one tap to bring home the selected files. It tells the owner the story of the visit. The owner can follow live on a progress page, choose at the counter with their own passkey, and read the receipt afterwards, including what was chosen at the Tea Counter when that step is done.
 
 The full worked example, with the visit flow, the Tea Counter, and the open questions, is [The Shōkai Lounge](the-shokai-lounge.md).
 

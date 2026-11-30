@@ -39,7 +39,7 @@ export function verifyShelf(signedShelf, hostCard, { now = new Date() } = {}) {
       ids.add(item.id);
     }
   } catch {
-    reasons.push("invalid shelf");
+    reasons.push("invalid list of take-home files");
     return result();
   }
   if (shelf.expires_at != null && !(Date.parse(shelf.expires_at) > new Date(now).getTime())) reasons.push("the list expired");
@@ -61,6 +61,16 @@ const formats = {
   ".png": ["image", "image/png"], ".jpg": ["image", "image/jpeg"], ".jpeg": ["image", "image/jpeg"],
   ".webp": ["image", "image/webp"], ".gif": ["image", "image/gif"], ".glb": ["model", "model/gltf-binary"],
 };
+function fileName(item) {
+  const current = extname(item.id).toLowerCase();
+  const entries = Object.entries(formats);
+  const type = typeof item.media_type === "string" ? item.media_type.split(";")[0].trim().toLowerCase() : "";
+  const matching = type ? entries.filter(([, [, media]]) => media === type) : [];
+  const choices = matching.length ? matching : entries.filter(([, [kind]]) => kind === item.kind);
+  if (!choices.length || choices.some(([extension]) => extension === current)) return item.id;
+  return item.id + choices[0][0];
+}
+
 export async function hostShelf(flags, out, now = Date.now) {
   if (flags._[0] === "test-sign") {
     if (!flags.in || !flags.out) throw new Error("Use --in and --out.");
@@ -71,7 +81,7 @@ export async function hostShelf(flags, out, now = Date.now) {
     return 0;
   }
   if (flags._[0] !== "build" || !flags.files || !flags.place || !flags.origin || !flags.base_url) {
-    throw new Error("Use host shelf build with --files, --base-url, --place and --origin.");
+    throw new Error("To prepare the list of take-home files, provide --files, --base-url, --place and --origin.");
   }
   const base = https(flags.base_url);
   base.pathname = base.pathname.replace(/\/?$/, "/");
@@ -116,9 +126,16 @@ export async function visitShelf(command, flags, options, out) {
     return result.data;
   }
   const shelfPath = join(dir, "shelf.json");
-  const signed = command === "shelf"
-    ? await request(grant.links?.shelf ?? claim.links?.shelf ?? claim.shelf, "GET")
-    : await json(shelfPath);
+  let signed = command === "take" ? await optional(shelfPath) : null;
+  if (signed == null) {
+    try {
+      signed = await request(grant.links?.shelf ?? claim.links?.shelf ?? claim.shelf, "GET");
+    } catch (error) {
+      if (command !== "take") throw error;
+      throw new Error(`I couldn't find the list of take-home files from ${name}.`, { cause: error });
+    }
+    await writeSecret(shelfPath, signed);
+  }
   const card = signed.test === true ? null : grant.host_card ?? claim.host_card ?? await optional(join(dir, "host-card.json"))
     ?? await loadHostCard({ origin, fetch, access: options.access, places: grant.places ?? setup.places });
   const verified = verifyShelf(signed, card, { now: options.now?.() });
@@ -128,8 +145,7 @@ export async function visitShelf(command, flags, options, out) {
   }
   const place = signed.payload?.place?.display_name ?? name;
   const testLabel = testVisit ? "Test visit. " : "";
-  const refusal = `I couldn't bring the files home: ${place}'s shelf has a test signature, and I only bring home official material on a live visit.`;
-  if (command === "shelf") await writeSecret(shelfPath, signed);
+  const refusal = `I couldn't bring the files home: the list of take-home files from ${place} has a test signature, and I only bring home official material on a live visit.`;
   if (verified.test && !testVisit) throw new Error(refusal);
   const describe = (item) => {
     const size = item.bytes >= 1e6 ? `${Number((item.bytes / 1e6).toFixed(1))} MB`
@@ -142,6 +158,7 @@ export async function visitShelf(command, flags, options, out) {
     const verdict = verified.ok ? provenance : [testLabel + place, ...verified.reasons].join(" — ");
     if (verified.ok) for (const item of verified.items) out(`${describe(item)} — ${verdict}`);
     if (!verified.ok || !verified.items.length) out(verdict);
+    if (verified.ok) out(`${testLabel}Run visit take to get the take-home link for your owner.`);
     return verified.ok ? 0 : 1;
   }
   if (!verified.ok && !verified.test && verified.items.some((item) => {
@@ -159,7 +176,7 @@ export async function visitShelf(command, flags, options, out) {
     const choose = !flags.all && !flags._.length;
     const ids = flags.all || choose ? verified.items.map(({ id }) => id) : [...new Set(flags._)];
     const selected = ids.map((id) => verified.items.find((item) => item.id === id));
-    if (!ids.length || selected.some((item) => !item)) throw new Error(`${testLabel}I couldn't find those files on ${place}'s shelf.`);
+    if (!ids.length || selected.some((item) => !item)) throw new Error(`${testLabel}I couldn't find those files among the take-home files from ${place}.`);
     const items = selected.filter((item) => {
       if (!ledger.hasBroughtHome(item.digest)) return true;
       already(item);
@@ -170,12 +187,12 @@ export async function visitShelf(command, flags, options, out) {
     const tap = !choose && items.every(standing) ? null : await request(grant.links?.take_home_tap ?? claim.links?.take_home_tap,
       "POST", choose ? { shelf_digest, choose: true } : { shelf_digest, item_ids });
     if (tap && (!tap.owner_url || !tap.result_url)) throw new Error(`I couldn't get a confirmation link from ${place}.`);
-    await writeSecret(pendingPath, { shelf_digest, ...(choose ? { choose } : { item_ids }), result_url: tap ? localUrl(tap.result_url) : null });
+    await writeSecret(pendingPath, { shelf_digest, ...(choose ? { choose } : { item_ids }), result_url: tap ? localUrl(tap.result_url) : null, ...(testVisit && { test: true }) });
     const list = (choose ? selected : items).map(describe).join(", ");
     const expiry = tapExpiryLine(tap?.expires_at, options);
     if (choose) {
-      const line = ja ? `${place}に${list}があります。このページで持ち帰るものを選び（「Bring them all」で全部選べます）、パスキーで確認してください。`
-        : `I found ${list} at ${place}. Please pick what you'd like on this page (there's a Bring them all option) and confirm with your passkey.`;
+      const line = ja ? `${place}に${list}があります。これは持ち帰るファイルを選ぶ別のページです。購入はありません。持ち帰るものを選び（「Bring them all」で全部選べます）、パスキーで確認してください。`
+        : `I found ${list} at ${place}. This is a different page for take-home files. Nothing is bought. Please pick what you'd like (there's a Bring them all option) and confirm with your passkey.`;
       out([testLabel + line, tap.owner_url, expiry].filter(Boolean).join(" "));
     } else {
       if (tap && !testVisit) out("SEND THIS TO YOUR OWNER NOW");
@@ -199,7 +216,7 @@ export async function visitShelf(command, flags, options, out) {
     throw new Error(`${testLabel}I couldn't bring any files home from ${place}. No valid selection was confirmed.`);
   }
   const chosen = ids.map((id) => verified.items.find((item) => item.id === id));
-  if (chosen.some((item) => !item)) throw new Error(`${testLabel}I couldn't match the confirmed files to ${place}'s shelf.`);
+  if (chosen.some((item) => !item)) throw new Error(`${testLabel}I couldn't match the confirmed files to the take-home files from ${place}.`);
   if (!pending.result_url && !chosen.every(standing)) throw new Error(`${testLabel}I need your confirmation for these files from ${place}.`);
   const folder = join(dir, "take-home", "files");
   const reportsPath = join(dir, "take-home", "reports.json");
@@ -223,7 +240,7 @@ export async function visitShelf(command, flags, options, out) {
       else if (digestBytes(bytes) !== item.digest) reason = "the file did not match the signed copy";
       else {
         await mkdir(folder, { recursive: true, mode: 0o700 });
-        await writeFile(join(folder, item.id), bytes, { mode: 0o600, flag: "wx" });
+        await writeFile(join(folder, fileName(item)), bytes, { mode: 0o600, flag: "wx" });
         ledger.recordBroughtHome(item.digest);
         kept++;
       }

@@ -98,6 +98,8 @@ test("invitation knock intersects actions and follows the door's conversation li
   const retryDelays = [];
   const postcard = { ...deck, kind: "postcard",
     provenance: sign({ ...deck.provenance.payload, kind: "postcard" }, door.keys.rep) };
+  const testHost = generateRepresentativeKey();
+  const asTest = (item) => ({ ...item, test: true, provenance: sign(item.provenance.payload, testHost) });
   let alreadyEnded = false;
   let directLeave = false;
   let noFallback = false;
@@ -159,7 +161,7 @@ test("invitation knock intersects actions and follows the door's conversation li
       case "/conversation/take_home":
         homeReads++;
         if (alreadyEnded) return new Response(null, { status: 404 });
-        return Response.json({ postcard: { alt: "A stamped postcard", url: origin + "/asset" },
+        return Response.json({ postcard: directLeave ? postcard : asTest(postcard), proof_of_visit: directLeave ? proof : asTest(proof),
           deck, film: { what: "A film " + origin + "/watch" }, tea_order: { status: "ordered", pretend: true, charged: false } });
     }
     if (url.pathname.startsWith("/visit/")) {
@@ -232,8 +234,12 @@ test("invitation knock intersects actions and follows the door's conversation li
     assert.equal((await stat(join(tripDir, name))).mode & 0o777, 0o600);
   }
   const trip = JSON.parse(await readFile(join(tripDir, "trip.json"), "utf8"));
-  assert.equal(trip.takeaways[0].report, "test copy (not signed)");
-  assert.equal(trip.takeaways.find((item) => item.kind === "deck").report, "test copy (from Bramble House, signed by its host)");
+  for (const kind of ["postcard", "proof_of_visit"]) {
+    assert.ok(await stat(join(tripDir, kind + ".json")));
+    assert.equal(trip.takeaways.find((item) => item.kind === kind && item.kept)?.report, "test copy (test signature, preview only)");
+  }
+  assert.equal(await run("postcard"), 0, output.at(-1));
+  assert.equal(trip.takeaways.find((item) => item.kind === "deck").report, "test copy (test signature, preview only)");
   assert.equal(trip.takeaways.find((item) => item.kind === "film").report, "test copy (not signed)");
   assert.ok(trip.happened.includes("I used the pretend gift card; nothing was charged."));
   assert.ok(trip.happened.includes("I talked with the host."));

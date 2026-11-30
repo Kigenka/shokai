@@ -2,7 +2,14 @@
 
 All notable changes to the Shōkai specification, SDK and reference code. Before 1.0, minor versions may break compatibility; each break is listed here. How each pre-release review shaped a release is in [docs/review-history.md](docs/review-history.md).
 
-## Unreleased: 0.7.1
+## Unreleased: 0.7.3
+
+- **Visit toolkit 0.7.3 (local candidate, unpublished).** Owner messages and trip stories say “take-home files.” Runbooks use `visit take` to get the one link for the owner. `visit shelf` is optional and only lists the place's take-home files. `postcard.json` records the same public `host_name` as `leave.json` when available.
+
+## Unreleased: 0.7.2
+
+- **Visit toolkit 0.7.2 (local candidate, unpublished).** Test-signed postcards and proofs are kept on a test visit and labeled as test copies, including when a backup host signed them. The trip report reconstructs a short first-person story from the visit log. `visit take` fetches a missing list of take-home files or exits with a plain error. Test receipts, selections and reports verify as a test copy. Brought-home files get the right extension. The owner message says take-home files have a separate page and nothing is bought.
+
 
 - Visit §7 defines the owner-signed host handbook. The toolkit adds `shokai host handbook build`, `test-sign`, `check` and `prompt`.
 No change to the specification or the wire. The version name of the next package is decided at release.

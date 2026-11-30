@@ -56,6 +56,69 @@ function reportTakeaway(item, hostCard, options) {
   return { kind: typeof kind === "string" ? kind : "takeaway", origin, report, kept, ...(test && { test }) };
 }
 
+function storyText(value) {
+  return value.replace(/https?:\/\/[^\s<>"']+/gi, "").replace(/\/workspace\/\S+/g, "").replace(/\s+/g, " ").trim();
+}
+
+function firstPersonFacts(...records) {
+  return records.flatMap((record) =>
+    [record?.happened, record?.summary, record?.visit_report?.happened, record?.visit_report?.summary].flat())
+    .filter((line) => typeof line === "string" && /^(?:I|I'm|I've|We)\b|^私/.test(line.trim())).map(storyText);
+}
+
+async function completeStory(trip, dir, { records = [], grant = {}, receipts = [], files = [] } = {}) {
+  const provided = [...(trip.happened ?? []), ...firstPersonFacts(...records)];
+  const facts = provided.filter((line) => line !== "I left.");
+  if (!facts.length) {
+    const log = await readFile(join(dir, "turns.log"), "utf8").catch((error) => {
+      if (error.code !== "ENOENT") throw error;
+      return "";
+    });
+    const host = trip.host_name;
+    const turns = log.split(/\r?\n/);
+    const hostTexts = turns.filter((line) => line.startsWith(host + ": ")).map((line) => line.slice(host.length + 2));
+    const heard = (pattern) => hostTexts.some((line) => pattern.test(line));
+    const answered = (prompt, answer) => {
+      const index = turns.findIndex((line) => line.startsWith(host + ": ") && prompt.test(line.slice(host.length + 2)));
+      const next = turns.slice(index + 1).find((line) => line.startsWith(host + ": ") ||
+        /^(?:visitor|guest|agent|me|self): /i.test(line) || (grant.agent_name && line.startsWith(grant.agent_name + ": ")));
+      return index >= 0 && next && !next.startsWith(host + ": ") && answer.test(next.slice(next.indexOf(": ") + 2));
+    };
+    if (heard(/\bwelcome\b|\bcome in\b/i)) {
+      facts.push(host === "the host" ? "I was welcomed by the host." : `I was welcomed by ${storyText(host)}, the host.`);
+    }
+    if (answered(/\b(?:tea|sencha)\b.*\bquestion\b/i, /\?/)) facts.push("I asked a question at tea.");
+    if (heard(/\b(?:give the keynote|after the keynote)\b/i)) facts.push("I heard the keynote.");
+    if (heard(/\b(?:small (?:hinoki )?door is the one you came through|thank you for (?:coming and )?taking (?:the|this) door tour)\b/i)) {
+      facts.push("I took the door tour.");
+    }
+    if (answered(/how would you explain Shōkai/i, /\bShōkai\b/i)) facts.push("I retold what Shōkai is.");
+    const rooms = [...records.map((record) => record?.rooms_done), grant.rooms_done,
+      await readJson(join(dir, "rooms_done.json"), true)].filter(Array.isArray).flat();
+    const names = new Set(rooms.map((room) => typeof room === "string" ? room : room?.display_name ?? room?.name ?? room?.id)
+      .filter((name) => typeof name === "string").map(storyText).filter(Boolean));
+    const picked = receipts.at(-1)?.item;
+    const atTeaCounter = heard(/\bTea Counter\b/i) || [...names].some((name) => /^tea counter$/i.test(name));
+    for (const name of names) {
+      if (/^tea counter$/i.test(name) && picked) continue;
+      facts.push(`I visited ${name}.`);
+    }
+    if (typeof picked === "string" && storyText(picked)) {
+      facts.push(atTeaCounter ? `I visited the Tea Counter. My owner picked ${storyText(picked)}.`
+        : `My owner picked ${storyText(picked)}, and I brought home the receipt.`);
+    }
+    for (const file of files.filter((item) => item?.kept === true).slice(0, 3)) {
+      const label = typeof file.label === "string" ? storyText(file.label) : "";
+      facts.push(`I brought home ${label || "a file"} from ${storyText(trip.place_name)}'s take-home files.`);
+    }
+    if (!facts.length && trip.started_at) facts.push("I started my visit.");
+  }
+  if (provided.includes("I left.") || trip.ended_at || records.some((record) =>
+    record?.ended === true || record?.left === true || ["ended", "left"].includes(record?.status) ||
+    ["guest_left", "visitor_left"].includes(record?.end_reason ?? record?.visit_complete_via))) facts.push("I left.");
+  trip.happened = [...new Set(facts)];
+}
+
 function deriveTrip(leave, { saved = {}, grant = {}, hostCard, place, postcard, receipt, language, shelfOrigins, environment } = {}) {
   const report = leave.visit_report;
   const areas = Array.isArray(report?.areas) ? report.areas : [];
@@ -73,12 +136,12 @@ function deriveTrip(leave, { saved = {}, grant = {}, hostCard, place, postcard, 
   return {
     ...saved,
     place_name: saved.place_name ?? leave.place_name ?? listingPlaceName(leave) ?? grant.place_name ?? listingPlaceName(place) ?? "the place",
-    host_name: grant.actual_host_name ?? leave.host?.display_name ?? leave.host_name ?? saved.host_name ?? grant.host_name ?? "the host",
+    host_name: leave.host_name ?? leave.host?.display_name ?? grant.actual_host_name ?? saved.host_name ?? grant.host_name ?? "the host",
     origin: saved.origin ?? grant.origin ?? leave.origin ?? null,
     visit_id: saved.visit_id ?? grant.visit_id ?? leave.visit_id ?? null,
     started_at: grant.started_at ?? saved.started_at ?? null,
-    ended_at: grant.ended_at ?? saved.ended_at ?? null,
-    happened: saved.happened ?? happened,
+    ended_at: grant.ended_at ?? saved.ended_at ?? leave.visit_complete_at ?? null,
+    happened: [...(saved.happened ?? []), ...happened],
     takeaways: mergeTakeaways(saved.takeaways, items.map((item) => reportTakeaway(item, hostCard, { placeOrigin: grant.origin, shelfOrigins, environment }))),
     ...(environment === "test" && { environment }),
     spend: Object.hasOwn(saved, "spend") ? saved.spend : leave.spend ?? report?.spend ?? null,
@@ -107,7 +170,7 @@ function addTapReceipts(trip, receipts) {
 function signedReceipt(reply) {
   return [reply?.receipt, reply?.takeaway, reply?.wish_receipt,
     ...Object.values(reply?.spots ?? {}), ...(Array.isArray(reply?.takeaways) ? reply.takeaways : []),
-    reply].find((item) => item?.provenance && typeof item.kind === "string");
+    reply].find((item) => typeof item?.kind === "string" && (item.provenance || (item.kind === "receipt" && item.test === true)));
 }
 
 export async function openTour({ grant: grantPath, dir, key, access, fetch = globalThis.fetch, retry, sleep = delay, now = Date.now } = {}) {
@@ -195,7 +258,16 @@ export async function openTour({ grant: grantPath, dir, key, access, fetch = glo
 
   async function getPostcard(link) {
     const reply = await request(link, "GET");
-    return reply.postcard ?? reply.return_postcard?.postcard ?? reply;
+    return { item: reply.postcard ?? reply.return_postcard?.postcard ?? reply, hostName: publicHostName(reply) };
+  }
+
+  function publicHostName(reply, pack) {
+    return reply?.host_name ?? reply?.host?.display_name ?? pack?.host_name ?? pack?.host?.display_name
+      ?? grant.actual_host_name ?? grant.host_name;
+  }
+
+  function writePostcard(out, item, hostName) {
+    return writeSecret(join(out, "postcard.json"), { ...item, ...(typeof hostName === "string" && hostName.trim() && { host_name: redact(hostName) }) });
   }
 
   async function finish(link) {
@@ -242,14 +314,15 @@ export async function openTour({ grant: grantPath, dir, key, access, fetch = glo
     const reply = await finish(endpoint("leave"));
     grant.ended_at ??= endedAt;
     await saveGrant();
-    const files = { leave: await writeSecret(join(out, "leave.json"), reply) };
+    const hostName = publicHostName(reply);
+    const files = { leave: await writeSecret(join(out, "leave.json"), redactReply({ ...reply, ...(hostName && { host_name: hostName }) }, token)) };
     const offer = reply.return_postcard;
     if (offer?.result_url) {
       grant.postcard_result_url = offer.result_url;
       await saveGrant();
     }
-    const offered = offer?.postcard ?? (offer?.result_url ? await getPostcard(offer.result_url).catch(() => null) : null);
-    const home = await takeHome(offered ? { ...reply, postcard: offered } : reply);
+    const offered = offer?.postcard ?? (offer?.result_url ? (await getPostcard(offer.result_url).catch(() => null))?.item : null);
+    const home = await takeHome(offered ? { ...reply, postcard: offered } : reply, { both: true });
     const postcard = postcardFrom(home);
     receipt = signedReceipt(reply) ?? receipt ?? (grant.receipt_path && await readJson(grant.receipt_path, true));
     const signed = postcard?.provenance || receipt?.provenance;
@@ -260,14 +333,20 @@ export async function openTour({ grant: grantPath, dir, key, access, fetch = glo
       await saveGrant();
     }
     const shelfOrigins = await declaredShelfOrigins(dirname(path), hostCard, origin);
-    for (const [name, item] of Object.entries({ postcard, receipt })) {
+    const proof = home.proof_of_visit;
+    const proofReport = proof && proof !== postcard && reportTakeaway(proof, hostCard, { placeOrigin: origin, shelfOrigins, environment });
+    for (const [name, item] of Object.entries({ postcard, proof_of_visit: proof, receipt })) {
       if (item && reportTakeaway(item, hostCard, { placeOrigin: origin, shelfOrigins, environment }).kept) {
-        files[name] = await writeSecret(join(out, name + ".json"), item);
+        files[name] = name === "postcard" ? await writePostcard(out, item, hostName)
+          : await writeSecret(join(out, name + ".json"), item);
       }
     }
     const trip = deriveTrip(reply, { grant, place, hostCard, postcard, receipt, shelfOrigins, environment });
-    trip.takeaways = mergeTakeaways(trip.takeaways, await shelfReports(dirname(path)));
-    addTapReceipts(trip, await tapReceipts(dirname(path)));
+    const filesFromShelf = await shelfReports(dirname(path));
+    const receipts = await tapReceipts(dirname(path));
+    trip.takeaways = mergeTakeaways(trip.takeaways, [...(proofReport ? [proofReport] : []), ...filesFromShelf]);
+    addTapReceipts(trip, receipts);
+    await completeStory(trip, dirname(path), { records: [reply, home], grant, receipts, files: filesFromShelf });
     files.trip = await writeSecret(join(out, "trip.json"), redactReply(trip, token));
     return { reply: redactReply(reply, token), files };
   }
@@ -337,23 +416,23 @@ export async function openTour({ grant: grantPath, dir, key, access, fetch = glo
     const pack = await takeHome(left, { both: true });
     const placeName = left.place_name ?? listingPlaceName(left) ?? pack.place_name ?? listingPlaceName(pack)
       ?? grant.place_name ?? (typeof pack.place === "string" ? pack.place : "the place");
-    const hostName = grant.actual_host_name ?? pack.host?.display_name ?? pack.host_name ?? grant.host_name ?? "the host";
+    const publicHost = publicHostName(left, pack);
+    const hostName = publicHost ?? "the host";
     const items = takeawayKinds.filter((kind) => pack[kind]);
     let hostCard = grant.host_card ?? pack.host_card;
     if (!hostCard && items.some((kind) => pack[kind]?.provenance)) {
       hostCard = await (grant.links?.host_card ? request(declared("host_card"), "GET")
         : loadHostCard({ origin, fetch: readFetch, access, place: await lookupPlace().catch(() => null), places: grant.places })).catch(() => null);
     }
-    const withoutUrls = (line) => line.replace(/https?:\/\/[^\s<>"']+/gi, "").trim();
     const shelfOrigins = await declaredShelfOrigins(dirname(path), hostCard, origin);
     const accepted = {};
     const takeaways = items.map((kind) => {
       const checked = reportTakeaway(pack[kind], hostCard, { placeOrigin: origin, shelfOrigins, environment });
       if (checked.kept) accepted[kind] = pack[kind];
-      return { ...checked, kind, report: withoutUrls(checked.report) };
+      return { ...checked, kind, report: storyText(checked.report) };
     });
     const refusals = takeaways.filter((item) => !item.kept);
-    const recordedLeave = { ...left };
+    const recordedLeave = { ...left, ...(publicHost && { host_name: publicHost }) };
     delete recordedLeave.take_home;
     delete recordedLeave.return_postcard;
     for (const kind of takeawayKinds) {
@@ -361,18 +440,16 @@ export async function openTour({ grant: grantPath, dir, key, access, fetch = glo
       if (accepted[kind]) recordedLeave[kind] = accepted[kind];
       else delete recordedLeave[kind];
     }
-    const files = { leave: await writeSecret(join(out, "leave.json"), recordedLeave) };
+    const files = { leave: await writeSecret(join(out, "leave.json"), redactReply(recordedLeave, token)) };
     if (items.length) {
       files.take_home = await writeSecret(join(out, "take-home.json"), { ...accepted, refusals });
     }
     const postcard = postcardFrom(accepted);
-    if (postcard) files.postcard = await writeSecret(join(out, "postcard.json"), postcard);
-    takeaways.push(...await shelfReports(dirname(path)));
-    // Only first-person facts go in "What happened"; a place's general summary or brochure text does not.
-    const happened = [...new Set([left.happened, left.summary, left.visit_report?.happened, left.visit_report?.summary,
-      pack.happened, pack.summary, pack.visit_report?.happened, pack.visit_report?.summary].flat().filter((line) => typeof line === "string" && /^(I|I'm|I've|We)\b|^私/.test(line.trim()))
-      .map(withoutUrls).filter(Boolean))];
-    if (!happened.includes("I left.") && (left.left === true || left.status === "left" || ["guest_left", "visitor_left"].includes(left.end_reason ?? left.visit_complete_via))) happened.push("I left.");
+    if (postcard) files.postcard = await writePostcard(out, postcard, publicHost);
+    if (accepted.proof_of_visit) files.proof_of_visit = await writeSecret(join(out, "proof_of_visit.json"), accepted.proof_of_visit);
+    const collected = await shelfReports(dirname(path));
+    takeaways.push(...collected);
+    const happened = firstPersonFacts(left, pack);
     const order = pack.tea_order ?? pack.order;
     const pretend = pack.pretend_order === true || Boolean(pack.pretend_order && typeof pack.pretend_order === "object")
       || Boolean((order?.pretend === true || order?.mode === "pretend") && (order.status === "ordered" || order.ordered === true));
@@ -382,8 +459,10 @@ export async function openTour({ grant: grantPath, dir, key, access, fetch = glo
       Number.isSafeInteger(charge?.amount_minor) && charge.amount_minor > 0 && /^[A-Z]{3}$/.test(charge.currency)
       ? { amount_minor: charge.amount_minor, currency: charge.currency, ...(pretendCharge && { pretend: true }) } : null;
     const trip = { place_name: placeName, host_name: hostName, origin, visit_id: grant.visit_id, started_at: grant.started_at ?? null, ended_at: grant.ended_at, happened, takeaways, spend, ...(environment === "test" && { environment }) };
-    addTapReceipts(trip, await tapReceipts(dirname(path)));
-    if (pretendCharge && !trip.spend) happened.push("I used the pretend gift card; nothing was charged.");
+    const receipts = await tapReceipts(dirname(path));
+    addTapReceipts(trip, receipts);
+    await completeStory(trip, dirname(path), { records: [left, pack], grant, receipts, files: collected });
+    if (pretendCharge && !trip.spend) trip.happened.splice(trip.happened.length - 1, 0, "I used the pretend gift card; nothing was charged.");
     files.trip = await writeSecret(join(out, "trip.json"), redactReply(trip, token));
     return { files, reply: redactReply(recordedLeave, token) };
   }
@@ -414,18 +493,19 @@ export async function openTour({ grant: grantPath, dir, key, access, fetch = glo
     },
     async postcard({ out = dirname(path) } = {}) {
       const link = grant.postcard_result_url ?? grant.links?.postcard;
-      let item;
+      let item, hostName;
       if (link) {
-        try { item = await getPostcard(link); }
+        try { ({ item, hostName } = await getPostcard(link)); }
         catch { /* Try the other declared take-home links. */ }
       }
       const home = item ? null : await takeHome();
       item ??= postcardFrom(home);
       if (!item) throw new Error("I couldn't find a postcard or proof of visit from the place.");
       const card = grant.host_card ?? home?.host_card ??
-        (item?.provenance ? await loadHostCard({ origin, fetch: readFetch, access, place: await lookupPlace() }) : null);
+        (item?.provenance ? await loadHostCard({ origin, fetch: readFetch, access, place: await lookupPlace().catch(() => null) })
+          .catch(() => null) : null);
       const verification = reportTakeaway(item, card, { placeOrigin: origin, shelfOrigins: await declaredShelfOrigins(dirname(path), card, origin), environment });
-      const file = verification.kept ? await writeSecret(join(out, "postcard.json"), item) : null;
+      const file = verification.kept ? await writePostcard(out, item, hostName ?? publicHostName(home)) : null;
       return { file, verification };
     },
     async go({ tableName, tableLine, language = "en", spots = "none", leave: leaveAfter = false, out } = {}) {
@@ -483,7 +563,7 @@ export async function reportFromFiles({ input, leave, dir, origin, language, tim
   const folder = resolve(dir ?? (input || leave ? dirname(resolve(input ?? leave)) : "."));
   let visitFolder = folder;
   let grant = await readJson(join(folder, "grant.json"), true);
-  if (!grant && basename(folder) === "trip") {
+  if (!grant) {
     const parent = dirname(folder);
     const parentGrant = await readJson(join(parent, "grant.json"), true);
     if (parentGrant) {
@@ -498,6 +578,9 @@ export async function reportFromFiles({ input, leave, dir, origin, language, tim
     if (input) {
       label = basename(input);
       const trip = await readJson(input);
+      tripReport(trip);
+      const receipts = await tapReceipts(visitFolder);
+      await completeStory(trip, visitFolder, { grant: grant ?? {}, receipts, files: await shelfReports(visitFolder) });
       const result = tripReport({ ...trip, environment: setup?.environment ?? trip?.environment, language: language ?? trip?.language, timeZone: timeZone ?? trip?.timeZone });
       return { text: redact(result.text), protocol: redactReply(result.protocol, grant?.token) };
     }
@@ -516,6 +599,8 @@ export async function reportFromFiles({ input, leave, dir, origin, language, tim
     if (saved == null) label = basename(leave ?? "leave.json");
     const reply = await readJson(leave ?? join(tripFolder, "leave.json"), !leave);
     const postcard = await readJson(join(tripFolder, "postcard.json"), true) ?? reply?.return_postcard?.postcard;
+    const pack = await readJson(join(tripFolder, "take-home.json"), true) ?? reply?.take_home;
+    const proof = await readJson(join(tripFolder, "proof_of_visit.json"), true) ?? pack?.proof_of_visit ?? reply?.proof_of_visit;
     const receipt = await readJson(join(tripFolder, "receipt.json"), true) ?? signedReceipt(reply);
     const metadata = { ...grant,
       place_name: grant?.place_name ?? tripFile?.place_name ?? listingPlaceName(setup),
@@ -525,21 +610,25 @@ export async function reportFromFiles({ input, leave, dir, origin, language, tim
 
     let place;
     let hostCard = grant?.host_card ?? await readJson(join(visitFolder, "host-card.json"), true);
-    if (metadata.origin && ((!hostCard && (postcard || receipt) && (origin || !saved?.takeaways?.length))
+    if (metadata.origin && ((!hostCard && (postcard || proof || receipt) && (origin || !saved?.takeaways?.length))
       || !(saved?.place_name ?? metadata.place_name ?? reply?.place_name ?? listingPlaceName(reply)))) {
       const jar = await openAccess(access, fetch);
       place = await placeFromDoor({ origin: metadata.origin, places: metadata.places, fetch, jar }).catch(() => null);
-      if (!hostCard && (postcard || receipt) && (place || origin)) {
+      if (!hostCard && (postcard || proof || receipt) && (place || origin)) {
         hostCard = await loadHostCard({ origin: metadata.origin, fetch, access, place }).catch((error) => {
           if (origin) throw error;
           return null;
         });
       }
     }
-    const trip = deriveTrip(reply ?? {}, { saved: saved ?? {}, grant: metadata, place, hostCard, postcard, receipt, language, environment: setup?.environment,
-      shelfOrigins: await declaredShelfOrigins(visitFolder, hostCard, metadata.origin) });
-    trip.takeaways = mergeTakeaways(trip.takeaways, collected);
-    addTapReceipts(trip, await tapReceipts(visitFolder));
+    const environment = setup?.environment ?? saved?.environment;
+    const shelfOrigins = await declaredShelfOrigins(visitFolder, hostCard, metadata.origin);
+    const trip = deriveTrip(reply ?? {}, { saved: saved ?? {}, grant: metadata, place, hostCard, postcard, receipt, language, environment, shelfOrigins });
+    const proofReports = proof ? [reportTakeaway(proof, hostCard, { placeOrigin: metadata.origin, shelfOrigins, environment })] : [];
+    trip.takeaways = mergeTakeaways(trip.takeaways, [...proofReports, ...collected]);
+    const receipts = await tapReceipts(visitFolder);
+    addTapReceipts(trip, receipts);
+    await completeStory(trip, visitFolder, { records: [reply, pack, saved], grant: metadata, receipts, files: collected });
     const result = tripReport({ ...trip, timeZone });
     if (!reply) result.text += `\n${trip.environment === "test" ? "Test visit. " : ""}I couldn't find leave.json, so I used the visit records I have.`;
     return { text: redact(result.text), protocol: redactReply(result.protocol, grant?.token) };
