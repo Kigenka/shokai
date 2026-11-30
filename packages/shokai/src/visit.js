@@ -991,6 +991,11 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         placeName: listingPlaceName(setup ?? {}),
         resultUrl: resultUrl ?? setup?.owner_tap?.result_url ?? setup?.result_url, tapKind: f.offer ? "order" : resultUrl ? "result" : "card", now: io.now?.() });
     const selected = selection?.map((id) => offer?.options?.find((option) => option.id === id)?.label ?? id);
+    const offerKey = f.offer ?? Object.keys(offers).find((key) => offers[key] === offer);
+    if (offer && offerKey && typeof offer === "object" && status === "declined") {
+      await writeSecret(join(common.dir ?? dirname(resolve(common.key ?? "./rep.key")), "offer-results.json"),
+        { ...offers, [offerKey]: { ...offer, owner_answer: "declined", answered_at: recorded_at ?? null } });
+    }
     const prefix = setup?.environment === "test" ? "Test visit. " : "";
     if (signed && outcome?.kind === "receipt") {
       await saveTapReceipt({ outcome, selected, place: place_name ?? listingPlaceName(setup), recorded_at, offer,

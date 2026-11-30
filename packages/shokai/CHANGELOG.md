@@ -2,6 +2,8 @@
 
 ## 0.7.6 (release candidate, unpublished)
 
+- A no is an answer. When the owner skips an order or chooses nothing to take home, `visit check` and `visit take --collect` say the choice back in one plain line (“You chose not to order at …, so nothing was spent.” / “You chose nothing from … this time, so nothing is coming home.”), with no re-asking and no new link unless the owner asks.
+- `visit report` includes the owner's no's (“My owner skipped the tea, so nothing was spent.” / “My owner chose nothing to take home this time.”), and `visit turns` keeps a local `turns.log` so the report can say what happened at the visit.
 - The ledger shows real spend before pretend gift card spend. The existing JSON totals and spend list are marked real-only, and the pretend block carries its own totals and spend list.
 - At the place, the idle clock pauses while an owner link for the visit is open and unexpired. It resumes when the owner signs or declines, or the link expires.
 - At the place, preview visits go straight to the backup host.

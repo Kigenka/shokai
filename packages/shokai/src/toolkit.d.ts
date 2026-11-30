@@ -44,7 +44,7 @@ export function placeFromDoor(options: DoorOptions): Promise<unknown>;
 export function placeNameFromDoor(options: DoorOptions): Promise<string | null>;
 export function tapRecord(result: unknown, fallbackPlace?: string | null): TapRecord;
 export function tapExpiryLine(expiresAt: string | null | undefined, options?: { language?: string; timeZone?: string; now?: DateInput }): string;
-export function tapOwnerLine(status: string, place: string | null, link?: string | null, language?: string, options?: { expires_at?: string; timeZone?: string; now?: DateInput; recorded_at_local?: string }): string;
+export function tapOwnerLine(status: string, place: string | null, link?: string | null, language?: string, options?: { expires_at?: string; timeZone?: string; now?: DateInput; kind?: string; recorded_at_local?: string }): string;
 export function readTapResult(fetchFn: typeof fetch, jar: CookieJar, resultUrl: string, token?: string): Promise<Record<string, unknown>>;
 export function checkTap(options: TapOptions): Promise<TapResult>;
 

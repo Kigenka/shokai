@@ -100,7 +100,7 @@ export async function checkTap({ resultUrl, token, origin, places, placeName, fe
     ? ja
       ? `準備ができました。${place}が${recorded_at_local ? recorded_at_local + "に" : ""}あなたの確認を記録しました。これから中に入り、様子をお伝えします。ご了承なく注文したり支払ったりはしません。`
       : `You're all set. ${place} confirmed your tap${recorded_at_local ? " at " + recorded_at_local : ""}. I'm heading inside now and will tell you how it goes; I won't order or spend anything without your okay.`
-    : tapOwnerLine(status, place, resend_url, language, { expires_at, timeZone, now, recorded_at_local });
+    : tapOwnerLine(status, place, resend_url, language, { expires_at, timeZone, now, recorded_at_local, kind: tapKind });
   return {
     status, signed, place_name, recorded_at, recorded_at_local, checked_at: new Date(now).toISOString(),
     place: result.place ?? (place_name ? { display_name: place_name, origin } : null), expires_at, outcome,
@@ -118,8 +118,15 @@ export function tapExpiryLine(expiresAt, { language, timeZone = "America/Los_Ang
   return language === "ja" ? `このリンクは${time}まで使えます。` : `This link works until ${time}.`;
 }
 
-export function tapOwnerLine(status, place, link, language, { expires_at, timeZone, now, recorded_at_local } = {}) {
+export function tapOwnerLine(status, place, link, language, { expires_at, timeZone, now, recorded_at_local, kind } = {}) {
   const ja = language === "ja";
+  // A no on an offer is an answer, not a problem: say the choice back plainly. No re-asking, no reassurance.
+  if (status === "declined" && kind === "order") return ja
+    ? `${place}での注文は見送りました。何も使っていません。`
+    : `You chose not to order at ${place}, so nothing was spent.`;
+  if (status === "declined" && kind === "files") return ja
+    ? `今回は${place}から何も持ち帰りません。`
+    : `You chose nothing from ${place} this time, so nothing is coming home.`;
   if (status === "declined") return ja
     ? `${place}が${recorded_at_local ? recorded_at_local + "に" : ""}あなたの辞退を記録しました。ここで止めます。気が変わったら、新しいリンクを用意します。`
     : `${place} recorded that you declined${recorded_at_local ? " at " + recorded_at_local : ""}. I'll stop here. If you change your mind, I'll get a new link.`;

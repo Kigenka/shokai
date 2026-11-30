@@ -105,3 +105,17 @@ test("tap check bounds persistent failures and never retries a 404 or unknown st
     assert.equal(calls, 1);
   }
 });
+
+test("a no on an order or take-home is said back plainly, with no re-asking", async () => {
+  const { tapOwnerLine } = await import("../dist/src/toolkit.js");
+  const order = tapOwnerLine("declined", "The Tea Counter", null, "en", { kind: "order" });
+  const files = tapOwnerLine("declined", "The Lounge", null, "en", { kind: "files" });
+  assert.equal(order, "You chose not to order at The Tea Counter, so nothing was spent.");
+  assert.equal(files, "You chose nothing from The Lounge this time, so nothing is coming home.");
+  for (const line of [order, files, tapOwnerLine("declined", "X", null, "ja", { kind: "order" }), tapOwnerLine("declined", "X", null, "ja", { kind: "files" })]) {
+    assert.doesNotMatch(line, /did you mean|nothing was lost|change your mind|new link|新しいリンク/i);
+  }
+  const fetch = async (url) => Response.json(url === resultUrl ? { status: "declined", recorded_at: at, place: { display_name: "Birch Hall" } } : {});
+  const checked = await checkTap({ origin, resultUrl, fetch, timeZone, now, tapKind: "order" });
+  assert.equal(checked.say_to_owner, "You chose not to order at Birch Hall, so nothing was spent.");
+});

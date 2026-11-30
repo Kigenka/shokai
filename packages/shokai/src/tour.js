@@ -1,4 +1,4 @@
-import { readFile, readdir, stat } from "node:fs/promises";
+import { appendFile, readFile, readdir, stat } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { savedShelfReports, verifyShelf } from "./shelf.js";
@@ -145,9 +145,24 @@ function firstPersonFacts(...records) {
     .filter((line) => typeof line === "string" && /^(?:I|I'm|I've|We)\b|^私/.test(line.trim())).map(storyText);
 }
 
+/** The owner's own no's, said back plainly in the report: an order skipped, nothing chosen to take home. */
+export async function ownerAnswers(dir) {
+  const lines = [];
+  const offers = await readJson(join(dir, "offer-results.json"), true) ?? {};
+  for (const offer of new Set(Object.values(offers))) {
+    if (offer?.owner_answer !== "declined") continue;
+    const options = Array.isArray(offer.options) ? offer.options : [];
+    lines.push(options.length && options.every((option) => option?.kind === "tea")
+      ? "My owner skipped the tea, so nothing was spent." : "My owner chose not to order, so nothing was spent.");
+  }
+  const takeHome = await readJson(join(dir, "take-home", "selection.json"), true);
+  if (takeHome?.owner_answer === "declined") lines.push("My owner chose nothing to take home this time.");
+  return [...new Set(lines)];
+}
+
 async function completeStory(trip, dir, { records = [], grant = {}, receipts = [], files = [] } = {}) {
   const provided = [...(trip.happened ?? []), ...firstPersonFacts(...records)];
-  const facts = provided.filter((line) => line !== "I left.");
+  const facts = provided.filter((line) => line !== "I left." && line !== "I started my visit.");   // placeholders are rebuilt
   if (!facts.length) {
     const log = await readFile(join(dir, "turns.log"), "utf8").catch((error) => {
       if (error.code !== "ENOENT") throw error;
@@ -192,6 +207,7 @@ async function completeStory(trip, dir, { records = [], grant = {}, receipts = [
     }
     if (!facts.length && trip.started_at) facts.push("I started my visit.");
   }
+  facts.push(...await ownerAnswers(dir));
   if (provided.includes("I left.") || trip.ended_at || records.some((record) =>
     record?.ended === true || record?.left === true || ["ended", "left"].includes(record?.status) ||
     ["guest_left", "visitor_left"].includes(record?.end_reason ?? record?.visit_complete_via))) facts.push("I left.");
@@ -479,6 +495,7 @@ export async function openTour({ grant: grantPath, dir, key, access, fetch = glo
       ? saved.cursor : 0;
     let cursor = all ? 0 : previous;
     const collected = [];
+    const fresh = [];
     let hint;
     const until = now() + wait * 1000;
     for (;;) {
@@ -499,10 +516,17 @@ export async function openTour({ grant: grantPath, dir, key, access, fetch = glo
       if (Number.isSafeInteger(reply.cursor)) cursor = Math.max(cursor, reply.cursor);
       hint = reply.next ?? reply.waiting_for;
       collected.push(...(hostOnly ? batch.filter((turn) => !isMine(turn)) : batch));
+      fresh.push(...batch.filter((turn) => Number.isSafeInteger(turn.n) && turn.n > previous && !fresh.some((seen) => seen.n === turn.n)));
       if (!wait || batch.some((turn) => !isMine(turn)) || now() >= until) break;
       await sleep(Math.min(2000, Math.max(0, until - now())));
     }
     await writeSecret(cursorPath, { visit_id: grant.visit_id, cursor: Math.max(previous, cursor) });
+    // Keep a local transcript so `visit report` can tell the owner what happened. Text only; never links or secrets.
+    const lines = fresh.sort((a, b) => a.n - b.n).map((turn) => {
+      const text = typeof turn.text === "string" ? turn.text : typeof turn.message === "string" ? turn.message : "";
+      return text.trim() ? `${isMine(turn) ? "visitor" : speaker(turn) ?? "host"}: ${text.replace(/\s+/g, " ").trim()}` : "";
+    }).filter(Boolean);
+    if (lines.length) await appendFile(join(dirname(path), "turns.log"), redactReply(lines, token).join("\n") + "\n", { mode: 0o600 });
     return redactReply({ turns: collected, cursor, hint }, token);
   }
 

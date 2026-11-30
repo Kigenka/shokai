@@ -209,9 +209,9 @@ export async function visitShelf(command, flags, options, out) {
         const requested = pending.item_ids ?? verified.items.map(({ id }) => id);
         for (const id of requested) {
           const item = verified.items.find((entry) => entry.id === id);
-          if (item) out(`${testLabel}I couldn't bring ${item.label} home: ${tap.status === "declined" ? "approval was declined" : "approval expired"}.`);
+          if (item && tap.status === "expired") out(`${testLabel}I couldn't bring ${item.label} home: approval expired.`);
         }
-        await writeSecret(pendingPath, { ...pending, resolved: true });
+        await writeSecret(pendingPath, { ...pending, resolved: true, owner_answer: tap.status });
       }
       out(tap.say_to_owner);
       return ["expired", "declined"].includes(tap.status) ? 3 : 2;
