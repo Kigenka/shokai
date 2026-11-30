@@ -66,7 +66,7 @@ The host runs from one trusted, protocol-published host skill, plus short toolki
 
 ## Not built
 
-Card revocation; key-loss handling; an updates delivery channel (the visit makes no updates offer); a store installer; the hosted Shōkai service; mission control; the visitor passport; "I've got everything; tell me when you're ready" storytelling; on-duty windows and lapse notice; a local-model backup host. Do not describe any of these as available.
+Card revocation; key-loss handling; an updates delivery channel (the visit makes no updates offer); a store installer; hosting by Kigenka; mission control; the visitor passport; "I've got everything; tell me when you're ready" storytelling; on-duty windows and lapse notice; a local-model backup host. Do not describe any of these as available.
 
 ## How the host reads the visit and posts a turn (built on the test door)
 

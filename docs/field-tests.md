@@ -150,7 +150,7 @@ A table of problem, cause, fix, and status (fixed or planned) is in the [Lounge 
 - **Not built:** a wrapping fix for mid-word breaks in the approval-page gray note is in local preview code and is not deployed.
 - **Not built, on the roadmap:** card revocation, owner-side limits on which places a card works at, and a pre-visit view of what a given door allows. Place-side action limits (look around but never buy) are already in the signed house.
 
-Operator guidance drawn from these issues is in [What to address when setting up a place](setting-up-a-place.md#what-to-address-when-setting-up-a-place). That checklist is field-test guidance, not a new protocol requirement unless the specification already says so. The same lessons should carry into Taste Blend and a hosted Shōkai service when those are designed; this note does not add features to those products.
+Operator guidance drawn from these issues is in [What to address when setting up a place](setting-up-a-place.md#what-to-address-when-setting-up-a-place). That checklist is field-test guidance, not a new protocol requirement unless the specification already says so. The same lessons should carry into Taste Blend at Akari House and into Kigenka's planned design services for brands when those are designed; this note does not add features to those products.
 
 ## What we changed because of these runs
 

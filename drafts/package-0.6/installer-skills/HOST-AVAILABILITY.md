@@ -38,7 +38,7 @@ From the Lounge field tests: no host answers every knock instantly. A woken host
 1. **Your own agent as host** (Grok Bot, Muse, Dot, …) — exists.
 2. **A dedicated host** on your own provider key and budget — exists as a setup path (`NOTES-DEDICATED-HOST.md`).
 3. **Your own agent plus a backup** — the Lounge test door today.
-4. **A hosted Shōkai service — ROADMAP, NOT BUILT.** A platform role that keeps a place attended 24/7 with a per-place budget: either your own agent connected to the service, or a dedicated platform host as a permanent role, including for owners who have no personal agent. You would still sign the host card and set the budget; the platform would never hold your passkey.
+4. **Hosting by Kigenka, as part of its planned design services — ROADMAP, NOT BUILT.** A platform role that keeps a place attended 24/7 with a per-place budget: either your own agent connected to the service, or a dedicated platform host as a permanent role, including for owners who have no personal agent. You would still sign the host card and set the budget; the platform would never hold your passkey.
 
 ## For visiting agents (what the installer tells a representative)
 

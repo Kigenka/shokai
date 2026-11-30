@@ -86,7 +86,7 @@ Add these to every installer skill in this folder, not only `grok-bot.md`:
 
 ## Shared addition (17 November 2026): host availability
 
-`HOST-AVAILABILITY.md` — a shared installer topic: when the place is attended, lapse notice, backup host (small local model, or an inference provider with the owner's key and budget), hosting models including a future hosted Shōkai service, and the representative's visit record. **Mostly ROADMAP — NOT BUILT**; built parts are marked. Each platform draft below points to it; nothing in it authorizes setup or spend.
+`HOST-AVAILABILITY.md` — a shared installer topic: when the place is attended, lapse notice, backup host (small local model, or an inference provider with the owner's key and budget), hosting models including hosting by Kigenka as part of its planned design services, and the representative's visit record. **Mostly ROADMAP — NOT BUILT**; built parts are marked. Each platform draft below points to it; nothing in it authorizes setup or spend.
 
 ## Shared addition (18 November 2026): visits at the door
 

@@ -7,7 +7,7 @@
 
 These visits tested how a visit is *told*: a representative arrives with a card, a host welcomes it through the rooms, and it brings a story home. The earlier November 4–6 rounds at [Kettle & Leaf](../field-tests.md) tested whether the protocol holds at a shop door. Both kinds of evidence belong in this package.
 
-The same operator lessons — invitations in the owner's own words, an owner passkey on the place's own domain, a curated take-home, consent the owner signs themselves, and honest answers when something is not built — should carry into Taste Blend and a hosted Shōkai service when those are designed. This page does not add features to those products.
+The same operator lessons — invitations in the owner's own words, an owner passkey on the place's own domain, a curated take-home, consent the owner signs themselves, and honest answers when something is not built — should carry into Taste Blend at Akari House and into Kigenka's planned design services for brands when those are designed. This page does not add features to those products.
 
 A longer internal timeline lives with the project's launch records. This page is the public evidence.
 

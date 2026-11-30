@@ -9,7 +9,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
 
 export default (H) => [H.kase("30-business-form-inert", "The shop sign-up form on /business does nothing",
   "A headless browser loads /business, types into every field, clicks the button and presses Enter; the page watches for any request, any enabled field and any form action.",
-  "Site /business (\"Shōkai for shops\", coming soon): the notify form is a placeholder that sends nothing",
+  "Site /business (\"For shops\", design services, coming soon): the notify form is a placeholder that sends nothing",
   async ({ expect, saw }) => {
     const dist = process.env.SHOKAI_SITE_DIST ? H.path.resolve(process.env.SHOKAI_SITE_DIST) : H.path.resolve(H.here, "fixtures/site-dist");
     const chromePath = process.env.SHOKAI_CHROME ?? "/usr/bin/google-chrome";
