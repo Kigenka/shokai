@@ -1,7 +1,7 @@
 {
   "name": "@kigenka/shokai",
-  "version": "0.7.5",
-  "description": "Shōkai 0.7.5 toolkit for visits, owner tap results, signed lists of take-home files, verification, trip reports and host origin binding.",
+  "version": "0.7.6",
+  "description": "Shōkai 0.7.6 toolkit for visits, owner tap results, signed lists of take-home files, verification, trip reports and host origin binding.",
   "license": "Apache-2.0",
   "type": "module",
   "private": true,
@@ -115,7 +115,7 @@
     "typescript": "5.9.3",
     "zod": "^4.6.7"
   },
-  "author": "Yu Sung Yeh",
+  "author": "YSY",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Kigenka/shokai.git",

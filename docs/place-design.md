@@ -19,6 +19,20 @@ Choose what visitors may take home and what they experience on site. See [Visit 
 
 [![Three layers of a place](diagrams/svg/three-layers.svg)](diagrams/svg/three-layers.svg) · [PNG](diagrams/png/three-layers.png)
 
+## Owner presence: here, away, or pulled away
+
+An owner can follow a visit in three ways, and a place treats each one as normal:
+
+- **Taking part.** The owner watches the live page and taps each link as it comes.
+- **Sending the agent alone.** The owner lets the representative go and reads the report afterward.
+- **Pulled away partway.** Something comes up mid-visit and a tap waits. In one practice visit at the Shōkai Lounge, the owner stepped out to drive someone to work and confirmed the Tea Counter pick 28 minutes later.
+
+Design for all three:
+
+- **The door waits while an owner link is open.** While a link from this visit (the visitor card, an order or choice, or take-home files) is open and unexpired, the door never idle-closes the visit. It pauses the idle clock and sends no "still there?" nudges, close warnings or "sorry we missed you" notes. The idle clock starts again after the owner signs or declines, or when the link expires. The visit's overall time limit still applies.
+- **The representative keeps going where it can.** It finishes the parts of the visit that don't need the owner, keeps pending choices open, and never chooses for the owner.
+- **Everything comes home in one report.** The postcard first, then each take-home file, then what happened and anything still waiting for the owner.
+
 ## Design the moments the owner sees
 
 Keep the visitor card page to one clear statement: what the passkey is for (this place only, not any app or account) and that anything bought or brought home waits for it. The owner signs once per agent. Name the place in the footer, never a technical host address, and explain any test credit at checkout.

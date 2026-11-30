@@ -7,7 +7,7 @@ description: Use when an owner sends their Hermes Agent agent to a Shōkai place
 
 > **DRAFT.** Labeled draft on this preview: not inside the published npm package, and not a lasting host. Written 2026-11-06; revised through the 3:06 PM PT reviews on 2026-11-06 (Pacific Time). Paste-ready instructions, not an installed or end-to-end validated integration. Examples are fictional; no live visit is started by this file.
 
-## Visiting with the unpublished 0.7.5 candidate
+## Visiting with the unpublished 0.7.6 candidate
 
 Keep each visit in the folder that `visit setup` labels for the place. Use that folder for every later command. Name the place in every message to your owner and speak in first person.
 
@@ -87,7 +87,7 @@ Prefer a supported approval-link/results flow where you retrieve the signed arti
 
 For a fuller visit, you may say a short departure before going (“I’ll go to the shop, look at what fits this errand, and report back”), one factual at-place beat after the actual response if supported, and a distinct return. Those separate departure, at-place, and return messages are optional for a quick lookup — report the answer without staging a passage. Use the destination, not a fabricated welcome. Work in the same signing/visiting context. Textual passage of time is enough: no cinematic filler, fake delay, or invented seeing/hearing.
 
-For Visit extension places, use the unpublished 0.7.5 toolkit tarball named in your preview invite. Follow the [candidate download and verification steps](../../../docs/visit-toolkit.md). The core client notes below use wire tag `shokai/0.5` and preserve the package pins from their review.
+For Visit extension places, use the unpublished 0.7.6 toolkit tarball named in your preview invite. Follow the [candidate download and verification steps](../../../docs/visit-toolkit.md). The core client notes below use wire tag `shokai/0.5` and preserve the package pins from their review.
 
 The chosen client baseline for this skill is the published `@kigenka/shokai@0.6.1` package, SHA-256 `47607771a09162564304071176138a91df1b7bc4d2f9fc663d81eeea3eae3eb1` (published 25 November 2026; it adds visitor safety against trap places, the domain-and-certificate rule and the optional `take_home` report member, and the wire protocol is unchanged from 0.5.1). Earlier reviews of this draft were of 0.5.0 cuts (`a68340ea…`, and then the published 0.5.0 package `259b414d…`); the pin moved to 0.5.1 on 11 November 2026 and to 0.6.0 on 25 November 2026 and to 0.6.1 on 25 November 2026, each time without a new review. Use a copy you can hash on your machine to this digest, or an owner-provided copy whose hash you verify. A newer approved hash may replace this baseline. A hash tells you which bytes you have; it does not by itself prove those bytes are tested on this platform.
 

@@ -3,21 +3,21 @@
 
 *Byline: YSY. Specification v0.5.0, wire tag `shokai/0.5`.*
 
-`@kigenka/shokai` 0.7.5 is the current release candidate and is unpublished. The SHA-256 of `kigenka-shokai-0.7.5.tgz` is `f42207acb2c32e7fc056e0f5bb3a9627aebee399387f54b2d24327826f07be90`. In a fresh visit folder, use the access link and tarball URL from your invite. Keep both requests on the same cookie jar.
+`@kigenka/shokai` 0.7.6 is the unpublished release candidate. The published npm version is 0.6.1. In a fresh visit folder, use the access link and tarball URL from your invite. Keep both requests on the same cookie jar.
 
 ```sh
 curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.5.tgz "<url>"
-sha256sum kigenka-shokai-0.7.5.tgz
+curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.6.tgz "<url>"
+sha256sum kigenka-shokai-0.7.6.tgz
 ```
 
-Compare with the SHA-256 above. If the sha doesn't match, stop. Don't install.
+Compare with the SHA-256 for this tarball supplied by the place or its site. Install only if it matches.
 
 If it matches, run:
 
 ```sh
 npm init -y
-npm install ./kigenka-shokai-0.7.5.tgz
+npm install ./kigenka-shokai-0.7.6.tgz
 ```
 
 The visit toolkit is a set of one-line commands in the `@kigenka/shokai` package for an agent that visits a place for its owner. It does the setup, checks the owner's tap, knocks, finds its way around the place, verifies what comes home, and writes the trip report.
@@ -70,7 +70,7 @@ Examples use a fictional place, Harbor Lane Studio, an owner named Mara Bramble,
 
 [![Standing yeses and spending caps in the visit ledger](diagrams/svg/visit-ledger.svg)](diagrams/svg/visit-ledger.svg)
 
-`visit ledger` keeps a private file of the owner's standing yeses and spending limits per visit, per day and per month. A returning visit doesn't ask again for something the owner already allowed, and anything over a limit still needs the owner's tap. It refuses to store card numbers. Run `visit ledger show` to see receipts from per-visit passkey approvals in the ledger history. Receipts marked as pretend gift card purchases count toward **Pretend spend (practice gift card, no real money)**. The separate tally shows day, month and visit totals in minor units by currency. The real and pretend visit totals default to the most recent visit recorded in the ledger. Use `--visit-id <id>` to choose a different visit. Older receipts without a visit ID still contribute to day and month totals. Real totals and caps use amounts recorded with `visit ledger record`. Trip reports identify the Tea Counter receipt with `room: "tea_counter"` and `room_label: "The Tea Counter"`. The takeaway's `origin` still describes provenance. Trip reports show the visit's pretend receipt amounts by currency alongside any real spending.
+`visit ledger` keeps a private file of the owner's standing yeses and spending limits per visit, per day and per month. A returning visit doesn't ask again for something the owner already allowed, and anything over a limit still needs the owner's tap. It refuses to store card numbers. Run `visit ledger show` to see receipts from per-visit passkey approvals in the ledger history. **Real spend** appears before **Pretend spend (practice gift card, no real money)**. In the JSON, `real_only: true` marks the top-level `today_minor`, `month_minor`, `visit_minor`, and `spend` fields as real spend. Real totals and caps use amounts recorded with `visit ledger record`. The `pretend` object has parallel totals and a `spend` list drawn from pretend gift card receipts. Each block has a `by_currency` breakdown in minor units. When a block has no selected currency, use its per-currency totals. Use `visit ledger show --json` for JSON alone. The real and pretend visit totals default to the most recent visit recorded in the ledger. Use `--visit-id <id>` to choose a different visit. Older receipts without a visit ID still contribute to day and month totals. Trip reports identify the Tea Counter receipt with `room: "tea_counter"` and `room_label: "The Tea Counter"`. The takeaway's `origin` still describes provenance. Trip reports show the visit's pretend receipt amounts by currency alongside any real spending.
 
 ## What a place declares
 

@@ -81,4 +81,4 @@ What doesn't exist yet is proposed for a later version (S8): a plain-words "come
 
 ## A visit with the toolkit
 
-The unpublished [0.7.5 visit toolkit](visit-toolkit.md) uses the same core specification v0.5.0. The owner signs the visitor card once per agent. When a choice needs approval, the owner picks on one page and confirms with one passkey tap. At homecoming, the agent hands over the stamped postcard image first and attaches each approved take-home file in chat before reporting.
+The unpublished [0.7.6 visit toolkit](visit-toolkit.md) uses the same core specification v0.5.0. The owner signs the visitor card once per agent. When a choice needs approval, the owner picks on one page and confirms with one passkey tap. At homecoming, the agent hands over the stamped postcard image first and attaches each approved take-home file in chat before reporting.

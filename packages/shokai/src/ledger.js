@@ -233,9 +233,12 @@ export function openLedger(path, { timeZone = Intl.DateTimeFormat().resolvedOpti
         label: "Pretend spend (practice gift card, no real money)",
         currency: practiceCurrency,
         ...(practiceCurrency ? practiceByCurrency[practiceCurrency] : { today_minor: 0, month_minor: 0, visit_minor: 0 }),
+        spend: practice.map(({ place, visit_id, amount_minor, currency, item, at }) => ({
+          place, ...(visit_id === undefined ? {} : { visit_id }), amount_minor, currency, what: item, at,
+        })),
         by_currency: practiceByCurrency,
       };
-      return { ...state, visit_id: visit_id ?? null, pretend, currency, ...(currency ? by_currency[currency] : { today_minor: 0, month_minor: 0, visit_minor: 0 }), by_currency };
+      return { ...state, real_only: true, visit_id: visit_id ?? null, pretend, currency, ...(currency ? by_currency[currency] : { today_minor: 0, month_minor: 0, visit_minor: 0 }), by_currency };
     },
   };
 }

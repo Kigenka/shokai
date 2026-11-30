@@ -4,6 +4,18 @@ All notable changes to the Shōkai specification, SDK and reference code. Before
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.7.6 (release candidate, unpublished)
+
+- The ledger shows real spend before pretend gift card spend. The existing JSON totals and spend list are marked real-only, and the pretend block carries its own totals and spend list.
+- At the place, the idle clock pauses while an owner link for the visit is open and unexpired. It resumes when the owner signs or declines, or the link expires.
+- At the place, preview visits go straight to the backup host.
+- The place’s Tea Counter page says it in one plain line: “Your passkey confirms this pick.”
+- Owner presence: an owner may take part, send the agent alone, or be pulled away mid-visit, and all three are normal. Place design, host toolkit and visitor guidance describe it, and the Visit extension carries it as a candidate SHOULD note (non-normative; the core specification is unchanged).
+- The “Shōkai in 30 seconds” diagram ends with the hand-over home: the postcard first, then each take-home file.
+- The README and agent install guide use the unpublished 0.7.6 candidate. The install guide asks agents to verify the tarball against the SHA-256 supplied by the place. The published npm package remains 0.6.1.
+
 ## v0.7.5 (release candidate, unpublished)
 
 - Homecoming is part of the visit. Collection and reports list saved paths. The agent hands over the stamped postcard image first and each selected take-home file as a chat attachment before reporting.

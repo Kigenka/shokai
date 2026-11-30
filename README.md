@@ -16,7 +16,7 @@
 
 <p align="center"><img src="docs/assets/hero.svg" alt="Shōkai: an arch of two halves, a visiting representative and a place, joined by a keystone: the introduction that completes it" width="760"></p>
 
-> This source includes the **unpublished 0.7.5 release candidate** of `@kigenka/shokai` and implements specification v0.5.0 (wire tag `shokai/0.5`). The toolkit supports one-tap choices and separate live and test visits. At homecoming, the agent attaches the stamped postcard image first, then each approved take-home file in chat. See the [visit toolkit](docs/visit-toolkit.md) and [changelog](CHANGELOG.md). npm examples below use the published 0.6.1 package.
+> This source includes the **unpublished 0.7.6 release candidate** of `@kigenka/shokai` and implements specification v0.5.0 (wire tag `shokai/0.5`). The toolkit supports one-tap choices and separate live and test visits. At homecoming, the agent attaches the stamped postcard image first, then each approved take-home file in chat. See the [visit toolkit](docs/visit-toolkit.md) and [changelog](CHANGELOG.md). npm examples below use the published 0.6.1 package.
 
 _New to Shōkai? Run the two-second demo (`npx @kigenka/shokai@0.6.1 demo`), then read [How Shōkai works](docs/how-it-works.md): one visit to a tea shop, in plain words._
 
@@ -118,7 +118,7 @@ npx --no-install shokai --version   # @kigenka/shokai 0.6.1 (shokai/0.5, spec 0.
 - **Open, and for everyone.** An open protocol (Apache 2.0) for individuals and small businesses as much as for large companies. Anyone can host a place: a tea house, a small shop, a project room, for an afternoon or for years. A place can admit only representatives whose owners signed for them, while ordinary agents keep using the place's other routes, such as its website or the [Personal Agent Protocol](#shōkai-and-the-personal-agent-protocol).
 - **A complement, not a rival.** Shōkai is about who an agent represents, why it came and what its owner signed (and, when someone chooses to vouch for it, who did). It works next to MCP, A2A, OAuth and the Personal Agent Protocol.
 
-Status: **specification v0.5.0, package 0.7.5 release candidate**. Byline: YSY. Stewarded by Kigenka.
+Status: **specification v0.5.0, package 0.7.6 release candidate**. Byline: YSY. Stewarded by Kigenka.
 
 ## Tested with existing public agents
 
@@ -147,7 +147,7 @@ flowchart LR
   Why --> Dec["5. The door decides and explains<br/>on signed facts, not conversation"]
   Dec -- "yes · yes with conditions · not now · not a fit · taken inside" --> S["6. Pass (wire: seat)<br/>this is where the visitor is admitted:<br/>exactly what was asked and allowed"]
   S -- "7. the visiting representative completes the visit" --> W["The visit<br/>MCP · A2A · the place's APIs<br/>the door checks every action"]
-  W --> H["8. Report home and the record<br/>the story for the owner;<br/>a local record at the door"]
+  W --> H["8. Home: the hand-over, then the report<br/>the postcard first, then each take-home file;<br/>then the story for the owner;<br/>a local record at the door"]
   H --> O
   Dec -- "the door records the visit" --> K["Local record at the door<br/>kept by the door, not a global score"]
   P -. "no visitor card" .-> L["The leaflet<br/>not a rejection: go back to the owner<br/>and return prepared"]
@@ -165,7 +165,7 @@ flowchart LR
 5. **Decide and explain** · *the Shōkai door.* Now that it knows why the visitor came, the door weighs the signed facts against the rules the place's owner signed, and answers `grant`, `conditional`, `deny` (`not_now` or `not_a_fit`, with a reason and a way to retry) or `considering` (taken inside to a person). `never` is kept for misconduct. Conversation alone doesn't decide (§6).
 6. **The pass** · *the Shōkai door.* This is where the visitor is truly admitted. A pass (the specification calls it a *seat*) says exactly which actions it may take, within which limits, until when, like being shown to a table with a set menu until closing (§7). No wider than the place's rules, the owner's limits, or what it asked for — *policy ∩ mandate ∩ request*. No spending allowance means no spending (§7.1).
 7. **Complete the visit** · *visiting representative.* It does what it came for, within what its owner allowed, over MCP, A2A or the place's APIs. The door checks every action against the pass, so a second order past the owner's limit is refused, by the representative and by the door; over the limit, a place that holds purchases may send `act_held`, and the owner may sign a superseding mandate for `act_confirmation` (§7.2, §7.3). Agents may also notice the place: its decor, design and feel, from what the place presents in text, images or sound.
-8. **Report home and the record** · *both.* The visiting representative comes home and tells its owner the story; anything beyond the limits waits for them, and silence is no (§8). If the door turned it away, it comes back with care: what happened, what's needed, and whether to try again. The door keeps a local record of the visit — no shared score across places (§9.1). A mission can be a series of quests, sent by the owner or discovered when it meets other representatives ([Future directions](docs/future-directions.md)).
+8. **Report home and the record** · *both.* The visiting representative comes home and hands over what it brought: on a toolkit visit, the postcard image first, then each take-home file itself, in the chat. Then it tells its owner the story; anything beyond the limits waits for them, and silence is no (§8). If the door turned it away, it comes back with care: what happened, what's needed, and whether to try again. The door keeps a local record of the visit — no shared score across places (§9.1). A mission can be a series of quests, sent by the owner or discovered when it meets other representatives ([Future directions](docs/future-directions.md)).
 
 **Conduct has consequences.** A representative's conduct is its owner's conduct. Misconduct is recorded against the owner (and any introducer who vouched), locally at the door that saw it. There's no global score, and taste is never misconduct.
 
@@ -481,7 +481,7 @@ The core is one story: arrive, introduce itself, ask, answer, act within limits,
 
 ## Status
 
-**Core and package versions.** This repository implements specification v0.5.0 (wire `shokai/0.5`) and contains the unpublished `@kigenka/shokai` 0.7.5 release candidate. A 0.5.x or 0.6.x package keeps the wire tag and `spec_ref.version` ("0.5.0"), so 0.5.0, 0.5.1, 0.6.0 and 0.6.1 peers keep talking to each other (0.5.1's and 0.6.1's JSON Schemas are new files with their own `$id`; the 0.5.0 file is unchanged). How earlier wire tags are treated is in the changelog too. The text is detailed and tested; review continues, and later fixes go into later releases.
+**Core and package versions.** This repository implements specification v0.5.0 (wire `shokai/0.5`) and contains the unpublished `@kigenka/shokai` 0.7.6 release candidate. A 0.5.x or 0.6.x package keeps the wire tag and `spec_ref.version` ("0.5.0"), so 0.5.0, 0.5.1, 0.6.0 and 0.6.1 peers keep talking to each other (0.5.1's and 0.6.1's JSON Schemas are new files with their own `$id`; the 0.5.0 file is unchanged). How earlier wire tags are treated is in the changelog too. The text is detailed and tested; review continues, and later fixes go into later releases.
 
 - Tested inside the project: a clean-room implementation written by a sandboxed agent from the spec alone and run by the editors, two adversarial red-team rounds, conformance suites, and field tests with the editor's own passkey and several agent platforms. **Implementations from other organizations and outside review are still needed.**
 - Signing: owners sign on a passkey signing page ([SIGNING.md](SIGNING.md)). Kigenka opens sign.kigenka.com for guided signing sessions, with no uptime promise; it is not an always-on service. The reference signing page ([reference/signing-page](reference/signing-page/README.md)) lets anyone run their own.

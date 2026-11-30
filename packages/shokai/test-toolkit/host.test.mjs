@@ -123,6 +123,6 @@ test("host ledger stays local and applies place spending caps", async (t) => {
   assert.equal(await run("check", ...spend), 2);
   assert.match(output[0], /^This would put me over/);
   assert.equal(await run("record", ...spend, "--tapped"), 2);
-  assert.equal(await run("show"), 0);
+  assert.equal(await run("show", "--json"), 0);
   assert.equal(JSON.parse(output[0]).today_minor, 75);
 });

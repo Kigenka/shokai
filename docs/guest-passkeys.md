@@ -18,7 +18,7 @@ The Lounge's approval page knew one passkey: the one its owner made on shokaipro
 
 ## The visitor card page
 
-In the 0.7.5 release candidate, the owner signs the visitor card once per agent. The Tea Counter’s $50 pretend gift card is for test visits and is described at checkout.
+In the 0.7.6 release candidate, the owner signs the visitor card once per agent. The Tea Counter’s $50 pretend gift card is for test visits and is described at checkout.
 
 The visitor card page feels like receiving a visitor card at the Lounge's cedar gate. It makes one clear statement and asks for nothing else:
 

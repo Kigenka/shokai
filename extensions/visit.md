@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Yu Sung Yeh -->
 # Shōkai extension: Visit (draft)
 
-**Status: draft** (version `0.1`; in the unpublished `@kigenka/shokai` 0.7.1 toolkit with its own tests; it may change before it is marked stable). *Extension `visit` (draft 0.1). Applies to version 0.5.0, tied to the core [SPEC.md](../SPEC.md) v0.5.0 (wire `shokai/0.5`). It changes nothing in the core, and nothing on the wire of a door that doesn't claim it.* Normative for implementations that claim this extension.
+**Status: draft** (version `0.1`; in the unpublished `@kigenka/shokai` 0.7.6 toolkit; homecoming was confirmed on 0.7.5 in Kiran’s November 30, 2026 visit; it may change before it is marked stable). *Extension `visit` (draft 0.1). Applies to version 0.5.0, tied to the core [SPEC.md](../SPEC.md) v0.5.0 (wire `shokai/0.5`). It changes nothing in the core, and nothing on the wire of a door that doesn't claim it.* Normative for implementations that claim this extension.
 
 *© 2026 Yu Sung Yeh. Licensed under the [Apache License 2.0](../LICENSE). Patent commitment (draft): [PATENTS.md](../PATENTS.md). Names and logo: [TRADEMARKS.md](../TRADEMARKS.md).*
 
@@ -186,6 +186,7 @@ A place may run a live environment (its real origin) and test environments (prev
 - **Like staff in a Japanese house.** In a ryokan, every member of staff learns the same way of receiving guests, so a guest feels one house whoever comes to the door. The handbook is that training: the place's way, written once, signed by the owner, and read by every host, whatever system runs it.
 - **Host operations.** See [recording host operations](../docs/setting-up-a-place.md#host-operations).
 
+- **Owner presence (candidate SHOULD, not normative yet).** An owner may take part, send the representative alone, or be pulled away partway through; all three are normal. A candidate rule for a later draft: while an owner link from a visit (§1, §2, §8) is pending and unexpired, a door SHOULD NOT idle-close that visit or send idle nudges, close warnings or apologies, and SHOULD resume its idle clock after the owner signs or declines, or when the link expires. A visitor SHOULD finish the parts that don't need the owner, keep pending choices open, never choose for the owner, and bring everything home in one report. Seen in a practice visit where a Tea Counter tap waited 28 minutes. This note does not change the core specification.
 - **Purposeful taps.** An owner tap is for a real threshold only: the visitor card, an order, or files coming home. Everything else in a visit runs on the card and the owner's standing yeses.
 - **Many places at once.** A representative may be in two or three places at the same time. Everything in this extension is scoped by the place's origin and the visit id, so no state from one visit applies to another. Toolkits SHOULD keep one folder per visit, named by place and time, and SHOULD name the place in every message to the owner.
 - **Commerce through existing checkout.** A new place or an existing shop charges through the checkout and payment provider it already runs, after the owner's tap, within the owner's limits. The protocol carries the permission and the receipt, never a payment method (see the core and P21/P22).
@@ -195,4 +196,4 @@ A future [tap wake proposal (P37)](../proposals/P37-tap-wake.md) describes a sig
 
 ## Tests
 
-`test-toolkit/shelf.test.mjs`, `tap-result.test.mjs`, `host-origin.test.mjs` and `takeaway.test.mjs` in `@kigenka/shokai` 0.7.1 (unpublished).
+`test-toolkit/shelf.test.mjs`, `tap-result.test.mjs`, `host-origin.test.mjs` and `takeaway.test.mjs` in `@kigenka/shokai` 0.7.6 (unpublished). Kiran’s November 30, 2026 practice visit confirmed homecoming.

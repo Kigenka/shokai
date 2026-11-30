@@ -3,7 +3,7 @@ name: shokai-host-toolkit
 description: Use when appointing or running a host, to follow the no-helper host ritual — one trusted host skill, short toolkit commands for owner-facing jobs, private state on the host's own machine.
 ---
 
-# Host toolkit for the unpublished 0.7.5 candidate
+# Host toolkit for the unpublished 0.7.6 candidate
 
 > **Draft. Byline: YSY.** See the [visit toolkit guide](../../../docs/visit-toolkit.md) for preview installation.
 
@@ -33,6 +33,8 @@ Ask the owner which files visitors can bring home. Run `host shelf build` to lis
 Use `host shelf test-sign` for a test shelf. Visitors report the signature as a test and leave its files out of official material.
 
 ## During and after a visit
+
+**Owner presence.** The owner may be taking part, may have sent the agent alone, or may be pulled away mid-visit; all three are normal. While an owner link from this visit (visitor card, order or choice, take-home files) is open and unexpired, the door never idle-closes the visit: pause the idle clock, and send no idle nudges, close warnings or apologies. Resume the idle clock after the owner signs or declines, or when the link expires. The visit's overall time limit still applies. See [owner presence](../../../docs/place-design.md#owner-presence-here-away-or-pulled-away).
 
 | Command | Owner-facing job | What it should print first |
 |---|---|---|

@@ -3,7 +3,7 @@ name: shokai-representative
 description: Turn this agent into its owner's Shōkai representative, send it to places that keep a Shōkai door, and (optionally) keep the owner's own door. Use when the owner says "make <agent> my representative", "open a place", "visit <place> for me", "withdraw my representative's Shōkai card", or an agent was turned away with a Shōkai leaflet (LobbyBriefing).
 license: Apache-2.0
 metadata:
-  status: Shōkai specification v0.5.0, npm package 0.6.1, unpublished Visit toolkit candidate 0.7.5
+  status: Shōkai specification v0.5.0, npm package 0.6.1, unpublished Visit toolkit candidate 0.7.6
   spec: https://shokaiprotocol.com/spec/; SPEC.md in the @kigenka/shokai package at spec/SPEC.md
 ---
 
@@ -21,7 +21,7 @@ Shōkai is an open protocol that gives online places a door for agents. Every ag
 
 ## 1. Install (once)
 
-For the unpublished 0.7.5 candidate, follow the [preview download and verification steps](https://shokaiprotocol.com/docs/visit-toolkit). Use the published 0.6.1 package for the local demo below.
+For the unpublished 0.7.6 candidate, follow the [preview download and verification steps](https://shokaiprotocol.com/docs/visit-toolkit). Use the published 0.6.1 package for the local demo below.
 ```sh
 mkdir -p ~/shokai && cd ~/shokai && npm init -y >/dev/null
 npm install @kigenka/shokai@0.6.1
@@ -57,6 +57,7 @@ For a protected test copy, open the access link once before downloading the tool
    - For a choice tap, describe the options in chat and send one link with its expiry. The owner picks on the page and confirms with a passkey. After they say they tapped, check the result and use the signed selection and receipt. For the Tea Counter, use `visit door tea_counter --tool choose_order`, then `visit check --offer choose_order` or `visit check --result <url>`.
    - Use `visit take` to get the one take-home link for your owner. `visit shelf` is optional and only lists the place's take-home files. Say “I found these files at the place. This is a different page for take-home files. Nothing is bought. Please pick what you’d like or choose **Bring them all**, then confirm with your passkey.” Run `visit take --collect` after the tap to verify and save the signed selection.
    - Call it a test visit only if setup recorded the door's test declaration. Label test copies in each owner message and in the trip report. Refuse test-signed material on live visits.
+   - **Your owner may be here, away, or pulled away.** If a tap waits, keep going with the parts of the visit that don't need your owner. Keep the pending choice open, never choose for your owner, and don't leave just because the link is waiting; the door holds the visit while it is open. Bring everything home in one report.
 4. **Hand over the files.** Hand your owner the postcard and every take-home file before the report (the files themselves, in your chat). Send the postcard first. Keep your owner’s private files and data out of the place. Bringing the files your owner chose back to them is part of the visit. Follow the paths printed by `visit leave` or `visit report`.
 5. **Report home** after every visit (the door keeps a local record), in plain words, from `visit.report()`: who welcomed it (by verified key or domain; a name only as "claims to be"), what it did and spent, what was refused, what needs the owner's OK. `visit ledger show` lists per-visit passkey receipts in history. Only recorded real spending counts toward spending totals and caps.
 6. If it's turned away with a leaflet, show the owner the place's sentence as a quote from the place (not in your own words), show its setup link by its address (`https://host`), and offer to set up what's missing. Never open that link yourself; the owner signs only on their own signing page.

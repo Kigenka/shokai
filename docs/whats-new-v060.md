@@ -10,7 +10,7 @@ description: "What 0.6.0 changes: Lounge-aligned skills and docs, invitation car
 
 It brings the public package, the site and the skills in line with the live Shōkai Lounge door. It does not add a new wire tag, and it does not claim a certification. Conformance is still stated as: 30 of 164 Core Door checks measured, all 30 passed, 132 unmeasured.
 
-These notes describe the November 18 flow. See the [unpublished 0.7.5 release candidate](visit-toolkit.md) for the current preview.
+These notes describe the November 18 flow. See the [unpublished 0.7.6 release candidate](visit-toolkit.md) for the current preview.
 
 ## At the door
 

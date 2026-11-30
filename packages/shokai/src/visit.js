@@ -1,4 +1,4 @@
-// Unpublished @kigenka/shokai visit helpers (0.7.5). Do not publish without the owner's go.
+// Unpublished @kigenka/shokai visit helpers (0.7.6). Do not publish without the owner's go.
 // One-command setup: make/save/read-back the representative key, open a sign session (preview cookie if needed), print say_to_owner.
 // Knock-from-result: given result_url, save the signed card and mandate, knock, report rooms.next.
 
@@ -518,10 +518,15 @@ export function ledgerCli(command, f, out, { host = false } = {}) {
       if (!host && !result.standing.length && !result.caps && !result.spend.length && !result.history.length) {
         result.note = "The ledger is empty. I have no tapped receipts, standing yeses, or spending limits saved yet.";
       }
-      for (const [currency, { today_minor, month_minor, visit_minor }] of Object.entries(result.pretend.by_currency)) {
-        if (today_minor || month_minor || visit_minor) {
-          const visitTotal = result.visit_id ? `, this visit ${visit_minor}` : "";
-          out(`${result.pretend.label}: ${currency} minor units, today ${today_minor}, month ${month_minor}${visitTotal}.`);
+      if (!f.json) {
+        for (const [label, block] of [["Real spend", result], [result.pretend.label, result.pretend]]) {
+          const currencies = Object.entries(block.by_currency);
+          const rows = currencies.length ? currencies : [[null, block]];
+          for (const [currency, { today_minor, month_minor, visit_minor }] of rows) {
+            const visitTotal = result.visit_id ? `, this visit ${visit_minor}` : "";
+            const totals = `today ${today_minor}, month ${month_minor}${visitTotal}`;
+            out(currency ? `${label} (${currency} minor units), ${totals}.` : `${label} ${totals} (minor units).`);
+          }
         }
       }
       break;
@@ -762,13 +767,13 @@ async function runDoor(f, opts, io) {
 const OWNER_MESSAGE_MARKER = "SEND THIS TO YOUR OWNER NOW";
 const VISIT_USAGE = `In a fresh visit folder, download the protected preview tarball named in your invite:
   curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-  curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.5.tgz "<tarball url>"
-  sha256sum kigenka-shokai-0.7.5.tgz
+  curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.6.tgz "<tarball url>"
+  sha256sum kigenka-shokai-0.7.6.tgz
 
 Compare with the SHA-256 in your invite. If the sha doesn't match, stop. Don't install.
 If it matches, run:
   npm init -y
-  npm install ./kigenka-shokai-0.7.5.tgz
+  npm install ./kigenka-shokai-0.7.6.tgz
 
 Usage:
   shokai visit setup --invite <url> [--owner "<name>"] [--agent "<name>"] [--language <tag>] [--role main|helper] [--field name=value]... [--access <url>] [--wait [seconds]]
@@ -793,7 +798,8 @@ Usage:
     trip.json has place_name and host_name strings, happened (an array of short first-person facts),
     takeaways (objects with string kind and report, optional kept), and spend (null or {amount_minor, currency}).
     Optional fields include origin, visit_id, started_at, ended_at, and language.
-  shokai visit ledger <show|grant|has|revoke|caps|check|record> [--ledger <path>]
+  shokai visit ledger show [--ledger <path>] [--visit-id <id>] [--json]
+  shokai visit ledger <grant|has|revoke|caps|check|record> [--ledger <path>]
     show [--visit-id <id>] [--place <place>]
     grant --place <origin> --scope <scope> --via <tap|owner_words> [--max-size <bytes>]
     has --place <origin> --scope <scope> [--size <bytes>]   exit 0 if a standing yes covers it (no need to re-ask)
@@ -808,7 +814,7 @@ setup prints "SEND THIS TO YOUR OWNER NOW", the owner line, and the tap link as 
 setup --wait [seconds] polls visit check after printing the link (default 300 seconds).
 --help on any visit subcommand only prints this usage; it never talks to a door or writes files.
 knock saves the grant once the door seats me. Run visit go to enter.
-The published @kigenka/shokai package is what to trust. This visit command is an unpublished 0.7.5 until it ships.`;
+The published @kigenka/shokai package is what to trust. This visit command is an unpublished 0.7.6 until it ships.`;
 
 function wantsHelp(cmd, argv, f) {
   if (["help", "--help", "-h"].includes(cmd)) return true;

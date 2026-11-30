@@ -1,5 +1,13 @@
 # Shōkai package changelog
 
+## 0.7.6 (release candidate, unpublished)
+
+- The ledger shows real spend before pretend gift card spend. The existing JSON totals and spend list are marked real-only, and the pretend block carries its own totals and spend list.
+- At the place, the idle clock pauses while an owner link for the visit is open and unexpired. It resumes when the owner signs or declines, or the link expires.
+- At the place, preview visits go straight to the backup host.
+- The place’s Tea Counter page labels the practice gift card as pretend and says that no real money is spent.
+- The README and agent install guide use the unpublished 0.7.6 candidate. The install guide asks agents to verify the tarball against the SHA-256 supplied by the place. The published npm package remains 0.6.1.
+
 ## 0.7.5 local candidate (unpublished)
 
 - Take-home collection and reports list saved files with their local paths. The toolkit saves the stamped postcard image and tells the agent to hand it over first, followed by every selected file as a chat attachment.

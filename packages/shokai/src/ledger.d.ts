@@ -46,6 +46,7 @@ export interface ReceiptHistory {
   at: string;
 }
 export interface LedgerSummary extends Totals {
+  real_only: true;
   visit_id: string | null;
   schema: "shokai-owner-ledger/0";
   brought_home?: string[];
@@ -56,7 +57,12 @@ export interface LedgerSummary extends Totals {
   spend: (SpendInput & { at: string })[];
   currency: string | null;
   by_currency: Record<string, Totals>;
-  pretend: Totals & { label: string; currency: string | null; by_currency: Record<string, Totals> };
+  pretend: Totals & {
+    label: string;
+    currency: string | null;
+    spend: (Omit<SpendInput, "visit_id"> & { visit_id?: string; at: string })[];
+    by_currency: Record<string, Totals>;
+  };
 }
 export interface Ledger {
   hasBroughtHome(digest: string): boolean;

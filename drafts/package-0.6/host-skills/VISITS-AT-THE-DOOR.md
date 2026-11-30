@@ -55,7 +55,7 @@ Say which parts exist today: on the Lounge test door, all of the rules below are
 
 ## The host skill and host toolkit (unpublished candidate)
 
-The host runs from one trusted, protocol-published host skill, plus short toolkit commands for owner-facing jobs, the same way a visiting agent runs from one visitor skill plus `visit setup --wait`. The design is in [HOST-TOOLKIT.md](HOST-TOOLKIT.md). The unpublished 0.7.5 candidate includes host commands. For published 0.6.1, use the host skill and the door’s documented host calls below. Keep keys and the first owner-facing step with the host. A helper is optional only for a long job after those items are already out.
+The host runs from one trusted, protocol-published host skill, plus short toolkit commands for owner-facing jobs, the same way a visiting agent runs from one visitor skill plus `visit setup --wait`. The design is in [HOST-TOOLKIT.md](HOST-TOOLKIT.md). The unpublished 0.7.6 candidate includes host commands. For published 0.6.1, use the host skill and the door’s documented host calls below. Keep keys and the first owner-facing step with the host. A helper is optional only for a long job after those items are already out.
 
 ## The host wake, the backup host, and the apology note
 

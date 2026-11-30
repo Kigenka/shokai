@@ -18,7 +18,7 @@ Every working recipe distinguishes full return-visit, explicitly warned one-sess
 Local verification sources: release `docs/SPEC-DETAIL.md` §5.1 (C188 counterparties, C175/C176 ledgers), §5.2 (allowance and fail-closed revocation), §6.1 (C114 request amount), §11.1 (C287 seat caps); `schema/v0.5.0/schema.json`; corrected historical Dot send notes. Normative text wins over guide examples. Audit warnings about allowance restarts/instances remain unreverified implementation warnings here, not a claimed fix.
 
 The broader design remains `../visitor-skill-spec.md` in the package drafts, or `../SHOKAI-VISITOR-SKILL-SPEC.md` beside the launch directory. Nothing has been synced into public docs or installed through a skill API.
-## Visiting with the unpublished 0.7.5 candidate
+## Visiting with the unpublished 0.7.6 candidate
 
 Keep each visit in the folder that `visit setup` labels for the place. Use that folder for every later command. Name the place in every message to your owner and speak in first person.
 

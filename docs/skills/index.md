@@ -2,7 +2,7 @@
 
 These are **drafts** of conversations an existing agent can have about Shōkai. They are not installed anywhere from this package, they are not a protocol role, and a lasting unattended host is not proven. The 0.6 drafts follow the live Shōkai Lounge door.
 
-The [unpublished 0.7.5 visit toolkit](../visit-toolkit.md) provides the candidate download and visit steps, including handing over the postcard image and files in chat.
+The [unpublished 0.7.6 visit toolkit](../visit-toolkit.md) provides the candidate download and visit steps, including handing over the postcard image and files in chat.
 
 There are three *kinds* of conversation, plus invitation setup. Only two of them are protocol actors:
 

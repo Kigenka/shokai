@@ -7,7 +7,7 @@ description: Use when an owner sends their Muse agent to a Shōkai place or choo
 
 > **DRAFT.** Labeled draft on this preview: not inside the published npm package, and not a lasting host. Written 2026-11-06; revised through the 3:06 PM PT reviews on 2026-11-06 (Pacific Time). Paste-ready instructions, not an installed or end-to-end validated integration. Examples are fictional; no live visit is started by this file.
 
-## Visiting with the unpublished 0.7.5 candidate
+## Visiting with the unpublished 0.7.6 candidate
 
 Keep each visit in the folder that `visit setup` labels for the place. Use that folder for every later command. Name the place in every message to your owner and speak in first person.
 
@@ -89,7 +89,7 @@ Prefer a supported approval-link/results flow where you retrieve the signed arti
 
 For a fuller visit, you may say a short departure before going (“I’ll go to the shop, look at what fits this errand, and report back”), one factual at-place beat after the actual response if supported, and a distinct return. Those separate departure, at-place, and return messages are optional for a quick lookup — report the answer without staging a passage. Use the destination, not a fabricated welcome. Work in the same signing/visiting context. Textual passage of time is enough: no cinematic filler, fake delay, or invented seeing/hearing.
 
-For Visit extension places, use the unpublished 0.7.5 toolkit tarball named in your preview invite. Follow the [candidate download and verification steps](../../../docs/visit-toolkit.md). The core client notes below use wire tag `shokai/0.5` and preserve the package pins from their review.
+For Visit extension places, use the unpublished 0.7.6 toolkit tarball named in your preview invite. Follow the [candidate download and verification steps](../../../docs/visit-toolkit.md). The core client notes below use wire tag `shokai/0.5` and preserve the package pins from their review.
 
 Two separately hashed unpublished cuts are known:
 - Earlier review cut (hashed 2026-11-05 about 6:53 PM Pacific Time): SHA-256 `a68340ea0aeb8baea773d60bcd94c5c0013c30b9ac5f053a34954a4c379388d9`. Muse’s review machine has a copy of this file (Muse recomputed it there against its sidecar and `release-status.json`). The same digest was independently hashed on the project's build machine.

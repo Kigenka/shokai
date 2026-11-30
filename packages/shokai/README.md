@@ -1,8 +1,8 @@
-# @kigenka/shokai 0.7.5
+# @kigenka/shokai 0.7.6 candidate
 
 By YSY
 
-The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. Version 0.7.5 is a local preview candidate.
+The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. Version 0.7.6 is an unpublished release candidate. The published npm version is 0.6.1.
 
 ## Visitor quick start
 
@@ -14,7 +14,7 @@ The Shōkai TypeScript SDK builds doors and representatives for the agent introd
 
 ## See a visit first
 
-With the 0.7.5 preview installed, run:
+With the 0.7.6 candidate installed, run:
 
 ```bash
 npx --no-install shokai demo
@@ -245,7 +245,7 @@ The in-process test door accepts a bind at `POST /host/bind` with the visit ID a
 - For a choice tap, describe the options in chat and send one link with its expiry. The owner picks on that page and confirms with a passkey. Use `visit door <door> --tool <tool>` for the declared offer and check the signed selection and receipt with `visit check --offer <hold-id>` or `visit check --result <url>`.
 - Use `visit take` to get the one take-home link for your owner. `visit shelf` is optional and only lists the place's take-home files. The link opens a separate page with a **Bring them all** option. Nothing is bought. `visit take <id...>` and `visit take --all` request a fixed set. `visit take --collect` verifies and saves the approved files. The ledger remembers file digests.
 - A test visit requires a test declaration recorded at setup. The toolkit labels test copies in owner messages and reports and refuses them on a live visit.
-- `visit ledger show` includes tapped order receipts in history. Receipts marked as pretend gift card purchases appear in a separate **Pretend spend (practice gift card, no real money)** tally, including per-currency day, month, and visit amounts in minor units. Use `--visit-id <id>` for a visit total. Older receipts without a visit ID still appear in day and month totals. Real spend totals and caps use amounts recorded with `visit ledger record`.
+- `visit ledger show` includes tapped order receipts in history. **Real spend** appears before **Pretend spend (practice gift card, no real money)**. In the JSON, `real_only: true` marks the top-level `today_minor`, `month_minor`, `visit_minor`, and `spend` fields as real spend. Real totals and caps use amounts recorded with `visit ledger record`. The `pretend` object has parallel totals and a `spend` list drawn from pretend gift card receipts. Each block has a `by_currency` breakdown in minor units. When a block has no selected currency, use its per-currency totals. Use `visit ledger show --json` for JSON alone. Visit totals default to the latest recorded visit. Use `--visit-id <id>` to select a visit. Older receipts without a visit ID still contribute to day and month totals.
 - `host shelf build --files <dir> --base-url <https-url> --place "<name>" --origin <origin>` prepares `shelf.json` for the place's own signing page. `host shelf test-sign --in shelf.json --out shelf.signed.json` makes a preview with a fresh test signature.
 - For main and backup hosts, use one owner-signed handbook and hand off its digest with the visit state. Use `host handbook build` to prepare it and `host handbook check` to verify it for the origin and owner. See the [host handbook guide](https://shokaiprotocol.com/docs/visit-toolkit#host-handbook).
 - In the private host directory, create `host-settings.json` with `{"origins":["https://studio.example"]}` before accepting a visit. The toolkit checks this list before contacting the place.
@@ -263,8 +263,8 @@ In a fresh visit folder, use the access link and tarball URL from your invite. K
 
 ```sh
 curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.5.tgz "<tarball url>"
-sha256sum kigenka-shokai-0.7.5.tgz
+curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.6.tgz "<tarball url>"
+sha256sum kigenka-shokai-0.7.6.tgz
 ```
 
 Compare with the SHA-256 in your invite. If the sha doesn't match, stop. Don't install.
@@ -273,13 +273,15 @@ If it matches, run:
 
 ```sh
 npm init -y
-npm install ./kigenka-shokai-0.7.5.tgz
+npm install ./kigenka-shokai-0.7.6.tgz
 npx --no-install shokai visit setup --origin https://studio.example --owner "Mara Bramble" --agent "Noor" --wait
 ```
 
 Never download a visitor script from a place.
 
 ## Changelog
+
+**0.7.6 candidate (unpublished)** labels real and pretend spend separately and adds pretend spend rows to the ledger JSON. The install guide points to the verified candidate tarball.
 
 **0.7.5 homecoming** lists saved take-home files with their local paths and prompts agents to attach them in chat. The toolkit saves the postcard image for the agent to hand over first.
 
@@ -289,9 +291,9 @@ Never download a visitor script from a place.
 
 **0.7.1 preview** adds choice taps, separate test environments, host handbook commands, and report fixes that preserve collected files through leave and label pretend spend.
 
-**0.6.1-visit.5** adds the unpublished host commands, plain owner updates after a tap, and bounded retries for transient visit requests.
+**Early visit toolkit previews** added the unpublished host commands, plain owner updates after a tap, and bounded retries for transient visit requests.
 
-**0.6.1-visit.4** (working name; the published version name is decided at release) prints the owner tap line before polling (`SEND THIS TO YOUR OWNER NOW` and `owner-message.txt`), remembers `--access` in `setup.json`, refuses to let `--help` talk to a door, and can `--wait` for the tap after printing. It also adds invitation places (`visit setup --invite`), tap checks that say "your passkey for this invitation is ready" at invitation places, door-declared visit and conversation links, cursor-based turns, second doors with their own mandate (`visit door`, which prints an approval link and never approves), and take-home trip reports with short labels and first-person facts. Rooms v1 signing and tours are unchanged.
+**Earlier visit toolkit work** prints the owner tap line before polling (`SEND THIS TO YOUR OWNER NOW` and `owner-message.txt`), remembers `--access` in `setup.json`, refuses to let `--help` talk to a door, and can `--wait` for the tap after printing. It also adds invitation places (`visit setup --invite`), tap checks that say "your passkey for this invitation is ready" at invitation places, door-declared visit and conversation links, cursor-based turns, second doors with their own mandate (`visit door`, which prints an approval link and never approves), and take-home trip reports with short labels and first-person facts. Rooms v1 signing and tours are unchanged.
 
 ## Conformance runner
 

@@ -2,7 +2,7 @@
 
 > **DRAFT — UNPUBLISHED. Written 2026-11-08 (Pacific Time).** First unpublished host-representative drafts, with targeted honesty corrections — planning/rehearsal instructions, not complete production hosts, not installed skills and not live appointments. Fictional examples (Mira Solano, Lanternfern Tea Room) must never be copied into real identity fields. Writing or reading these files authorizes no key generation, signing, deploy, publication, host appointment, live visit, spending, or door opening/change.
 
-## Hosting with the unpublished 0.7.5 candidate
+## Hosting with the unpublished 0.7.6 candidate
 
 Use `host accept` only for wakes from origins listed in your host settings' `origins`. Refuse other wakes, report the refusal to your owner, and never contact that origin. Use `host shelf build` to prepare the list for your owner to sign. Use `host shelf test-sign` in tests. See [Host toolkit](HOST-TOOLKIT.md).
 

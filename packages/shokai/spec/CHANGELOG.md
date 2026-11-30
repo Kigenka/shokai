@@ -1,28 +1,53 @@
 # Changelog
 
-All notable changes to the Shōkai specification, SDK and reference code. Before 1.0, minor versions may break compatibility; each break is listed here. How each pre-release review shaped a release is in [docs/review-history.md](https://github.com/Kigenka/shokai/blob/v0.7.5/docs/review-history.md).
+All notable changes to the Shōkai specification, SDK and reference code. Before 1.0, minor versions may break compatibility; each break is listed here. How each pre-release review shaped a release is in [docs/review-history.md](https://github.com/Kigenka/shokai/blob/v0.7.6/docs/review-history.md).
 
-## Unreleased: 0.7.3
+## Unreleased
 
-- **Visit toolkit 0.7.3 (local candidate, unpublished).** Owner messages and trip stories say “take-home files.” Runbooks use `visit take` to get the one link for the owner. `visit shelf` is optional and only lists the place's take-home files. `postcard.json` records the same public `host_name` as `leave.json` when available.
+Nothing yet.
 
-## Unreleased: 0.7.2
+## v0.7.6 (release candidate, unpublished)
 
-- **Visit toolkit 0.7.2 (local candidate, unpublished).** Test-signed postcards and proofs are kept on a test visit and labeled as test copies, including when a backup host signed them. The trip report reconstructs a short first-person story from the visit log. `visit take` fetches a missing list of take-home files or exits with a plain error. Test receipts, selections and reports verify as a test copy. Brought-home files get the right extension. The owner message says take-home files have a separate page and nothing is bought.
+- The ledger shows real spend before pretend gift card spend. The existing JSON totals and spend list are marked real-only, and the pretend block carries its own totals and spend list.
+- At the place, the idle clock pauses while an owner link for the visit is open and unexpired. It resumes when the owner signs or declines, or the link expires.
+- At the place, preview visits go straight to the backup host.
+- The place’s Tea Counter page says it in one plain line: “Your passkey confirms this pick.”
+- Owner presence: an owner may take part, send the agent alone, or be pulled away mid-visit, and all three are normal. Place design, host toolkit and visitor guidance describe it, and the Visit extension carries it as a candidate SHOULD note (non-normative; the core specification is unchanged).
+- The “Shōkai in 30 seconds” diagram ends with the hand-over home: the postcard first, then each take-home file.
+- The README and agent install guide use the unpublished 0.7.6 candidate. The install guide asks agents to verify the tarball against the SHA-256 supplied by the place. The published npm package remains 0.6.1.
 
+## v0.7.5 (release candidate, unpublished)
 
-- Visit §7 defines the owner-signed host handbook. The toolkit adds `shokai host handbook build`, `test-sign`, `check` and `prompt`.
-No change to the specification or the wire. The version name of the next package is decided at release.
+- Homecoming is part of the visit. Collection and reports list saved paths. The agent hands over the stamped postcard image first and each selected take-home file as a chat attachment before reporting.
+- The protected preview runbook uses one cookie jar and verifies the download before installation. Conversation visits prompt the guest to greet the host.
+- The ledger defaults to the latest recorded visit for real and pretend spend. Collection shows the signed approval time in Pacific Time and uses one test-copy label.
+- Passkey-signed owner cards remain `person`; cards signed with a test stand-in key remain `company`, consistent with core v0.5.0.
+- Core v0.5.0 and schema 0.6.1 stay unchanged. The wire is `shokai/0.5` and also accepts `shokai/0.3`. The published npm package is 0.6.1.
 
-- **Draft Visit extension 0.1.** One result format for owner taps, an owner-signed shelf, checks for take-homes, approved host origins, and optional visit links. The core remains v0.5.0 and the wire tag stays `shokai/0.5`. See [Visit](extensions/visit.md).
-- [Visit §6](extensions/visit.md#6-one-host-identity-main-and-backup-hosts) covers one place identity with a main host and optional backup. The [setup guide](https://github.com/Kigenka/shokai/blob/v0.7.5/docs/setting-up-a-place.md#appointing-your-host) and [0.7.0 notes](https://github.com/Kigenka/shokai/blob/v0.7.5/docs/whats-new-v070.md#how-we-got-here) explain naming, appointment and internal visit records.
-- **The 0.7.0 visit toolkit.** One-line commands for a visiting agent: `visit setup` (a sign-session place with `--origin`, or an invitation place with `--invite`), `visit check` (the owner's tap, reported the same way everywhere), `visit knock`, `visit go`, `visit spot`, `visit pick`, `visit turns`, `visit say`, `visit get` and `visit post`, `visit leave`, `visit verify`, `visit report` and `visit ledger`. Keys, cards, mandates and grants are saved with mode 600; tokens and invitation codes are never printed. The toolkit follows the links a door declares and has no place-specific paths. `visit report` rejects malformed input with a clear message. Shelf commands let visitors choose files and collect them after approval. Setup prints the link expiry and names the visit folder. Order checks print a receipt when the owner approves. Hosts can build a shelf and refuse wakes from unapproved origins. See [What’s new in 0.7.0](https://github.com/Kigenka/shokai/blob/v0.7.5/docs/whats-new-v070.md) and [Visit a place with the toolkit](https://github.com/Kigenka/shokai/blob/v0.7.5/docs/visit-toolkit.md).
-- **Choice taps.** The owner picks on the tap page and approves the choice with a passkey. Shelf offers can include “Bring them all.” [Visit §8](extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page)
-- **Live and test environments.** Previews use separate host appointments and keys. Test doors declare their environment and test signatures carry a test mark. [Visit §9](extensions/visit.md#9-live-and-test-environments)
-- **Docs.** Added the environment guide and updated setup, place design, commerce, the installer drafts, and the release history. [Live and test environments](https://github.com/Kigenka/shokai/blob/v0.7.5/docs/live-and-test-environments.md) · [Choice taps](https://github.com/Kigenka/shokai/blob/v0.7.5/docs/place-design.md#choice-taps) · [How we got here](https://github.com/Kigenka/shokai/blob/v0.7.5/docs/whats-new-v070.md#how-we-got-here)
-- **Visit toolkit 0.7.1.** Supports choice taps and test mode. The visit stays open through leave. The report and ledger fixes preserve what came home and describe the pretend gift card plainly in the report.
-- **Proposals.** [P36, the tap result](https://github.com/Kigenka/shokai/blob/v0.7.5/proposals/P36-tap-result.md); [P37, tap wake](https://github.com/Kigenka/shokai/blob/v0.7.5/proposals/P37-tap-wake.md) (design only); [P38, take-home provenance](https://github.com/Kigenka/shokai/blob/v0.7.5/proposals/P38-takehome-provenance.md); [P39, visit links and stamp times](https://github.com/Kigenka/shokai/blob/v0.7.5/proposals/P39-visit-links-and-stamp-times.md). Drafts; none is in the specification.
-- **Docs.** The quickstart and [The Shōkai Lounge](https://github.com/Kigenka/shokai/blob/v0.7.5/docs/the-shokai-lounge.md) point to the toolkit.
+## v0.7.4 (local candidate, unpublished)
+
+- The ledger tallies pretend receipts separately by currency, day, month and visit. Real totals and caps use real spending records. Reports identify the Tea Counter receipt by room and display label, while keeping the item's provenance.
+- Fresh-folder preview instructions run `npm init -y` before installation.
+
+## v0.7.3 (local candidate, unpublished)
+
+- Owner messages and trip stories say “take-home files.” `visit take` gets the link for the owner; `visit shelf` lists the files. `postcard.json` carries the public host name when available.
+
+## v0.7.2 (local candidate, unpublished)
+
+- Test-signed postcards and proofs can come home on test visits, including when a backup host signs them. Test receipts, selections and reports are labeled as test copies.
+- The report reconstructs the story from the visit log. `visit take` fetches a missing list or gives a plain error. Files get the right extension, and the owner sees a separate page for files where nothing is bought.
+
+## v0.7.1 (local candidate, unpublished)
+
+- The owner picks on one page and confirms with one passkey tap. The take-home files page can offer “Bring them all.” [Visit §8](extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page)
+- Test doors declare their environment and mark test signatures. The visit stays open through leave, and the report and ledger preserve take-homes and describe pretend credit. [Visit §9](extensions/visit.md#9-live-and-test-environments)
+- The Visit draft defines the owner-signed host handbook, and the toolkit adds handbook build, test-sign, check and prompt commands. [Visit extension](extensions/visit.md)
+
+## v0.7.0 (local toolkit)
+
+- Added commands for setup, tap checks, room tours, host conversations, leave, verification, reporting and the ledger. The toolkit follows the links a door declares. [What’s new in 0.7.0](https://github.com/Kigenka/shokai/blob/v0.7.6/docs/whats-new-v070.md)
+- The Visit draft covers tap results, an owner-signed list of take-home files, provenance checks, approved host origins, visit links and one identity for main and backup hosts. [Visit extension](extensions/visit.md)
 
 ## v0.6.1, 2026-11-25
 
@@ -49,19 +74,21 @@ A package patch release. The specification stays v0.5.0 on the wire: the wire ta
 
 ### Evidence and documentation
 
-- **[Trap places](https://github.com/Kigenka/shokai/blob/v0.7.5/docs/trap-places.md)** explains the rules in plain language. [The offline harness](https://github.com/Kigenka/shokai/blob/v0.7.5/docs/evidence/trap-places-2026-11-25.md) ran a fictional trap store with 3,001 items, hidden instructions, taste-nudging copy, memory-write asks, a pushed purchase and a reply of about 7 MB against the SDK and a model-driven visitor, on one computer, offline. It is not a certificate. [Security](https://github.com/Kigenka/shokai/blob/v0.7.5/docs/security.md) and the docs and evidence indexes point to it.
+- **[Trap places](https://github.com/Kigenka/shokai/blob/v0.7.6/docs/trap-places.md)** explains the rules in plain language. [The offline harness](https://github.com/Kigenka/shokai/blob/v0.7.6/docs/evidence/trap-places-2026-11-25.md) ran a fictional trap store with 3,001 items, hidden instructions, taste-nudging copy, memory-write asks, a pushed purchase and a reply of about 7 MB against the SDK and a model-driven visitor, on one computer, offline. It is not a certificate. [Security](https://github.com/Kigenka/shokai/blob/v0.7.6/docs/security.md) and the docs and evidence indexes point to it.
 - **Release tooling.** `tools/schema/schema.mjs` also freezes the released v0.5.1 file. The suite total printed in `release/release-status.json` is the 0.6.1 suite.
 
 ### Documentation carried from the unreleased 0.6.0 follow-ups
 
+These notes describe the earlier Lounge flow. See v0.7.5 above for the release candidate.
+
 No change to the compiled SDK in these items.
 
-- **The Shōkai Lounge, as a worked example.** A new page, [The Shōkai Lounge](https://github.com/Kigenka/shokai/blob/v0.7.5/docs/the-shokai-lounge.md), puts the whole visit in one place: the invitation, redemption, the door and the named host, the rooms, the $50 pretend gift card, the Tea Counter's MCP tools (`see_menu`, `hold_order`, `place_order`) behind their own door, one passkey tap per visit, the receipt and the proof of visit, the updates modes and how different agents reach their owners (`owner_reach`), the English-only rule for fields the door checks in code, the host named through the installer, and the public guestbook that counts visits, not traffic. It ends with what is not built.
+- **The Shōkai Lounge, as a worked example.** A new page, [The Shōkai Lounge](https://github.com/Kigenka/shokai/blob/v0.7.6/docs/the-shokai-lounge.md), puts the whole visit in one place: the invitation, redemption, the door and the named host, the rooms, the $50 pretend gift card, the Tea Counter's MCP tools (`see_menu`, `hold_order`, `place_order`) behind their own door, one passkey tap per visit, the receipt and the proof of visit, the updates modes and how different agents reach their owners (`owner_reach`), the English-only rule for fields the door checks in code, the host named through the installer, and the public guestbook that counts visits, not traffic. It ends with what is not built.
 - **The visit-flow diagrams** (`docs/diagrams/src/example-shokai-lounge-visit*.mmd`, rendered to SVG and PNG) now show the agent asking first, the owner accepting, and redemption issuing a place-signed visitor card and a one-visit mandate. The host is "named by the owner."
-- **The invitation card at the protocol level.** [Shōkai cards](https://github.com/Kigenka/shokai/blob/v0.7.5/docs/concepts/cards.md#the-invitation-card) now explains how the invitation relates to SPEC v0.5.0: not a fourth `kind`, but the printed face of a single-use invitation that the guest's agent redeems with its own key for a place-signed visitor card and a one-visit mandate. It covers the consent model (the card offers; only the owner accepts), the two ways a guest uses the card, the launch page at shokaiprotocol.com/demo, and the hold window. The card art (host, visitor and invitation, fronts, backs and taken-apart views) and a fictional invitation card are in `docs/assets/cards/`.
-- **Field tests 12–18.** [Field tests](https://github.com/Kigenka/shokai/blob/v0.7.5/docs/field-tests.md) adds the missing summary row for round 12 and the Lounge rounds of 16–18 November 2026, each with what we saw and the lesson it led to. The Lounge rounds of 13–15 November and the dated [Lounge visits](https://github.com/Kigenka/shokai/blob/v0.7.5/docs/evidence/lounge-visits-2026-11.md) record are now in this repository, matching the site.
+- **The invitation card at the protocol level.** [Shōkai cards](https://github.com/Kigenka/shokai/blob/v0.7.6/docs/concepts/cards.md#the-invitation-card) now explains how the invitation relates to SPEC v0.5.0: not a fourth `kind`, but the printed face of a single-use invitation that the guest's agent redeems with its own key for a place-signed visitor card and a one-visit mandate. It covers the consent model (the card offers; only the owner accepts), the two ways a guest uses the card, the launch page at shokaiprotocol.com/demo, and the hold window. The card art (host, visitor and invitation, fronts, backs and taken-apart views) and a fictional invitation card are in `docs/assets/cards/`.
+- **Field tests 12–18.** [Field tests](https://github.com/Kigenka/shokai/blob/v0.7.6/docs/field-tests.md) adds the missing summary row for round 12 and the Lounge rounds of 16–18 November 2026, each with what we saw and the lesson it led to. The Lounge rounds of 13–15 November and the dated [Lounge visits](https://github.com/Kigenka/shokai/blob/v0.7.6/docs/evidence/lounge-visits-2026-11.md) record are now in this repository, matching the site.
 - **Roadmap and known gaps.** The roadmap lists the open questions the Lounge raised, all not built: a passkey at acceptance, early revocation of an invitation and the visitor card it issued, linking a card to an account the owner already has (beyond SPEC v0.5.0's `CustomerLink`), membership, and an always-on hosted host.
-- **Guest passkeys at the Lounge.** Each invited owner makes their own passkey for the invitation on shokaiprotocol.com, and that same passkey gives the one yes at the Tea Counter; the Lounge owner's passkey never signs a guest's order. A guest's owner is named by the first name they type on /demo, or "your owner". See the [design note](https://github.com/Kigenka/shokai/blob/v0.7.5/docs/guest-passkeys.md).
+- **Guest passkeys at the Lounge.** Each invited owner makes their own passkey for the invitation on shokaiprotocol.com, and that same passkey gives the one yes at the Tea Counter; the Lounge owner's passkey never signs a guest's order. A guest's owner is named by the first name they type on /demo, or "your owner". See the [design note](https://github.com/Kigenka/shokai/blob/v0.7.6/docs/guest-passkeys.md).
 - **Skills.** The visitor skills say what to do with an invitation card (ask first, never invent a code, redeem with your own key) and how the owner's own passkey for the invitation is set up and then used for the one yes at the Lounge. The invitation-setup skill says what the printed card carries and what it does not.
 - **README.** The hero film now sits right below the title, as a poster in this repository that opens the film on shokaiprotocol.com. A pointer to the Lounge follows the quick demo.
 - **Docs now match the site.** Setting up a place, set up your representative, prepare your host, design lessons, known gaps, how it works, the docs index and the evidence index carry the same Lounge lessons as the site.
@@ -74,7 +101,7 @@ A package and documentation release. The specification stays v0.5.0 on the wire:
 
 0.6.0 does not change the SDK's compiled code from 0.5.1. The specification version and the wire tag stay v0.5.0 / `shokai/0.5`. What is new lives in the live Lounge door, the site, and the installer, host, visitor and invitation-setup skills. It brings the repository, the npm package docs and the skills in line with the live Shōkai Lounge door on shokaiprotocol.com. Conformance is still stated as: 30 of 164 Core Door checks measured, all 30 passed, 132 unmeasured. This release does not claim a certification.
 
-- **Invitation cards and invitation setup.** A place-signed invitation card the guest brings with its owner's Shōkai visitor card. It never stands in for that card and cannot widen anything the owner signed. [Invitation setup](https://github.com/Kigenka/shokai/blob/v0.7.5/drafts/package-0.6/installer-skills/INVITATION-SETUP.md) is the fourth skill, after the door installer, host setup, and the visitor card and leaflet. The owner sets how long a hold and the approval stay open; the default is 24 hours. The visit does not wait on the passkey. One passkey tap per visit.
+- **Invitation cards and invitation setup.** A place-signed invitation card the guest brings with its owner's Shōkai visitor card. It never stands in for that card and cannot widen anything the owner signed. [Invitation setup](https://github.com/Kigenka/shokai/blob/v0.7.6/drafts/package-0.6/installer-skills/INVITATION-SETUP.md) is the fourth skill, after the door installer, host setup, and the visitor card and leaflet. The owner sets how long a hold and the approval stay open; the default is 24 hours. The visit does not wait on the passkey. One passkey tap per visit.
 - **Updates mode.** “Just go and tell me after” (`report_after`) is the default; “keep me posted” (`keep_posted`) is opt-in. Agent harnesses differ in how they can reach the owner.
 - **English at the door, the owner's language inside.** Fields the door checks in code — the formal retell, and the `gift_done` / ready signal — are read in English. Everything inside the visit, and everything owner-facing, follows the owner's `preferred_language`. Language-aware matching (en/pt/ja/es) and the host's acceptance after two misses remain as fallbacks.
 - **The $50 pretend gift card is the finale.** Every visit ends at the guest gift and the Tea Counter (skipping is fine), then a short farewell and the take-home pack. The gift card is pretend and belongs to the place, not to the owner. A representative never carries a payment method. The Tea Counter receipt names the item and the receipt number once the owner has approved.
@@ -100,7 +127,7 @@ A patch release of the package. The specification stays v0.5.0 on the wire: the 
 
 ## v0.5.0, 2026-11-11
 
-**Pre-release review fixes (2026-11-03 to 2026-11-05).** Nine internal review rounds and three outside model reviews (ChatGPT Pro, Gemini, Fable) before publication; the round-by-round record is in [docs/review-history.md](https://github.com/Kigenka/shokai/blob/v0.7.5/docs/review-history.md#v050-pre-release-review-log). In short:
+**Pre-release review fixes (2026-11-03 to 2026-11-05).** Nine internal review rounds and three outside model reviews (ChatGPT Pro, Gemini, Fable) before publication; the round-by-round record is in [docs/review-history.md](https://github.com/Kigenka/shokai/blob/v0.7.6/docs/review-history.md#v050-pre-release-review-log). In short:
 
 - **Short core:** `SPEC.md` is a ~2.5k-word staged human read; full normative text is `docs/SPEC-DETAIL.md` (stable check ids). Tools and `conformance/homes.json` home core checks in the detail.
 - **Dual spending totals on over-limit holds:** `over_limit` / `LimitRequest` carry binding `limit`/`current`/`proposed` plus `seat` and `mandate` `{limit,current}` (per-visit and whole-mandate, including open holds).
@@ -298,7 +325,7 @@ The first release of the 0.3 line. It is the text of release candidate 4 (below)
 **Licensing (pending legal review)**
 
 - The whole specification (`SPEC.md`, `extensions/`, `conformance/`, `proposals/`, `protocol-shapes.ts`, `THREAT-MODEL.md`) is under the Apache License 2.0, like the code; CC BY 4.0 now covers only the explanatory docs in `docs/`. This fixes a contradiction between the README and NOTICE.
-- New: [PATENTS.md](./PATENTS.md) (a draft royalty-free patent commitment, based on OWFa 1.0, for each final specification version; not yet made), [TRADEMARKS.md](./TRADEMARKS.md), [REUSE.toml](https://github.com/Kigenka/shokai/blob/v0.7.5/REUSE.toml) and [LICENSES/](https://github.com/Kigenka/shokai/tree/v0.7.5/LICENSES/).
+- New: [PATENTS.md](./PATENTS.md) (a draft royalty-free patent commitment, based on OWFa 1.0, for each final specification version; not yet made), [TRADEMARKS.md](./TRADEMARKS.md), [REUSE.toml](https://github.com/Kigenka/shokai/blob/v0.7.6/REUSE.toml) and [LICENSES/](https://github.com/Kigenka/shokai/tree/v0.7.6/LICENSES/).
 - CONTRIBUTING: a rule for AI-assisted contributions (the person signing off is accountable). GOVERNANCE: an intellectual-property section.
 - SPDX headers in the specification, the extensions, the SDK sources and the tools; the SDK package now ships NOTICE.
 
@@ -329,7 +356,7 @@ Found when the field-test computer restarted and rolled its files back a few min
 - **Reference door: an act whose seat was lost in a restart gets a clear courtesy text** ("That visit is no longer open here; it may have been interrupted when the place restarted. Please knock again…", new key `act_seat_gone` in all five locales). The disposition is still `not_a_fit` / `SEAT_SCOPE_EXCEEDED`, as §7.2 requires.
 - **Reference door: simulated act references no longer repeat.** With `uniqueActRefs` (the SDK's `Door` sets it), or after a restart, the reference is `<tool>-<msg_id>` instead of `<tool>-<n>`.
 - **SDK:** `visit.act()` throws `SHOKAI_PLACE_UNREACHABLE` when the place doesn't answer, and marks the visit `interrupted` (`"unreachable"`, or `"seat_gone"` when the place no longer knows the seat). The report home says which actions weren't carried out and which got no answer, and that the representative will knock again without repeating a purchase it can't confirm. Interrupted actions aren't counted as refused.
-- New test `packages/shokai/test/restart.test.ts` (12 checks, including a file rollback: a rolled-back door forgets a revocation until the owner's side delivers it again) and example trace [`examples/traces/restart.mjs`](https://github.com/Kigenka/shokai/blob/v0.7.5/examples/traces/restart.mjs), which kills the demo tea house by its exact pid mid-visit.
+- New test `packages/shokai/test/restart.test.ts` (12 checks, including a file rollback: a rolled-back door forgets a revocation until the owner's side delivers it again) and example trace [`examples/traces/restart.mjs`](https://github.com/Kigenka/shokai/blob/v0.7.6/examples/traces/restart.mjs), which kills the demo tea house by its exact pid mid-visit.
 
 **rc4 clarifications from a clean-room interop exercise (2026-10-27; the wire tag and `spec_ref` are unchanged)**
 
@@ -415,20 +442,20 @@ Gaps found in field tests and an expert-style review. The wire tag stays `shokai
 - Tests: `v030rc4` (52 checks), SDK state tests (6).
 - SDK owner helpers: `signCardRevocation` (and standby), `cardRevocationMessage`, `signOwnerLink`, `passkeyRequest` / `signedFromPasskeyAssertion`, and `@kigenka/shokai/browser` (`signWithPasskey` with a real passkey, WebCrypto only). Tests: owner (12).
 - `shokai demo`: a door and a visitor on 127.0.0.1, printed, in about two seconds; `shokai visit <door-url>` for a demo door elsewhere. Tests: demo (7).
-- [`reference/signing-page/`](https://github.com/Kigenka/shokai/blob/v0.7.5/reference/signing-page/README.md): the reference passkey signing page (SIGNING.md profile, no dependencies), with a software-authenticator test (19).
+- [`reference/signing-page/`](https://github.com/Kigenka/shokai/blob/v0.7.6/reference/signing-page/README.md): the reference passkey signing page (SIGNING.md profile, no dependencies), with a software-authenticator test (19).
 - Reference pilot server: keeps each place's durable state across restarts and refuses on loss (§3.6), and prefetches card revocation lists from its fetch allow-list only (§2.6). Tests: pilot persistence (6).
 - Vectors: `passkey_profile` in `conformance/test-vectors.json` (A.1, C195): crossOrigin false/true, topOrigin, an origin with a port, http, a subdomain, and a one-tap batch with its negatives (12 checks; also run by the conformance runner as `vec.passkey_profile` and against the reference signing page). Generated once by `tools/gen-passkey-profile-vectors.mjs` and frozen.
 - SDK MCP gate: releases an act the MCP server did not carry out (JSON-RPC error, `isError` result, 4xx/5xx with no result), operation and amount together (§7.2, C187, C194); `releaseOn` option; SSE responses are not inspected. Tests: gate release (8).
 - Golden replay (Part A) runs under real verification: `reference/engawa/test/golden-keys.ts` (the test keys) and `golden-gen.ts` (the regenerator); a new row checks the bytes.
 - SDK door fetches: `https` only, and never a loopback, private, link-local or metadata address literal or a `localhost` / `.local` / `.internal` name (a hardening toward proposal P8; refused means unreachable, which fails closed), read for at most 2 seconds and 256 KiB (§12.2 now notes these bounds, informative). Tests: fetch policy (9).
-- [`deploy/HOST-A-PLACE.md`](https://github.com/Kigenka/shokai/blob/v0.7.5/deploy/HOST-A-PLACE.md): host a real place (stable keys, durable state, limits, a kill switch, egress); `npm run quickstart` now runs its `place.mjs` as written, visits it with the quickstart's scripts and runs conformance against it. The demo place gains `KEY_DIR` (stable keys, `keys.mjs`; 10 checks).
-- [`.github/workflows/release.yml`](https://github.com/Kigenka/shokai/blob/v0.7.5/.github/workflows/release.yml): publishes on a version tag with provenance, behind a reviewer-gated environment. Not run.
-- [`deploy/`](https://github.com/Kigenka/shokai/blob/v0.7.5/deploy/DEPLOY.md): a demo place (simulated tea shop; rate limit, body cap, kill switch, durable state; 9 checks), the copy-paste prompt for any agent, and a deployment plan. Nothing is deployed. [RELEASING.md](https://github.com/Kigenka/shokai/blob/v0.7.5/RELEASING.md): the package is publish-ready and not published.
+- [`deploy/HOST-A-PLACE.md`](https://github.com/Kigenka/shokai/blob/v0.7.6/deploy/HOST-A-PLACE.md): host a real place (stable keys, durable state, limits, a kill switch, egress); `npm run quickstart` now runs its `place.mjs` as written, visits it with the quickstart's scripts and runs conformance against it. The demo place gains `KEY_DIR` (stable keys, `keys.mjs`; 10 checks).
+- [`.github/workflows/release.yml`](https://github.com/Kigenka/shokai/blob/v0.7.6/.github/workflows/release.yml): publishes on a version tag with provenance, behind a reviewer-gated environment. Not run.
+- [`deploy/`](https://github.com/Kigenka/shokai/blob/v0.7.6/deploy/DEPLOY.md): a demo place (simulated tea shop; rate limit, body cap, kill switch, durable state; 9 checks), the copy-paste prompt for any agent, and a deployment plan. Nothing is deployed. [RELEASING.md](https://github.com/Kigenka/shokai/blob/v0.7.6/RELEASING.md): the package is publish-ready and not published.
 
 **Proposals (not normative)**
 
-- [P18](./proposals/P18-owner-key-continuity.md) owner key continuity; [P19](https://github.com/Kigenka/shokai/blob/v0.7.5/proposals/P19-alignment.md) asynchronous alignment (deferred, not before v0.4).
-- [P20](https://github.com/Kigenka/shokai/blob/v0.7.5/proposals/P20-representative-continuity.md) representative continuity and history (draft; D25 partly decided): full history export as a duty of a Shōkai-compatible agent (memory export SHOULD, envelope only); owner-signed succession that can only add to a record; an optional handover ceremony inspired by *hikitsugi*, in which the retiring representative introduces its successor at places the owner approved, with an optional farewell note and a lineage kept in the owner's history; several representatives per owner; an honest Sybil statement. Continuity is planned as an optional v0.3 extension; place receipts are deferred to v0.4. Sketch vectors checked by `tools/p20-sketch.mjs` (21 checks).
+- [P18](./proposals/P18-owner-key-continuity.md) owner key continuity; [P19](https://github.com/Kigenka/shokai/blob/v0.7.6/proposals/P19-alignment.md) asynchronous alignment (deferred, not before v0.4).
+- [P20](https://github.com/Kigenka/shokai/blob/v0.7.6/proposals/P20-representative-continuity.md) representative continuity and history (draft; D25 partly decided): full history export as a duty of a Shōkai-compatible agent (memory export SHOULD, envelope only); owner-signed succession that can only add to a record; an optional handover ceremony inspired by *hikitsugi*, in which the retiring representative introduces its successor at places the owner approved, with an optional farewell note and a lineage kept in the owner's history; several representatives per owner; an honest Sybil statement. Continuity is planned as an optional v0.3 extension; place receipts are deferred to v0.4. Sketch vectors checked by `tools/p20-sketch.mjs` (21 checks).
 - [DECISIONS.md](./DECISIONS.md): D25 (partly decided) and D26 (rc4 limits accepted as documented).
 
 ## v0.3.0-rc3, 2026-10-26

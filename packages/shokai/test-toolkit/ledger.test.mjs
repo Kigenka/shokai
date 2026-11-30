@@ -92,16 +92,26 @@ test("pretend receipts have their own totals and leave real caps available", (t)
   assert.equal(ledger.checkSpend({ ...spend, amount_minor: 1 }).spent_minor, 100);
 });
 
-test("ledger show labels the inferred visit with a pretend receipt and no real spend", (t) => {
+test("ledger show separates a 4800 USD pretend receipt from real spend", (t) => {
   const { ledger, path } = fixture(t);
-  ledger.recordReceipt({ place, visit_id: "practice", item: "Tea", amount_minor: 1200, currency: "USD",
-    pretend: true, receipt_id: "tea", at: new Date() });
-  ledger.recordReceipt({ place: "https://elsewhere.example", visit_id: "practice", item: "Tea",
-    amount_minor: 500, currency: "USD", pretend: true, receipt_id: "tea", at: "2020-01-01T00:00:00Z" });
+  const at = new Date();
+  ledger.recordReceipt({ place, visit_id: "practice", item: "Tea", amount_minor: 4800, currency: "USD",
+    pretend: true, receipt_id: "tea", at });
   const lines = [];
   assert.equal(ledgerCli("show", { ledger: path }, (line) => lines.push(line)), 0);
-  assert.match(lines[0], /this visit 1200\.$/);
-  const summary = JSON.parse(lines[1]);
+  assert.equal(lines[0], "Real spend today 0, month 0, this visit 0 (minor units).");
+  assert.match(lines[1], /^Pretend spend .*USD minor units\), today 4800, month 4800, this visit 4800\.$/);
+  const summary = JSON.parse(lines[2]);
   assert.equal(summary.visit_id, "practice");
-  assert.equal(summary.visit_minor, 0);
+  assert.equal(summary.real_only, true);
+  assert.deepEqual([summary.today_minor, summary.month_minor, summary.visit_minor], [0, 0, 0]);
+  assert.deepEqual(summary.spend, []);
+  const totals = { today_minor: 4800, month_minor: 4800, visit_minor: 4800 };
+  assert.deepEqual(summary.pretend.by_currency, { USD: totals });
+  for (const [key, value] of Object.entries(totals)) assert.equal(summary.pretend[key], value);
+  assert.deepEqual(summary.pretend.spend, [{ place, visit_id: "practice", amount_minor: 4800,
+    currency: "USD", what: "Tea", at: at.toISOString() }]);
+  const json = [];
+  assert.equal(ledgerCli("show", { ledger: path, json: true }, (line) => json.push(line)), 0);
+  assert.deepEqual(json.map(JSON.parse), [summary]);
 });
