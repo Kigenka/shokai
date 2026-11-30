@@ -34,7 +34,7 @@ The market discussion is a rationale for this focus, not a market-share research
 
 Plain WordPress without WooCommerce is often a website rather than a store and is outside this first scope. Enterprise platforms, marketplaces, Shopify or Wix themselves, and an online university are also later work. Their adoption may become recommendations for taking the protocol and its skills into an enterprise, not extra branches we must solve before helping one merchant.
 
-There are also two kinds of place. An existing store adding a door is this skill’s first target. Taste Blend and the workshop are sibling designs: products that exist because of Shōkai, not merely shops with another entrance. They still need an appointed host, but they are not the first commerce chapter.
+There are also two kinds of place. An existing store adding a door is this skill’s first target. Akari House and the workshop are sibling designs: products that exist because of Shōkai, not merely shops with another entrance. They still need an appointed host, but they are not the first commerce chapter.
 
 A small merchant need not wait for a partnership with Shopify Inc. or Automattic/WooCommerce to pursue installation through supported merchant integrations. Partnerships could make hanging the door smoother later; they are not a protocol prerequisite. That is not a claim that our app, plugin, approvals, or every installation path already exist.
 

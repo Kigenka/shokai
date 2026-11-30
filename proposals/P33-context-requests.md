@@ -4,7 +4,7 @@
 
 *Adoption note, 2026-11-03: §2 (context requests) is adopted provisionally into SPEC v0.5.0 as §6.12 (C263), with the place declaring its context requirements in its signed house config (`policy.context_requirements`: "card_enough", "admit_then_request" or "before_entry", each field with what and why). Differences from this draft: the request may also come before entry, not only after admission; a before-entry request rides on `not_now` / `CREDENTIAL_REQUIRED` with retry `with_credential` [`context_response`]. SPEC.md is normative where they differ. §3, the owner-held representation profile, stays Proposed.*
 
-*Status: Proposed, draft of 2026-11-03, asked for by the project lead while designing Taste Blend (launch step 5). Written against v0.5.0. Not adopted; adoption needs the 14-day open discussion (GOVERNANCE.md). Builds on the share plan and self-introductions of P31 (§3.2–3.4), on SPEC §7.5 (an ask outside the setup says what and why) and on P16 (sincerity and representation).*
+*Status: Proposed, draft of 2026-11-03, asked for by the project lead while designing a social taste-table concept (launch step 5). Written against v0.5.0. Not adopted; adoption needs the 14-day open discussion (GOVERNANCE.md). Builds on the share plan and self-introductions of P31 (§3.2–3.4), on SPEC §7.5 (an ask outside the setup says what and why) and on P16 (sincerity and representation).*
 
 ## 1. The idea in one paragraph
 
@@ -28,7 +28,7 @@ Today a door either admits a visitor or doesn't. This proposal adds a third answ
 
 ## 4. Example (fictional)
 
-Mio's representative visits the Taste Blend table. The table admits her and sends home: "For a deeper anime round: your favorite opening theme (why: to pair openings with Teo's); optional." Mio signs "share once". Next month, at a different door, Mio's share plan for that door selects her music and food entries from her profile, but not the anime one, so that door never sees it.
+Mio's representative visits a fictional taste table. The table admits her and sends home: "For a deeper anime round: your favorite opening theme (why: to pair openings with Teo's); optional." Mio signs "share once". Next month, at a different door, Mio's share plan for that door selects her music and food entries from her profile, but not the anime one, so that door never sees it.
 
 ## 5. Open questions
 

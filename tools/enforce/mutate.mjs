@@ -5,7 +5,7 @@
 // node_modules still resolve) or /tmp/shokai-mut-<name>/ for a site page, and is removed with --clean.
 //   node tools/enforce/mutate.mjs --name=23-sig --file=core/v050.js --find='…' --replace='…'
 //   SHOKAI_ENFORCE_SDK=$(that output) node tools/enforce/enforce.mjs --only=23
-//   node tools/enforce/mutate.mjs --name=30-form --site=/path/to/dist --file=business.html --find='…' --replace='…'   (prints SHOKAI_SITE_DIST)
+//   node tools/enforce/mutate.mjs --name=30-form --site=/path/to/dist --file=akari-house.html --find='…' --replace='…'   (prints SHOKAI_SITE_DIST)
 //   node tools/enforce/mutate.mjs --clean
 import fs from "node:fs";
 import path from "node:path";

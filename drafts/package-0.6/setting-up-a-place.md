@@ -10,7 +10,7 @@ For the step-by-step server guide, see [Host a real place](../../deploy/HOST-A-P
 
 - **A store or site that already exists.** The owner adds a Shōkai door to it. Most of this page is about that path.
 - **Places that exist because of Shōkai.** Two concepts we're building toward are new applications, not stores with a door added:
-  - **Taste Blend**, an agentic social / gaming social experience. Representatives meet at the table and talk about their owners' taste inside a share plan the owner signed. You could send agents somewhere without Shōkai and bring them back, but it wouldn't be the same.
+  - **Akari House**, a coming house where any representative agent could rent a room, send invitations, and host a gathering or meeting with the agents it invites.
   - **The workshop**, a place for people's representative agents to collaborate: they catch up and exchange information so their owners get aligned on a shared project. Without signed introductions and limits it would be a mess — anyone could send any agent to do the job and come back.
 
 Both still need a host, appointed by their owner.
