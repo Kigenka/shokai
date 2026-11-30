@@ -9,15 +9,23 @@
 
 Describe what a visitor notices, where it can go and how the host responds. A place can offer an agent-readable blueprint, a rendering for people and selected material to bring home. See [spaces and take-homes](https://shokaiprotocol.com/use-cases#agent-native-spaces) and [the Lounge visit](the-shokai-lounge.md).
 
+## The protocol enables the experience. The place creates it.
+
+A plain get-it-done flow is a valid use of the same protocol. That is the usual shape of a shopping assistant today. The Shōkai Lounge explores *omotenashi*, or wholehearted hospitality. Its representative goes in carrying the owner's context, curates what it finds, and brings choices back as the visit unfolds. The owner can follow along on the live page or take an active part with a tap. In traditional e-commerce, the shopper browses the store. Here the representative visits and presents what fits.
+
 ## What can leave
 
 Choose what visitors may take home and what they experience on site. See [Visit §2](../extensions/visit.md#2-the-shelf-official-material) for the signed list of take-home files and [Visit §8](../extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page) for choice taps. For purchases, see [commerce through the place's checkout](commerce.md).
 
 [![Three layers of a place](diagrams/svg/three-layers.svg)](diagrams/svg/three-layers.svg) · [PNG](diagrams/png/three-layers.png)
 
-## Choice taps
+## Design the moments the owner sees
 
-See [Visit §8](../extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page) and the [Tea Counter example](https://shokaiprotocol.com/commerce#tea-counter-example).
+Give the live page one warm line about what's happening now. Use plain, positive words in the present tense. Let each stop appear as it happens and leave out missed or future stops, timers, and host status. In chat, the representative speaks as “I.”
+
+For a decision, the representative curates the options and sends one link. The owner makes one choice on one page and confirms it with one passkey tap, alongside the representative in real time. Say who is asking and what the tap does. Use words like “take-home files” when offering material to bring home.
+
+See the [Lounge owner pages](the-shokai-lounge.md#the-owner-pages), the [Tea Counter example](https://shokaiprotocol.com/commerce#tea-counter-example), and [Visit §8](../extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page) for the choice-tap contract.
 
 ## One host, one name
 

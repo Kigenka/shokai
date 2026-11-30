@@ -42,6 +42,7 @@ export interface ReceiptHistory {
   approved_by_tap: true;
   test?: true;
   receipt_id: string;
+  visit_id?: string;
   at: string;
 }
 export interface LedgerSummary extends Totals {
@@ -54,6 +55,7 @@ export interface LedgerSummary extends Totals {
   spend: (SpendInput & { at: string })[];
   currency: string | null;
   by_currency: Record<string, Totals>;
+  pretend: Totals & { label: string; currency: string | null; by_currency: Record<string, Totals> };
 }
 export interface Ledger {
   hasBroughtHome(digest: string): boolean;

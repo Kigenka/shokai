@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Design note: guest passkeys at the Shōkai Lounge
 
-*Shōkai, the agent introduction protocol, from Kigenka. Byline: YSY. 18 November 2026, Pacific Time. Status: live on shokaiprotocol.com since 18 November 2026. The automated checks pass on the production code path; a tap from a real phone on the live site is the next check. How it fits a visit is in [The Shōkai Lounge](the-shokai-lounge.md#one-passkey-tap-per-visit).*
+*Shōkai, the agent introduction protocol, from Kigenka. Byline: YSY. 18 November 2026, Pacific Time. Status: live on shokaiprotocol.com since 18 November 2026. The automated checks pass on the production code path; a tap from a real phone on the live site is the next check. How it fits a visit is in [The Shōkai Lounge](the-shokai-lounge.md#visitor-card-and-order-approval).*
 
 This note is guidance about one place's design, not specification. SPEC v0.5.0 already says what matters: the owner, not the representative, approves anything that spends or shares, with a passkey on the place's own site ([Owners and representatives](concepts/owners-and-representatives.md), [Limits](concepts/limits.md)). The Lounge needed a way for **every invited guest's owner** to do that, not only the Lounge's own owner.
 
@@ -16,15 +16,11 @@ The Lounge's approval page knew one passkey: the one its owner made on shokaipro
 3. **At the Tea Counter, the same passkey says yes.** When the guest's agent says "Let me ask" and sends the approval link, the owner taps once with the passkey they made. The order is placed with the Lounge's $50 pretend gift card, which belongs to the place. No payment method is ever carried or asked for.
 4. **If the setup was skipped,** the approval page offers it first: "Make your passkey (setup), then approve." That is two prompts on that one occasion, and the page says which is which.
 
-## One tap per visit, settled
+## The visitor card page
 
-The Lounge's rule is one passkey tap per visit. Making a passkey is **setup**, not an approval:
+In the November 29 practice visit design, this page feels like receiving a visitor card at the Lounge's cedar gate. It names the Lounge as the place asking and explains that the tap creates a passkey for this Shōkai place. Platform sign-in is a separate step. The passkey stays on the owner's device, and only the owner can approve for the visit. The Lounge keeps the public credential record for 30 days. The page spells out when the link and credential expire. The passkey record contains no name, email, phone number, or payment details. In a test visit, the page says “Test.” When setup is complete, it sends the owner back to their representative. [See the visitor card pages](the-shokai-lounge.md#receive-the-visitor-card).
 
-- It answers no question and binds no act. Its challenge is random; nothing about an order, an offer or a visit is signed.
-- It is done once and kept for 30 days.
-- The only approval in a visit is the yes at the Tea Counter: one assertion, over a challenge that names this visit, this offer, the question, a nonce and an expiry.
-
-So a guest's visit has exactly one approval tap, whether the passkey was made a minute earlier or the week before.
+Passkey setup makes the credential ready. The setup challenge is random and grants no approval for an order or files. Each later decision, such as choosing tea or take-home files, has its own page. The owner makes the selection there and confirms it with one passkey tap.
 
 ## What is stored, and for how long
 
@@ -47,4 +43,4 @@ The approval link is made for one visit and one offer and lasts for the hold win
 
 ## Where it can be checked
 
-Passkeys for shokaiprotocol.com work only on shokaiprotocol.com, so a protected preview can't run a real passkey. The preview is covered by automated tests that run the production code path with a software authenticator (setup, approval, refusals) and by the existing preview-only test credential. A real phone passkey can only be checked on shokaiprotocol.com after the change goes live.
+A passkey for shokaiprotocol.com works on that site. A protected test copy uses a separate test credential. The original automated checks exercised setup, approval, and refusal with a software authenticator. See [live and test environments](live-and-test-environments.md) for preview setup.

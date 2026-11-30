@@ -48,7 +48,8 @@ export function tapOwnerLine(status: string, place: string | null, link?: string
 export function readTapResult(fetchFn: typeof fetch, jar: CookieJar, resultUrl: string, token?: string): Promise<Record<string, unknown>>;
 export function checkTap(options: TapOptions): Promise<TapResult>;
 
-export interface TakeawayReport { label?: string; kind: string; origin?: string | null; report: string; kept?: boolean; test?: true }
+export function receiptRoom(item: unknown, door?: string): { room?: string; room_label?: string };
+export interface TakeawayReport { label?: string; room?: string; room_label?: string; kind: string; origin?: string | null; report: string; kept?: boolean; test?: true }
 export interface TakeawayResult extends Omit<TakeawayReport, "kind"> {
   kind: string | null;
   ok: boolean;
@@ -75,6 +76,7 @@ export interface TripOptions {
   happened: readonly string[];
   takeaways: readonly TakeawayReport[];
   spend: (Money & { pretend?: boolean }) | null;
+  pretend_spend?: readonly Money[];
   language?: Language;
   timeZone?: string;
 }
@@ -90,6 +92,7 @@ export interface TripProtocol {
   ended_at: string | null;
   takeaways: (TakeawayReport & { origin: string | null; kept: boolean })[];
   spend: (Money & { pretend?: boolean }) | null;
+  pretend_spend?: Money[];
 }
 export function tripReport(options: TripOptions): { protocol: TripProtocol; text: string };
 export { verifyShelf } from "./shelf.js";

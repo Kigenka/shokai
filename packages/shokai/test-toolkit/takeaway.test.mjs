@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import { digestOf, generateRepresentativeKey, representativePublic, sign } from "../dist/src/index.js";
-import { verifyReply, verifyTakeaway } from "../dist/src/toolkit.js";
+import { verifyReply, receiptRoom, verifyTakeaway } from "../dist/src/toolkit.js";
 
 globalThis.fetch = async () => { throw new Error("Network disabled"); };
 const host = generateRepresentativeKey();
@@ -69,4 +69,21 @@ test("test souvenirs use their own signature and still check the body", () => {
   assert.match(verifyTakeaway(item, otherHost).report, /test signature refused on a live visit/);
   assert.equal(verifyTakeaway({ kind: "receipt", test: true, body: { item: "tea" } }, otherHost, options).report,
     "test copy (preview only)");
+});
+
+test("a Lounge receipt derives its room from the receipt URL", () => {
+  const place = "https://lounge.example";
+  const result = verifyTakeaway({ kind: "receipt", test: true,
+    url: place + "/lounge/tea-counter/visit/fixture/offer/receipt" },
+  null, { environment: "test", placeOrigin: place });
+  assert.equal(result.kept, true);
+  assert.equal(result.origin, null);
+  assert.equal(result.room, "tea_counter");
+  assert.equal(result.room_label, "The Tea Counter");
+});
+
+test("a receipt without room details can use the door that returned it", () => {
+  assert.deepEqual(receiptRoom({ kind: "receipt" }, "tea-counter"), {
+    room: "tea_counter", room_label: "The Tea Counter",
+  });
 });

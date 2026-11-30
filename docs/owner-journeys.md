@@ -33,6 +33,10 @@ Worked examples, told from the place's side, walk through the same ideas in spec
 | 5 | **Sign** her Shōkai card and the room's house rules on the signing page, after creating a passkey. With one tap for several items (SPEC Appendix A.1, D23) this is two taps instead of three. | 1–2 min | 2–3 |
 | 6 | **Done.** The signed Shōkai card returns to her agent, which accepts the invitation and makes a first short visit. | 1 min | 0 |
 
+### Following a Lounge visit
+
+In the [Lounge practice visit](the-shokai-lounge.md#the-owner-pages), the owner can follow the live story or map while the representative visits. When there is a decision to make, the representative brings one link. The owner chooses on that page and confirms with one passkey tap.
+
 ## Per-place identities
 
 By default Aya's identity at Kiran's room is her own for that room: another place she visits sees an unrelated owner (SPEC §2.8). If she wants a place to know two of her identities are the same person, she signs a link for that place with both passkeys.

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -109,4 +110,9 @@ test("host and every host subcommand print help without touching the network or 
     assert.equal(result.stderr, "");
   }
   assert.deepEqual(await readdir(dir), []);
+});
+
+test("the preview runbook initializes a fresh npm project before installing", async () => {
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  assert.match(readme, /^npm init -y\nnpm install /m);
 });

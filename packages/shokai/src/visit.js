@@ -1,4 +1,4 @@
-// Unpublished @kigenka/shokai visit helpers (0.7.3). Do not publish without the owner's go.
+// Unpublished @kigenka/shokai visit helpers (0.7.4). Do not publish without the owner's go.
 // One-command setup: make/save/read-back the representative key, open a sign session (preview cookie if needed), print say_to_owner.
 // Knock-from-result: given result_url, save the signed card and mandate, knock, report rooms.next.
 
@@ -13,7 +13,7 @@ import {
   importRepresentativeKey,
   representativePublic,
 } from "./index.js";
-import { checkTap, listingPlaceName, placeNameFromDoor, readTapResult, tapExpiryLine, tapOwnerLine, tapRecord, verifyTakeaway } from "./toolkit.js";
+import { checkTap, listingPlaceName, placeNameFromDoor, readTapResult, receiptRoom, tapExpiryLine, tapOwnerLine, tapRecord, verifyTakeaway } from "./toolkit.js";
 import { declaredShelfOrigins, loadHostCard, openTour, reportFromFiles, redactVisitText, redactReply } from "./tour.js";
 import { shokaiFetch } from "./mcp.js";
 import { retryingFetch } from "./retry.js";
@@ -488,6 +488,11 @@ export function ledgerCli(command, f, out, { host = false } = {}) {
       if (!host && !result.standing.length && !result.caps && !result.spend.length && !result.history.length) {
         result.note = "The ledger is empty. I have no tapped receipts, standing yeses, or spending limits saved yet.";
       }
+      for (const [currency, { today_minor, month_minor, visit_minor }] of Object.entries(result.pretend.by_currency)) {
+        if (today_minor || month_minor || visit_minor) {
+          out(`${result.pretend.label}: ${currency} minor units, today ${today_minor}, month ${month_minor}, visit ${visit_minor}.`);
+        }
+      }
       break;
     case "grant":
       result = ledger.grant({ place: f.place, scope: f.scope, max_size: f.max_size === undefined ? undefined : Number(f.max_size),
@@ -577,7 +582,7 @@ function parseDoorJson(text) {
   try { return JSON.parse(text); } catch { return undefined; }
 }
 
-async function saveTapReceipt({ outcome, selected, place, recorded_at, f, common }) {
+async function saveTapReceipt({ outcome, selected, place, recorded_at, offer, visit_id, f, common }) {
   if (!place || !Number.isFinite(Date.parse(recorded_at))) return;
   const secrets = new Set();
   doorSecrets(outcome, secrets);
@@ -592,14 +597,14 @@ async function saveTapReceipt({ outcome, selected, place, recorded_at, f, common
     ?? receipt.digest ?? createHash("sha256").update(JSON.stringify([place, recorded_at, line])).digest("hex");
   const item = details.item?.label ?? details.item?.name ?? (typeof details.item === "string" ? details.item : null)
     ?? details.item_id ?? selected?.join(", ") ?? legacy?.[1] ?? "order";
-  const pretend = details.pretend === true || money.pretend === true || details.mode === "pretend" || /pretend (?:guest )?gift card/i.test(line);
+  const pretend = receipt.pretend === true || details.pretend === true || money.pretend === true || details.mode === "pretend" || /pretend (?:guest )?gift card/i.test(line);
   const saved = openLedger(f.ledger ?? "./shokai-ledger.json", { timeZone: common.timeZone }).recordReceipt({
-    place, item, amount_minor: minor, currency, pretend, receipt_id: id, at: recorded_at,
-    ...(common.environment === "test" && { test: true }),
+    place, item, amount_minor: minor, currency, pretend, receipt_id: id, at: recorded_at, visit_id,
+    ...((common.environment === "test" || receipt.test === true || details.test === true) && { test: true }),
   });
   const dir = common.dir ?? dirname(resolve(common.key ?? "./rep.key"));
   const file = join(dir, "take-home", `receipt-${createHash("sha256").update(JSON.stringify([place, id])).digest("hex")}.json`);
-  await writeSecret(file, { ...saved, report: line || `${item}, receipt ${id}`, kept: true });
+  await writeSecret(file, { ...saved, ...receiptRoom(receipt, offer?.door), report: line || `${item}, receipt ${id}`, kept: true });
 }
 
 async function runDoor(f, opts, io) {
@@ -700,7 +705,7 @@ async function runDoor(f, opts, io) {
       let saved = {};
       try { saved = await readJsonFile(file); } catch (error) { if (error.code !== "ENOENT") throw error; }
       const url = sameDoorUrl(new URL(link, setup.origin).href, setup.origin);
-      const offer = choice ? { url, options: choice.options } : url;
+      const offer = { url, door: name, visit_id: args.visit_id, ...(choice && { options: choice.options }) };
       await writeSecret(file, { ...saved, ...(choice && { [tool]: offer }), ...(hold && { [hold]: offer }) });
     }
   }
@@ -724,7 +729,11 @@ async function runDoor(f, opts, io) {
 
 
 const OWNER_MESSAGE_MARKER = "SEND THIS TO YOUR OWNER NOW";
-const VISIT_USAGE = `Usage:
+const VISIT_USAGE = `In a fresh visit folder, install the preview tarball named in your invite:
+  npm init -y
+  npm install "<path to the 0.7.4 preview tarball>"
+
+Usage:
   shokai visit setup --invite <url> [--owner "<name>"] [--agent "<name>"] [--language <tag>] [--role main|helper] [--field name=value]... [--access <url>] [--wait [seconds]]
   shokai visit turns [--wait <seconds>] [--all] [--json]
   shokai visit say "<text>" (or --text "<text>")
@@ -748,6 +757,7 @@ const VISIT_USAGE = `Usage:
     takeaways (objects with string kind and report, optional kept), and spend (null or {amount_minor, currency}).
     Optional fields include origin, visit_id, started_at, ended_at, and language.
   shokai visit ledger <show|grant|has|revoke|caps|check|record> [--ledger <path>]
+    show [--visit-id <id>] [--place <place>]
     grant --place <origin> --scope <scope> --via <tap|owner_words> [--max-size <bytes>]
     has --place <origin> --scope <scope> [--size <bytes>]   exit 0 if a standing yes covers it (no need to re-ask)
     revoke --id <id>
@@ -761,7 +771,7 @@ setup prints "SEND THIS TO YOUR OWNER NOW", the owner line, and the tap link as 
 setup --wait [seconds] polls visit check after printing the link (default 300 seconds).
 --help on any visit subcommand only prints this usage; it never talks to a door or writes files.
 knock saves the grant once the door seats me. Run visit go to enter.
-The published @kigenka/shokai package is what to trust. This visit command is an unpublished 0.7.3 until it ships.`;
+The published @kigenka/shokai package is what to trust. This visit command is an unpublished 0.7.4 until it ships.`;
 
 function wantsHelp(cmd, argv, f) {
   if (["help", "--help", "-h"].includes(cmd)) return true;
@@ -940,7 +950,8 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
     const selected = selection?.map((id) => offer?.options?.find((option) => option.id === id)?.label ?? id);
     const prefix = setup?.environment === "test" ? "Test visit. " : "";
     if (signed && outcome?.kind === "receipt") {
-      await saveTapReceipt({ outcome, selected, place: place_name ?? listingPlaceName(setup), recorded_at, f, common });
+      await saveTapReceipt({ outcome, selected, place: place_name ?? listingPlaceName(setup), recorded_at, offer,
+        visit_id: offer?.visit_id ?? setup?.visit_id ?? setup?.local_visit_id, f, common });
     }
     print([say_to_owner, selected?.length && `${prefix}I received your selection: ${selected.join(", ")}.`].filter(Boolean).join("\n"),
       { status, place_name, recorded_at, recorded_at_local, expires_at, outcome: outcome?.kind,

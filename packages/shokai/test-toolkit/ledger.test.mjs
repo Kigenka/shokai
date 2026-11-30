@@ -64,3 +64,22 @@ test("payment keys and Luhn-valid strings are refused before writing", (t) => {
   ]) assert.throws(() => ledger.grant({ ...grant, ...extra }), { code: "SHOKAI_NO_PAYMENT_METHOD" });
   assert.throws(() => statSync(path), { code: "ENOENT" });
 });
+
+test("pretend receipts have their own totals and leave real caps available", (t) => {
+  const { ledger } = fixture(t);
+  const at = "2026-11-29T17:00:00Z";
+  const spend = { place, visit_id: "visit-1", currency: "USD", amount_minor: 100, at };
+  ledger.setCaps({ currency: "USD", per_visit_minor: 100, per_day_minor: 100, per_month_minor: 100 });
+  const receipt = { ...spend, amount_minor: 1200, item: "Tea sampler", receipt_id: "tea", pretend: true, test: true };
+  ledger.recordReceipt(receipt);
+  ledger.recordReceipt(receipt);
+  ledger.recordReceipt({ ...receipt, receipt_id: "live-practice", visit_id: "visit-2", pretend: true, test: undefined });
+  ledger.recordReceipt({ ...receipt, receipt_id: "test-only", pretend: false });
+  assert.deepEqual(ledger.recordSpend(spend), { ok: true });
+  const summary = ledger.summary({ at, visit_id: spend.visit_id, place });
+  assert.deepEqual(summary.by_currency, { USD: { today_minor: 100, month_minor: 100, visit_minor: 100 } });
+  assert.deepEqual(summary.pretend.by_currency, { USD: { today_minor: 2400, month_minor: 2400, visit_minor: 1200 } });
+  assert.equal(summary.pretend.visit_minor, 1200);
+  assert.equal(ledger.summary({ at }).pretend.visit_minor, 0);
+  assert.equal(ledger.checkSpend({ ...spend, amount_minor: 1 }).spent_minor, 100);
+});

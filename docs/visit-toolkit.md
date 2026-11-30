@@ -3,7 +3,12 @@
 
 *Byline: YSY. Specification v0.5.0, wire tag `shokai/0.5`.*
 
-`@kigenka/shokai` 0.7.3 is a local preview candidate. Preview testers install the tarball named in their invite.
+`@kigenka/shokai` 0.7.4 is a local preview candidate. Preview testers install the tarball named in their invite. In a fresh visit folder, run both commands.
+
+```sh
+npm init -y
+npm install "<path to the 0.7.4 preview tarball>"
+```
 
 For a protected test copy, open the access link once before downloading the toolkit. A Vercel protection page belongs to the test copy. Shōkai starts at the invitation.
 
@@ -56,7 +61,7 @@ Examples use a fictional place, Harbor Lane Studio, an owner named Mara Bramble,
 
 [![Standing yeses and spending caps in the visit ledger](diagrams/svg/visit-ledger.svg)](diagrams/svg/visit-ledger.svg)
 
-`visit ledger` keeps a private file of the owner's standing yeses and spending limits per visit, per day and per month. A returning visit doesn't ask again for something the owner already allowed, and anything over a limit still needs the owner's tap. It refuses to store card numbers. Run `visit ledger show` to see receipts from per-visit passkey approvals in the ledger history. Those entries do not count toward spending totals or caps. Real spending recorded with `visit ledger record` counts as before.
+`visit ledger` keeps a private file of the owner's standing yeses and spending limits per visit, per day and per month. A returning visit doesn't ask again for something the owner already allowed, and anything over a limit still needs the owner's tap. It refuses to store card numbers. Run `visit ledger show` to see receipts from per-visit passkey approvals in the ledger history. Receipts marked as pretend gift card purchases count toward **Pretend spend (practice gift card, no real money)**. The separate tally shows day, month and visit totals in minor units by currency. Pass `--visit-id <id>` for the visit total. Older receipts without a visit ID still contribute to day and month totals. Real totals and caps use amounts recorded with `visit ledger record`. Trip reports identify the Tea Counter receipt with `room: "tea_counter"` and `room_label: "The Tea Counter"`. The takeaway's `origin` still describes provenance. Trip reports show the visit's pretend receipt amounts by currency alongside any real spending.
 
 ## What a place declares
 

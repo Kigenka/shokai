@@ -42,3 +42,14 @@ test("kept receipts stay kept and pretend spend is reported as gift card use", (
   assert.match(result.text, /I used \$12 of the pretend gift card \(nothing was charged\)/);
   assert.doesNotMatch(result.text, /Offered, not brought home|It cost/);
 });
+
+test("a trip with real spend also shows its separate pretend gift card tally", () => {
+  const pretend_spend = [{ amount_minor: 1200, currency: "USD" }];
+  const spend = { amount_minor: 250, currency: "USD" };
+  const result = tripReport({ place_name: "The Lounge", host_name: "Mara", spend, pretend_spend,
+    takeaways: [{ kind: "receipt", report: "Tea sampler from the pretend guest gift card", kept: true }] });
+  assert.deepEqual(result.protocol.spend, spend);
+  assert.deepEqual(result.protocol.pretend_spend, pretend_spend);
+  assert.match(result.text, /It cost \$2\.50/);
+  assert.match(result.text, /I used \$12 of the pretend gift card/);
+});

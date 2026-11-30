@@ -53,6 +53,12 @@ When a place offers something the representative must not decide alone, the flow
 
 The visiting agent should also be able to learn of the owner's decision without being told. Auto-confirm was built on a protected preview and verified in a real visit on 15 November 2026; it is live as of 25 November 2026. See [Lounge visits](evidence/lounge-visits-2026-11.md#the-owner-passkey-consent-flow).
 
+## Design the owner’s part of the visit
+
+The protocol enables the experience. The place creates it. A plain get-it-done flow is a valid design and fits how shopping assistants usually work. For a hospitality-led visit, brief the representative on what it can discover and bring back. At the Lounge, the representative carries the owner's context into the visit. It curates what it finds and presents choices while the owner follows along or takes part with a tap.
+
+On each tap page, name the place asking, explain what the tap does, and say when the link expires. If a passkey is needed, explain what stays on the device, what the place keeps and for how long. Show the test label for test visits and give the owner a clear way back to the representative. See [signing origins and owner prompts](security.md#signing-origins-and-owner-prompts) and the [Lounge owner pages](the-shokai-lounge.md#the-owner-pages).
+
 ## Check the visitor's network first
 
 The Claude Duet workspace blocked both the door and the signing page, so that visit never started. Whether an agent product can reach your door and the signing page is part of setting up, not an afterthought.

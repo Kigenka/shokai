@@ -4,7 +4,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { verifyShelf } from "./shelf.js";
 import { retryingFetch } from "./retry.js";
 import { openAccess, requestJson, writeSecret } from "./visit.js";
-import { listingPlaceName, placeFromDoor, tripReport, verifyTakeaway } from "./toolkit.js";
+import { listingPlaceName, placeFromDoor, receiptRoom, tripReport, verifyTakeaway } from "./toolkit.js";
 
 async function readJson(path, optional = false) {
   try {
@@ -52,8 +52,8 @@ export function redactReply(value, token) {
 }
 
 function reportTakeaway(item, hostCard, options) {
-  const { kind, origin, report, kept, test } = verifyTakeaway(item, hostCard, options);
-  return { kind: typeof kind === "string" ? kind : "takeaway", origin, report, kept, ...(test && { test }) };
+  const { kind, origin, report, kept, test, room, room_label } = verifyTakeaway(item, hostCard, options);
+  return { kind: typeof kind === "string" ? kind : "takeaway", origin, report, kept, ...(room && { room, room_label }), ...(test && { test }) };
 }
 
 function storyText(value) {
@@ -144,6 +144,7 @@ function deriveTrip(leave, { saved = {}, grant = {}, hostCard, place, postcard, 
     happened: [...(saved.happened ?? []), ...happened],
     takeaways: mergeTakeaways(saved.takeaways, items.map((item) => reportTakeaway(item, hostCard, { placeOrigin: grant.origin, shelfOrigins, environment }))),
     ...(environment === "test" && { environment }),
+    ...(saved.pretend_spend && { pretend_spend: saved.pretend_spend }),
     spend: Object.hasOwn(saved, "spend") ? saved.spend : leave.spend ?? report?.spend ?? null,
     language: language ?? saved.language ?? grant.language ?? "en",
   };
@@ -161,10 +162,20 @@ function mergeTakeaways(saved = [], collected = []) {
 
 function addTapReceipts(trip, receipts) {
   trip.takeaways = mergeTakeaways(trip.takeaways, receipts.map((receipt) => ({
-    kind: "receipt", label: receipt.item, report: receipt.report, kept: true, ...(receipt.test && { test: true }),
+    kind: "receipt", label: receipt.item, ...receiptRoom(receipt), report: receipt.report, kept: true, ...(receipt.test && { test: true }),
   })));
-  const pretend = receipts.findLast((receipt) => receipt.pretend && Number.isSafeInteger(receipt.amount_minor) && /^[A-Z]{3}$/.test(receipt.currency));
-  if (!trip.spend && pretend) trip.spend = { amount_minor: pretend.amount_minor, currency: pretend.currency, pretend: true };
+  const byCurrency = new Map();
+  let lastCurrency;
+  for (const receipt of receipts) {
+    const { amount_minor, currency } = receipt;
+    if (receipt.pretend !== true || !Number.isSafeInteger(amount_minor) || amount_minor < 0 || !/^[A-Z]{3}$/.test(currency)) continue;
+    byCurrency.set(currency, (byCurrency.get(currency) ?? 0) + amount_minor);
+    lastCurrency = currency;
+  }
+  if (byCurrency.size) {
+    trip.pretend_spend = Array.from(byCurrency, ([currency, amount_minor]) => ({ currency, amount_minor }));
+    trip.spend ??= { amount_minor: byCurrency.get(lastCurrency), currency: lastCurrency, pretend: true };
+  }
 }
 
 function signedReceipt(reply) {
@@ -580,6 +591,7 @@ export async function reportFromFiles({ input, leave, dir, origin, language, tim
       const trip = await readJson(input);
       tripReport(trip);
       const receipts = await tapReceipts(visitFolder);
+      addTapReceipts(trip, receipts);
       await completeStory(trip, visitFolder, { grant: grant ?? {}, receipts, files: await shelfReports(visitFolder) });
       const result = tripReport({ ...trip, environment: setup?.environment ?? trip?.environment, language: language ?? trip?.language, timeZone: timeZone ?? trip?.timeZone });
       return { text: redact(result.text), protocol: redactReply(result.protocol, grant?.token) };

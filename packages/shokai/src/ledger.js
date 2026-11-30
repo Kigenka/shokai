@@ -100,15 +100,15 @@ export function openLedger(path, { timeZone = Intl.DateTimeFormat().resolvedOpti
     }
   }
 
-  function totals(state, at, currency, visit_id, place) {
+  function totals(state, at, currency, visit_id, place, rows = state.spend) {
     const monthFormat = new Intl.DateTimeFormat("en-US", { timeZone: state.time_zone, year: "numeric", month: "numeric" });
     const dayFormat = new Intl.DateTimeFormat("en-US", { timeZone: state.time_zone, dateStyle: "short" });
     const date = new Date(at);
     const month = monthFormat.format(date), day = dayFormat.format(date);
     let today_minor = 0, month_minor = 0, visit_minor = 0;
-    for (const row of state.spend) {
+    for (const row of rows) {
       if (currency != null && currency !== row.currency) continue;
-      if (row.visit_id === visit_id && (place == null || row.place === place)) visit_minor += row.amount_minor;
+      if (visit_id != null && row.visit_id === visit_id && (place == null || row.place === place)) visit_minor += row.amount_minor;
       const recorded = new Date(row.at);
       if (monthFormat.format(recorded) === month) month_minor += row.amount_minor;
       if (dayFormat.format(recorded) === day) today_minor += row.amount_minor;
@@ -175,12 +175,14 @@ export function openLedger(path, { timeZone = Intl.DateTimeFormat().resolvedOpti
     },
     recordReceipt(input) {
       return update(input, (state) => {
-        const { place, item, amount_minor, currency, pretend, receipt_id, at, test } = input;
+        const { place, item, amount_minor, currency, pretend, receipt_id, at, test, visit_id } = input;
         const row = { kind: "receipt", place: required(place, "place"), item: required(item, "item"),
           amount_minor: amount_minor == null ? null : amount(amount_minor), currency: currency == null ? null : currencyCode(currency),
           pretend: pretend === true, approved_by_tap: true, receipt_id: required(receipt_id, "receipt ID"), at: new Date(at).toISOString(), ...(test === true && { test: true }) };
+        if (typeof visit_id === "string" && visit_id.trim()) row.visit_id = visit_id;
         const existing = state.history.find((entry) => entry.place === row.place && entry.receipt_id === row.receipt_id);
         if (existing) {
+          if (row.visit_id) existing.visit_id ??= row.visit_id;
           if (row.test) existing.test = true;
           return existing;
         }
@@ -212,7 +214,19 @@ export function openLedger(path, { timeZone = Intl.DateTimeFormat().resolvedOpti
       if (state.caps) currencies.add(state.caps.currency);
       const by_currency = Object.fromEntries([...currencies].map((currency) => [currency, totals(state, at, currency, visit_id, place)]));
       const currency = state.caps?.currency ?? (currencies.size === 1 ? [...currencies][0] : null);
-      return { ...state, currency, ...(currency ? by_currency[currency] : { today_minor: 0, month_minor: 0, visit_minor: 0 }), by_currency };
+      const practice = state.history.filter((entry) => entry.kind === "receipt" && entry.pretend === true
+        && entry.amount_minor != null && entry.currency != null);
+      const practiceCurrencies = new Set(practice.map((entry) => entry.currency));
+      const practiceByCurrency = Object.fromEntries([...practiceCurrencies].map((code) =>
+        [code, totals(state, at, code, visit_id, place, practice)]));
+      const practiceCurrency = practiceCurrencies.size === 1 ? [...practiceCurrencies][0] : null;
+      const pretend = {
+        label: "Pretend spend (practice gift card, no real money)",
+        currency: practiceCurrency,
+        ...(practiceCurrency ? practiceByCurrency[practiceCurrency] : { today_minor: 0, month_minor: 0, visit_minor: 0 }),
+        by_currency: practiceByCurrency,
+      };
+      return { ...state, pretend, currency, ...(currency ? by_currency[currency] : { today_minor: 0, month_minor: 0, visit_minor: 0 }), by_currency };
     },
   };
 }

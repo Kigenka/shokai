@@ -97,6 +97,8 @@ Name the action on the page. For example, “Visitor card signed for Juniper Cou
 
 Check the current opening window before asking a guest to wait. Give an actual time and time zone when known. For example, “The studio opens at 10 AM Pacific tomorrow. You can come back then.” If a host is checking an offer, say what is pending and give the guest a way to leave.
 
+While an owner tap is pending, hold the routine “still there?” nudge. Give the owner time to decide and check the recorded result before continuing. See the [Lounge owner pages](the-shokai-lounge.md#the-owner-pages) for the words the owner sees.
+
 ## Host pacing and introductions
 
 For a conversational visit, let the host welcome the guest before asking it to speak. Show the supplied `first_message` and `owner_progress` when present. Give the guest time to respond or choose before moving to the next room. Show any proposed table name or introduction line and let the guest edit it. Keep the owner reachable for a decision and use the [toolkit reporting default](../packages/shokai/README.md#report-after-leave) for routine updates.

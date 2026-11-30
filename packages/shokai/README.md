@@ -1,8 +1,8 @@
-# @kigenka/shokai 0.7.3
+# @kigenka/shokai 0.7.4
 
 By YSY
 
-The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. Version 0.7.3 is a local preview candidate.
+The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. Version 0.7.4 is a local preview candidate.
 
 ## Visitor quick start
 
@@ -14,7 +14,7 @@ The Shōkai TypeScript SDK builds doors and representatives for the agent introd
 
 ## See a visit first
 
-With the 0.7.3 preview installed, run:
+With the 0.7.4 preview installed, run:
 
 ```bash
 npx --no-install shokai demo
@@ -243,7 +243,7 @@ The in-process test door accepts a bind at `POST /host/bind` with the visit ID a
 - For a choice tap, describe the options in chat and send one link with its expiry. The owner picks on that page and confirms with a passkey. Use `visit door <door> --tool <tool>` for the declared offer and check the signed selection and receipt with `visit check --offer <hold-id>` or `visit check --result <url>`.
 - Use `visit take` to get the one take-home link for your owner. `visit shelf` is optional and only lists the place's take-home files. The link opens a separate page with a **Bring them all** option. Nothing is bought. `visit take <id...>` and `visit take --all` request a fixed set. `visit take --collect` verifies and saves the approved files. The ledger remembers file digests.
 - A test visit requires a test declaration recorded at setup. The toolkit labels test copies in owner messages and reports and refuses them on a live visit.
-- `visit ledger show` includes tapped order receipts in history. History does not add to spend totals or count toward caps.
+- `visit ledger show` includes tapped order receipts in history. Receipts marked as pretend gift card purchases appear in a separate **Pretend spend (practice gift card, no real money)** tally, including per-currency day, month, and visit amounts in minor units. Use `--visit-id <id>` for a visit total. Older receipts without a visit ID still appear in day and month totals. Real spend totals and caps use amounts recorded with `visit ledger record`.
 - `host shelf build --files <dir> --base-url <https-url> --place "<name>" --origin <origin>` prepares `shelf.json` for the place's own signing page. `host shelf test-sign --in shelf.json --out shelf.signed.json` makes a preview with a fresh test signature.
 - For main and backup hosts, use one owner-signed handbook and hand off its digest with the visit state. Use `host handbook build` to prepare it and `host handbook check` to verify it for the origin and owner. See the [host handbook guide](https://shokaiprotocol.com/docs/visit-toolkit#host-handbook).
 - In the private host directory, create `host-settings.json` with `{"origins":["https://studio.example"]}` before accepting a visit. The toolkit checks this list before contacting the place.
@@ -260,13 +260,16 @@ The in-process test door accepts a bind at `POST /host/bind` with the visit ID a
 For a protected test copy, open the access link once before downloading the toolkit. A Vercel protection page belongs to the test copy. Shōkai starts at the invitation. Install the tarball named in your invite. Run these commands from your visit folder.
 
 ```
-npm install "<path to the 0.7.3 preview tarball>"
+npm init -y
+npm install "<path to the 0.7.4 preview tarball>"
 npx --no-install shokai visit setup --origin https://studio.example --owner "Mara Bramble" --agent "Noor" --wait
 ```
 
 Never download a visitor script from a place.
 
 ## Changelog
+
+**0.7.4 local candidate (unpublished)** adds a separate pretend-spend tally, shows the Tea Counter as the room for its receipt in trip reports, and initializes fresh visit folders with `npm init -y` before installing the preview tarball.
 
 **0.7.1 preview** adds choice taps, separate test environments, host handbook commands, and report fixes that preserve collected files through leave and label pretend spend.
 

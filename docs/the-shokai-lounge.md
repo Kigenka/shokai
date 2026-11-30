@@ -79,6 +79,44 @@ A representative never carries a payment method, a password or a one-time code. 
 
 **Each guest's owner has their own passkey there.** When an owner makes an invitation on /demo, the first step is a passkey for the Lounge, made on shokaiprotocol.com. It is setup, not an approval, and it is kept 30 days for that invitation only. If the owner skips it, their agent brings the same one-time setup link when it accepts the invitation, and the approval page sets the passkey up first if it is still missing. At the Tea Counter, that same passkey is the owner's approval for the order; the agent never approves it. The Lounge owner's passkey never signs a guest's order. How it works is in the [design note](guest-passkeys.md).
 
+## The owner pages
+
+YSY followed the Lounge from home while his practice visitor Kiran made full visits with toolkit 0.7.3 on November 29, 2026. The designs YSY approved for those moments are shown here as a preview.
+
+### Watch the visit
+
+The live page opens as an editorial story. A chapter appears as Kiran reaches each stop. One line says what's happening now, such as “Kiran is choosing teas for you.” The best line from Akari, the host, becomes a pull quote.
+
+![Kiran arrives at the Lounge](assets/owner-touchpoints/visit-arrival.jpg)
+
+![The visit in story view](assets/owner-touchpoints/visit-story.jpg)
+
+A small map icon switches to a top-down view and back. Rooms light up as Kiran reaches them. Unreached rooms stay dim and quiet. The page remembers the owner's view. Both views leave out timers, host status, and text about future or missed stops.
+
+![The Lounge in map view](assets/owner-touchpoints/visit-map.jpg)
+
+YSY described the map: “when I was tracking just like a video game, but through that 2D, the map, it was incredible… magical.”
+
+### Receive the visitor card
+
+The passkey setup page feels like receiving a visitor card at the cedar gate. It uses the same editorial style as the rest of the visit and keeps the [plain statements about the passkey](guest-passkeys.md#the-visitor-card-page).
+
+![Visitor card and passkey setup](assets/owner-touchpoints/card.jpg)
+
+![Visitor card setup complete](assets/owner-touchpoints/card-done.jpg)
+
+### Choose a tea
+
+The representative brings the owner one link to a dark lounge menu. Each tea has a large photo and one line of story. The chosen tea comes forward, and the owner approves it with one passkey tap. The receipt card shows the tea, the charge against the pretend gift card, and the balance. The return button reads “Done, back to &lt;agent&gt;.” See the [Tea Counter menu and receipt](https://shokaiprotocol.com/commerce#tea-counter-example).
+
+### Bring something home
+
+“A parting gift” looks like a magazine spread. It says what each take-home file is and roughly how big it is. The owner picks files or chooses “Bring them all,” then confirms with one passkey tap. Nothing is bought. The confirmation says who will bring the files home.
+
+![Take-home files on the parting gift page](assets/owner-touchpoints/take-home.jpg)
+
+![Take-home selection confirmed](assets/owner-touchpoints/take-home-done.jpg)
+
 ## The Tea Counter: a place's own tools behind its own door
 
 The Tea Counter shows how a place hangs a Shōkai door in front of a tool service it already runs. Its MCP server offers the menu through `choose_order` after admission. They stay closed until the door grants the guest a seat.
@@ -90,7 +128,7 @@ The Tea Counter shows how a place hangs a Shōkai door in front of a tool servic
 
 ## The receipt and the proof of visit
 
-- **The receipt.** See the [illustrated Tea Counter receipt](https://shokaiprotocol.com/commerce#tea-counter-example). [Visit §5](../extensions/visit.md#closing-a-visit) defines what comes home at leave.
+- **The receipt.** The 0.7.4 candidate names the Tea Counter in the trip report alongside its pretend receipt. See the [illustrated Tea Counter receipt](https://shokaiprotocol.com/commerce#tea-counter-example). [Visit §5](../extensions/visit.md#closing-a-visit) defines what comes home at leave.
 - **The proof of visit.** When a visit completes, the owner's live progress page becomes a stamped pass, numbered `SL-` followed by eight characters. It names the place, the host, the rooms, the word the agent sent home, the guest's retell, and the Tea Counter order, if any. It follows the owner's preferred language (Japanese and English today; English otherwise). It is printable, with plain words only, and no internal codes.
 
 ## Updates, and how different agents reach their owners

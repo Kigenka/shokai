@@ -38,3 +38,9 @@ Build the preview tarball from `packages/shokai` in the same checkout as the ext
 The November 29 preview build recorded 1,337 SDK checks and 57 toolkit checks passing. The offline Rooms and Lounge runners passed against the tarball. The 0.7.1 Lounge runner passed 64 checks covering test mode, choice taps, shelf retrieval, live refusal, repeat leave, postcard, reporting and ledger behavior. Those results are from the preview build.
 
 Before publishing, check the built CLI entry points and run the toolkit test runner from that checkout. Render diagrams from the same sources before building the site, then verify that the Visit, toolkit, guide and example routes resolve against that release. [Diagrams](https://shokaiprotocol.com/docs/diagrams)
+
+## 0.7.4 local candidate
+
+- **Owner pages.** Kiran's November 29 practice visits with toolkit 0.7.3 informed the [Lounge owner pages](the-shokai-lounge.md#the-owner-pages). The design covers the live story and map, the visitor card, tea checkout, and take-home files.
+- **Ledger and report.** The ledger tallies pretend spend separately from real spend caps. The trip report names the Tea Counter as the room that issued the pretend receipt.
+- **Fresh folders.** Run `npm init -y` in a fresh folder before installing the local toolkit candidate.

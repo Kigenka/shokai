@@ -56,8 +56,8 @@ test("a second door lists without knocking and verifies signed calls on fresh se
       case "/choice-result":
         return Response.json({ status: "signed", test: true, place: { origin, display_name: "The Tea Counter" },
           recorded_at: "2026-11-29T17:00:00Z", selection: ["sampler"],
-          outcome: { kind: "receipt", receipt_id: "receipt-sampler", item: "Tea sampler",
-            amount_minor: 1200, currency: "USD", pretend: true, line: "I brought home the tea receipt." } });
+          outcome: { kind: "receipt", url: origin + "/lounge/tea-counter/visit/fixture/offer/receipt",
+            line: "Purchased with the $50 (50 US dollars) pretend guest gift card: Tea sampler, $12 (12 US dollars). Remaining credit: $38 (38 US dollars). Receipt No. receipt-sampler. Nothing was charged." } });
       case "/mcp": {
         const body = JSON.parse(init.body);
         const headers = Object.fromEntries(new Headers(init.headers));
@@ -135,21 +135,28 @@ test("a second door lists without knocking and verifies signed calls on fresh se
   assert.match(output.at(-1), /I found Tea sampler/);
   assert.doesNotMatch(output.at(-1), /which tea|tell me|in chat/i);
   assert.equal(await run("check", "--offer", "choose_order"), 0);
-  assert.match(output.at(-2), /I brought home the tea receipt/);
+  assert.match(output.at(-2), /Purchased with the \$50.*pretend guest gift card/);
   assert.match(output.at(-2), /I received your selection: Tea sampler/);
   assert.equal(await run("check", "--result", origin + "/choice-result"), 0);
   assert.equal(calls.filter(({ tool }) => tool === "choose_order").length, 1);
   assert.ok(!calls.some(({ tool }) => tool === "place_order"));
-  assert.equal(await run("ledger", "show"), 0);
+  assert.equal(await run("ledger", "show", "--visit-id", "lounge-seat"), 0);
   const ledger = JSON.parse(output.at(-1));
   assert.deepEqual(ledger.history.at(-1), { kind: "receipt", place: "The Tea Counter", item: "Tea sampler",
     amount_minor: 1200, currency: "USD", pretend: true, approved_by_tap: true, receipt_id: "receipt-sampler",
-    at: "2026-11-29T17:00:00.000Z", test: true });
+    at: "2026-11-29T17:00:00.000Z", visit_id: "lounge-seat", test: true });
   assert.equal(ledger.history.filter(({ receipt_id }) => receipt_id === "receipt-sampler").length, 1);
   assert.equal(ledger.today_minor, 0);
   assert.equal(ledger.month_minor, 0);
   assert.ok(!ledger.note);
+  assert.equal(ledger.pretend.by_currency.USD.visit_minor, 1200);
+  assert.match(output.at(-2), /Pretend spend.*USD.*visit 1200/);
   assert.equal(await run("report"), 0);
   assert.match(output.at(-2), /I couldn't find leave.json/);
+  const receipt = JSON.parse(output.at(-1)).takeaways.find(({ kind }) => kind === "receipt");
+  assert.equal(receipt.origin, null);
+  assert.equal(receipt.room, "tea_counter");
+  assert.equal(receipt.room_label, "The Tea Counter");
+  assert.match(output.at(-2), /receipt from the Tea Counter/);
   assert.match(output.at(-2), /I used \$12 of the pretend gift card/);
 });
