@@ -33,7 +33,7 @@ A place may also declare what it will ask the owner for (`data_asks`, [§3.1](./
 
 Proposal [P23](../proposals/P23-identity-binding.md) describes binding a person to an established account: the owner posts, from their real profile, a statement that names their owner key, and signs an `IdentityLink` that names the account and a `proof_url`. A place that can fetch that post can treat the profile as evidence. It proves the owner controlled that account when the post went up. It is not a legal identity.
 
-That binding, and a listing flag that would require one, are **not in the 0.5 core**. The worked examples (Kiran Vale's X account, and a fictional impostor turned away because the famous account never posted the stranger's key) are in [Identity proofs](./examples/identity-proofs.md). Examples 2 and 3 on that page say they follow P23 and are not in the published core.
+That binding, and a listing flag that would require one, are **not in the 0.5 core**. The worked examples (Kiran Vale's social account, and a fictional impostor turned away because the famous account never posted the stranger's key) are in [Identity proofs](./examples/identity-proofs.md). Examples 2 and 3 on that page say they follow P23 and are not in the published core.
 
 ## Outside the protocol: government ID verification
 

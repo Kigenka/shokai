@@ -12,7 +12,7 @@ Mermaid sources in `src/`, rendered to `svg/` and `png/` (2x, 1600 px viewport) 
 | `protocols` | Which question each neighboring protocol answers | Relationship to other protocols |
 | `website-front-door` | A place's three layers: the website (outside Shōkai), the agent front (open to look at) and the door (anything personal) | Website, agent front, door; README; Relationship to other protocols |
 | `three-ways` | Self-introduction (the normal case), or by invitation, or introduced by someone known here, and the leaflet for an agent that isn't ready | Arriving |
-| `brand-door` | A brand at a person's door: policy, normalisation, hard rules, ceiling, taste, report | Door policy |
+| `brand-door` | A brand at a person's door: policy, normalization, hard rules, ceiling, taste, report | Door policy |
 | `conduct` | Conduct and consequences, local to one door | Conduct |
 | `mcp-door` (and `-tall`) | Plain MCP with no door, versus a Shōkai door in front: introduce, review and decide, a pass with only the tools granted, every call checked | What is Shōkai? |
 | `purpose-lanes` (and `-tall`) | The door asks why a representative came first: learn (no spending), buy (within the signed amount, may buy nothing), or customer business (only the named actions) | Limits |

@@ -260,7 +260,7 @@ Proposed text:
 
 ### 7.3 Why only an envelope
 
-The owner's signature shows the move was the owner's choice, and HPKE keeps the content from everyone else. What the memory contains, and whether the new agent can use it, are product questions. Standardising them would make memory a protocol object that places could someday ask for.
+The owner's signature shows the move was the owner's choice, and HPKE keeps the content from everyone else. What the memory contains, and whether the new agent can use it, are product questions. Standardizing them would make memory a protocol object that places could someday ask for.
 
 ## 8. Sybil and farm resistance: what holds and what doesn't
 

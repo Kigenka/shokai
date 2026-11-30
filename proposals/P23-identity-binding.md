@@ -15,7 +15,7 @@
 
 Three tricksters, all refused under the claimed identity (see the round-3 report): a representative calling itself "Mira Castellane's representative" with her photo and the handle `@m1racastellane`; a door calling itself "Harb0rlight Bank" (zero for o); and a fresh key claiming to be "the representative of Kiran Vale, your customer since 2024". rc4 refuses to give a claim any weight, which is safe but leaves no way for the *real* Mira's representative to be recognized at a place that has never met her. P23 adds that way.
 
-**Worked examples:** [docs/examples/identity-proofs.md](../docs/examples/identity-proofs.md) (a brand and its domain, a person and their X account, a fictional famous-person impostor rejected).
+**Worked examples:** [docs/examples/identity-proofs.md](../docs/examples/identity-proofs.md) (a brand and its domain, a person and their social account, a fictional famous-person impostor rejected).
 
 ## The bindings, ranked
 
@@ -72,7 +72,7 @@ A representative can use a different owner identity (and card and key) at each p
 ## Rules for display and reports (extends C199)
 
 - Owner- and staff-facing text names a counterpart by what was verified: the `did:web` domain, the account of an established-account proof ("social.example/@miracastellane, proof posted 2026-10-27"), the trusted introducer ("introduced by Courtline Agency"), or the key ("the place with key …NPQ6"). A display name without one of these is shown only as "claims to be …".
-- A photo or avatar is never shown next to an unverified name in a way that suggests verification; a client SHOULD show it greyed or not at all.
+- A photo or avatar is never shown next to an unverified name in a way that suggests verification; a client SHOULD show it grayed or not at all.
 - **Look-alike warning.** When an unverified name is confusable (Unicode TR39 skeleton, edit distance ≤ 2, digit/letter swaps) with a name the receiver knows by a verified binding, the receiver SHOULD warn: "claims to be Harb0rlight Bank, which looks like harborlight.example, a place you know. It is not that place."
 - A report never says "the representative of X" for an unverified X.
 

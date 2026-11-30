@@ -79,7 +79,7 @@ An **invitation_request** names purpose and actions inside a mandate (or under a
 
 ### 4. Answer
 
-The place returns a machine-readable decision: admit with a **seat** (pass), deny, `not_now` with a reason and retry hint, or take it inside for consideration. Eloquence never decides; signed claims plus policy do. Detail: §6.
+The door returns a machine-readable decision: `grant` (which may include a **seat**, or pass), `conditional`, `deny` (with a disposition such as `not_now` and a retry hint), or `considering`. Eloquence never decides; signed claims plus policy do. Detail: §6.
 
 ### 5. Act within limits
 
@@ -114,7 +114,7 @@ Typical message order under HTTP:
 1. `greeting` → host nonce + host card (or pointer)
 2. `introduction` (card, possession proof, optional vouch)
 3. `invitation_request` (purpose, actions, mandate)
-4. Decision: `invitation` + `seat_grant`, or `deny` / `not_now` / considering
+4. Decision: `invitation_response` with `grant` (may include a seat), `conditional`, `deny` (for example, disposition `not_now`), or `considering`
 5. Zero or more `act` / `act_result` (or `act_held` → `act_confirmation`)
 6. `farewell`
 
@@ -206,7 +206,7 @@ If a second instance of the door had answered step 5, step 6’s intervening bro
 | Lobby briefing | Kind guidance for an unprepared visitor, for its owner |
 | House digest | Digest of the place’s policy the host card binds |
 | Summary digest | Digest of the short house summary served to visitors |
-| Crit | Must-understand member list on a signed artefact |
+| Crit | Must-understand member list on a signed artifact |
 
 ---
 
@@ -244,7 +244,7 @@ A claim names the class plus any extensions. Appendix F in the detail document m
 
 ## Security in three lines
 
-1. Decisions depend on signed artefacts and policy, never on persuasive wording.
+1. Decisions depend on signed artifacts and policy, never on persuasive wording.
 2. Single-use items are claimed atomically with the decision they allow (C270).
 3. Owner-facing text uses verified identifiers, never display names alone (C199). Full threat model: [THREAT-MODEL.md](./THREAT-MODEL.md). Detail: §12.
 

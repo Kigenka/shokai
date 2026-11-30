@@ -1,6 +1,6 @@
 # Shōkai installer — Claude Duet
 
-> **DRAFT — UNPUBLISHED. Written 2026-11-06 (Pacific Time).** Paste-ready instructions, not an installed or end-to-end validated integration. Examples are fictional except YSY (Yu Sung Yeh), the real signing owner. Writing or reading this file authorizes no install, deploy, publication, host appointment, live visit, spending, or door opening/change.
+> **DRAFT — UNPUBLISHED. Written 2026-11-06 (Pacific Time).** Paste-ready instructions, not an installed or end-to-end validated integration. Written by YSY. The walkthroughs use a fictional signing owner, Mara Bramble. Writing or reading this file authorizes no install, deploy, publication, host appointment, live visit, spending, or door opening/change.
 
 ## Conversation rule — first
 

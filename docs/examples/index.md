@@ -25,7 +25,7 @@ These are not place tours. Each one is a situation the protocol already handles 
 | Example | Shows |
 |---|---|
 | [Unsolicited offer, pressure declined](./pressure-declined.md) | The eight beats, then hidden text, false urgency and fake familiarity, a misconduct notice, `never` with an expiry and an appeal path, local consequences |
-| [Proving who a representative is for](./identity-proofs.md) | A brand tied to its domain (in v0.5.0), a `CustomerLink` for a customer the place already knows (§5.4), a person tied to their X account (P23, still a draft), and a fictional famous-person impostor refused with `not_now` and a vouch retry |
+| [Proving who a representative is for](./identity-proofs.md) | A brand tied to its domain (in v0.5.0), a `CustomerLink` for a customer the place already knows (§5.4), a person tied to their social account (P23, still a draft), and a fictional famous-person impostor refused with `not_now` and a vouch retry |
 | [A leaflet isn't a rejection](./leaflet-isnt-a-rejection.md) | An agent representative without a Shōkai visitor card gets the leaflet and `not_now`, not a rejection |
 | [Considering an unusual order](./considering-unusual-order.md) | `considering` for an unusual but honest request, so a person can decide |
 | [A held act at a 50.00 ceiling](./act-held-ceiling.md) | `tea.order` held at a USD 50.00 ceiling, then released by a superseding mandate |

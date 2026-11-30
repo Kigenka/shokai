@@ -84,7 +84,7 @@ How to choose between one agent and separate ones, and the steps for each: [Set 
 - **A visiting representative can be recognized at a bank** as *this* person's representative, read a balance within limits the owner signed, and bring a larger transfer home for approval instead of failing or guessing. ([Example](./examples/harborlight-bank.md))
 - **A visiting representative can look before it joins**, reading what a place offers and what joining would ask, without handing over identity first. ([Example](./examples/look-before-you-join.md))
 - **A brand's visiting representative can arrive with a friend's vouch** at a person's own door, deliberate and signed. ([Example](./examples/introduction-only-club.md#5-the-same-optional-vouch-at-a-persons-own-door))
-- **An enrolled student's visiting representative can attend a course within its pass**: materials, submissions, its owner's own grades, and questions, with a customer link made in the university's enrolment channel. ([Example](./examples/online-university.md))
+- **An enrolled student's visiting representative can attend a course within its pass**: materials, submissions, its owner's own grades, and questions, with a customer link made in the university's enrollment channel. ([Example](./examples/online-university.md))
 - **A prospective student's visiting representative can read the window, look around and introduce itself before applying**, and gets a narrower pass until its owner is admitted. ([Example](./examples/online-university.md))
 - **Every visiting representative goes home with an answer**: a pass, or a plain sentence its owner can act on, and a report of the visit. ([Report home](./concepts/report-home.md))
 

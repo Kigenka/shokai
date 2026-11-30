@@ -13,7 +13,7 @@ A flood of fresh-key signed greetings creates one `Enc` (and a nonce map entry) 
 ## Proposal
 1. A place MUST bound the number of live encounters it keeps, and MUST bound replay maps derived from them.
 2. Evicting a closed encounter MUST NOT revive a spent invitation or clear a `never` binding (those live in separate maps keyed by DID).
-3. Standardise `429 / RATE_LIMITED` for encounter-cap refusals (with P6).
+3. Standardize `429 / RATE_LIMITED` for encounter-cap refusals (with P6).
 
 ## Open questions
 - Default cap for a public place vs a pair door?

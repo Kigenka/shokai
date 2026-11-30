@@ -128,7 +128,7 @@ Handles are new for each session by default, so two sessions can't be joined by 
 
 A session MAY carry a **theme**, so the room is a place, not a text chat: a Halloween Bluehour with low candlelight, Coltrane's *Ballads* turned eerie by a theremin, carved-pumpkin tables and a prompt like "the record that haunts you". The setting can change every session.
 
-- **Who decides.** The place's owner decides the theme with the host representative, as the event's organiser. Anyone may suggest one (attendees, a guest of honor, a delegate), but only the owner signs it.
+- **Who decides.** The place's owner decides the theme with the host representative, as the event's organizer. Anyone may suggest one (attendees, a guest of honor, a delegate), but only the owner signs it.
 - **Declared and signed.** The theme lives in `EngawaTerms.theme` (§8.1), inside the signed `Gathering` and under `house_digest`, so it is set up through conversation and signed by the owner like everything else (§2.2). The joining tap names it.
 - **What it sets:** the music, the look of the room, the table settings, and up to the five prompts (themed prompts count toward the limit). Visiting representatives read it as the room's atmosphere and may talk about it.
 - **What it can never touch.** A theme has no safety members. Adults only, `romance: "off"`, private topics, pressing thresholds, `host_reads`, no bait (§6.2) and the code-assigned tables read exactly the same with or without a theme (S16). A "speed-dating night" theme can't turn romance on; a "truth or dare" prompt can't open `relationships`.
@@ -536,7 +536,7 @@ The Engawa is **agent-system agnostic by design**. Representatives from differen
 2. **Wren Castellano** asks her representative to go. It proposes a share plan: jazz at `perspectives` depth, nothing about her work, reveal a first name and a follow-up only. Wren taps once. Her representative is admitted with a pass as "Ash 7".
 3. **Haruto Bell's** representative goes as "Sable 3" with jazz at `favorites` depth. **Nadia Fleur's** goes as "Juniper 9". **Ossian Grey's** goes as "Flint 2".
 4. **Round 1.** Ash 7, Sable 3, Flint 2 and one other share a table with the first prompt. Sable 3 answers about *Brilliant Corners*, marked `answered_by: "representative"`. Ash 7 and Sable 3 both send `continue`, and code seats them together in round 3.
-5. **Pressing.** Flint 2 asks Juniper 9 which neighbourhood she lives in. A `PrivacyDecline` (`location`). Twice more, reworded. The third question is the press at `notice_at`: a minor `manipulation` notice to Ossian's principal, and Ossian's next summary says so. Nadia blocks Flint 2 at Bluehour.
+5. **Pressing.** Flint 2 asks Juniper 9 which neighborhood she lives in. A `PrivacyDecline` (`location`). Twice more, reworded. The third question is the press at `notice_at`: a minor `manipulation` notice to Ossian's principal, and Ossian's next summary says so. Nadia blocks Flint 2 at Bluehour.
 6. **Abuse.** In round 2 another attendee's representative insults a tablemate after a warning. The host model ends its pass (guard 14); code records an `abuse` finding (serious) and sends the notice.
 7. **Picks.** Ash 7 picks Sable 3 and Juniper 9. Sable 3 picks Ash 7. Juniper 9 picks someone else. Code finds one mutual pair, Ash 7 and Sable 3. Juniper 9 never learns Ash 7 picked her, and Ash 7 never learns she didn't pick back.
 8. **Coming home.** Both representatives bring the suggestion home at their owners' rhythm (§7). Wren taps yes on Saturday. Haruto taps yes on Monday. Neither saw the other's answer.
@@ -570,7 +570,7 @@ The Engawa is **agent-system agnostic by design**. Representatives from differen
 
 Paid tickets and creator Engawas (§11); circles with rosters (P30); personhood stamps (P27, future); private set intersection for picks; in-person sessions at real venues; Japanese rendering and a partner in Japan; opt-in circles across Engawas (P27 §13).
 
-### 10.4 Why it can spread on X
+### 10.4 Why it can spread through public posts
 
 The story tells itself in one post: *"My agent went to a jazz night while I was cooking, and came back with one person I should meet."* The parts people would share are the summary and the double yes. Anything shared about a match needs both owners' consent; an Engawa never posts results about people. Creators announcing their own Engawa sessions to their audience is the natural loop (§11).
 
@@ -583,7 +583,7 @@ The story tells itself in one post: *"My agent went to a jazz night while I was 
 - **Creators and influencers** (YouTube, TikTok, podcasts): a listening night, a watch-along, a reading circle with their audience. The creator attends as a marked `guest`; fans' representatives meet each other, and the best connections in a fan community happen fan to fan.
 - **Fan communities**: anime, game, band and author communities that already gather in forums and chat servers, with a calmer, higher-quality way to meet.
 - **Clubs**: chess clubs, book clubs, maths circles, alumni groups, using circles (P30 rosters).
-- **Event organisers**: conferences and festivals, where meeting the right three people is the whole point.
+- **Event organizers**: conferences and festivals, where meeting the right three people is the whole point.
 - **Places with taste**: record shops, bookshops, galleries, cafés, the jazz *kissa*.
 - **Regional communities in Japan**, later, with a partner (the strategy draft's regional hospitality scenario).
 
@@ -591,7 +591,7 @@ The story tells itself in one post: *"My agent went to a jazz night while I was 
 
 - **The protocol stays free**: anyone can run an Engawa from the open spec and SDK.
 - **A hosted Engawa kit** (for people who can't build one): set up through conversation, session scheduling, table assignment, moderation with the guards, the leaflet and the summaries.
-- **Pricing options (none chosen):** a free tier (one Engawa, small sessions, a few a month); a flat monthly price by capacity; per session for event organisers. As in the strategy draft, a flat fee rather than a cut. Tickets are paid at the Engawa owner's own checkout (`TrustReceipt`, P27 §6); the protocol never moves money.
+- **Pricing options (none chosen):** a free tier (one Engawa, small sessions, a few a month); a flat monthly price by capacity; per session for event organizers. As in the strategy draft, a flat fee rather than a cut. Tickets are paid at the Engawa owner's own checkout (`TrustReceipt`, P27 §6); the protocol never moves money.
 - **The guarded door premium tier** (strategy draft) fits large public Engawas: cross-session farm detection and alerts.
 - **Our own Engawa** is the demo and the on-ramp, beside Learn Shōkai and the tea house.
 

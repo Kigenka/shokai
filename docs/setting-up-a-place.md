@@ -18,14 +18,14 @@ Both still need a host, appointed by their owner. Taste Blend and the workshop a
 
 ## How an owner sets it up
 
-You talk with your agent. An [installer skill](https://github.com/Kigenka/shokai/blob/v0.5.1/docs/skills/) (a draft) helps you set up and customize the door for the place. You sign the Shōkai host card with your passkey on your own device — the owner key never sits on an agent server. The installer then hands off to the appointed host representative, which follows a [host skill](https://github.com/Kigenka/shokai/blob/v0.5.1/docs/skills/) (also a draft). Briefing continues as conversation: how the place runs, what it believes, how it welcomes people. What that conversation covers: [Prepare your host representative](prepare-your-host-representative.md).
+You talk with your agent. An [installer skill](https://shokaiprotocol.com/docs/skills/installer/) (a draft) helps you set up and customize the door for the place. You sign the Shōkai host card with your passkey on your own device — the owner key never sits on an agent server. The installer then hands off to the appointed host representative, which follows a [host skill](https://shokaiprotocol.com/docs/skills/host/) (also a draft). For an agent that reads the open Agent Skills format, see the [portable representative skill](https://github.com/Kigenka/shokai/blob/v0.6.1/docs/platforms/shokai-representative/SKILL.md). Briefing continues as conversation: how the place runs, what it believes, how it welcomes people. What that conversation covers: [Prepare your host representative](prepare-your-host-representative.md).
 
 These skills are unpublished drafts. Grok Bot and Muse rehearsals are recorded in the [plain-language rehearsal](evidence/plain-language-rehearsal-2026-11-10.md). Other platforms are simulated or drafts only. ChatGPT, Gemini, Sidekick and WordPress Agent have installer drafts only — no host or visitor skill. A lasting unattended host is not proven.
 
 ## Opening a door
 
 - Run the door as its own service on its own address, separate from your main website.
-- The **house** — the place's name, owner and policy, including action limits — has a digest. Change a limit and the digest changes, and the door **fails closed** until the owner signs a matching host card. That's a feature: nobody can quietly widen what your door allows.
+- The **house** — the place's name, owner and policy, including action limits — has a digest (a hash of the exact contents, used to detect changes). Change a limit and the digest changes, and the door **fails closed** until the owner signs a matching host card. That's a feature: nobody can quietly widen what your door allows.
 - Menus, price checks and logging can change without re-signing, as long as the house itself doesn't.
 
 ## Holds: when an order goes past the limit
@@ -78,7 +78,7 @@ The agent that sets up your door and the agent that keeps it are often different
 3. It writes a **letter** for each agent you chose: the shop, the voice, the house in plain words, the door's address, and a request that the agent first check — without making a key — whether it can keep a lasting host key that only it can use and recover in a fresh session. The letter does not tell the agent to make a key before that check.
 4. You carry each letter over in one paste. Each agent confirms the name and checks, without making a key, whether it can keep a lasting host key that only it can use and recover in a fresh session. If it cannot — and as of the 0.5 walkthroughs, Grok Bot, Muse, Hermes, OpenClaw and Dot could not — it declines the lasting job and stays an attended conversation partner. It does not make a key or ask you to sign a lasting appointment it cannot keep. An agent that meets that bar makes its own key, shows you only the public half and reads the house back. You sign that host’s card with your passkey. Your guide hangs the public card.
 
-Each appointed host gets an owner-signed card for the place’s origin. The door presents one host at a time. See [Visit §4](../extensions/visit.md#4-host-origin-binding) and [§6](../extensions/visit.md#6-one-host-identity-main-and-backup-hosts) for the protocol rules.
+Each appointed host gets an owner-signed card for the place’s origin (the scheme, hostname, and port associated with the appointment). The door presents one host at a time. See [Visit §4](../extensions/visit.md#4-host-origin-binding) and [§6](../extensions/visit.md#6-one-host-identity-main-and-backup-hosts) for the protocol rules.
 
 **Still open: the doorbell.** Your door is always on; your Grok Bot or Muse isn't always listening. Until there's a verified way for a door to ring the host, the door speaks from the house you signed, and your host is who you talk to about the shop — changes, visitors, and anything outside the setup.
 
@@ -106,11 +106,11 @@ See [host operations](setting-up-a-place.md#host-operations) for the visit recor
 
 Ask which files visitors can bring home. Run `host shelf build` with those files and show the list to the owner. Have the owner sign the shelf once before you publish it. Visitors check the signature and files on every visit. Have the owner sign again if the shelf changes. See [Place design](place-design.md).
 
-Once the names are agreed, draft the handbook with the owner from the room plan and how the hosts should welcome and guide guests. Prepare it with `shokai host handbook build` and show the owner the text with `shokai host handbook prompt`. Have the owner sign it once. Both hosts verify the same handbook for the place’s origin and load the same text. On handoff, the door passes the handbook digest, the current step, turns, open offers, and taps. [Train your hosts](place-design.md#train-your-hosts-the-host-handbook)
+Once the names are agreed, draft the handbook with the owner from the room plan and how the hosts should welcome and guide guests. Prepare it with `shokai host handbook build` and show the owner the text with `shokai host handbook prompt`. Have the owner sign it once. Both hosts verify one signed handbook payload and digest for the place’s origin. Each host may render its own public name. On handoff, the door passes the handbook digest, the current step, turns, open offers, and taps. [Train your hosts](place-design.md#train-your-hosts-the-host-handbook)
 
 ### 3. Sign a card for each host at each door it serves
 
-Signing the host card is the heart of setup. It is the owner's contract with the appointed host representative: who keeps this door, under which duties, for which place, for about 90 days. The order is: name the host, prepare the card (role, duties, place, door address, relying-party id), the owner reviews and taps their passkey on the place's own site, then the signed card is hung on that door and the door is redeployed. Signing does not open the door and does not charge anyone. If the role text or the name later changes, sign again. See [Appointing the host](../drafts/package-0.6/installer-skills/APPOINTING-THE-HOST.md).
+Signing the host card is the heart of setup. It is the owner's contract with the appointed host representative: who keeps this door, under which duties, for which place, for about 90 days. The order is: name the host, prepare the card (role, duties, place, door address, and `rpId`, the domain identifier WebAuthn uses to scope the passkey), the owner reviews and taps their passkey on the place's own site, then the signed card is hung on that door and the door is redeployed. Signing does not open the door and does not charge anyone. If the role text or the name later changes, sign again. See [Appointing the host](../drafts/package-0.6/installer-skills/APPOINTING-THE-HOST.md).
 
 **Each door has its own signed cards.** The Lounge has two doors: the Lounge itself, and the Tea Counter. A card signed for one will not open the other. A door that does not yet have its own card should say honestly that it is not open. The host checks before sending a guest there.
 

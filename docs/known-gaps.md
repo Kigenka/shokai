@@ -4,7 +4,7 @@ This is a reviewer-facing trim of the known-gaps list for published **v0.5.0**. 
 
 The statuses used in this package are project conventions, not specification keywords: **signed**, **appointed**, **deployed**, and **publicly open**. A reachable URL or `/healthz open=true` is not **publicly open**. A **SKIP** is never a pass. An older project convention also used **validated** for an official run whose claim held on the checks it measured; that shorthand is explained in [Kettle operator notes](evidence/kettle-operator-notes.md). It is not used as a status on this page, and it never meant the unmeasured checks passed.
 
-**Kettle status.** The fictional test shop at `https://kettle.shokaiprotocol.com` is **deployed**. It is not **publicly open**, and it is not a proven lasting host. An official paced HTTP run at 12:13 AM Pacific Time, 10 November 2026, measured **30 of 164** required Core Door checks (28 observed over HTTP plus 2 implementer-provided in-process self-tests (C236, C240)): 30 pass, 0 fail, 0 skip, 2 N/A (C241, a visiting representative's duty; C242, the templates aren't closed). **132 of 164** were unmeasured. Those 30 passes do not speak for the 132. The build pin and operator inventory are in [Kettle operator notes](evidence/kettle-operator-notes.md).
+**Kettle status.** The fictional test shop at `https://kettle.shokaiprotocol.com` is **deployed**. It is not **publicly open**, and it is not a proven lasting host. An official paced HTTP run at 12:13 AM Pacific Time, 10 November 2026, recorded these results. 30 of 164 Core Door checks measured, all 30 passed, 132 unmeasured. The run observed 28 checks over HTTP and used 2 implementer-provided in-process self-tests (C236, C240). Two checks were inapplicable (C241, a visiting representative’s duty, and C242, which requires closed templates). The build pin and operator inventory are in [Kettle operator notes](evidence/kettle-operator-notes.md).
 
 ## What stays on the 0.6 side
 
@@ -20,7 +20,7 @@ The owner key stays with the person as a passkey and was never placed on an agen
 
 ### The 132 unmeasured Core Door items
 
-The official public-Kettle run (12:13 AM Pacific Time, 10 November 2026, America/Los_Angeles) measured **30 of 164** required Core Door checks. **132 of 164** were unmeasured (not cited in that run; self-asserted or not URL-reachable). Extending coverage — more official HTTP rows, a Core Visitor harness, and fewer self-asserted checks — is 0.6 work.
+The official public-Kettle run (12:13 AM Pacific Time, 10 November 2026, America/Los_Angeles) left 132 checks unmeasured, including checks the public URL could not reach and checks that relied on self-assertions. On 10 November 2026, the official run had no Core Visitor harness.
 
 ### A second implementation
 

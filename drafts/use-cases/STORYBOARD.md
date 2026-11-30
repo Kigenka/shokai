@@ -6,7 +6,7 @@
 **Pipeline:** a standalone page in `drafts/use-cases/film/`, recorded the same way as part one (`window.__seek(t)` in headless Chrome, ffmpeg, then the Watch mix: "A World in Your Hands" ducked 12 dB under each line). It does **not** edit `demo1-host` or `demo2-host` (another executor is aligning those films).  
 **Voice:** ElevenLabs "Monique" (`gYGXjks6FzTWwNQ6X7hC`), `eleven_multilingual_v2`, one take per line, never time-stretched, loudness-matched to −18 LUFS. Cost reported with the preview.  
 **Music / credits:** “A World in Your Hands” by YSY, CC BY 4.0. Narration voice: ElevenLabs. © 2026 Yu Sung Yeh. All people and places are fictional.  
-**Honesty:** only 0.5 core behaviours are shown as real. The customer link is in 0.5 (§5.4). The bank's ID check is captioned **outside the protocol**. No vouching, no introducer, no Gatherings. No "only / first" claim. "Never" is not used for these honest visits. First mention of the visitor is "agent representative".
+**Honesty:** only 0.5 core behaviors are shown as real. The customer link is in 0.5 (§5.4). The bank's ID check is captioned **outside the protocol**. No vouching, no introducer, no Gatherings. No "only / first" claim. "Never" is not used for these honest visits. First mention of the visitor is "agent representative".
 
 ## Characters and places (fictional)
 

@@ -87,7 +87,7 @@ The following changes ship in visit toolkit 0.7.1.
 - **Live and test environments.** On 29 November 2026, Akari correctly refused two preview wakes. The Lounge's backup host covered the previews. That led to separate test appointments and keys, following the example of payment sandboxes. [Live and test environments](live-and-test-environments.md) · [Visit §9](../extensions/visit.md#9-live-and-test-environments)
 - **Choice taps.** In Kiran's visit on 29 November 2026, the owner was asked twice for one decision. Now the owner picks on a checkout-style page and approves the choice with one passkey tap. [Visit §8](../extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page)
 - **Bring them all.** The owner can choose “Bring them all” to take home every item offered on the shelf tap page. [Visit §8](../extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page)
-- **Leave, report, and ledger fixes.** Kiran's visit led to fixes that keep the visit open through leave, preserve what came home in the report, and label the gift card “pretend.”
+- **Leave, report, and ledger fixes.** Kiran's visit led to these fixes. Collecting files keeps the visit open. The `leave` step ends it, then the visitor reports from the saved trip and verified files. The report labels the gift card “pretend.”
 
 ## Tap confirmations
 

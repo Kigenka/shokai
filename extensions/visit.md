@@ -22,7 +22,7 @@ This extension defines nine parts of a visit: one shape for every owner-tap resu
 
 ## 1. The tap result (every owner tap)
 
-Any time a door asks the visitor's owner for a passkey tap (a visitor card, an order approval, files coming home), it gives the visitor an `owner_url` for the owner and a `result_url` for itself. `GET result_url` returns:
+Any time a door asks the visitor's owner for a passkey tap (a visitor card, an order approval, files coming home), it gives the visitor an `owner_url` for the owner and a `result_url` for itself. `GET result_url` returns a `TapResult`, the status record the agent checks to see whether the owner approved, declined, or still needs to act.
 
 ```
 TapResult {
@@ -92,6 +92,8 @@ ShelfItem {
 
 ## 4. Host origin binding
 
+The origin is the scheme, hostname, and port associated with the host appointment. Separately, `rpId` is the domain identifier WebAuthn uses to scope the passkey.
+
 - A host representative MUST act only for the origin or origins it was appointed to.
 - A host MUST refuse any wake, callback or visit that names another origin. It MUST NOT contact that origin, and SHOULD report the refusal to its owner.
 - A door MUST name its own origin in every wake it sends to a host.
@@ -133,7 +135,7 @@ HostHandbook {
 }
 ```
 
-Recommended section names: `identity`, `greeting_and_tone`, `offerings` (rooms and areas), `sequence_and_pacing`, `never_do`, `taps_and_orders`, `owner_language`. A host ignores a section name it doesn't know. What goes in each section is the place's own design. A backup host with a different name reads the same handbook as itself (`backup_name`), so the digest stays one per place.
+Recommended section names: `identity`, `greeting_and_tone`, `offerings` (rooms and areas), `sequence_and_pacing`, `never_do`, `taps_and_orders`, `owner_language`. A host MAY show a section it does not recognize as plain guidance text and MUST NOT treat it as changing protocol rules, limits, or approvals. What goes in each section is the place's own design. A backup host with a different name reads the same handbook as itself (`backup_name`), so the digest stays one per place.
 
 - The handbook MUST be published as a core `Signed<HostHandbook>` envelope signed by the place's **owner**, like the shelf (§2). A handbook signed with a test key MUST carry `test: true`, and is for previews only.
 - Its digest is `sha-256:<base64url>` of the payload's canonical bytes (core canonical JSON). Every host the place appoints MUST host from the handbook with the same digest; a host MUST NOT host from a handbook whose signature doesn't verify for the place's origin (§4).

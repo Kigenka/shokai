@@ -11,7 +11,7 @@ A brand-new place can add a checkout. An existing shop can keep the checkout and
 4. **Checkout.** The place handles payment through its own checkout and payment provider.
 5. **Receipt.** The place issues a signed receipt. The agent reads it from the tap result when approval is recorded.
 
-Spending limits live in the visitor owner's ledger. The agent never holds a payment method. Real purchases haven't been tested yet.
+The visitor keeps local spending caps, and the door enforces its own grant and mandate limits. Saving a receipt to history does not use up the visitor’s local caps. The agent never holds a payment method. Real purchases haven't been tested yet.
 
 ## Choice taps
 

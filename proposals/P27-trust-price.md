@@ -10,7 +10,7 @@
 
 A place that gives something away for free is still paying for it: free credits are someone's compute, a free sample is stock and postage, a free account is support and risk. Today a place has two settings: open to anyone, or closed. P27 gives it the dial in between. **Each place chooses, per offering, how much trust a visiting representative agent must show before it gets something that costs the place money.** The default stays free and open.
 
-**What happens to good companies when sign-ups are cheap.** *(Decided, D: replaces the anonymous scenario.)* On 2026-10-30 (8:59 AM PT), the founder of Frevana, an AI startup, shared this publicly ([post](https://x.com/wenyanhh/status/2116198317340434444)):
+**What happens to good companies when sign-ups are cheap.** *(Decided, D: replaces the anonymous scenario.)* On 2026-10-30 (8:59 AM PT), the founder of Frevana, an AI startup, shared this publicly:
 
 > we lost $4k overnight 😭
 >
@@ -149,7 +149,7 @@ A refusal is never the end of the conversation; it is directions home. An agent 
 
 **Additions only where needed:**
 - `TrustProofRule.introduction.kinds?` (above) and the policy member `organizations?`.
-- **No new vouch member.** v0.4.0's `Vouch.relationship` (a string the introducer signs, for example `"client_of_record"`) already says how the introducer knows the subject. P27 only recommends values (`customer_of_place`, `colleague`, `employer`, `friend`, `other`). It stays a claim and never decides a kind: the door decides from its own records. *(v2 proposed a new `Vouch.relation`; v3 drops it in favour of the existing member.)*
+- **No new vouch member.** v0.4.0's `Vouch.relationship` (a string the introducer signs, for example `"client_of_record"`) already says how the introducer knows the subject. P27 only recommends values (`customer_of_place`, `colleague`, `employer`, `friend`, `other`). It stays a claim and never decides a kind: the door decides from its own records. *(v2 proposed a new `Vouch.relation`; v3 drops it in favor of the existing member.)*
 - The `issue_vouch` summary (§8.1) SHOULD add one plain line: "You are lending your name: if they misbehave at this place, your own introductions there count for less for up to 180 days."
 - Nothing in the wire changes for self-introduction, `named` or how penalties work.
 - **One to many: P28.** A vouch names one subject. An introducer who wants to introduce people it doesn't know yet (ten collaborators who might like a tea house) issues a **Shōkai introduction card** (P28): owner-signed, one place, a counted number of claims, each bound to its holder's key. At the door a claimed Shōkai introduction card counts as a vouch from that introducer, and its kind is decided here, by the same table.
@@ -288,7 +288,7 @@ Keep `shokai/0.3`. Everything is additive: new policy and listing members, new r
 **Deferred:** **E.** A red-team pass on P27, when the editor says it's time.
 
 **New in v3, for the editor to confirm:**
-- Dropping v2's new `Vouch.relation` in favour of v0.4.0's existing `Vouch.relationship` (§5): the same meaning, no new member.
+- Dropping v2's new `Vouch.relation` in favor of v0.4.0's existing `Vouch.relationship` (§5): the same meaning, no new member.
 - Receipt levels as an informative note (§6.7).
 - Opt-in circles recorded as future work after 0.5.0 (P27 §13).
 

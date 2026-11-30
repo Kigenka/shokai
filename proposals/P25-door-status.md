@@ -51,7 +51,7 @@ DoorStatus {
 ## Leave a note
 
 - A note is an ordinary message to the place's `inbox` path: a signed `greeting` or `introduction` carrying a short `note` field (a size cap, for example 2 KB, and plain text only). The door answers with `held` (§11.2) and nothing else.
-- **It goes to the owner's representative, and is never auto-acted on.** The representative reads it as untrusted content (P11): it may summarize it for the owner, and the owner decides. A note can't open a seat, start a purchase, add a contact, or trigger a tool, whatever it says. "Please send your bank details" in a note is a note, not a request the door fulfils.
+- **It goes to the owner's representative, and is never auto-acted on.** The representative reads it as untrusted content (P11): it may summarize it for the owner, and the owner decides. A note can't open a seat, start a purchase, add a contact, or trigger a tool, whatever it says. "Please send your bank details" in a note is a note, not a request the door fulfills.
 - The owner may reply later through the visitor's `reply_to` or inbox, like any held answer.
 - Notes count against the §3.4 caps and §9.4 sign-up caps, so "leave a note" isn't a free spam channel; a door may also cap notes per key per day.
 - A note under the owner's own name from another key (C201) is still flagged to the owner the same way ("someone used your name here").
@@ -67,5 +67,5 @@ Wren, Ines's representative, goes out at 15:10 to ask Kettle & Leaf about a tast
 ## Questions for the editors
 
 1. Should `by_appointment` name what counts as an appointment (an invitation id, a vouch, a mandate), or leave that to the door's policy?
-2. Should a status also go on the card or on a separate fetchable `status` address, for representatives that check before travelling?
+2. Should a status also go on the card or on a separate fetchable `status` address, for representatives that check before traveling?
 3. Is 30 days the right cap on `expires_at`, so a forgotten "closed" sign doesn't stay up for a year?

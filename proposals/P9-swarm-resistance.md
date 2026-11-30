@@ -37,7 +37,7 @@ Shōkai's answer is **two doors**:
 
 **M3. Per-owner and per-introducer rate limits at a place** (extends §4.12 probing, and red-team P6).
 - A place MAY cap account-creating actions per owner DID and per introducer per time window (defaults are an open question).
-- Past the cap, the answer is `deny` / `not_now` / `RATE_LIMITED` with a retry time (P6 standardises this). It isn't misconduct by itself.
+- Past the cap, the answer is `deny` / `not_now` / `RATE_LIMITED` with a retry time (P6 standardizes this). It isn't misconduct by itself.
 - Effects stay local to the place, as §4.12 requires. This blunts T1 and T5 at each place, and makes T2 cost one passkey per extra identity.
 
 **M4. Optional personhood or identity attestation slot** (provider-neutral).

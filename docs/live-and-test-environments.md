@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Live and test environments
 
-Each place has a live environment at its real origin and test environments for previews. Give each environment its own host appointment.
+Each place has a live environment at its real origin and test environments for previews. An origin is the scheme, hostname, and port associated with a host appointment. Give each environment its own host appointment.
 
 The live host holds a card bound to the live origin and serves that origin. At a fictional tea shop, Hana serves the live origin and Hana (test) serves a preview origin. The test host gets a separate test-signed card bound to that test origin. Both hosts read the same handbook text. Sign the test copy with a test key. The test host can run on a cheaper model. Keep live and test identities and keys separate, including the owner's signing keys.
 
@@ -21,4 +21,4 @@ The installer sets up both environments. See the drafts for [appointing the host
 
 Use an invitation, access link and signing page from the same preview deployment. Check that the protected invitation resolves there, that setup and later tap checks reuse that preview access, and that the listing, claim and test host all agree on the origin.
 
-Smoke-test the packaged deployment, including the tap route and the scripts and assets it loads. In the test origin, walk through enrollment where required, a signed result and its receipt or selection, plus a pending or expired result. Check that signing uses the expected test RP and that the live visit refuses the test result. [Visit §9](../extensions/visit.md#9-live-and-test-environments)
+Smoke-test the packaged deployment, including the tap route and the scripts and assets it loads. In the test origin, walk through enrollment where required, a signed result and its receipt or selection, plus a pending or expired result. Check that signing uses the expected test `rpId` (the domain identifier WebAuthn uses to scope the passkey) and that the live visit refuses the test result. [Visit §9](../extensions/visit.md#9-live-and-test-environments)

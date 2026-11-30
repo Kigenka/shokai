@@ -152,7 +152,7 @@ One principal per place keeps one answer. Delegations add people without adding 
 - **What carries over, honestly:**
   - Relationship records and findings carry over only if the outgoing owner hands them over, and visitors SHOULD be told the place changed hands (in the greeting and the leaflet).
   - Delegations end at handover.
-  - `TrustReceipt`s issued by the old principal (P27 §6) are honoured only if the new owner says so in the listing.
+  - `TrustReceipt`s issued by the old principal (P27 §6) are honored only if the new owner says so in the listing.
   - A handover can only carry; it never clears a finding (as P24 and §2.8 owner links).
 
 ### 2.7 Wire shape (proposal)
