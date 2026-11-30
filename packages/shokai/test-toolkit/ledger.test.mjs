@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { openLedger } from "../dist/src/ledger.js";
+import { ledgerCli } from "../dist/src/visit.js";
 
 globalThis.fetch = async () => { throw new Error("Network disabled"); };
 const place = "https://rooms.example";
@@ -80,6 +81,27 @@ test("pretend receipts have their own totals and leave real caps available", (t)
   assert.deepEqual(summary.by_currency, { USD: { today_minor: 100, month_minor: 100, visit_minor: 100 } });
   assert.deepEqual(summary.pretend.by_currency, { USD: { today_minor: 2400, month_minor: 2400, visit_minor: 1200 } });
   assert.equal(summary.pretend.visit_minor, 1200);
-  assert.equal(ledger.summary({ at }).pretend.visit_minor, 0);
+  const later = "2026-11-29T18:00:00Z";
+  ledger.recordSpend({ ...spend, visit_id: "visit-2", amount_minor: 25, at: later }, { approved_by_tap: true });
+  ledger.recordReceipt({ ...receipt, receipt_id: "older-entry", visit_id: "visit-3" });
+  const latest = ledger.summary({ at: later });
+  assert.equal(latest.visit_id, "visit-2");
+  assert.equal(latest.visit_minor, 25);
+  assert.equal(latest.pretend.visit_minor, 1200);
+  assert.equal(ledger.summary({ at: later, visit_id: "visit-1" }).visit_minor, 100);
   assert.equal(ledger.checkSpend({ ...spend, amount_minor: 1 }).spent_minor, 100);
+});
+
+test("ledger show labels the inferred visit with a pretend receipt and no real spend", (t) => {
+  const { ledger, path } = fixture(t);
+  ledger.recordReceipt({ place, visit_id: "practice", item: "Tea", amount_minor: 1200, currency: "USD",
+    pretend: true, receipt_id: "tea", at: new Date() });
+  ledger.recordReceipt({ place: "https://elsewhere.example", visit_id: "practice", item: "Tea",
+    amount_minor: 500, currency: "USD", pretend: true, receipt_id: "tea", at: "2020-01-01T00:00:00Z" });
+  const lines = [];
+  assert.equal(ledgerCli("show", { ledger: path }, (line) => lines.push(line)), 0);
+  assert.match(lines[0], /this visit 1200\.$/);
+  const summary = JSON.parse(lines[1]);
+  assert.equal(summary.visit_id, "practice");
+  assert.equal(summary.visit_minor, 0);
 });

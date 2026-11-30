@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createDoor, generateRepresentativeKey, signCard, signMandate } from "../dist/src/index.js";
+import { createDoor, developmentPasskey, signCard, signMandate } from "../dist/src/index.js";
 import { ShokaiGate } from "../dist/src/mcp.js";
 import { runVisitCli } from "../dist/src/visit.js";
 
@@ -15,7 +15,7 @@ test("a second door lists without knocking and verifies signed calls on fresh se
   const origin = "https://bramble.example";
   const purpose = "refreshments";
   const actions = ["see_menu", "hold_order", "choose_order"];
-  const owner = generateRepresentativeKey();
+  const owner = developmentPasskey();
   const door = createDoor({ testProfile: true, baseUrl: origin + "/counter", name: "counter",
     displayName: "Counter", approvedBy: { name: "Finch Reed", role: "Owner" }, category: "community",
     purposes: [{ code: purpose, statement: "Read the menu and hold an order." }],

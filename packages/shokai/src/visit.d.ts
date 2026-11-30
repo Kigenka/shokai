@@ -61,6 +61,8 @@ export type KnockResult = {
   owner_progress?: unknown;
   note: string;
 });
+export function visitOwnerName<F = string>(setup: unknown, claim: unknown, fallback?: F): string | F;
+export function readBoundedBody(response: Response, limit: number, tooLarge: string): Promise<Buffer>;
 export function cookieHeader(jar: CookieJar, url: string): { cookie?: string };
 export function openAccess(url: string | undefined, fetchFn?: typeof fetch): Promise<CookieJar>;
 export function saveRepresentativeKey(key: unknown, path: string): Promise<unknown>;

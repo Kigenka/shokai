@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runVisitCli } from "../dist/src/visit.js";
@@ -73,10 +74,10 @@ test("visit source does not hardcode the Rooms meeting action", async () => {
 });
 
 test("invitation knock intersects actions and follows the door's conversation links", async (t) => {
-  const { createDoor, digestOf, generateRepresentativeKey, sign, signCard, signMandate } = await import("../dist/src/index.js");
+  const { createDoor, developmentPasskey, digestOf, generateRepresentativeKey, sign, signCard, signMandate } = await import("../dist/src/index.js");
   const dir = await mkdtemp(join(tmpdir(), "visit-conversation-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
-  const owner = generateRepresentativeKey();
+  const owner = developmentPasskey();
   const purpose = "introduction";
   const meet = "conversation.welcome";
   const listedOnly = "conversation.read";
@@ -96,8 +97,14 @@ test("invitation knock intersects actions and follows the door's conversation li
   let request;
   let knockAttempts = 0;
   const retryDelays = [];
-  const postcard = { ...deck, kind: "postcard",
-    provenance: sign({ ...deck.provenance.payload, kind: "postcard" }, door.keys.rep) };
+  const imageUrl = origin + "/conversation/stamped-postcard";
+  const postcardBody = { url: imageUrl, alt: "Stamped Bramble House postcard" };
+  const postcardDigest = digestOf(postcardBody);
+  const postcard = { ...deck, kind: "postcard", body: postcardBody, digest: postcardDigest,
+    provenance: sign({ ...deck.provenance.payload, kind: "postcard", digest: postcardDigest }, door.keys.rep) };
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0xff, 0xd9]);
+  let imageResponse = () => new Response(jpeg, { headers: { "content-type": "image/jpeg" } });
+  let imageReads = 0;
   const testHost = generateRepresentativeKey();
   const asTest = (item) => ({ ...item, test: true, provenance: sign(item.provenance.payload, testHost) });
   let alreadyEnded = false;
@@ -132,6 +139,13 @@ test("invitation knock intersects actions and follows the door's conversation li
         listing.places[0].actions = listing.places[0].actions.map((entry) => entry.action === meet ? meet : entry);
         return Response.json({ ...listing, environment: "test" });
       }
+      case "/preview-access":
+        return new Response(null, { headers: { "set-cookie": "fixture-preview=allowed; Path=/" } });
+      case "/conversation/stamped-postcard":
+        assert.equal(init.headers.authorization, "Bearer " + token);
+        assert.equal(new Headers(init.headers).get("cookie"), "fixture-preview=allowed");
+        imageReads++;
+        return imageResponse();
       case "/conversation/visit":
         if (noFallback) return new Response(null, { status: 404 });
         return Response.json({ links: roomLinks, host_name: "Finch Reed", ...(alreadyEnded && { proof_of_visit: proof, host_card: hostCard }) });
@@ -190,7 +204,7 @@ test("invitation knock intersects actions and follows the door's conversation li
     output.push(line);
   };
   const run = (...args) => runVisitCli([args[0], "--dir", dir, ...args.slice(1), "--key", join(dir, "rep.key")], { fetch, out: capture, err: capture, sleep: async (ms) => { retryDelays.push(ms); } });
-  assert.equal(await run("setup", "--invite", origin + "/invitation.json", "--agent", "Noor"), 0);
+  assert.equal(await run("setup", "--invite", origin + "/invitation.json", "--agent", "Noor", "--access", origin + "/preview-access"), 0);
   assert.equal(JSON.parse(await readFile(join(dir, "setup.json"), "utf8")).environment, "test");
   assert.equal(await run("knock"), 0, JSON.parse(output.at(-1)).place_check?.why ?? output.at(-2));
   assert.equal(knockAttempts, 2);
@@ -210,7 +224,9 @@ test("invitation knock intersects actions and follows the door's conversation li
   assert.equal(knock.first_message, grant.first_message);
   assert.deepEqual(knock.owner_progress, grant.owner_progress);
   assert.equal(knock.next, roomLinks.turns);
-  assert.equal(await run("go", "--say", "Hello."), 0);
+  assert.equal(await run("go"), 0);
+  assert.ok(output.includes('Say hello first: visit say "…". Then visit turns --wait 30 for Finch Reed’s replies.'));
+  assert.equal(await run("say", "Hello."), 0);
   assert.ok(output.includes("host: Welcome, Noor."));
   latest = 2;
   assert.equal(await run("turns", "--wait", "3", "--json"), 0);
@@ -228,11 +244,45 @@ test("invitation knock intersects actions and follows the door's conversation li
   assert.match(output.at(-1), /Available links.*checkpoint/);
   assert.equal(await run("post", "checkpoint", "--post", '{"ok":true}'), 0);
   assert.deepEqual(JSON.parse(output.at(-1)).body, { ok: true });
+  const savedFolder = join(dir, "take-home", "files");
+  await mkdir(savedFolder, { recursive: true });
+  const assetNames = ["deck.pdf", "soundtrack.mp3", "film.mp4"];
+  const filePaths = assetNames.map((name) => join(savedFolder, name));
+  const shelfItems = assetNames.map((id, index) => ({
+    id, label: id, kind: ["slides", "soundtrack", "film"][index],
+    media_type: ["application/pdf", "audio/mpeg", "video/mp4"][index],
+    bytes: Buffer.byteLength(id), digest: "sha-256:" + createHash("sha256").update(id).digest("base64url"),
+  }));
+  for (const [index, path] of filePaths.entries()) await writeFile(path, assetNames[index]);
+  await writeFile(join(dir, "shelf.json"), JSON.stringify({ payload: {
+    place: { display_name: "Bramble House", origin }, items: shelfItems,
+  } }));
+  // Legacy reports saved by 0.7.4 omit the path, size and digest.
+  const legacyReports = Object.fromEntries(shelfItems.map(({ id, label, kind }) => [id,
+    { label, kind, origin: "Bramble House", kept: true, test: true, report: "test copy, preview only" }]));
+  await writeFile(join(dir, "take-home", "reports.json"), JSON.stringify(legacyReports));
   assert.equal(await run("leave"), 0);
   const tripDir = join(dir, "trip");
   for (const name of ["leave.json", "take-home.json", "trip.json"]) {
     assert.equal((await stat(join(tripDir, name))).mode & 0o777, 0o600);
   }
+  const postcardPath = join(tripDir, "postcard.jpg");
+  assert.deepEqual(await readFile(postcardPath), jpeg);
+  assert.equal((await stat(postcardPath)).mode & 0o777, 0o600);
+  const home = JSON.parse(await readFile(join(tripDir, "take-home.json"), "utf8"));
+  assert.equal(home.postcard.image_path, postcardPath);
+  assert.equal(JSON.parse(await readFile(join(tripDir, "postcard.json"), "utf8")).image_path, postcardPath);
+  assert.deepEqual(home.files.map(({ local_path }) => local_path), filePaths);
+  for (const [index, asset] of home.files.entries()) {
+    const { id, ...metadata } = shelfItems[index];
+    for (const [key, value] of Object.entries(metadata)) assert.equal(asset[key], value);
+    assert.equal(asset.origin, origin);
+    assert.equal(asset.place, "Bramble House");
+    assert.equal(asset.test, true);
+  }
+  const handoff = `Before the report, hand Mara Bramble the postcard first, then every take-home file: ${[postcardPath, ...filePaths].join(", ")}. Send the files themselves in your chat, not links.`;
+  assert.equal(output.at(-1), "Test visit. " + handoff);
+  assert.ok(output.includes("Test visit. Your postcard: " + postcardPath));
   const trip = JSON.parse(await readFile(join(tripDir, "trip.json"), "utf8"));
   for (const kind of ["postcard", "proof_of_visit"]) {
     assert.ok(await stat(join(tripDir, kind + ".json")));
@@ -246,6 +296,34 @@ test("invitation knock intersects actions and follows the door's conversation li
   assert.ok(!trip.happened.some((line) => line.startsWith("Bramble House is")), "a place's general summary is not a fact about the visit");
   assert.equal(trip.spend, null);
   assert.equal(await run("report", "--dir", tripDir), 0);
+  assert.equal(output.at(-1), "Test visit. " + handoff);
+  assert.equal(JSON.parse(output.at(-2)).image_path, postcardPath);
+  assert.deepEqual(JSON.parse(output.at(-2)).files, home.files);
+  assert.match(output.at(-3), /Here are your files/);
+  assert.doesNotMatch(output.at(-3), /Nothing is waiting for you/);
+  for (const path of [postcardPath, ...filePaths]) assert.ok(output.at(-3).includes(path));
+  assert.equal(imageReads, 1);
+  await rm(postcardPath);
+  for (const [respond, message] of [
+    [() => new Response("<html>Preview protection</html>", { headers: { "content-type": "text/html" } }), /returned HTML/],
+    [() => new Response(Buffer.alloc(5_000_001), { headers: { "content-type": "image/jpeg" } }), /exceeds the 5 MB limit/],
+    [() => new Response("not an image", { headers: { "content-type": "image/jpeg" } }), /bytes did not match/],
+    [() => new Response(null, { status: 403 }), /HTTP 403/],
+  ]) {
+    imageResponse = respond;
+    assert.equal(await run("report", "--dir", tripDir), 0);
+    assert.match(output.at(-3), message);
+    assert.equal(JSON.parse(output.at(-2)).image_path, undefined);
+    await assert.rejects(stat(postcardPath), { code: "ENOENT" });
+  }
+  const png = Buffer.from("89504e470d0a1a0a", "hex");
+  imageResponse = () => new Response(png, { headers: { "content-type": "image/png" } });
+  assert.equal(await run("report", "--input", join(tripDir, "trip.json")), 0);
+  const pngPath = join(tripDir, "postcard.png");
+  assert.deepEqual(await readFile(pngPath), png);
+  assert.equal(JSON.parse(output.at(-2)).image_path, pngPath);
+  assert.equal(output.at(-1), "Test visit. " + handoff.replace(postcardPath, pngPath));
+  imageResponse = () => new Response(jpeg, { headers: { "content-type": "image/jpeg" } });
   assert.ok(!output.join("\n").includes("undefined"));
   const setupPath = join(dir, "setup.json");
   const setup = JSON.parse(await readFile(setupPath, "utf8"));
@@ -262,7 +340,7 @@ test("invitation knock intersects actions and follows the door's conversation li
   assert.equal(accepted.proof_of_visit.digest, proof.digest);
   assert.equal(accepted.deck, undefined);
   assert.match(accepted.refusals[0].report, /test signature refused on a live visit/);
-  assert.equal(JSON.parse(await readFile(join(direct, "trip.json"), "utf8")).takeaways.filter((item) => item.kept).length, 2);
+  assert.equal(JSON.parse(await readFile(join(direct, "trip.json"), "utf8")).takeaways.filter((item) => item.kept && !item.local_path).length, 2);
 
   alreadyEnded = true;
   const recovered = join(dir, "recovered");
@@ -274,7 +352,7 @@ test("invitation knock intersects actions and follows the door's conversation li
   noFallback = true;
   const empty = join(dir, "no-fallback");
   assert.equal(await run("leave", "--out", empty), 0, output.at(-1));
-  assert.deepEqual(JSON.parse(await readFile(join(empty, "trip.json"), "utf8")).takeaways, []);
+  assert.deepEqual(JSON.parse(await readFile(join(empty, "trip.json"), "utf8")).takeaways.every((item) => !item.kept), true);
 });
 
 test("sign-session URL override saves the door's declared listing", async (t) => {
@@ -295,6 +373,7 @@ test("sign-session URL override saves the door's declared listing", async (t) =>
   assert.equal(await run("setup", "--origin", origin, "--owner", "Mara Bramble", "--sign-session", origin + "/start-signing"), 0);
   const setup = JSON.parse(await readFile(join(dir, "setup.json"), "utf8"));
   assert.equal(setup.places, origin + "/directory");
+  assert.equal(setup.owner_name, "Mara Bramble");
   assert.equal(await run("check"), 0);
   assert.match(output.at(-2), /Bramble House confirmed your tap/);
 });
@@ -345,4 +424,17 @@ test("setup remembers --access and --wait polls check after printing the owner m
   assert.ok(accessGets > accessBefore);
   assert.match(later.join("\n"), /Bramble House confirmed your tap/);
   assert.ok(checks >= 2);
+});
+
+test("passkey owners default to person; stand-in keys stay company unless the card says person", async () => {
+  const { developmentPasskey, generateRepresentativeKey, signCard } = await import("../dist/src/index.js");
+  const rep = generateRepresentativeKey();
+  const input = { displayName: "Mara Bramble", purposes: ["visitation"], actions: [] };
+  assert.equal(signCard(rep, developmentPasskey(), input).payload.principal.kind, "person");
+  assert.equal(signCard(rep, generateRepresentativeKey(), input).payload.principal.kind, "company");
+  for (const owner of [generateRepresentativeKey(), developmentPasskey()]) {
+    for (const kind of ["person", "company", "brand"]) {
+      assert.equal(signCard(rep, owner, { ...input, kind }).payload.principal.kind, kind);
+    }
+  }
 });

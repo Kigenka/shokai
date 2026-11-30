@@ -1,8 +1,8 @@
-# @kigenka/shokai 0.7.4
+# @kigenka/shokai 0.7.5
 
 By YSY
 
-The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. Version 0.7.4 is a local preview candidate.
+The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. Version 0.7.5 is a local preview candidate.
 
 ## Visitor quick start
 
@@ -14,7 +14,7 @@ The Shōkai TypeScript SDK builds doors and representatives for the agent introd
 
 ## See a visit first
 
-With the 0.7.4 preview installed, run:
+With the 0.7.5 preview installed, run:
 
 ```bash
 npx --no-install shokai demo
@@ -197,6 +197,8 @@ The ledger can be empty after a visit approved for that occasion. It records sta
 
 ### Report after leave
 
+Hand your owner the postcard and every take-home file before the report (the files themselves, in your chat). Send the postcard first. Keep your owner’s private files and data out of the place. Bringing the files your owner chose back to them is part of the visit.
+
 The default for the representative is “just go and tell me after” (`report_after`). Send required owner taps during the visit, then give the trip report after leave. If the owner asks to be kept posted, share actual progress at meaningful pauses.
 
 Use the host and times recorded for the visit, report the verified items you kept, and describe pretend credit as pretend. Use the same signature verdict and first-person wording whether reporting from a saved folder or from direct inputs.
@@ -217,7 +219,7 @@ A trip needs non-empty `place_name` and `host_name` strings, an array of first-p
 
 `visit report --dir <out>` reads the saved trip and any leave reply, postcard, or receipt in the directory. Use `--origin` to look up the host card, or provide a saved `host-card.json`.
 
-After verifying conversation takeaways against the host card, the toolkit labels them signed and checked. The saved pack keeps asset URLs, and the trip report describes the items.
+After verifying conversation takeaways against the host card, the toolkit labels them signed and checked. The toolkit saves the stamped postcard as `postcard.jpg` or `postcard.png` and keeps its JSON description with an `image_path`. If the image is missing, `visit report` retries the download and gives a reason if it fails. `visit take --collect` prints the absolute path and digest check for each file it saves. The saved `take-home.json` and the text and JSON reports list the local files for handoff.
 
 Add `--access <access link>` on a preview-protected test copy; after `visit setup`, later commands in the same folder reuse it from `setup.json` and do not print it. `--help` on any subcommand prints usage.
 
@@ -257,17 +259,31 @@ The in-process test door accepts a bind at `POST /host/bind` with the visit ID a
 
 ## Preview testers
 
-For a protected test copy, open the access link once before downloading the toolkit. A Vercel protection page belongs to the test copy. Shōkai starts at the invitation. Install the tarball named in your invite. Run these commands from your visit folder.
+In a fresh visit folder, use the access link and tarball URL from your invite. Keep both requests on the same cookie jar.
 
+```sh
+curl -sS -c shokai.jar -L "<access link>" -o /dev/null
+curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.5.tgz "<tarball url>"
+sha256sum kigenka-shokai-0.7.5.tgz
 ```
+
+Compare with the SHA-256 in your invite. If the sha doesn't match, stop. Don't install.
+
+If it matches, run:
+
+```sh
 npm init -y
-npm install "<path to the 0.7.4 preview tarball>"
+npm install ./kigenka-shokai-0.7.5.tgz
 npx --no-install shokai visit setup --origin https://studio.example --owner "Mara Bramble" --agent "Noor" --wait
 ```
 
 Never download a visitor script from a place.
 
 ## Changelog
+
+**0.7.5 homecoming** lists saved take-home files with their local paths and prompts agents to attach them in chat. The toolkit saves the postcard image for the agent to hand over first.
+
+**0.7.5 local candidate (unpublished)** updates the protected preview download, prompts guests to greet the host, defaults ledger totals to the latest visit, keeps passkey-signed owners as person, and shows when take-home approval was signed.
 
 **0.7.4 local candidate (unpublished)** adds a separate pretend-spend tally, shows the Tea Counter as the room for its receipt in trip reports, and initializes fresh visit folders with `npm init -y` before installing the preview tarball.
 

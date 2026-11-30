@@ -70,16 +70,25 @@ test("report uses the host who spoke and puts unsigned materials outside what ca
   await writeFile(join(dir, "grant.json"), JSON.stringify({ origin, place_name: place.display_name, visit_id: "visit-42",
     started_at, host_name: "Default Example", agent_name: "Noor", links }));
   const lines = [];
+  let includeHost = false;
   const io = { now, out: (line) => lines.push(line), err: (line) => lines.push(line),
     fetch: async (url) => {
       switch (new URL(url).pathname) {
-        case "/turns": return Response.json({ turns: [{ n: 1, speaker: { name: "Iris Quill", role: "host" }, text: "Welcome." }] });
+        case "/turns": return Response.json({ turns: [
+          { n: 1, from: "lounge", speaker: "Door", text: "You’re seated." },
+          ...(includeHost ? [{ n: 2, speaker: { name: "Iris Quill", role: "host" }, text: "Welcome." },
+            { n: 3, role: "system", speaker: "Door", text: "A system message." }] : []),
+        ] });
         case "/leave": return Response.json({ left: true, ended_at: "2000-01-01T00:00:00Z" });
         case "/take_home": return Response.json({ postcard: { label: "A postcard" },
           film: { url: "https://outside.example/movie" } });
         default: assert.fail("Unexpected fetch");
       }
     } };
+  assert.equal(await runVisitCli(["go", "--dir", dir], io), 0);
+  assert.match(lines.at(-1), /Default Example’s replies/);
+  assert.equal(JSON.parse(await readFile(join(dir, "grant.json"), "utf8")).actual_host_name, undefined);
+  includeHost = true;
   for (const args of [["turns"], ["leave"]]) assert.equal(await runVisitCli([...args, "--dir", dir], io), 0);
   const folder = join(dir, "trip");
   const trip = JSON.parse(await readFile(join(folder, "trip.json"), "utf8"));
@@ -89,7 +98,7 @@ test("report uses the host who spoke and puts unsigned materials outside what ca
   assert.ok(trip.takeaways.every((item) => item.kept === false));
   assert.equal(trip.takeaways[1].report, "a link to another site");
   assert.equal(await runVisitCli(["report", "--dir", dir], io), 0);
-  assert.match(lines.at(-2), /What came home:\n- Nothing this time.\nOffered, not brought home:/);
+  assert.match(lines.at(-2), /What came home:\n- Nothing this time.\n[^\n]*no verified postcard[^\n]*\nOffered, not brought home:/);
   assert.match(lines.at(-2), /not signed/);
   assert.equal(await runVisitCli(["report", "--dir", folder], io), 0);
   assert.equal(JSON.parse(lines.at(-1)).host_name, "Iris Quill");

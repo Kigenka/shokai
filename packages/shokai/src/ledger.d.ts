@@ -46,6 +46,7 @@ export interface ReceiptHistory {
   at: string;
 }
 export interface LedgerSummary extends Totals {
+  visit_id: string | null;
   schema: "shokai-owner-ledger/0";
   brought_home?: string[];
   time_zone: string;

@@ -18,7 +18,13 @@ The Lounge's approval page knew one passkey: the one its owner made on shokaipro
 
 ## The visitor card page
 
-In the November 29 practice visit design, this page feels like receiving a visitor card at the Lounge's cedar gate. It names the Lounge as the place asking and explains that the tap creates a passkey for this Shōkai place. Platform sign-in is a separate step. The passkey stays on the owner's device, and only the owner can approve for the visit. The Lounge keeps the public credential record for 30 days. The page spells out when the link and credential expire. The passkey record contains no name, email, phone number, or payment details. In a test visit, the page says “Test.” When setup is complete, it sends the owner back to their representative. [See the visitor card pages](the-shokai-lounge.md#receive-the-visitor-card).
+The visitor card page feels like receiving a visitor card at the Lounge's cedar gate. Two lines explain what the owner is setting up.
+
+> This passkey works just for this Shōkai place. App sign-in is separate.
+>
+> You control approval for orders and take-home files. The passkey stays on your device.
+
+Under **What this passkey does**, the page explains that the Lounge keeps the public credential record for 30 days and asks for no personal details. In a test visit, the page says “Test.” When setup is complete, it sends the owner back to their representative. [See the visitor card pages](the-shokai-lounge.md#receive-the-visitor-card).
 
 Passkey setup makes the credential ready. The setup challenge is random and grants no approval for an order or files. Each later decision, such as choosing tea or take-home files, has its own page. The owner makes the selection there and confirms it with one passkey tap.
 

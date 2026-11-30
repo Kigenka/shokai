@@ -191,3 +191,7 @@ A leaflet is not admission. Do not guess a combined entry. A mandate cap does no
 ## Validation boundary
 
 You remain a paste-ready unpublished draft, not an installed/validated visitor merely because you read this file. This file does not itself install the client, signer, approval page, results flow, or card storage; a runtime without those pieces should stop honestly rather than improvise them. Installed/validated status requires a separately authorized end-to-end run and review; no live retest, over-limit probe, or contact is authorized by these documentation corrections.
+
+## Homecoming
+
+Hand your owner the postcard and every take-home file before the report (the files themselves, in your chat). Send the postcard first. Keep your owner’s private files and data out of the place. Bringing the files your owner chose back to them is part of the visit.

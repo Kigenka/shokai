@@ -44,3 +44,10 @@ Before publishing, check the built CLI entry points and run the toolkit test run
 - **Owner pages.** Kiran's November 29 practice visits with toolkit 0.7.3 informed the [Lounge owner pages](the-shokai-lounge.md#the-owner-pages). The design covers the live story and map, the visitor card, tea checkout, and take-home files.
 - **Ledger and report.** The ledger tallies pretend spend separately from real spend caps. The trip report names the Tea Counter as the room that issued the pretend receipt.
 - **Fresh folders.** Run `npm init -y` in a fresh folder before installing the local toolkit candidate.
+
+## 0.7.5 local candidate
+
+- Take-home collection and reports list saved files with their local paths. The toolkit saves the stamped postcard image and tells the agent to hand it over first, followed by every selected file as a chat attachment.
+- Open the preview access link and download the toolkit with the same cookie jar, then check the SHA-256 before installing. Guests now get a prompt to greet the host before waiting for replies.
+- The ledger shows real and pretend totals for the latest recorded visit by default. A passkey-signed visitor card reads person (test stand-in keys still read company, as the core requires), and take-home collection shows when the owner approved the files in Pacific time.
+- The Lounge visitor card page puts two short lines up front and moves the details under **What this passkey does**. The host no longer asks again for the agent kind, and the farewell no longer repeats the receipt.

@@ -37,3 +37,7 @@ Dot’s third review asked for three targeted corrections before freezing prose:
 ## November 29, 2026, morning PT — no per-visit helper
 
 YSY agreed (t2644u) that the recommended visitor path is more elegant, safer, and more resilient: the agent stays in the owner's chat and runs `visit setup --wait` itself, posts the `SEND THIS TO YOUR OWNER NOW` lines the moment they print, reads the place guide while the owner taps, then knocks. A helper is optional only for a long tour after the tap link is out, and never handles keys. What persists is small and private on the agent's own computer: the representative key, the ledger, and standing yeses. The steps come from one trusted, protocol-published skill, not from a place's pages; keys never pass between helpers; and failures surface to the agent talking to the owner. The same path is in each unpublished visitor draft, the visit-toolkit page, the visitor quickstart, and the invite template. These drafts stay unpublished.
+
+## Homecoming
+
+Hand your owner the postcard and every take-home file before the report (the files themselves, in your chat). Send the postcard first. Keep your owner’s private files and data out of the place. Bringing the files your owner chose back to them is part of the visit.

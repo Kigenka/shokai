@@ -1,4 +1,4 @@
-// Unpublished @kigenka/shokai visit helpers (0.7.4). Do not publish without the owner's go.
+// Unpublished @kigenka/shokai visit helpers (0.7.5). Do not publish without the owner's go.
 // One-command setup: make/save/read-back the representative key, open a sign session (preview cookie if needed), print say_to_owner.
 // Knock-from-result: given result_url, save the signed card and mandate, knock, report rooms.next.
 
@@ -14,7 +14,7 @@ import {
   representativePublic,
 } from "./index.js";
 import { checkTap, listingPlaceName, placeNameFromDoor, readTapResult, receiptRoom, tapExpiryLine, tapOwnerLine, tapRecord, verifyTakeaway } from "./toolkit.js";
-import { declaredShelfOrigins, loadHostCard, openTour, reportFromFiles, redactVisitText, redactReply } from "./tour.js";
+import { declaredShelfOrigins, loadHostCard, namedHost, openTour, reportFromFiles, redactVisitText, redactReply } from "./tour.js";
 import { shokaiFetch } from "./mcp.js";
 import { retryingFetch } from "./retry.js";
 import { visitShelf } from "./shelf.js";
@@ -99,6 +99,36 @@ export async function loadOrCreateKey(path) {
   const key = generateRepresentativeKey();
   await saveRepresentativeKey(key, abs);
   return { key, created: true };
+}
+
+export function visitOwnerName(setup, claim, fallback = "your owner") {
+  return [setup?.owner_name, claim?.owner_name?.name, claim?.owner_name,
+    claim?.card?.payload?.principal?.display_name].find((name) => typeof name === "string" && name.trim()) ?? fallback;
+}
+
+export async function readBoundedBody(response, limit, tooLarge) {
+  if (Number(response.headers.get("content-length")) > limit) {
+    await response.body?.cancel();
+    throw new Error(tooLarge);
+  }
+  if (!response.body) return Buffer.alloc(0);
+  const reader = response.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return Buffer.concat(chunks, size);
+      size += value.byteLength;
+      if (size > limit) {
+        await reader.cancel();
+        throw new Error(tooLarge);
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
 }
 
 export async function requestJson(fetchFn, jar, url, { method = "GET", body, token, idempotencyKey } = {}) {
@@ -194,7 +224,7 @@ async function inviteSetup(opts) {
       .map(([name, value]) => [name + ".json", value])),
     "claim.json": claim,
     "setup.json": { flow: "invite", origin, environment, places: claim.places ?? info.places ?? null, door: info.door ?? null,
-      agent_name: opts.agent ?? null, time_zone: opts.timeZone, language, key_path: keyPath, links: claim.links ?? {}, owner_tap: claim.owner_tap ?? null, place: claim.place ?? null,
+      owner_name: visitOwnerName(null, claim, null), agent_name: opts.agent ?? null, time_zone: opts.timeZone, language, key_path: keyPath, links: claim.links ?? {}, owner_tap: claim.owner_tap ?? null, place: claim.place ?? null,
       ...(opts.access || opts.accessUrl ? { access: opts.access || opts.accessUrl } : {}) },
   };
   for (const [name, value] of Object.entries(documents)) files[name] = await writeSecret(join(dir, name), value);
@@ -251,7 +281,7 @@ export async function visitSetup(opts) {
   }
   const environment = await setupEnvironment(res.data, { origin, places: res.data.places, fetch: fetchFn, jar });
   await writeSecret(join(opts.dir ?? dirname(keyPath), "setup.json"), {
-    flow: "sign-session", origin, environment, time_zone: opts.timeZone, language, key_path: keyPath, place: res.data.place ?? null, places: res.data.places ?? null, result_url: res.data.result_url ?? null,
+    flow: "sign-session", origin, owner_name: owner, environment, time_zone: opts.timeZone, language, key_path: keyPath, place: res.data.place ?? null, places: res.data.places ?? null, result_url: res.data.result_url ?? null,
     ...(opts.access || opts.accessUrl ? { access: opts.access || opts.accessUrl } : {}),
   });
   return {
@@ -298,11 +328,11 @@ export function cookieTransport(jar, fetchFn = fetch) {
 export async function writeSecret(path, value) {
   const abs = resolve(path);
   await mkdir(dirname(abs), { recursive: true });
-  const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+  const text = Buffer.isBuffer(value) || typeof value === "string" ? value : JSON.stringify(value, null, 2);
   const temporary = await mkdtemp(join(dirname(abs), ".visit-"));
   try {
     const file = join(temporary, "data");
-    await writeFile(file, text.endsWith("\n") ? text : text + "\n", { mode: KEY_MODE });
+    await writeFile(file, Buffer.isBuffer(value) ? value : text.endsWith("\n") ? text : text + "\n", { mode: KEY_MODE });
     await rename(file, abs);
   } finally {
     await rm(temporary, { recursive: true, force: true });
@@ -396,7 +426,7 @@ export async function knockFromResult(opts) {
     let links = rooms?.links ?? Object.fromEntries(Object.entries(setup?.links ?? {})
       .filter(([, value]) => typeof value === "string")
       .map(([name, value]) => [name, value.replaceAll("{visit_id}", encodeURIComponent(visitId))]));
-    let hostName = visit.host_name ?? visit.grant?.host_name;
+    let hostName = namedHost(visit.host_name, visit.grant?.host_name);
     let actualHost;
     let hostCard;
     let agentName = card?.payload?.agent_name ?? card?.payload?.representative_name ?? setup?.agent_name;
@@ -408,8 +438,8 @@ export async function knockFromResult(opts) {
       const page = await requestJson(fetchFn, jar, url.href, { token });
       if (page.status !== 200 || !page.data) throw new Error(`Could not load the visit (HTTP ${page.status}).`);
       links = { ...links, ...page.data.links };
-      actualHost = page.data.host?.display_name ?? page.data.host_name ?? page.data.host?.name;
-      hostName = page.data.host_name ?? page.data.host?.name ?? hostName;
+      actualHost = namedHost(page.data.host?.display_name, page.data.host_name, page.data.host?.name);
+      hostName = namedHost(page.data.host_name, page.data.host?.name, hostName);
       hostCard = page.data.host_card;
       agentName = page.data.visitor?.agent_name ?? page.data.agent_name ?? agentName;
     }
@@ -490,7 +520,8 @@ export function ledgerCli(command, f, out, { host = false } = {}) {
       }
       for (const [currency, { today_minor, month_minor, visit_minor }] of Object.entries(result.pretend.by_currency)) {
         if (today_minor || month_minor || visit_minor) {
-          out(`${result.pretend.label}: ${currency} minor units, today ${today_minor}, month ${month_minor}, visit ${visit_minor}.`);
+          const visitTotal = result.visit_id ? `, this visit ${visit_minor}` : "";
+          out(`${result.pretend.label}: ${currency} minor units, today ${today_minor}, month ${month_minor}${visitTotal}.`);
         }
       }
       break;
@@ -729,9 +760,15 @@ async function runDoor(f, opts, io) {
 
 
 const OWNER_MESSAGE_MARKER = "SEND THIS TO YOUR OWNER NOW";
-const VISIT_USAGE = `In a fresh visit folder, install the preview tarball named in your invite:
+const VISIT_USAGE = `In a fresh visit folder, download the protected preview tarball named in your invite:
+  curl -sS -c shokai.jar -L "<access link>" -o /dev/null
+  curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.5.tgz "<tarball url>"
+  sha256sum kigenka-shokai-0.7.5.tgz
+
+Compare with the SHA-256 in your invite. If the sha doesn't match, stop. Don't install.
+If it matches, run:
   npm init -y
-  npm install "<path to the 0.7.4 preview tarball>"
+  npm install ./kigenka-shokai-0.7.5.tgz
 
 Usage:
   shokai visit setup --invite <url> [--owner "<name>"] [--agent "<name>"] [--language <tag>] [--role main|helper] [--field name=value]... [--access <url>] [--wait [seconds]]
@@ -743,7 +780,7 @@ Usage:
   shokai visit setup --origin <place> --owner "<name>" [--sign-session <url>] [--agent "<your name>"] [--key ./rep.key] [--language en] [--access <preview access url>] [--wait [seconds]]
   shokai visit knock [--origin <place> --result-url <url>] [--key ./rep.key] [--access <preview access url>] [--dir <out>]
   shokai visit shelf [--dir <path>]   lists the place's take-home files (optional)
-  shokai visit take [<id...>|--all|--collect] [--dir <path>]   gets the take-home link for your owner
+  shokai visit take [<id...>|--all|--collect] [--dir <path>]   gets the owner link or saves the approved files and prints their paths
   shokai visit check [--result <url> | --offer <hold-id>] [--tz <IANA>] [--language en|ja] [--access <url>]
   shokai visit verify --item <file.json> (--host-card <file.json> | --origin <place>)
   shokai visit go [--say "<text>"] [--table-name <name>] [--table-line <line>] [--language en|ja] [--spots all|none|a,b] [--leave] [--out <dir>]   read a conversation welcome or tour a sign-session place
@@ -771,7 +808,7 @@ setup prints "SEND THIS TO YOUR OWNER NOW", the owner line, and the tap link as 
 setup --wait [seconds] polls visit check after printing the link (default 300 seconds).
 --help on any visit subcommand only prints this usage; it never talks to a door or writes files.
 knock saves the grant once the door seats me. Run visit go to enter.
-The published @kigenka/shokai package is what to trust. This visit command is an unpublished 0.7.4 until it ships.`;
+The published @kigenka/shokai package is what to trust. This visit command is an unpublished 0.7.5 until it ships.`;
 
 function wantsHelp(cmd, argv, f) {
   if (["help", "--help", "-h"].includes(cmd)) return true;
@@ -1014,9 +1051,10 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
       } else if (cmd === "go" && tour.conversation) {
         await tour.refreshVisit();
         await showTurns({ all: true, hostOnly: true });
-        ownerLine(common.language === "ja" ? `${tour.placeName}に入り、${tour.hostName}のお話を聞く準備ができました。` : `I’m inside at ${tour.placeName} and ready to hear from ${tour.hostName}.`);
-        out("Run visit turns --wait 30 to read replies and visit say to answer.");
+        ownerLine(common.language === "ja" ? `${tour.placeName}に入りました。` : `I’m inside at ${tour.placeName}.`);
         if (f.say !== undefined) out(JSON.stringify(await tour.say(f.say)));
+        out((f.say === undefined ? 'Say hello first: visit say "…". Then ' : "Run ") +
+          `visit turns --wait 30 for ${tour.hostName}’s replies.`);
       } else if (cmd === "go" || cmd === "leave") {
         const result = cmd === "go"
           ? await tour.go({ ...options, tableName: f.table_name, tableLine: f.table_line,
@@ -1026,6 +1064,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
           ownerLine(common.language === "ja" ? `${tour.placeName}での訪問を終えました。`
           : cmd === "go" ? `I introduced myself, visited the lobby, and left ${tour.placeName}.` : `I left ${tour.placeName}.`);
           out(Object.values(result.files).join("\n"));
+          for (const line of result.homecoming ?? []) ownerLine(line);
         } else {
           const count = Object.keys(result.spots).length;
           ownerLine(count ? `I introduced myself, visited the lobby, and looked at ${count} ${count === 1 ? "spot" : "spots"}. I stopped there.`
@@ -1053,6 +1092,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
     try {
       const result = await reportFromFiles({ ...common, input: f.input, leave: f.leave, timeZone: f.tz });
       print(result.text, result.protocol);
+      for (const line of result.homecoming ?? []) io.out(line);
       return 0;
     } catch (error) {
       io.err(error.message);

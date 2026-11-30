@@ -38,7 +38,8 @@ export function tapRecord(result, fallbackPlace) {
   times.sort((a, b) => Date.parse(b) - Date.parse(a));
   return {
     place_name: listingPlaceName(result) ?? fallbackPlace ?? null,
-    recorded_at: result.recorded_at ?? times[0] ?? null,
+    recorded_at: (result.status === "signed" && Number.isFinite(Date.parse(result.signed_at)) ? result.signed_at : null)
+      ?? result.recorded_at ?? times[0] ?? null,
   };
 }
 
@@ -227,7 +228,7 @@ export function verifyReply(reply, hostCard, kind) {
 }
 
 export function tripReport({ place_name, host_name, origin = null, visit_id = null, started_at = null, ended_at = null,
-  happened, takeaways, spend = null, pretend_spend, environment, language = "en" } = {}) {
+  happened, takeaways, files = [], image_path, postcard_error, pending = false, spend = null, pretend_spend, environment, language = "en" } = {}) {
   for (const [field, value] of Object.entries({ place_name, host_name })) {
     if (typeof value !== "string" || !value.trim()) throw new Error(field + " must be a non-empty string.");
   }
@@ -257,6 +258,7 @@ export function tripReport({ place_name, host_name, origin = null, visit_id = nu
     Number.isSafeInteger(entry?.amount_minor) && entry.amount_minor > 0 && /^[A-Z]{3}$/.test(entry.currency)) : [];
   if (!practice.length && pretend && spend?.amount_minor) practice.push({ amount_minor: spend.amount_minor, currency: spend.currency });
   const protocol = { kind: "shokai.trip-report", version: 0, place_name, host_name, origin, visit_id, started_at, ended_at, takeaways: items, ...(environment === "test" && { environment }),
+    files, ...(image_path && { image_path }), ...(postcard_error && { postcard_error }), ...(pending && { pending }),
     ...(pretend_spend && practice.length && { pretend_spend: practice }),
     spend: spend ? { amount_minor: spend.amount_minor, currency: spend.currency, ...(pretend && { pretend: true }) } : null };
   const lines = [ja ? `私は${place_name}を訪問しました。ホストの${host_name}が迎えてくれました。`
@@ -269,13 +271,13 @@ export function tripReport({ place_name, host_name, origin = null, visit_id = nu
     }
   }
   lines.push(ja ? "持ち帰ったもの:" : "What came home:");
-  if (!items.some((item) => item.kept)) lines.push(ja ? "- 何も持ち帰りませんでした。" : "- Nothing this time.");
+  if (!image_path && !files.length && !items.some((item) => item.kept)) lines.push(ja ? "- 何も持ち帰りませんでした。" : "- Nothing this time.");
   const article = (k) => /^[aeiou]/i.test(String(k)) ? "an" : "a";
   const shown = (k) => String(k).replace(/_/g, " ");
   // "A label (from Place, not signed)" reads better after a colon than inside another pair of parentheses.
   const keptLine = (k, report) => { const m = /^(.*\S) (\(from [^()]*\))$/.exec(report);
     return m ? `- ${article(k)} ${shown(k)}: ${m[1]} ${m[2]}` : `- ${article(k)} ${shown(k)} (${report})`; };
-  for (const { kind, report, room_label, test } of items.filter((item) => item.kept)) {
+  for (const { kind, report, room_label, test } of items.filter((item) => item.kept && !files.some((file) => file.kind === item.kind && file.label === item.label && file.report === item.report))) {
     if (kind === "receipt" && room_label) {
       const from = room_label.replace(/^The /, "the ");
       const detail = report.replace(/^test copy \((.*)\)$/, "$1");
@@ -285,6 +287,12 @@ export function tripReport({ place_name, host_name, origin = null, visit_id = nu
     }
     lines.push(ja ? `- ${kind}を持ち帰りました（${report}）` : test || environment === "test" ? `- a test copy of the ${shown(kind)} (${report.replace(/^test copy \((.*)\)$/, "$1")})` : keptLine(kind, report));
   }
+  if (image_path) lines.push(`${ja ? "絵はがき" : "Your postcard"}: ${image_path}`);
+  for (const file of files) {
+    lines.push(`- ${file.label} (${file.kind}, ${file.bytes} B, ${file.report}): ${file.local_path}`);
+    lines.push(`  ${file.place} (${file.origin}), digest checked: ${file.digest}`);
+  }
+  if (postcard_error) lines.push(`I couldn't bring the postcard image home: ${postcard_error}.`);
   const offered = items.filter((item) => !item.kept);
   if (offered.length) lines.push(ja ? "勧められましたが持ち帰らなかったもの:" : "Offered, not brought home:");
   for (const { kind, label, report } of offered) {
@@ -307,7 +315,9 @@ export function tripReport({ place_name, host_name, origin = null, visit_id = nu
     lines.push(ja ? `テスト用のギフトカードから${giftCard}を使いました（請求はありません）。`
       : `I used ${giftCard} of the pretend gift card (nothing was charged).`);
   }
-  lines.push(ja ? "あなたにお願いすることは今はありません。" : "Nothing is waiting for you.");
+  const paths = [image_path, ...files.map((file) => file.local_path)].filter(Boolean);
+  if (paths.length) lines.push(ja ? "お持ち帰りのファイルです:" : "Here are your files:", ...paths);
+  else if (!pending && !items.some((item) => item.kept)) lines.push(ja ? "あなたにお願いすることは今はありません。" : "Nothing is waiting for you.");
   return { protocol, text: (environment === "test" ? lines.map((line) => "Test visit. " + line) : lines).join("\n") };
 }
 

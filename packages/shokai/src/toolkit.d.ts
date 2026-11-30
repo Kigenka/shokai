@@ -65,6 +65,19 @@ export function verifyTakeaway(item: unknown, hostCard: unknown, opts?: { allowe
 export function verifyReply(reply: unknown, hostCard: unknown, kind: string): { ok: boolean; report: string };
 
 export interface Money { amount_minor: number; currency: string }
+export interface SavedTakeHomeFile {
+  label: string;
+  kind: string;
+  bytes: number;
+  digest: string;
+  media_type: string;
+  local_path: string;
+  origin: string;
+  place: string;
+  test: boolean;
+  report: string;
+  kept: true;
+}
 export interface TripOptions {
   environment?: Environment;
   place_name: string;
@@ -75,6 +88,10 @@ export interface TripOptions {
   ended_at?: string | null;
   happened: readonly string[];
   takeaways: readonly TakeawayReport[];
+  files?: readonly SavedTakeHomeFile[];
+  image_path?: string;
+  postcard_error?: string;
+  pending?: boolean;
   spend: (Money & { pretend?: boolean }) | null;
   pretend_spend?: readonly Money[];
   language?: Language;
@@ -91,6 +108,10 @@ export interface TripProtocol {
   started_at: string | null;
   ended_at: string | null;
   takeaways: (TakeawayReport & { origin: string | null; kept: boolean })[];
+  files: SavedTakeHomeFile[];
+  image_path?: string;
+  postcard_error?: string;
+  pending?: boolean;
   spend: (Money & { pretend?: boolean }) | null;
   pretend_spend?: Money[];
 }

@@ -15,7 +15,7 @@ test("reports the visit, checked takeaways and cost in English and Japanese", ()
   assert.match(en.text, /- I did not keep a letter \(unsigned, not kept\)/);
   assert.match(en.text, /What came home:\n- a postcard \(from Birch Hall, signed, checked\)/);
   assert.match(en.text, /It cost \$0\.25\./);
-  assert.match(en.text, /Nothing is waiting for you\.$/);
+  assert.doesNotMatch(en.text, /Nothing is waiting for you/);
   const ja = tripReport({ ...input, language: "ja", happened: ["私はホストに会いました。"] });
   assert.match(ja.text, /私はBirch Hallを訪問しました。ホストのNoor/);
   assert.match(ja.text, /from Birch Hall, signed, checked/);

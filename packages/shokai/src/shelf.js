@@ -1,13 +1,14 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
-import { extname, join } from "node:path";
+import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { dirname, extname, join, resolve } from "node:path";
 import { digestOf, generateRepresentativeKey, sign, verifySigned } from "./index.js";
 import { openLedger } from "./ledger.js";
 import { retryingFetch } from "./retry.js";
 import { checkTap, tapExpiryLine } from "./toolkit.js";
-import { cookieHeader, openAccess, requestJson, writeSecret } from "./visit.js";
+import { cookieHeader, openAccess, readBoundedBody, requestJson, visitOwnerName, writeSecret } from "./visit.js";
 import { loadHostCard } from "./tour.js";
 
+const maxTakeHomeBytes = 100_000_000;
 const digestBytes = (bytes) => "sha-256:" + createHash("sha256").update(bytes).digest("base64url");
 const safeId = (id) => typeof id === "string" && id !== "." && id !== ".." && /^[\p{L}\p{N}_.-]+$/u.test(id);
 const json = async (path) => JSON.parse(await readFile(path, "utf8"));
@@ -147,12 +148,8 @@ export async function visitShelf(command, flags, options, out) {
   const testLabel = testVisit ? "Test visit. " : "";
   const refusal = `I couldn't bring the files home: the list of take-home files from ${place} has a test signature, and I only bring home official material on a live visit.`;
   if (verified.test && !testVisit) throw new Error(refusal);
-  const describe = (item) => {
-    const size = item.bytes >= 1e6 ? `${Number((item.bytes / 1e6).toFixed(1))} MB`
-      : item.bytes >= 1e3 ? `${Number((item.bytes / 1e3).toFixed(1))} KB` : `${item.bytes} B`;
-    return `${item.label} (${item.kind}, ${size})`;
-  };
-  const provenance = testVisit ? `test copy (${verified.test ? "test signature, " : ""}preview only)`
+  const describe = (item) => `${item.label} (${item.kind}, ${humanSize(item.bytes)})`;
+  const provenance = testVisit ? "test copy, preview only"
     : `official material from ${place}, signed by its owner`;
   if (command === "shelf") {
     const verdict = verified.ok ? provenance : [testLabel + place, ...verified.reasons].join(" — ");
@@ -204,13 +201,23 @@ export async function visitShelf(command, flags, options, out) {
   }
   if (pending.shelf_digest !== shelf_digest) throw new Error(`${testLabel}The list from ${place} changed. Please open a new confirmation link.`);
   let ids = pending.item_ids;
+  let approvedAt;
   if (pending.result_url) {
-    const tap = await checkTap({ ...options, origin, token: grant.token, environment: setup.environment, resultUrl: localUrl(pending.result_url), tapKind: "files", placeName: place, now: options.now?.() });
+    const tap = await checkTap({ ...options, origin, token: grant.token, environment: setup.environment, resultUrl: localUrl(pending.result_url), tapKind: "files", placeName: place, timeZone: "America/Los_Angeles", now: options.now?.() });
     if (!tap.signed) {
+      if (["expired", "declined"].includes(tap.status)) {
+        const requested = pending.item_ids ?? verified.items.map(({ id }) => id);
+        for (const id of requested) {
+          const item = verified.items.find((entry) => entry.id === id);
+          if (item) out(`${testLabel}I couldn't bring ${item.label} home: ${tap.status === "declined" ? "approval was declined" : "approval expired"}.`);
+        }
+        await writeSecret(pendingPath, { ...pending, resolved: true });
+      }
       out(tap.say_to_owner);
       return ["expired", "declined"].includes(tap.status) ? 3 : 2;
     }
     if (pending.choose) ids = tap.selection;
+    approvedAt = tap.recorded_at_local;
   }
   if (!Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length) {
     throw new Error(`${testLabel}I couldn't bring any files home from ${place}. No valid selection was confirmed.`);
@@ -218,40 +225,109 @@ export async function visitShelf(command, flags, options, out) {
   const chosen = ids.map((id) => verified.items.find((item) => item.id === id));
   if (chosen.some((item) => !item)) throw new Error(`${testLabel}I couldn't match the confirmed files to the take-home files from ${place}.`);
   if (!pending.result_url && !chosen.every(standing)) throw new Error(`${testLabel}I need your confirmation for these files from ${place}.`);
+  const owner = visitOwnerName(setup, claim);
+  if (approvedAt) {
+    out(testLabel + (ja ? `${owner || "あなた"}が${approvedAt}に持ち帰りページでファイルを承認しました。`
+      : `${owner || "You"} approved these on the take-home page at ${approvedAt}.`));
+  }
   const folder = join(dir, "take-home", "files");
   const reportsPath = join(dir, "take-home", "reports.json");
   const reports = new Map(Object.entries(await optional(reportsPath) ?? {}));
   let failed = false;
   let kept = 0;
+  const previouslyBroughtHome = new Set(chosen.filter((item) => ledger.hasBroughtHome(item.digest)).map((item) => item.digest));
   for (const item of chosen) {
-    if (ledger.hasBroughtHome(item.digest)) {
-      already(item);
-      continue;
-    }
+    const localPath = resolve(folder, fileName(item));
+    const record = fileRecord(item, localPath, place, origin, testVisit, provenance);
     let reason;
     try {
-      const url = https(item.url);
-      const same = url.origin === origin;
-      const headers = same ? cookieHeader(jar, url.href) : {};
-      const reply = await fetch(url.href, { headers, redirect: "error" });
-      if (!reply.ok || (reply.url && new URL(reply.url).origin !== url.origin)) throw new Error("unavailable");
-      const bytes = Buffer.from(await reply.arrayBuffer());
-      if (bytes.length !== item.bytes) reason = "the size did not match";
-      else if (digestBytes(bytes) !== item.digest) reason = "the file did not match the signed copy";
-      else {
+      if (item.bytes > maxTakeHomeBytes) throw new Error("the file is too large (100 MB limit)");
+      if (!(await matchesSavedFile(localPath, item))) {
+        if (previouslyBroughtHome.has(item.digest)) {
+          already(item);
+          continue;
+        }
+        const url = https(item.url);
+        const headers = url.origin === origin ? cookieHeader(jar, url.href) : {};
+        const reply = await fetch(url.href, { headers, redirect: "error" }).catch(() => null);
+        if (!reply || (reply.url && new URL(reply.url).origin !== url.origin)) throw new Error("the download was unavailable");
+        if (!reply.ok) throw new Error(`the download returned HTTP ${reply.status}`);
+        const mediaType = reply.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+        if (mediaType === "text/html" || mediaType === "application/xhtml+xml") {
+          await reply.body?.cancel();
+          throw new Error("the preview returned HTML instead of the file");
+        }
+        const bytes = await readBoundedBody(reply, item.bytes, "the size did not match (the download exceeded the signed file size)");
+        if (/^\s*(?:<!doctype html\b|<html\b)/i.test(bytes.subarray(0, 512).toString())) {
+          throw new Error("the preview returned HTML instead of the file");
+        }
+        if (bytes.length !== item.bytes) throw new Error("the size did not match");
+        if (digestBytes(bytes) !== item.digest) throw new Error("the digest did not match the signed copy");
         await mkdir(folder, { recursive: true, mode: 0o700 });
-        await writeFile(join(folder, fileName(item)), bytes, { mode: 0o600, flag: "wx" });
-        ledger.recordBroughtHome(item.digest);
-        kept++;
+        await writeFile(localPath, bytes, { mode: 0o600, flag: "wx" }).catch(async (error) => {
+          if (error.code !== "EEXIST" || !(await matchesSavedFile(localPath, item))) {
+            throw new Error("I couldn't save the file at its local path");
+          }
+        });
       }
-    } catch {
-      reason = "I couldn't download or save the file";
+      ledger.recordBroughtHome(item.digest);
+      kept++;
+    } catch (error) {
+      reason = error.code ? "I couldn't download or save the file" : error.message;
     }
     failed ||= Boolean(reason);
-    reports.set(item.id, { label: item.label, kind: item.kind, origin: place, kept: !reason, ...(testVisit && { test: true }), report: reason ?? provenance });
+    const key = reason && reports.get(item.id)?.kept ? `${item.id} (failed)` : item.id;
+    reports.set(key, reason ? { label: item.label, kind: item.kind, origin: place, kept: false, test: testVisit, report: reason } : record);
+    if (!reason) reports.delete(`${item.id} (failed)`);
     await writeSecret(reportsPath, Object.fromEntries(reports));
-    out(testLabel + (ja ? `${place}の${item.label}を${reason ? "持ち帰れませんでした" : "持ち帰りました"}（${reason ?? provenance}）。`
-      : `I ${reason ? "couldn’t bring home" : "brought home"} ${item.label} from ${place} (${reason ?? provenance}).`));
+    out(testLabel + (reason
+      ? `I couldn't bring ${item.label} home: ${reason}.`
+      : `Saved for ${owner}: ${localPath} (${item.kind}, ${extname(localPath).slice(1).toUpperCase() || item.media_type}, ${humanSize(item.bytes)}, checked)`));
   }
+  await writeSecret(pendingPath, { ...pending, item_ids: ids, resolved: !failed });
   return failed || !kept ? 1 : 0;
+}
+
+function humanSize(bytes) {
+  if (bytes >= 1e6) return `${Number((bytes / 1e6).toFixed(1))} MB`;
+  if (bytes >= 1e3) return `${Number((bytes / 1e3).toFixed(1))} KB`;
+  return `${bytes} B`;
+}
+
+function fileRecord(item, localPath, place, origin, test, report) {
+  return { label: item.label, kind: item.kind, bytes: item.bytes, digest: item.digest, media_type: item.media_type,
+    local_path: localPath, origin, place, test, report, kept: true };
+}
+
+async function matchesSavedFile(path, item) {
+  try {
+    const info = await stat(path);
+    return info.isFile() && info.size === item.bytes && digestBytes(await readFile(path)) === item.digest;
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    return false;
+  }
+}
+
+export async function savedShelfReports(dir, environment) {
+  const reports = await optional(join(dir, "take-home", "reports.json")) ?? {};
+  const shelf = (await optional(join(dir, "shelf.json")))?.payload;
+  const items = new Map((shelf?.items ?? []).filter((item) => safeId(item.id)).map((item) => [item.id, item]));
+  return Promise.all(Object.entries(reports).map(async ([id, report]) => {
+    if (!report.kept) return report;
+    if (report.test && environment !== "test") {
+      const { local_path, ...refused } = report;
+      return { ...refused, kept: false, report: "test copy refused on a live visit" };
+    }
+    if (typeof report.local_path === "string" &&
+      resolve(dir, "take-home", "files") === dirname(report.local_path) &&
+      report.bytes <= maxTakeHomeBytes && await matchesSavedFile(report.local_path, report)) return report;
+    const item = report.local_path ? null : items.get(id);
+    const path = item && resolve(dir, "take-home", "files", fileName(item));
+    if (path && item.bytes <= maxTakeHomeBytes && await matchesSavedFile(path, item)) {
+      return fileRecord(item, path, shelf.place.display_name, shelf.place.origin, report.test === true, report.report);
+    }
+    const { local_path, ...missing } = report;
+    return { ...missing, kept: false, report: "the saved file is missing or did not match the recorded digest" };
+  }));
 }

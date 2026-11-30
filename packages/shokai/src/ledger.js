@@ -210,6 +210,15 @@ export function openLedger(path, { timeZone = Intl.DateTimeFormat().resolvedOpti
     },
     summary({ at = new Date(), visit_id, place } = {}) {
       const state = read();
+      if (visit_id == null) {
+        let latest;
+        for (const row of [...state.spend, ...state.history]) {
+          if (!row.visit_id || (place != null && row.place !== place)) continue;
+          if (!latest || Date.parse(row.at) >= Date.parse(latest.at)) latest = row;
+        }
+        visit_id = latest?.visit_id;
+        place ??= latest?.place;
+      }
       const currencies = new Set(state.spend.map((entry) => entry.currency));
       if (state.caps) currencies.add(state.caps.currency);
       const by_currency = Object.fromEntries([...currencies].map((currency) => [currency, totals(state, at, currency, visit_id, place)]));
@@ -226,7 +235,7 @@ export function openLedger(path, { timeZone = Intl.DateTimeFormat().resolvedOpti
         ...(practiceCurrency ? practiceByCurrency[practiceCurrency] : { today_minor: 0, month_minor: 0, visit_minor: 0 }),
         by_currency: practiceByCurrency,
       };
-      return { ...state, pretend, currency, ...(currency ? by_currency[currency] : { today_minor: 0, month_minor: 0, visit_minor: 0 }), by_currency };
+      return { ...state, visit_id: visit_id ?? null, pretend, currency, ...(currency ? by_currency[currency] : { today_minor: 0, month_minor: 0, visit_minor: 0 }), by_currency };
     },
   };
 }

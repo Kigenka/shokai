@@ -1,5 +1,5 @@
 import type { CliFlags, VisitOptions } from "./visit.js";
-import type { DateInput } from "./toolkit.js";
+import type { DateInput, Environment, SavedTakeHomeFile, TakeawayReport } from "./toolkit.js";
 
 export interface ShelfItem {
   id: string;
@@ -28,3 +28,4 @@ export interface ShelfVerdict {
 export function verifyShelf(signedShelf: unknown, hostCard: unknown, options?: { now?: DateInput }): ShelfVerdict;
 export function hostShelf(flags: CliFlags, out: (line: string) => void, now?: () => number): Promise<number>;
 export function visitShelf(command: "shelf" | "take", flags: CliFlags, options: VisitOptions, out: (line: string) => void): Promise<number>;
+export function savedShelfReports(dir: string, environment?: Environment): Promise<(SavedTakeHomeFile | TakeawayReport)[]>;
