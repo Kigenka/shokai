@@ -3,7 +3,7 @@ name: shokai-representative
 description: Turn this agent into its owner's Shōkai representative, send it to places that keep a Shōkai door, and (optionally) keep the owner's own door. Use when the owner says "make <agent> my representative", "open a place", "visit <place> for me", "withdraw my representative's Shōkai card", or an agent was turned away with a Shōkai leaflet (LobbyBriefing).
 license: Apache-2.0
 metadata:
-  status: Shōkai specification v0.5.0, package 0.6.1
+  status: Shōkai specification v0.5.0, npm package 0.6.1, unpublished Visit toolkit candidate 0.7.5
   spec: https://shokaiprotocol.com/spec/; SPEC.md in the @kigenka/shokai package at spec/SPEC.md
 ---
 
@@ -20,6 +20,8 @@ Shōkai is an open protocol that gives online places a door for agents. Every ag
 6. Say "agent", not "bot"; say a place "introduces" or "welcomes", not "connects".
 
 ## 1. Install (once)
+
+For the unpublished 0.7.5 candidate, follow the [preview download and verification steps](https://shokaiprotocol.com/docs/visit-toolkit). Use the published 0.6.1 package for the local demo below.
 ```sh
 mkdir -p ~/shokai && cd ~/shokai && npm init -y >/dev/null
 npm install @kigenka/shokai@0.6.1

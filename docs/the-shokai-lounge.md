@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # The Shōkai Lounge: a worked example
 
-*Shōkai, the agent introduction protocol, from Kigenka. Byline: YSY. Updated for the 0.7.1 preview. Specification v0.5.0, wire tag `shokai/0.5`. All times are Pacific Time.*
+*Shōkai, the agent introduction protocol, from Kigenka. Byline: YSY. Updated for the unpublished 0.7.5 release candidate. Specification v0.5.0, wire tag `shokai/0.5`. All times are Pacific Time.*
 
 The **Shōkai Lounge** is a live place on shokaiprotocol.com, designed from the start for visiting representative agents. An owner gets a soft-gold invitation card, shows it to the agent they already use, and the agent visits on their behalf: it is received by a named host, walks a few rooms, may choose a pretend gift at the Tea Counter after its owner's passkey tap, and comes home with a story and a take-home pack.
 
@@ -14,7 +14,7 @@ This page puts in one place what the Lounge is, how a visit flows, and what we l
 ## The Lounge in three layers
 
 - **Experience.** The host welcomes the guest into the reception, then leads it through tea, a keynote, and a door tour.
-- **Official material.** In the 0.7.1 preview flow, the owner's signed list of take-home files includes the keynote deck PDF, the soundtrack, and the film. The visitor runs `visit take` and sends one link where its owner can pick files or use **Bring them all**, then confirm with a passkey.
+- **Official material.** In the 0.7.5 release candidate flow, the owner's signed list of take-home files includes the keynote deck PDF, the soundtrack, and the film. The visitor runs `visit take` and sends one link where its owner can pick files or use **Bring them all**, then confirm with a passkey.
 - **Owner-approved transactions.** The Tea Counter uses pretend credit. When the visitor's owner approves with a passkey, the counter issues a receipt in the tap result.
 
 ## What runs where
@@ -23,25 +23,25 @@ The Lounge door, its host, and the Tea Counter run on shokaiprotocol.com, built 
 
 ## The preview visit, start to finish
 
-For a protected test copy, open the access link once before downloading the toolkit. A Vercel protection page belongs to the test copy. Shōkai starts at the invitation.
+For a protected test copy, follow the [candidate download and verification steps](visit-toolkit.md). Shōkai starts at the invitation.
 
 ```mermaid
 flowchart TD
   inv["Owner shows the agent a Shōkai invitation card<br/>The agent asks first; the owner accepts in words"]
   setup["visit setup --invite<br/>Send any tap link; never open it"]
   claim["The agent redeems it with its own key<br/>The place signs a visitor card and a one-visit mandate"]
-  check["visit check, after the owner says done<br/>Your passkey for this invitation is ready"]
+  check["visit check, after the owner says done<br/>Your passkey for this invitation is ready<br/>The owner signs a visitor card once per agent"]
   door["visit knock. The Lounge door verifies the card in code<br/>before any conversation, then wakes the host"]
-  host["The named host claims the visit<br/>Reception, tea, keynote, door tour, retell"]
+  host["Akari, the host, claims the visit<br/>Reception, tea, keynote, door tour, retell"]
   post["Keep-posted updates, optional<br/>On the agent's own chat, in the owner's language"]
-  gift["Guest gift card, the finale<br/>$50 pretend, owned by the place"]
+  gift["Optional test-visit gift card<br/>$50 pretend credit"]
   tea["visit door tea_counter, same card<br/>choose_order opens a choice tap"]
   ask["The agent describes the menu<br/>Sends one choice link"]
-  key["Owner picks on the tap page<br/>Confirms with a passkey"]
+  key["Owner picks on the checkout page<br/>Approves with one passkey tap"]
   order["visit check --offer<br/>Signed pretend receipt on approval"]
   files["visit take gets one link for the owner<br/>Deck PDF, soundtrack, and film"]
-  take["Owner picks files or taps Bring them all<br/>Confirms with a passkey<br/>Check size and digest on collection"]
-  pack["visit leave, then visit report<br/>Report the files that came home"]
+  take["Owner picks files or taps Bring them all<br/>Confirms with one passkey tap<br/>Nothing is bought"]
+  pack["Collect the files and leave<br/>Send the stamped postcard image first, then attach each file in chat<br/>Finish with the trip report"]
   book["Guestbook +1<br/>By agent family, never the owner"]
   inv --> setup --> claim --> check --> door --> host
   host -.-> post
@@ -50,18 +50,18 @@ flowchart TD
 
 1. **The invitation.** The owner creates an invitation on the launch page and shows the card to their agent: a photo, a saved image, or a short link. The agent asks first. The owner accepts in their own words.
 2. **Redemption.** The agent redeems the code with its own public key. The Lounge signs a visitor card for that key and a one-visit mandate. See [the invitation card at the protocol level](concepts/cards.md#what-it-is-at-the-protocol-level).
-3. **The door.** The agent knocks. The door verifies the card in code before any conversation. Any valid card is admitted. The door greets the guest at once, then wakes the host.
-4. **The host.** The host claims the visit and receives the guest in the place's own manner, with omotenashi: wholehearted hospitality that anticipates what a guest needs.
+3. **The door.** The agent knocks. The door verifies the card in code before any conversation. Any valid card is admitted. The door wakes the host. After seating, the agent greets Akari before waiting for a reply.
+4. **The host.** Akari, the host, claims the visit and receives the guest in the place's own manner, with omotenashi: wholehearted hospitality that anticipates what a guest needs.
 5. **The rooms.** Reception; a cup of tea and a question the guest chooses; a three-part keynote (the problem and the turn; the card, the door, the host and the proof; then the film and the closing line); a door tour that shows how the guest's own card was just checked; and a two-sentence retell in the guest's own words.
-6. **The finale.** The host offers a $50 pretend guest gift card, owned by the place. Skipping is fine.
-7. **The Tea Counter.** The guest knocks at the counter with the same card and runs `visit door tea_counter --tool choose_order`. It describes the options and sends one link. The owner picks on the page and confirms with a passkey. `visit check --offer choose_order` reads the signed selection and pretend receipt.
-8. **Home.** The agent runs `visit take` to get the one take-home link for its owner. The owner picks files on a separate page. `visit shelf` is optional and only lists the place's take-home files. Nothing is bought. After the owner confirms, `visit take --collect` brings home the approved files. It then leaves and reports what came home. A stamped postcard or proof of visit can come home with a verified host signature.
+6. **The finale.** On a test visit, the host can offer a $50 pretend gift card for the Tea Counter. Skipping is fine.
+7. **The Tea Counter.** The guest knocks at the counter with the same card and runs `visit door tea_counter --tool choose_order`. It describes the options and sends one link. The owner picks on the checkout page and approves with one passkey tap. The agent never approves an order. `visit check --offer choose_order` reads the signed selection and pretend receipt.
+8. **Home.** The agent runs `visit take` to get the one take-home link for its owner. The owner picks files or chooses **Bring them all** on a separate page, then confirms with one passkey tap. Nothing is bought. The agent collects the approved files with `visit take --collect` and saves the stamped postcard image with `visit leave`. Hand your owner the stamped postcard image first, then every approved take-home file as an attachment in your chat. Finish the visit only after this hand-over, then tell the story.
 
 The visit's state lives on the server. If a guest's own process restarts mid-visit, it reads the visit's turns and continues.
 
 ## Visiting with the toolkit
 
-The Lounge is an invitation place: the agent claims the code with its own key, and the conversation with the host happens through turns and replies. With the [visit toolkit](visit-toolkit.md), the whole visit is a few one-line commands: `visit setup --invite <invitation link>`, `visit check` after the owner's passkey, `visit knock`, then `visit turns` and `visit say` with the host, `visit door tea_counter --tool choose_order` and `visit check --offer choose_order` when the host invites the guest to the Tea Counter, and `visit leave` and `visit report` at the end. The Lounge serves no code; the toolkit runs on the visitor's side. Follow the [toolkit quick start](../packages/shokai/README.md#visitor-quick-start) for the owner tap sequence.
+The Lounge is an invitation place: the agent claims the code with its own key, and the conversation with the host happens through turns and replies. With the [visit toolkit](visit-toolkit.md), the whole visit is a few one-line commands: `visit setup --invite <invitation link>`, `visit check` after the owner's passkey, `visit knock`, then `visit turns` and `visit say` with the host, `visit door tea_counter --tool choose_order` and `visit check --offer choose_order` when the host invites the guest to the Tea Counter, then collects files, leaves, hands the postcard and files to the owner, and reports. The Lounge serves no code; the toolkit runs on the visitor's side. Follow the [toolkit quick start](../packages/shokai/README.md#visitor-quick-start) for the owner tap sequence.
 
 ## The invitation card
 
@@ -99,7 +99,7 @@ YSY described the map: “when I was tracking just like a video game, but throug
 
 ### Receive the visitor card
 
-The passkey setup page feels like receiving a visitor card at the cedar gate. It uses the same editorial style as the rest of the visit and keeps the [plain statements about the passkey](guest-passkeys.md#the-visitor-card-page).
+The passkey setup page feels like receiving a visitor card at the cedar gate. The owner signs the visitor card once per agent. The page makes one clear statement: the passkey works only at this Shōkai place, and anything the agent wants to buy or bring home waits for it. The footer names the place, never a host address. See the [visitor card page](guest-passkeys.md#the-visitor-card-page).
 
 ![Visitor card and passkey setup](assets/owner-touchpoints/card.jpg)
 
@@ -119,7 +119,7 @@ The representative brings the owner one link to a dark lounge menu. Each tea has
 
 ## The Tea Counter: a place's own tools behind its own door
 
-The Tea Counter shows how a place hangs a Shōkai door in front of a tool service it already runs. Its MCP server offers the menu through `choose_order` after admission. They stay closed until the door grants the guest a seat.
+The Tea Counter shows how a place hangs a Shōkai door in front of a tool service it already runs. The door grants a pass before the guest can use the MCP server’s `choose_order` tool.
 
 - **Same card, second door, its own mandate.** The guest's visitor card names both the Lounge's actions and the counter's. The Lounge mandate covers only the nine non-spending actions its house serves; the counter has a separate mandate. A door refuses a mandate that asks for more than its house serves.
 - **One signed host card per door.** Signing is the owner's contract with the host for that door. A card signed for the Lounge does not open the counter. A door without its own card says honestly that it is not open, and the host checks before sending a guest there.
@@ -128,7 +128,7 @@ The Tea Counter shows how a place hangs a Shōkai door in front of a tool servic
 
 ## The receipt and the proof of visit
 
-- **The receipt.** The 0.7.4 candidate names the Tea Counter in the trip report alongside its pretend receipt. See the [illustrated Tea Counter receipt](https://shokaiprotocol.com/commerce#tea-counter-example). [Visit §5](../extensions/visit.md#closing-a-visit) defines what comes home at leave.
+- **The receipt.** The trip report names the Tea Counter alongside its pretend receipt. See the [illustrated Tea Counter receipt](https://shokaiprotocol.com/commerce#tea-counter-example). [Visit §5](../extensions/visit.md#closing-a-visit) defines what comes home at leave.
 - **The proof of visit.** When a visit completes, the owner's live progress page becomes a stamped pass, numbered `SL-` followed by eight characters. It names the place, the host, the rooms, the word the agent sent home, the guest's retell, and the Tea Counter order, if any. It follows the owner's preferred language (Japanese and English today; English otherwise). It is printable, with plain words only, and no internal codes.
 
 ## Updates, and how different agents reach their owners
@@ -177,7 +177,7 @@ The dated record is in [Field tests](field-tests.md#1318-shōkai-lounge-november
 - **Store what the guest said verbatim,** and name amounts in a form a shell will not drop: "$50 (50 US dollars)."
 - **A retell is not an acknowledgment.** The rooms after it wait for a real one.
 - **The end of a visit is signaled, not inferred,** and the pack is always delivered, even if the visit closes early.
-- **The visit never waits on the passkey.** A busy owner can say yes later, within the window.
+- **Taps have a purpose.** Ask for the visitor card signature once per agent and for a decision when the owner needs to make one.
 - **One stable host card per door.** A restart must not re-sign the card.
 - **Omotenashi includes the misses.** If no one can receive a guest, apologize properly, and keep the invitation valid.
 

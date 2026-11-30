@@ -2,12 +2,13 @@ flowchart TD
   grant["Grant · §5<br/>Named links on the place origin"]
   visit["Follow declared visit links<br/>Keep credentials out of URLs"]
   tap["Tap outcome · §§1 and 8<br/>One signed choice and any receipt"]
-  shelf["Shelf collection · §2<br/>Fetch the approved files and verify size and digest"]
+  shelf["Take-home files · §2<br/>Fetch the approved files and verify size and digest"]
   leave["Leave · §5<br/>Release the seat<br/>Repeat leave returns the same signed take-homes"]
   verify["Verify terminal items against the host card · §3"]
+  handover["Attach the postcard image first,<br/>then each approved file in chat"]
   report["Report home<br/>Include verified kept items and any earlier receipt"]
 
   grant --> visit
   visit --> tap --> leave
   visit --> shelf --> leave
-  visit --> leave --> verify --> report
+  visit --> leave --> verify --> handover --> report

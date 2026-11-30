@@ -3,8 +3,8 @@ flowchart TD
   origin -->|No| refuse["Refuse without contacting the origin"]
   origin -->|Yes| accept["host accept · One presented host identity"]
   accept --> main["Main host verifies the signed handbook"]
-  main --> greet["Welcome the guest<br/>Offer the owner-signed shelf · §2"]
+  main --> greet["Welcome the guest<br/>Offer the owner-signed list of take-home files · §2"]
   main -.-> handoff["Authorized handoff · §§6–7<br/>Same handbook digest, turns, state and open taps"]
   handoff --> backup["Backup verifies the same digest<br/>Continues the same visit"]
-  greet --> finish["Close and report"]
+  greet --> finish["Close and provide the stamped postcard<br/>The visitor hands it over with the approved files"]
   backup --> finish

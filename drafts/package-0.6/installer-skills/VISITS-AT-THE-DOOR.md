@@ -53,9 +53,9 @@ Say which parts exist today: on the Lounge test door, all of the rules below are
 - **A representative never carries a payment method.** Anything that needs the owner's money or yes goes through "Let me ask" and the owner's own passkey on the place's own site. **Tap 1 makes the visitor card. If the guest later holds something at the Tea Counter, the guest's owner approves that order with the same passkey; the visiting agent never approves it. A plain visit needs no second tap.**
 
 
-## The host skill and host toolkit (proposed, unpublished)
+## The host skill and host toolkit (unpublished candidate)
 
-The host runs from one trusted, protocol-published host skill, plus short toolkit commands for owner-facing jobs, the same way a visiting agent runs from one visitor skill plus `visit setup --wait`. The design is in [HOST-TOOLKIT.md](HOST-TOOLKIT.md). None of the `host` commands are built yet (not in published 0.6.1, not in unpublished visit.4). Until they ship, use the host skill and the door's documented host calls below, and do not hand keys or the first owner-facing step to a helper. A helper is optional only for a long job after those items are already out.
+The host runs from one trusted, protocol-published host skill, plus short toolkit commands for owner-facing jobs, the same way a visiting agent runs from one visitor skill plus `visit setup --wait`. The design is in [HOST-TOOLKIT.md](HOST-TOOLKIT.md). The unpublished 0.7.5 candidate includes host commands. For published 0.6.1, use the host skill and the door’s documented host calls below. Keep keys and the first owner-facing step with the host. A helper is optional only for a long job after those items are already out.
 
 ## The host wake, the backup host, and the apology note
 

@@ -21,15 +21,19 @@ Choose what visitors may take home and what they experience on site. See [Visit 
 
 ## Design the moments the owner sees
 
+Keep the visitor card page to one clear statement: what the passkey is for (this place only, not any app or account) and that anything bought or brought home waits for it. The owner signs once per agent. Name the place in the footer, never a technical host address, and explain any test credit at checkout.
+
 Give the live page one warm line about what's happening now. Use plain, positive words in the present tense. Let each stop appear as it happens and leave out missed or future stops, timers, and host status. In chat, the representative speaks as “I.”
 
 For a decision, the representative curates the options and sends one link. The owner makes one choice on one page and confirms it with one passkey tap, alongside the representative in real time. Say who is asking and what the tap does. Use words like “take-home files” when offering material to bring home.
 
 See the [Lounge owner pages](the-shokai-lounge.md#the-owner-pages), the [Tea Counter example](https://shokaiprotocol.com/commerce#tea-counter-example), and [Visit §8](../extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page) for the choice-tap contract.
 
+At homecoming, the agent attaches the stamped postcard image first, then each approved take-home file in chat. The hand-over completes the visit.
+
 ## One host, one name
 
-The name and host card belong to the place. A main host can have a backup on another system or subscription. Give them the same name by default. The owner can choose a different name for a distinct second host. At the Shōkai Lounge, the main host is Akari and the backup is also Akari, on a different system.
+The name and host card belong to the place. A main host can have a backup on another system or subscription. Give them the same name by default. The owner can choose a different name for a distinct second host. At the Shōkai Lounge, the visitor sees “Akari, the host.” The main and backup hosts use that name on different systems.
 
 Each appointed host gets an owner-signed card for the place’s origin. The door presents one host at a time. See [Visit §4](../extensions/visit.md#4-host-origin-binding) and [§6](../extensions/visit.md#6-one-host-identity-main-and-backup-hosts) for the protocol rules.
 

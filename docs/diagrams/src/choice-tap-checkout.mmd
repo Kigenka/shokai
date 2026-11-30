@@ -5,8 +5,10 @@ sequenceDiagram
   V->>D: Asks for the options
   D-->>V: Options and one tap link
   V->>O: Describes the options and sends the one link
-  O->>D: Picks on the page and confirms with a passkey
+  O->>D: Picks on the page and confirms with one passkey tap
   Note over O,D: One signature = the choice + the approval<br/>(one order, or files with Bring them all)
   V->>D: Checks the tap result
   D-->>V: Signed selection and any receipt
-  V-->>O: Reports what happened, no second ask
+  Note over O,D: Take-home files use a separate page. Nothing is bought.
+  V-->>O: At homecoming, attaches the postcard image first, then each approved file
+  V-->>O: Reports what happened

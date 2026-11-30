@@ -8,6 +8,10 @@ The rest of this page is the **by-hand** path: you type the commands and can rea
 
 If you would rather have an assistant walk you through planning a place, see the labeled draft [installer skills](drafts/package-0.6/installer-skills/README.md). Those drafts were rehearsed in conversation; they are not a finished installer, and they are not in the published `@kigenka/shokai` package.
 
+**Current release candidate:** `@kigenka/shokai` 0.7.5 is unpublished. The candidate file is `kigenka-shokai-0.7.5.tgz` (SHA-256 `f42207acb2c32e7fc056e0f5bb3a9627aebee399387f54b2d24327826f07be90`). See [candidate download and verification](docs/visit-toolkit.md).
+
+The npm commands use the published package, 0.6.1. Version 0.7.5 will replace it once published.
+
 ## Pass vs `seat` (canonical) {#pass-vs-seat}
 
 **One rule:** in prose, these docs say **pass**. On the wire and in the SDK the field is **`seat`**. They name the same grant: the tools and limits the door gave this visit, never wider than policy ∩ mandate ∩ request.
@@ -24,7 +28,7 @@ Samples that print `seat:` are showing the field name. Prefer **pass** / “admi
 
 You need Node.js 22 or later.
 
-**Where a Shōkai visit works.** A visiting representative can make a Shōkai visit only at a place that runs a Shōkai door. Anywhere else it is treated like any other agent, and is often turned away. There is no public demo place yet, so today that means the door you run yourself in steps 2 to 4, or a door someone else has set up.
+**Where a Shōkai visit works.** A visiting representative can make a Shōkai visit only at a place that runs a Shōkai door. Anywhere else it is treated like any other agent, and is often turned away. For this walkthrough, use the door you run yourself in steps 2 to 4, or a door someone else has set up.
 
 **Two jobs on the by-hand path.** Everyone who is putting a door in front of a server starts with step 1.
 
@@ -37,7 +41,7 @@ You need Node.js 22 or later.
 
 You are making a folder on your machine and installing the Shōkai package, plus the MCP SDK your door will sit in front of. Nothing is published, and nothing leaves this folder.
 
-**Tested with** (November 5, 2026, re-checked against the published `@kigenka/shokai@0.5.0` on November 10, 2026, and against the 0.5.1 package file on November 11, 2026): Debian GNU/Linux 13 (Linux 6.12), Node.js 24.22.1, npm 11.21.1, `@modelcontextprotocol/sdk` 1.32.2, `zod` 4.6.7, and `@kigenka/shokai@0.5.1`. 0.6.0 did not change the SDK's compiled code from 0.5.1, and 0.6.1 adds visitor-safety code the walkthrough does not use, so the same walkthrough applies to `@kigenka/shokai@0.6.1`; `tools/verify-quickstart.sh` runs it against the 0.6.1 package file. The versions above are pinned to what was tested. **macOS is untested** (the commands are standard POSIX and should work, but nobody has run them there yet). The stated minimum is **Node.js 22** (`engines`); CI runs Node 22 and 24.
+**Tested with** (November 5, 2026, re-checked against the published `@kigenka/shokai@0.5.0` on November 10, 2026, and against the 0.5.1 package file on November 11, 2026): Debian GNU/Linux 13 (Linux 6.12), Node.js 24.22.1, npm 11.21.1, `@modelcontextprotocol/sdk` 1.32.2, `zod` 4.6.7, and `@kigenka/shokai@0.5.1`. 0.6.0 did not change the SDK's compiled code from 0.5.1, and 0.6.1 adds visitor-safety code the walkthrough does not use, so the same walkthrough applies to `@kigenka/shokai@0.6.1`; `tools/verify-quickstart.sh` runs it against the 0.6.1 package file. The release record lists 1,337 SDK checks passing on November 29, 2026 for 0.7.5. This walkthrough was not rerun on 0.7.5. **macOS is untested** (the commands are standard POSIX and should work, but nobody has run them there yet). The stated minimum is **Node.js 22** (`engines`); CI runs Node 22 and 24.
 
 ```sh
 mkdir shokai-quickstart && cd shokai-quickstart

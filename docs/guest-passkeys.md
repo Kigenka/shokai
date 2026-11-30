@@ -9,7 +9,7 @@ This note is guidance about one place's design, not specification. SPEC v0.5.0 a
 
 The Lounge's approval page knew one passkey: the one its owner made on shokaiprotocol.com. A guest's owner had no way to make one. So a guest could visit every room and hold an item at the Tea Counter, but a yes couldn't be recorded from the guest's own phone, and the finale ended with "on hold, nothing placed."
 
-## The design, in plain words
+## Invitation passkey setup in the November 18 release
 
 1. **The passkey comes first, as setup.** When an owner creates an invitation at [shokaiprotocol.com/demo](https://shokaiprotocol.com/demo), the next step on that page is "Make my passkey for the Lounge." The owner makes it on shokaiprotocol.com, on the phone or computer they are using. It is the same idea as the leaflet a visitor without a card gets first: one setup step before the visit.
 2. **Or the agent brings it first.** If the owner got the invitation another way (a printed card, a photo, a forwarded link) and has no passkey yet, the Lounge gives the guest's agent a one-time setup link when it accepts the invitation. The agent's first message to its owner carries that link, before it knocks.
@@ -18,13 +18,15 @@ The Lounge's approval page knew one passkey: the one its owner made on shokaipro
 
 ## The visitor card page
 
-The visitor card page feels like receiving a visitor card at the Lounge's cedar gate. Two lines explain what the owner is setting up.
+In the 0.7.5 release candidate, the owner signs the visitor card once per agent. The Tea Counter’s $50 pretend gift card is for test visits and is described at checkout.
 
-> This passkey works just for this Shōkai place. App sign-in is separate.
+The visitor card page feels like receiving a visitor card at the Lounge's cedar gate. It makes one clear statement and asks for nothing else:
+
+> Kiran, your agent, is asking you to make a passkey for The Shōkai Lounge.
 >
-> You control approval for orders and take-home files. The passkey stays on your device.
+> It works only at this Shōkai place, not for any app or account. Anything Kiran wants to buy or bring home for you waits for this passkey.
 
-Under **What this passkey does**, the page explains that the Lounge keeps the public credential record for 30 days and asks for no personal details. In a test visit, the page says “Test.” When setup is complete, it sends the owner back to their representative. [See the visitor card pages](the-shokai-lounge.md#receive-the-visitor-card).
+Then come two buttons, **Make my passkey** and **No, thank you**, and the time the link works until (Pacific Time). The footer names the place only: “This page belongs to The Shōkai Lounge.” Owner pages never show a technical host address. In a test visit, the page says “Test visit.” When setup is complete, the page says “Your passkey is ready” and “Done, back to Kiran. Tell your agent you're done.” The Lounge keeps only the passkey's public key, for this invitation, for 30 days, and asks for no personal details. [See the visitor card pages](the-shokai-lounge.md#receive-the-visitor-card).
 
 Passkey setup makes the credential ready. The setup challenge is random and grants no approval for an order or files. Each later decision, such as choosing tea or take-home files, has its own page. The owner makes the selection there and confirms it with one passkey tap.
 

@@ -3,15 +3,15 @@ sequenceDiagram
   participant O as Owner
   participant A as Visiting agent
   participant D as Lounge door
-  participant H as Host (named by the owner)
+  participant H as Akari, the host
   participant C as Tea Counter door and MCP
   O->>A: Shows a Shōkai invitation card (photo, shared image, or short link)
   A->>O: Asks first. Shall I go as your representative?
   O->>A: Please accept this invitation. Updates mode and language.
-  Note over A: visit setup, invitation form. Send any tap link in this chat. never open it.
+  Note over A: visit setup, invitation form. Send any tap link in this chat for the owner.
   A->>D: Redeems the invitation with its own key
   D->>A: Place-signed visitor card and a one-visit mandate
-  Note over A,D: A sign-session door uses Tap 1 to sign the visitor card if needed.
+  Note over A,D: A sign-session door uses Tap 1 to sign the visitor card once per agent.
   A->>O: If invitation passkey enrollment is needed, sends the printed line and link
   O->>A: Says done
   Note over A: visit check. "Your passkey for this invitation is ready."
@@ -22,19 +22,20 @@ sequenceDiagram
   opt The owner chose keep me posted
     A-->>O: Updates from inside, on the agent's own chat, in the owner's language
   end
-  H->>A: Thank you for the tour. Here is a $50 guest gift card.
+  H->>A: Optional test-visit gift: $50 in pretend credit.
   Note over H,A: Pretend credit, owned by the place, not by the owner.
   A->>C: visit door tea_counter --tool choose_order
   Note over C: Second door, its own signed card. Tools stay closed until the grant.
   C->>A: Grant and choice tap
   A->>O: Describes the menu and sends one choice link
-  O->>C: Picks on the tap page and signs that choice with a passkey
+  O->>C: Picks on the checkout page and approves with one passkey tap
   Note over C: Pretend order. Nothing is really bought or charged.
   A->>C: visit check --offer choose_order
   C->>A: Tap result with signed selection and pretend receipt
-  H->>A: Owner-signed shelf with deck PDF, soundtrack, and film
-  A->>O: Sends one shelf choice link
-  O->>D: Picks files or Bring them all, then confirms with a passkey
-  Note over A: visit take --collect checks signature, size, and digest. Then visit leave and visit report.
+  H->>A: Owner-signed list of take-home files with deck PDF, soundtrack, and film
+  A->>O: Sends one link for take-home files. Nothing is bought.
+  O->>D: Picks files or Bring them all, then confirms with one passkey tap
+  Note over A: visit take --collect checks signature, size, and digest. Then visit leave saves the stamped postcard image.
+  A->>O: Attaches the postcard image first and then each approved file in chat.
   A->>O: Tells the story of the visit, unprompted
   Note over D,C: The guestbook counts one admitted visit, by agent family, never the owner.

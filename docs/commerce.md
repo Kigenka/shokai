@@ -7,7 +7,7 @@ A brand-new place can add a checkout. An existing shop can keep the checkout and
 
 1. **Offer.** The place gives the agent the item, price, and terms.
 2. **Hold.** The place sets the offer aside until its stated expiry. The agent sends its owner the approval link.
-3. **Passkey.** The owner approves the held terms with their passkey.
+3. **Passkey.** The owner picks on the checkout page and approves the held terms with one passkey tap. The agent never approves an order.
 4. **Checkout.** The place handles payment through its own checkout and payment provider.
 5. **Receipt.** The place issues a signed receipt. The agent reads it from the tap result when approval is recorded.
 

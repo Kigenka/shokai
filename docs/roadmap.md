@@ -1,6 +1,6 @@
 # Roadmap
 
-Shōkai's current specification is **v0.5.0** (wire tag `shokai/0.5`). The source contains the [0.7.1 toolkit preview](visit-toolkit.md). The published npm package is `@kigenka/shokai@0.6.1`. 0.6.1 (25 November 2026) adds visitor safety against trap places and the domain-and-certificate rule for doors, with no change on the wire. It is not 1.0; review continues, and changes go into later versions. *The sections below on the 0.3 line are kept as the historical record of that earlier release.*
+Shōkai's current specification is **v0.5.0** (wire tag `shokai/0.5`). The source contains the [unpublished 0.7.5 release candidate](visit-toolkit.md). The published npm package is `@kigenka/shokai@0.6.1`. 0.6.1 (25 November 2026) adds visitor safety against trap places and the domain-and-certificate rule for doors, with no change on the wire. It is not 1.0; review continues, and changes go into later versions. *The sections below on the 0.3 line are kept as the historical record of that earlier release.*
 
 **Feature freeze, except for clarifications (October 27, 2026).** No new features or proposals went into the 0.3 line after the freeze: only fixes, clearer wording and packaging until v0.3.0. The clarifications since the freeze are listed in SPEC.md (Status) and the CHANGELOG. Experimental extensions (teaching visits, signed place listings, W3C VC mapping) may still change or be dropped after review.
 
@@ -8,7 +8,7 @@ Shōkai's current specification is **v0.5.0** (wire tag `shokai/0.5`). The sourc
 
 What this package documents, already running at [the Shōkai Lounge](the-shokai-lounge.md):
 
-- **Invitation cards and invitation setup.** A place's invitation card, redeemed for a place-signed visitor card and a one-visit mandate; the owner sets how long a hold and the approval stay open (24 hours by default). The visit does not wait on the passkey. One passkey tap per visit.
+- **Invitation cards and invitation setup.** A place's invitation card, redeemed for a place-signed visitor card and a one-visit mandate; the owner sets how long a hold and the approval stay open (24 hours by default). In the 0.7.5 candidate, the owner signs the visitor card once per agent and taps when a decision needs approval. One passkey tap per visit.
 - **Updates mode.** “Just go and tell me after” (`report_after`) is the default; “keep me posted” (`keep_posted`) is opt-in. Agent harnesses differ in how they can reach the owner.
 - **English at the door, the owner's language inside.** Fields the door checks in code — the formal retell, and the `gift_done` / ready signal — are read in English. Everything inside the visit, and everything owner-facing, follows the owner's `preferred_language`. Language-aware matching (en/pt/ja/es) and the host's acceptance after two misses remain as fallbacks.
 - **The $50 pretend gift card is the finale.** The Tea Counter receipt names the item and the receipt number once the owner has approved. A representative never carries a payment method.

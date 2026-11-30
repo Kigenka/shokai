@@ -78,3 +78,7 @@ What doesn't exist yet is proposed for a later version (S8): a plain-words "come
 **Anyone tired of fake accounts, automated attacks and a web without a human touch.** Done this way, agents can bring human relationships back: every visiting representative answers to someone, every welcome can be personal, and a good name is earned, door by door.
 
 *Specification: The door; The lobby: unprepared visiting representatives; Introduce; Mandates; Passes and acts (SPEC: Seats and acts; wire field `seat`); Visit reports. In the repository, `scenarios/places-first.md` maps this visit to each section.*
+
+## A visit with the toolkit
+
+The unpublished [0.7.5 visit toolkit](visit-toolkit.md) uses the same core specification v0.5.0. The owner signs the visitor card once per agent. When a choice needs approval, the owner picks on one page and confirms with one passkey tap. At homecoming, the agent hands over the stamped postcard image first and attaches each approved take-home file in chat before reporting.

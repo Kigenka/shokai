@@ -4,11 +4,11 @@ flowchart LR
   D{"<b>Host representative</b><br/>at the place's door<br/>Who is it here for?<br/>Why did it come?<br/>What may it do?"}
   S["<b>Pass</b> (wire: seat)<br/>this is admission: exactly what was agreed"]
   W["<b>The work</b><br/>MCP · A2A · the place's own APIs"]
-  H["<b>Report home</b><br/>the visiting representative tells its owner;<br/>anything beyond the limits waits"]
+  H["<b>Report home</b><br/>the agent tells its owner what happened.<br/>On a toolkit visit with take-homes, it first attaches<br/>the postcard image, then each approved file"]
   K["<b>Record at the door</b><br/>kept by the host representative"]
   L["<b>The leaflet</b><br/>not ready yet: what's needed,<br/>and a kind not now"]
   I["<b>Introduced by someone known here</b><br/>a signed vouch from an owner<br/>the place knows"]
-  O -- "signs the Shōkai visitor card and a mandate" --> R
+  O -- "signs the visitor card once per agent and authorizes the errand" --> R
   R -- "presents its Shōkai visitor card" --> D
   D -- "grant · conditional · deny · considering" --> S
   S -- "the visiting representative acts" --> W

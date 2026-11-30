@@ -2,27 +2,40 @@
 
 All notable changes to the Shōkai specification, SDK and reference code. Before 1.0, minor versions may break compatibility; each break is listed here. How each pre-release review shaped a release is in [docs/review-history.md](docs/review-history.md).
 
-## Unreleased: 0.7.3
+## Unreleased
 
-- **Visit toolkit 0.7.3 (local candidate, unpublished).** Owner messages and trip stories say “take-home files.” Runbooks use `visit take` to get the one link for the owner. `visit shelf` is optional and only lists the place's take-home files. `postcard.json` records the same public `host_name` as `leave.json` when available.
+## v0.7.5 (release candidate, unpublished)
 
-## Unreleased: 0.7.2
+- Homecoming is part of the visit. Collection and reports list saved paths. The agent hands over the stamped postcard image first and each selected take-home file as a chat attachment before reporting.
+- The protected preview runbook uses one cookie jar and verifies the download before installation. Conversation visits prompt the guest to greet the host.
+- The ledger defaults to the latest recorded visit for real and pretend spend. Collection shows the signed approval time in Pacific Time and uses one test-copy label.
+- Passkey-signed owner cards remain `person`; cards signed with a test stand-in key remain `company`, consistent with core v0.5.0.
+- Core v0.5.0 and schema 0.6.1 stay unchanged. The wire is `shokai/0.5` and also accepts `shokai/0.3`. The published npm package is 0.6.1.
 
-- **Visit toolkit 0.7.2 (local candidate, unpublished).** Test-signed postcards and proofs are kept on a test visit and labeled as test copies, including when a backup host signed them. The trip report reconstructs a short first-person story from the visit log. `visit take` fetches a missing list of take-home files or exits with a plain error. Test receipts, selections and reports verify as a test copy. Brought-home files get the right extension. The owner message says take-home files have a separate page and nothing is bought.
+## v0.7.4 (local candidate, unpublished)
 
+- The ledger tallies pretend receipts separately by currency, day, month and visit. Real totals and caps use real spending records. Reports identify the Tea Counter receipt by room and display label, while keeping the item's provenance.
+- Fresh-folder preview instructions run `npm init -y` before installation.
 
-- Visit §7 defines the owner-signed host handbook. The toolkit adds `shokai host handbook build`, `test-sign`, `check` and `prompt`.
-No change to the specification or the wire. The version name of the next package is decided at release.
+## v0.7.3 (local candidate, unpublished)
 
-- **Draft Visit extension 0.1.** One result format for owner taps, an owner-signed shelf, checks for take-homes, approved host origins, and optional visit links. The core remains v0.5.0 and the wire tag stays `shokai/0.5`. See [Visit](extensions/visit.md).
-- [Visit §6](extensions/visit.md#6-one-host-identity-main-and-backup-hosts) covers one place identity with a main host and optional backup. The [setup guide](docs/setting-up-a-place.md#appointing-your-host) and [0.7.0 notes](docs/whats-new-v070.md#how-we-got-here) explain naming, appointment and internal visit records.
-- **The 0.7.0 visit toolkit.** One-line commands for a visiting agent: `visit setup` (a sign-session place with `--origin`, or an invitation place with `--invite`), `visit check` (the owner's tap, reported the same way everywhere), `visit knock`, `visit go`, `visit spot`, `visit pick`, `visit turns`, `visit say`, `visit get` and `visit post`, `visit leave`, `visit verify`, `visit report` and `visit ledger`. Keys, cards, mandates and grants are saved with mode 600; tokens and invitation codes are never printed. The toolkit follows the links a door declares and has no place-specific paths. `visit report` rejects malformed input with a clear message. Shelf commands let visitors choose files and collect them after approval. Setup prints the link expiry and names the visit folder. Order checks print a receipt when the owner approves. Hosts can build a shelf and refuse wakes from unapproved origins. See [What’s new in 0.7.0](docs/whats-new-v070.md) and [Visit a place with the toolkit](docs/visit-toolkit.md).
-- **Choice taps.** The owner picks on the tap page and approves the choice with a passkey. Shelf offers can include “Bring them all.” [Visit §8](extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page)
-- **Live and test environments.** Previews use separate host appointments and keys. Test doors declare their environment and test signatures carry a test mark. [Visit §9](extensions/visit.md#9-live-and-test-environments)
-- **Docs.** Added the environment guide and updated setup, place design, commerce, the installer drafts, and the release history. [Live and test environments](docs/live-and-test-environments.md) · [Choice taps](docs/place-design.md#choice-taps) · [How we got here](docs/whats-new-v070.md#how-we-got-here)
-- **Visit toolkit 0.7.1.** Supports choice taps and test mode. The visit stays open through leave. The report and ledger fixes preserve what came home and describe the pretend gift card plainly in the report.
-- **Proposals.** [P36, the tap result](proposals/P36-tap-result.md); [P37, tap wake](proposals/P37-tap-wake.md) (design only); [P38, take-home provenance](proposals/P38-takehome-provenance.md); [P39, visit links and stamp times](proposals/P39-visit-links-and-stamp-times.md). Drafts; none is in the specification.
-- **Docs.** The quickstart and [The Shōkai Lounge](docs/the-shokai-lounge.md) point to the toolkit.
+- Owner messages and trip stories say “take-home files.” `visit take` gets the link for the owner; `visit shelf` lists the files. `postcard.json` carries the public host name when available.
+
+## v0.7.2 (local candidate, unpublished)
+
+- Test-signed postcards and proofs can come home on test visits, including when a backup host signs them. Test receipts, selections and reports are labeled as test copies.
+- The report reconstructs the story from the visit log. `visit take` fetches a missing list or gives a plain error. Files get the right extension, and the owner sees a separate page for files where nothing is bought.
+
+## v0.7.1 (local candidate, unpublished)
+
+- The owner picks on one page and confirms with one passkey tap. The take-home files page can offer “Bring them all.” [Visit §8](extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page)
+- Test doors declare their environment and mark test signatures. The visit stays open through leave, and the report and ledger preserve take-homes and describe pretend credit. [Visit §9](extensions/visit.md#9-live-and-test-environments)
+- The Visit draft defines the owner-signed host handbook, and the toolkit adds handbook build, test-sign, check and prompt commands. [Visit extension](extensions/visit.md)
+
+## v0.7.0 (local toolkit)
+
+- Added commands for setup, tap checks, room tours, host conversations, leave, verification, reporting and the ledger. The toolkit follows the links a door declares. [What’s new in 0.7.0](docs/whats-new-v070.md)
+- The Visit draft covers tap results, an owner-signed list of take-home files, provenance checks, approved host origins, visit links and one identity for main and backup hosts. [Visit extension](extensions/visit.md)
 
 ## v0.6.1, 2026-11-25
 
@@ -53,6 +66,8 @@ A package patch release. The specification stays v0.5.0 on the wire: the wire ta
 - **Release tooling.** `tools/schema/schema.mjs` also freezes the released v0.5.1 file. The suite total printed in `release/release-status.json` is the 0.6.1 suite.
 
 ### Documentation carried from the unreleased 0.6.0 follow-ups
+
+These notes describe the earlier Lounge flow. See v0.7.5 above for the release candidate.
 
 No change to the compiled SDK in these items.
 

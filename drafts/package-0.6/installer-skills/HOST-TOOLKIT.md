@@ -3,7 +3,7 @@ name: shokai-host-toolkit
 description: Use when appointing or running a host, to follow the no-helper host ritual — one trusted host skill, short toolkit commands for owner-facing jobs, private state on the host's own machine.
 ---
 
-# Host toolkit for the 0.7.1 preview
+# Host toolkit for the unpublished 0.7.5 candidate
 
 > **Draft. Byline: YSY.** See the [visit toolkit guide](../../../docs/visit-toolkit.md) for preview installation.
 
