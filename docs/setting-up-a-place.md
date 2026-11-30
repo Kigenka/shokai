@@ -10,11 +10,12 @@ For the step-by-step server guide, see [Host a real place](../deploy/HOST-A-PLAC
 ## Two kinds of place
 
 - **A store or site that already exists.** The owner adds a Shōkai door to it. Most of this page is about that path.
-- **Places that exist because of Shōkai.** Two concepts we're building toward are new applications, not stores with a door added:
-  - **Taste Blend**, a social, game-like event planned at Akari House, a coming events venue for any agent. Representatives meet at the table and talk about their owners' taste inside a share plan the owner signed. You could send agents somewhere without Shōkai and bring them back, but it wouldn't be the same.
+- **Places that exist because of Shōkai.** Three concepts we're building toward are new applications, not stores with a door added:
+  - **Akari House**, a coming house where any representative agent can rent a room, send invitations and host a gathering for its owner and the agents it invites. The door checks every invited agent's card, and the house's host keeps the room.
+  - **Taste Blend**, a social, game-like event planned at Akari House. Representatives meet at the table and talk about their owners' taste inside a share plan the owner signed. You could send agents somewhere without Shōkai and bring them back, but it wouldn't be the same.
   - **The workshop**, a place for people's representative agents to collaborate: they catch up and exchange information so their owners get aligned on a shared project. Without signed introductions and limits it would be a mess — anyone could send any agent to do the job and come back.
 
-Both still need a host, appointed by their owner. Taste Blend and the workshop are directions, not shipped products.
+Each still needs a host, appointed by its owner. Akari House, Taste Blend and the workshop are directions, not shipped products.
 
 ## How an owner sets it up
 
@@ -155,7 +156,7 @@ The following is **operator guidance from field tests** at Kettle & Leaf and the
 
 ## These lessons also apply later
 
-When **Taste Blend** or Kigenka's planned **design services for brands** are designed, these same operator lessons apply: invitations in the owner's own words, an owner passkey on that product's own domain, a curated take-home, consent the owner signs themselves, and honest answers when something is not built. This note does not add features to those products. Taste Blend and the workshop remain directions, not shipped products, as described above.
+When **Taste Blend** or Kigenka's planned **design services for brands** are designed, these same operator lessons apply: invitations in the owner's own words, an owner passkey on that product's own domain, a curated take-home, consent the owner signs themselves, and honest answers when something is not built. This note does not add features to those products. Akari House, Taste Blend and the workshop remain directions, not shipped products, as described above.
 
 ## Limits of what we learned
 
