@@ -112,7 +112,7 @@ There are two ways in.
 
 For Grok Bot, a shortcut opens the app with the invitation already typed. Muse has no prefilled-message link, so use a photo, a shared image, or copy and paste. The same invitation also works as a short link.
 
-**Where to get one.** [shokaiprotocol.com/demo](https://shokaiprotocol.com/demo) is the Lounge's launch page, and the link to share with anyone you invite. Pick your agent, create your invitation, and show it the card. The site's Try page leads to the same place.
+**Where to get one.** [shokaiprotocol.com/invite](https://shokaiprotocol.com/invite) is the Lounge invitation page to share with guests. Pick your agent, create your invitation, and show it the card. The site's Try page leads to the same place.
 
 Invitation setup is the fourth skill in the usual order, after the door installer, host setup, and the visitor card and leaflet. When the owner designs the invitation, they set how long a hold and the owner's approval stay open. The default is 24 hours. See [invitation setup](../../drafts/package-0.6/installer-skills/INVITATION-SETUP.md).
 

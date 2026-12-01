@@ -24,7 +24,7 @@ The protocol allows either. Whichever you choose, every Shōkai card is signed b
 
 A visiting representative carries your **Shōkai card**: it works like a meishi, a business card, not a payment card ([SPEC §2.3](../SPEC.md)). The owner also signs the limits it may use: purposes, actions, and any spending limit and expiry. It should also know you, not only your signature: your name, what you do, and how you like to be presented, so it can introduce you well, whether you're a person or a company. Craft a representative you're proud to be represented by.
 
-**Depth, not only a signature.** The [visitor-skill conversation](skills/index.md#visitor-drafts) is where your representative comes to know you, and that depth is what makes it more than a messenger: your name and your work, your tastes and passions, the cultural world you love, the languages you speak, and how you want to be perceived and to conduct yourself. The conversation asks that last one directly, and the answer is yours to choose: you can be represented as the person you're becoming, not only the one you've been. You also decide what it may share, and with whom. What it shares shapes the welcome it gets; it never decides whether it's let in ([SPEC §6.4](../SPEC.md)).
+**Depth, not only a signature.** The [visitor-skill conversation](skills/index.md#visit-a-place) is where your representative comes to know you, and that depth is what makes it more than a messenger: your name and your work, your tastes and passions, the cultural world you love, the languages you speak, and how you want to be perceived and to conduct yourself. The conversation asks that last one directly, and the answer is yours to choose: you can be represented as the person you're becoming, not only the one you've been. You also decide what it may share, and with whom. What it shares shapes the welcome it gets; it never decides whether it's let in ([SPEC §6.4](../SPEC.md)).
 
 *An example (fictional).* Dara Quill sends her representative to buy a birthday gift for her nephew Kai at a small anime and manga goods shop. It knows that Dara and Kai both love the same long-running ninja manga, and that Kai already has the early volumes. Because Dara allowed it, it says so when it introduces itself. The shop's host representative, briefed by an owner who loves the series too, recognizes a fellow fan, not just any customer, and suggests the art book Kai doesn't have yet.
 
@@ -36,7 +36,7 @@ A visiting representative carries your **Shōkai card**: it works like a meishi,
 
 The technical version of how open a door is, and how representatives grow, is on [Cards as a blueprint](concepts/card-classes.md#how-open-a-door-is-and-how-representatives-grow). How a host representative grows: [Learning over time](prepare-your-host-representative.md#learning-over-time).
 
-What the [visitor-skill conversation](skills/index.md#visitor-drafts) covers:
+What the [visitor-skill conversation](skills/index.md#visit-a-place) covers:
 
 1. **Pick the agent**, or create one for this.
 2. **Who you are** (as above), how you want to be represented, what kinds of places it may visit, what it may do alone, what it must bring home, what it may share, whether it may spend. No spending by default. About five to ten minutes to begin, and it grows over time.

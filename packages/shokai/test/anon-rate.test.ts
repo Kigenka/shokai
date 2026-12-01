@@ -6,8 +6,8 @@ import { createDoor, createRepresentative, type Door, type DoorOptions } from ".
 
 let pass = 0, fail = 0;
 const check = (c: boolean, what: string) => { if (c) { pass++; console.log("  PASS " + what); } else { fail++; console.log("  FAIL " + what); } };
-const opts = (o: Partial<DoorOptions> = {}): DoorOptions => ({ approvedBy: { name: "Kai", role: "Owner" }, name: "taste-blend", displayName: "The Taste Blend table", category: "store",
-  purposes: [{ code: "inquiry", statement: "A playful taste blend." }], actions: [{ action: "concierge.talk", purposes: ["inquiry"], level: "discover", data_asks: [] }], testProfile: true, ...o });
+const opts = (o: Partial<DoorOptions> = {}): DoorOptions => ({ approvedBy: { name: "Kai", role: "Owner" }, name: "tasting-room", displayName: "The Tasting Room", category: "store",
+  purposes: [{ code: "inquiry", statement: "A playful tasting." }], actions: [{ action: "concierge.talk", purposes: ["inquiry"], level: "discover", data_asks: [] }], testProfile: true, ...o });
 
 const call = async (d: Door, method: string, path: string, body: string, addr?: string) => {
   const r = await d.respond(method, path, async () => body, addr === undefined ? {} : { clientAddress: addr });

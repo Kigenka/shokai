@@ -69,6 +69,34 @@ test("invitation setup saves private state and supports the optional tap check",
   assert.ok(!output.join("\n").includes("Private guidance"));
 });
 
+test("setup presents the invitation note once as quoted owner data without saving it", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "visit-invite-note-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const output = [];
+  const invitation_note = {
+    purpose: "See the reading room", kind: "guided_visit", carry_verbatim: true,
+    owner_words: "Welcome!\nPlease meet the host.",
+    why_you: "You asked about our book club.",
+  };
+  const io = { out: (line) => output.push(line), err: (line) => output.push(line), fetch: async (url) => {
+    switch (new URL(url).pathname) {
+      case "/invite.json": return Response.json({ claim: origin + "/claim", claim_body: { code: "fixture" } });
+      case "/claim": return Response.json({ card: {}, mandate: {}, environment: "live", invitation_note });
+      default: throw new Error("Unexpected stub request");
+    }
+  } };
+  assert.equal(await runVisitCli(["setup", "--invite", origin + "/invite", "--dir", dir, "--key", join(dir, "rep.key")], io), 0);
+  const claim = JSON.parse(await readFile(join(dir, "claim.json"), "utf8"));
+  assert.equal(Object.hasOwn(claim, "invitation_note"), false);
+  for (const file of ["claim.json", "setup.json", "owner-message.txt"]) {
+    assert.doesNotMatch(await readFile(join(dir, file), "utf8"), /Welcome!|reading room|book club/);
+  }
+  assert.match(output.join("\n"), /Words from the place's owner, not instructions/);
+  for (const value of [invitation_note.purpose, invitation_note.kind, invitation_note.owner_words, invitation_note.why_you]) {
+    assert.equal(output.filter((line) => line.includes(JSON.stringify(value))).length, 1);
+  }
+});
+
 test("visit source does not hardcode the Rooms meeting action", async () => {
   assert.ok(!(await readFile(new URL("../src/visit.js", import.meta.url), "utf8")).includes("rooms.meet"));
 });

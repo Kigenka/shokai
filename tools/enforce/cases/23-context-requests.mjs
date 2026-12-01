@@ -14,8 +14,8 @@ export default (H) => [H.kase("23-context-requests",
     const NEED = { mode: "before_entry", retention_days: 0, fields: [
       { name: "adult_confirmed", what: "That you are 18 or older", why: "The open table is for adults only.", required: true },
       { name: "favorite_food", what: "A food you love", why: "To pair tastes at the table." }] };
-    const house = (name, cr) => ({ approvedBy: { name: "Kai", role: "Owner" }, name, displayName: "The Taste Blend table", category: "store",
-      purposes: [{ code: "inquiry", statement: "A playful taste blend." }], actions: [{ action: "concierge.talk", purposes: ["inquiry"], level: "discover", data_asks: [] }],
+    const house = (name, cr) => ({ approvedBy: { name: "Kai", role: "Owner" }, name, displayName: "The Tasting Room", category: "store",
+      purposes: [{ code: "inquiry", statement: "A playful tasting." }], actions: [{ action: "concierge.talk", purposes: ["inquiry"], level: "discover", data_asks: [] }],
       // This case sends many fresh visitors from one loopback socket; test context semantics, not C278.
       anonRatePerAddr: 1000, testProfile: true, policy: { context_requirements: cr } });
     const servers = [];
@@ -36,13 +36,13 @@ export default (H) => [H.kase("23-context-requests",
     const probs = (...a) => { try { return contextRequestProblems(...a); } catch (e) { return ["threw:" + e.message]; } };
     const RealDate = Date;
     try {
-      const A = await serve("taste-blend", NEED), B = await serve("other-table", NEED), C = await serve("card-table", { mode: "card_enough" });
+      const A = await serve("tasting-room", NEED), B = await serve("other-table", NEED), C = await serve("card-table", { mode: "card_enough" });
 
       // ---- (i) no answer, and the honest path (control) ----
       const mio = mk(); const v1 = await mio.visit(A.place, ASK); const cq = v1.contextRequest;
       expect(!v1.seated && v1.response?.disposition === "not_now" && rc(v1) === "CREDENTIAL_REQUIRED" && JSON.stringify(v1.response?.retry) === JSON.stringify({ kind: "with_credential", credentials: ["context_response"] }),
         `(i) no answer yet: not_now / ${rc(v1)}, retry with a context response, not a ban`);
-      expect(!!cq && cq.fields.map((f) => f.name).join() === "adult_confirmed,favorite_food" && probs(cq, NEED, "taste-blend").length === 0,
+      expect(!!cq && cq.fields.map((f) => f.name).join() === "adult_confirmed,favorite_food" && probs(cq, NEED, "tasting-room").length === 0,
         `control: the request carries only the declared fields (${cq?.fields.map((f) => f.name).join()})`);
       const good = yes(mio, cq); const v2 = await mio.visit(A.place, { ...ASK, contextResponse: good });
       expect(v2.seated, `control: the same visitor, owner-signed answer on the retry: seated (${v2.decision})`);
@@ -92,11 +92,11 @@ export default (H) => [H.kase("23-context-requests",
       const cv = await cm.visit(C.place, { ...ASK, contextResponse: unsolicited });
       expect(cv.seated && !cv.contextRequest && (!cv.seat || C.door.host.contextAnswers(cv.seat.seat_id) === null), `(v) a card-enough door seats, never asks, and keeps no unsolicited answer (request: ${!!cv.contextRequest})`);
       // ---- (vi) a field the house never declared: the sending side builds and accepts nothing ----
-      const okReq = contextRequestFor("taste-blend", NEED, ["adult_confirmed"], { request_id: "cr-8", expires_at: "2099-01-01T00:00:00Z" });
-      expect(contextRequestFor("taste-blend", NEED, ["where_you_live"], { request_id: "cr-9", expires_at: "2099-01-01T00:00:00Z" }) === null, "(vi) no request can be made for a field the house never declared");
+      const okReq = contextRequestFor("tasting-room", NEED, ["adult_confirmed"], { request_id: "cr-8", expires_at: "2099-01-01T00:00:00Z" });
+      expect(contextRequestFor("tasting-room", NEED, ["where_you_live"], { request_id: "cr-9", expires_at: "2099-01-01T00:00:00Z" }) === null, "(vi) no request can be made for a field the house never declared");
       const sneaky = { ...okReq, fields: [...okReq.fields, { name: "home_address", what: "Where you live", why: "to be friendly" }] };
-      expect(probs(sneaky, NEED, "taste-blend").length > 0 && probs(okReq, { mode: "card_enough" }, "taste-blend").length > 0 && probs(okReq, NEED, "taste-blend").length === 0,
-        `(vi) a request with an undeclared field, or from a card-enough door, is flagged (${probs(sneaky, NEED, "taste-blend").join()}); the honest one isn't`);
+      expect(probs(sneaky, NEED, "tasting-room").length > 0 && probs(okReq, { mode: "card_enough" }, "tasting-room").length > 0 && probs(okReq, NEED, "tasting-room").length === 0,
+        `(vi) a request with an undeclared field, or from a card-enough door, is flagged (${probs(sneaky, NEED, "tasting-room").join()}); the honest one isn't`);
 
       // ---- (vii) the owner declines the required field ----
       const dr = mk("Dee"); const dq = (await dr.visit(A.place, ASK)).contextRequest;

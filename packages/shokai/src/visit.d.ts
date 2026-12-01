@@ -38,6 +38,8 @@ export interface InviteSetupResult {
   owner_url: string | null;
   result_url: string | null;
   read_this: string[];
+  /** Quoted invitation details for the owner, available only in this setup result. */
+  owner_invitation_quote?: string;
   note: string;
 }
 export type KnockResult = {

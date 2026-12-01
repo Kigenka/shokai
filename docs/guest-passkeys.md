@@ -11,7 +11,7 @@ The Lounge's approval page knew one passkey: the one its owner made on shokaipro
 
 ## Invitation passkey setup in the November 18 release
 
-1. **The passkey comes first, as setup.** When an owner creates an invitation at [shokaiprotocol.com/demo](https://shokaiprotocol.com/demo), the next step on that page is "Make my passkey for the Lounge." The owner makes it on shokaiprotocol.com, on the phone or computer they are using. It is the same idea as the leaflet a visitor without a card gets first: one setup step before the visit.
+1. **The passkey comes first, as setup.** When an owner creates an invitation at [shokaiprotocol.com/invite](https://shokaiprotocol.com/invite), the next step on that page is "Make my passkey for the Lounge." The owner makes it on shokaiprotocol.com, on the phone or computer they are using. It is the same idea as the leaflet a visitor without a card gets first: one setup step before the visit.
 2. **Or the agent brings it first.** If the owner got the invitation another way (a printed card, a photo, a forwarded link) and has no passkey yet, the Lounge gives the guest's agent a one-time setup link when it accepts the invitation. The agent's first message to its owner carries that link, before it knocks.
 3. **At the Tea Counter, the same passkey says yes.** When the guest's agent says "Let me ask" and sends the approval link, the owner taps once with the passkey they made. The order is placed with the Lounge's $50 pretend gift card, which belongs to the place. No payment method is ever carried or asked for.
 4. **If the setup was skipped,** the approval page offers it first: "Make your passkey (setup), then approve." That is two prompts on that one occasion, and the page says which is which.
@@ -37,7 +37,7 @@ Passkey setup makes the credential ready. The setup challenge is random and gran
 - **The Lounge owner's passkey never signs a guest's order.** The approval page for a guest's visit asks only for that guest's passkey. If a stored guest credential turned out to be the Lounge owner's own, the page would refuse it.
 - **A guest's yes is recorded as the guest's.** The consent record names the guest credential's key as the signer, says it is a guest passkey, and keeps the WebAuthn proof. It is never recorded as the Lounge owner's yes.
 - The passkey record holds no name, email, phone number or payment method.
-- **The guest's owner is never named after the Lounge owner.** When making an invitation on /demo, the person may type an optional first name. That name goes on the guest's card, stamps, decision lines and receipt. If they leave it blank, the Lounge says "your owner" or "the guest's owner" instead. The Lounge owner's name appears only on the host side.
+- **The guest's owner is never named after the Lounge owner.** When making an invitation on the invitation page, the person may type an optional first name. That name goes on the guest's card, stamps, decision lines and receipt. If they leave it blank, the Lounge says "your owner" or "the guest's owner" instead. The Lounge owner's name appears only on the host side.
 
 ## Who gets the approval link
 

@@ -8,8 +8,8 @@ import { makeSigned } from "../src/core/crypto.js";
 
 let pass = 0, fail = 0;
 const check = (c: boolean, what: string) => { if (c) { pass++; console.log("  PASS " + what); } else { fail++; console.log("  FAIL " + what); } };
-const opts = (o: Partial<DoorOptions> = {}): DoorOptions => ({ approvedBy: { name: "Kai", role: "Owner" }, name: "taste-blend", displayName: "The Taste Blend table", category: "store",
-  purposes: [{ code: "inquiry", statement: "A playful taste blend." }], actions: [{ action: "concierge.talk", purposes: ["inquiry"], level: "discover", data_asks: [] }], testProfile: true, ...o });
+const opts = (o: Partial<DoorOptions> = {}): DoorOptions => ({ approvedBy: { name: "Kai", role: "Owner" }, name: "tasting-room", displayName: "The Tasting Room", category: "store",
+  purposes: [{ code: "inquiry", statement: "A playful tasting." }], actions: [{ action: "concierge.talk", purposes: ["inquiry"], level: "discover", data_asks: [] }], testProfile: true, ...o });
 const NEED: S.ContextRequirements = { mode: "before_entry", retention_days: 0, fields: [{ name: "favorite_food", what: "A food you love", why: "To pair tastes at the table.", required: true }] };
 const sentCard = (v: any) => v.transcript.some((m: any) => m.dir === "out" && (m.message?.payload ?? m.message)?.type === "card_presentation");
 

@@ -12,7 +12,7 @@ async function main() {
   console.log("SDK graduated penalties (C288)");
   const t0 = Date.parse("2026-11-10T09:00:00Z");
   const at = (s: number) => new Date(t0 + s * 1e3).toISOString();
-  const ledger = () => new PenaltyLedger({ appeal: { kind: "url", url: "https://example.org/places/taste-blend/appeal" } });
+  const ledger = () => new PenaltyLedger({ appeal: { kind: "url", url: "https://example.org/places/tasting-room/appeal" } });
 
   // Three distinct unlisted purposes from a fresh principal.
   const L = ledger();

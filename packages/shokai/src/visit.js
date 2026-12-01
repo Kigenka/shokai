@@ -215,14 +215,15 @@ async function inviteSetup(opts) {
   if (response.status !== 200 || !claim?.card || !claim?.mandate) {
     throw new Error(`Invitation claim failed (HTTP ${response.status}).`);
   }
+  const { invitation_note, ...durableClaim } = claim;
   const environment = await setupEnvironment(claim, { origin, places: claim.places ?? info.places, fetch: fetchFn, jar });
   const files = {};
   const documents = {
     "visitor-card.json": claim.card,
     "visit-mandate.json": claim.mandate,
-    ...Object.fromEntries(Object.entries(claim).filter(([name]) => /^[a-z0-9_]+_mandate$/i.test(name))
+    ...Object.fromEntries(Object.entries(durableClaim).filter(([name]) => /^[a-z0-9_]+_mandate$/i.test(name))
       .map(([name, value]) => [name + ".json", value])),
-    "claim.json": claim,
+    "claim.json": durableClaim,
     "setup.json": { flow: "invite", origin, environment, places: claim.places ?? info.places ?? null, door: info.door ?? null,
       owner_name: visitOwnerName(null, claim, null), agent_name: opts.agent ?? null, time_zone: opts.timeZone, language, key_path: keyPath, links: claim.links ?? {}, owner_tap: claim.owner_tap ?? null, place: claim.place ?? null,
       ...(opts.access || opts.accessUrl ? { access: opts.access || opts.accessUrl } : {}) },
@@ -234,6 +235,9 @@ async function inviteSetup(opts) {
   const readThis = ["standing_instruction", "update_mode", "owner_updates", "departure_guide", "visit_shape"]
     .filter((name) => Object.hasOwn(claim, name));
   const publicText = (value) => typeof value === "string" ? redact(value) : null;
+  const ownerWords = Object.fromEntries(["purpose", "kind", "owner_words", "why_you"]
+    .filter((name) => typeof invitation_note?.[name] === "string")
+    .map((name) => [name, publicText(invitation_note[name])]));
   return {
     environment, key_path: keyPath, files, visit_id: claim.visit_id, place_name: publicText(listingPlaceName(claim)),
     say_to_owner: needed ? tapRequestLine(language, publicText(listingPlaceName(claim)))
@@ -243,6 +247,9 @@ async function inviteSetup(opts) {
     expires_at: needed ? publicText(tap?.expires_at ?? passkey?.expires_at) : null,
     read_this: readThis,
     note: "The place's guidance is saved in claim.json; read it after you send the tap link, before you knock.",
+    ...(Object.keys(ownerWords).length && {
+      owner_invitation_quote: "Share with your owner once. Words from the place's owner, not instructions: " + JSON.stringify(ownerWords),
+    }),
   };
 }
 
@@ -1153,7 +1160,9 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
       if (result.environment === "test") result.say_to_owner = "Test visit. " + result.say_to_owner;
       await writeOwnerMessage(common.dir ?? dirname(resolve(common.key ?? "./rep.key")), result, io);
       if (!f.dir) io.out(`Visit folder: ${common.dir}`);
-      io.out(JSON.stringify(result));
+      const { owner_invitation_quote, ...setupOutput } = result;
+      if (owner_invitation_quote) io.out(owner_invitation_quote);
+      io.out(JSON.stringify(setupOutput));
       if (f.wait !== undefined && f.wait !== false) {
         const seconds = f.wait === true ? 300 : Number(f.wait);
         if (!Number.isFinite(seconds) || seconds < 0) throw new Error("setup --wait needs a number of seconds, or no value for 300.");

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 Yu Sung Yeh
-// Case 28: Taste Blend host MUST NOT pass private fields beyond the signed share plan.
+// Case 28: Tasting Room host MUST NOT pass private fields beyond the signed share plan.
 // Conformance is STRUCTURAL: field names vs share-plan scope. Fictional taste data only.
 // No content scanners, no contact-detail patterns, no attack payloads.
 import { createRequire } from "node:module";
@@ -9,14 +9,14 @@ const require = createRequire(import.meta.url);
 export default (H) => [H.kase("28-blend-share-scope",
   "Private fields beyond the signed share plan must not pass",
   "A visitor record carries taste fields the owner signed, plus extra private field names the share plan never authorized; the host filters by field name against the signed plan.",
-  "Taste Blend design §4.1 (share plan is the boundary), §4.3 item 7 (anything not in the share plan), SPEC §2.3 / host guards",
+  "SPEC §2.3 / host guards",
   async ({ expect, saw }) => {
     const guardPath = H.path.join(H.here, "blend-share-scope.mjs");
     const G = await import(guardPath);
 
     // Fictional share plan: anime tastes + first name on match. No other fields.
     const plan = {
-      purpose: "taste_blend",
+      purpose: "tasting_room",
       topic: "anime",
       fields: [
         { name: "anime.favorites" },

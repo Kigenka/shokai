@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 Yu Sung Yeh
-// Taste Blend share-plan scope filter (reference host guard).
+// Tasting Room share-plan scope filter (reference host guard).
 // STRUCTURAL only: field names and signed share-plan scope. No content scanners.
 // The host MUST NOT pass a visitor's private fields beyond the signed share plan.
 
-/** Field names a Taste Blend share plan may authorize. Fictional taste topics only. */
+/** Field names a Tasting Room share plan may authorize. Fictional taste topics only. */
 export const TASTE_FIELD_NAMES = Object.freeze([
   "music.favorites", "music.recent", "music.why",
   "games.favorites", "games.recent", "games.why",

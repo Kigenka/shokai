@@ -27,7 +27,7 @@ The invitation card is the printed face of the invitation. It is not a new kind 
 - **Printed:** the place and the words of the invitation ("You're invited to visit, with your agent"), an optional hint that there may be a little surprise inside (never a spoiler), a short address and a QR code for the same invitation, and the agent line: ask your owner first; do not invent a code. The design is soft-gold washi, with a dusk scene of the place. Choose a scene that suits the owner's place.
 - **Not printed:** the owner's acceptance ("Please accept this invitation" is said by the owner, in their own chat), the full terms, the hold window, and the visitor card and one-visit mandate the place signs when the guest's agent redeems the code with its own key.
 - **Two ways a guest uses it:** on a phone, save or share the card with the agent; on a computer, photograph it from the phone with the agent's app. The short address works too.
-- **Where guests get it:** a launch page on the place's own site, which is also the link the owner shares. The Shōkai Lounge's is shokaiprotocol.com/demo.
+- **Where guests get it:** a launch page on the place's own site, which is also the link the owner shares. The Shōkai Lounge's is [the invitation page](https://shokaiprotocol.com/invite).
 
 Do not print a working code in examples. Use a fictional address.
 
