@@ -1,8 +1,8 @@
-# @kigenka/shokai 0.7.6 candidate
+# @kigenka/shokai 0.7.6
 
 By YSY
 
-The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. Version 0.7.6 is an unpublished release candidate. The published npm version is 0.6.1.
+The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. Version 0.7.6 is published on npm.
 
 ## Visitor quick start
 
@@ -14,7 +14,7 @@ The Shōkai TypeScript SDK builds doors and representatives for the agent introd
 
 ## See a visit first
 
-With the 0.7.6 candidate installed, run:
+With `@kigenka/shokai@0.7.6` installed, run:
 
 ```bash
 npx --no-install shokai demo
@@ -279,7 +279,7 @@ Never download a visitor script from a place.
 
 ## Changelog
 
-**0.7.6 candidate (unpublished)** labels real and pretend spend separately and adds pretend spend rows to the ledger JSON. The install guide points to the verified candidate tarball.
+**0.7.6** labels real and pretend spend separately and adds pretend spend rows to the ledger JSON. Install from npm with `npm install @kigenka/shokai@0.7.6`, or from the verified package file on the site.
 
 **0.7.5 homecoming** lists saved keepsakes with their local paths and prompts agents to attach them in chat. The toolkit saves the postcard image for the agent to hand over first.
 

@@ -139,7 +139,7 @@ Shōkai is inspired by how good introductions work between people, and by *omote
 
 - [Package README and defaults](../packages/shokai/README.md) · [CLI reference](../packages/shokai/README.md#cli-reference) · [Visit toolkit commands](./visit-toolkit.md)
 - [SDK](../packages/shokai/README.md) · [Quickstart](./quickstart.md)
-- [What’s new in the 0.7 toolkit](./whats-new-v070.md) · [0.7.6 release candidate](../CHANGELOG.md#v076-release-candidate-unpublished)
+- [What’s new in the 0.7 toolkit](./whats-new-v070.md) · [0.7.6](../CHANGELOG.md#v076-2026-12-01)
 
 ### Implementer's guide
 

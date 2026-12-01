@@ -6,7 +6,7 @@ All notable changes to the Shōkai specification, SDK and reference code. Before
 
 Nothing yet.
 
-## v0.7.6 (release candidate, unpublished)
+## v0.7.6, 2026-12-01
 
 - Proposal P40 (draft, informative): an optional visit progress feed, stops marked done, now or upcoming with order and times, for an owner following along. Not part of core 0.5.0.
 - A no is an answer. When the owner skips an order or chooses nothing to take home, `visit check` and `visit take --collect` say the choice back in one plain line (“You chose not to order at …, so nothing was spent.” / “You chose nothing from … this time, so nothing is coming home.”), with no re-asking and no new link unless the owner asks.
@@ -17,7 +17,7 @@ Nothing yet.
 - The place’s Tea Counter page says it in one plain line: “Your passkey confirms this pick.”
 - Owner presence: an owner may take part, send the agent alone, or be pulled away mid-visit, and all three are normal. Place design, host toolkit and visitor guidance describe it, and the Visit extension carries it as a candidate SHOULD note (non-normative; the core specification is unchanged).
 - The “Shōkai in 30 seconds” diagram ends with the hand-over home: the postcard first, then each keepsake.
-- The README and agent install guide use the unpublished 0.7.6 candidate. The install guide asks agents to verify the tarball against the SHA-256 supplied by the place. The published npm package remains 0.6.1.
+- The README and agent install guide use published `@kigenka/shokai@0.7.6`. The install guide asks agents to install from npm, or to verify a package file against the SHA-256 supplied by the place or its site (`1e5e0c65051d41d9a5e04304d24d51ea10d5d9bf8b9ba30831b0d4f7ed39d6a1`).
 
 ## v0.7.5 (release candidate, unpublished)
 

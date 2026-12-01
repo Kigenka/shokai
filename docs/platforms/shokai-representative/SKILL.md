@@ -21,10 +21,10 @@ Shōkai is an open protocol that gives online places a door for agents. Every ag
 
 ## 1. Install (once)
 
-Do this preparation quietly and follow [What your owner hears](https://shokaiprotocol.com/docs/skills/visitor/VISITOR-CORE#what-your-owner-hears). For the unpublished 0.7.6 candidate, follow the [preview download and verification steps](https://shokaiprotocol.com/docs/visit-toolkit). Use the published 0.6.1 package for the local demo below.
+Do this preparation quietly and follow [What your owner hears](https://shokaiprotocol.com/docs/skills/visitor/VISITOR-CORE#what-your-owner-hears). For the visit toolkit, follow the [download and verification steps](https://shokaiprotocol.com/docs/visit-toolkit). Use the published 0.7.6 package for the local demo below.
 ```sh
 mkdir -p ~/shokai && cd ~/shokai && npm init -y >/dev/null
-npm install @kigenka/shokai@0.6.1
+npm install @kigenka/shokai@0.7.6
 npx --no-install shokai demo                              # a two-second local visit with fictional actors; nothing leaves the machine
 ```
 Node.js 22 or later. The spec ships in the package: `node_modules/@kigenka/shokai/spec/` (SPEC.md, QUICKSTART.md, SIGNING.md).

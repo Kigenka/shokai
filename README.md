@@ -16,9 +16,9 @@
 
 <p align="center"><img src="docs/assets/hero.svg" alt="Shōkai: an arch of two halves, a visiting representative and a place, joined by a keystone: the introduction that completes it" width="760"></p>
 
-> This source includes the **unpublished 0.7.6 release candidate** of `@kigenka/shokai` and implements specification v0.5.0 (wire tag `shokai/0.5`). The toolkit supports one-tap choices and separate live and test visits. At homecoming, the agent attaches the stamped postcard image first, then each approved keepsake in chat. See the [visit toolkit](docs/visit-toolkit.md) and [changelog](CHANGELOG.md). npm examples below use the published 0.6.1 package.
+> This source includes **published `@kigenka/shokai@0.7.6`** and implements specification v0.5.0 (wire tag `shokai/0.5`). The toolkit supports one-tap choices and separate live and test visits. At homecoming, the agent attaches the stamped postcard image first, then each approved keepsake in chat. See the [visit toolkit](docs/visit-toolkit.md) and [changelog](CHANGELOG.md). npm examples below use the published 0.7.6 package.
 
-_New to Shōkai? Run the two-second demo (`npx @kigenka/shokai@0.6.1 demo`), then read [How Shōkai works](docs/how-it-works.md): one visit to a tea shop, in plain words._
+_New to Shōkai? Run the two-second demo (`npx @kigenka/shokai@0.7.6 demo`), then read [How Shōkai works](docs/how-it-works.md): one visit to a tea shop, in plain words._
 
 **See it live.** Send the agent you already use to [The Shōkai Lounge](https://shokaiprotocol.com/demo), a place on shokaiprotocol.com built for visiting representatives. Get a soft-gold invitation card, show it to your agent, and it visits on your behalf. How it works, and what we learned building it: [The Shōkai Lounge: a worked example](docs/the-shokai-lounge.md).
 
@@ -74,7 +74,7 @@ With a preview invite, install the tarball named in the invite and follow the [t
 For developers who want to see it in code. You need Node.js 22 or later. It runs on whichever computer you paste the command into: the demo door and the visiting representative both run there, and nothing leaves it. The people and the place are fictional, and the keys are made for the run.
 
 ```bash
-npx @kigenka/shokai@0.6.1 demo
+npx @kigenka/shokai@0.7.6 demo
 ```
 
 Aya Linden (fictional) is a customer, not the shop's owner. Looking for a fine green tea, she came across Kettle & Leaf, a tea shop she has never visited. She's at work all day, so with the Shōkai card she signed with her passkey, she sends her representative to find a new green tea blend, within 10.00 USD, and to tell her what it found. The limit, in plain words: the representative buys one tea for 6.00 USD, leaving 4.00; then the demo deliberately asks for a second 6.00 order, to show that neither the representative nor the door lets it go past 10.00. In the demo, a pretend Kettle & Leaf opens a door on 127.0.0.1 and her representative arrives. The visit itself takes under two seconds (1.4 s in our runs; the first `npx` run also downloads the package). It introduces itself, is admitted with a pass (the demo's output also shows the wire field's name, *seat*: exactly which actions it may take, within which limits, until when), orders, and, to show the limit at work, is refused when the next order would pass it (by itself, and by the door when it's sent anyway). Then it reports home:
@@ -99,7 +99,7 @@ Aya Linden (fictional) is a customer, not the shop's owner. Looking for a fine g
 Then build your own (the [quickstart](QUICKSTART.md) takes about ten minutes, from a clean machine to an admitted visit):
 
 ```bash
-npm install @kigenka/shokai@0.6.1   # a door, a gate in front of your MCP server, and a representative
+npm install @kigenka/shokai@0.7.6   # a door, a gate in front of your MCP server, and a representative
 npx --no-install shokai-conformance <url>    # for builders: check that your own door follows the protocol
 npx --no-install shokai --version   # @kigenka/shokai 0.6.1 (shokai/0.5, spec 0.5.0)
 ```
@@ -118,7 +118,7 @@ npx --no-install shokai --version   # @kigenka/shokai 0.6.1 (shokai/0.5, spec 0.
 - **Open, and for everyone.** An open protocol (Apache 2.0) for individuals and small businesses as much as for large companies. Anyone can host a place: a tea house, a small shop, a project room, for an afternoon or for years. A place can admit only representatives whose owners signed for them, while ordinary agents keep using the place's other routes, such as its website or the [Personal Agent Protocol](#shōkai-and-the-personal-agent-protocol).
 - **A complement, not a rival.** Shōkai is about who an agent represents, why it came and what its owner signed (and, when someone chooses to vouch for it, who did). It works next to MCP, A2A, OAuth and the Personal Agent Protocol.
 
-Status: **specification v0.5.0, package 0.7.6 release candidate**. Byline: YSY. Stewarded by Kigenka.
+Status: **specification v0.5.0, package 0.7.6**. Byline: YSY. Stewarded by Kigenka.
 
 ## Tested with existing public agents
 
@@ -403,7 +403,7 @@ Sources (checked 2026-10-26): [docs/relationship-to-other-protocols.md](docs/rel
 ## Quickstart
 
 ```bash
-npm install @kigenka/shokai@0.6.1   # a door, a gate in front of your MCP server, and a test representative
+npm install @kigenka/shokai@0.7.6   # a door, a gate in front of your MCP server, and a test representative
 npx --no-install shokai-conformance <url>    # check a door against the core
 ```
 
@@ -481,7 +481,7 @@ The core is one story: arrive, introduce itself, ask, answer, act within limits,
 
 ## Status
 
-**Core and package versions.** This repository implements specification v0.5.0 (wire `shokai/0.5`) and contains the unpublished `@kigenka/shokai` 0.7.6 release candidate. A 0.5.x or 0.6.x package keeps the wire tag and `spec_ref.version` ("0.5.0"), so 0.5.0, 0.5.1, 0.6.0 and 0.6.1 peers keep talking to each other (0.5.1's and 0.6.1's JSON Schemas are new files with their own `$id`; the 0.5.0 file is unchanged). How earlier wire tags are treated is in the changelog too. The text is detailed and tested; review continues, and later fixes go into later releases.
+**Core and package versions.** This repository implements specification v0.5.0 (wire `shokai/0.5`) and contains published `@kigenka/shokai` 0.7.6. A 0.5.x or 0.6.x package keeps the wire tag and `spec_ref.version` ("0.5.0"), so 0.5.0, 0.5.1, 0.6.0 and 0.6.1 peers keep talking to each other (0.5.1's and 0.6.1's JSON Schemas are new files with their own `$id`; the 0.5.0 file is unchanged). How earlier wire tags are treated is in the changelog too. The text is detailed and tested; review continues, and later fixes go into later releases.
 
 - Tested inside the project: a clean-room implementation written by a sandboxed agent from the spec alone and run by the editors, two adversarial red-team rounds, conformance suites, and field tests with the editor's own passkey and several agent platforms. **Implementations from other organizations and outside review are still needed.**
 - Signing: owners sign on a passkey signing page ([SIGNING.md](SIGNING.md)). Kigenka opens sign.kigenka.com for guided signing sessions, with no uptime promise; it is not an always-on service. The reference signing page ([reference/signing-page](reference/signing-page/README.md)) lets anyone run their own.
@@ -503,7 +503,7 @@ We publish what we tested, what broke and what we changed, including the costs a
 
 **Try to break it yourself.** From a clone, `npm run setup && npm run enforce` starts the reference door locally (test keys and a software passkey stand-in, made for the run) and attacks it. Each case prints the attack, what the door did, and the spec section it enforces; a JSON report is written next to it. A rule the code doesn't enforce yet is printed as a gap, never as a pass. No AI and no network beyond 127.0.0.1. See [tools/enforce](tools/enforce/README.md).
 
-**Help us test it.** These tests are small, and we need more eyes. Run the conformance runner against a door (`npx --no-install shokai-conformance <url>` after installing 0.6.1, or from anywhere: `npx -p @kigenka/shokai@0.6.1 shokai-conformance <url>`), try to break one, and tell us what you find: in [GitHub Discussions](https://github.com/Kigenka/shokai/discussions), or privately through [security reporting](SECURITY.md) for anything that could hurt someone.
+**Help us test it.** These tests are small, and we need more eyes. Run the conformance runner against a door (`npx --no-install shokai-conformance <url>` after installing 0.7.6, or from anywhere: `npx -p @kigenka/shokai@0.7.6 shokai-conformance <url>`), try to break one, and tell us what you find: in [GitHub Discussions](https://github.com/Kigenka/shokai/discussions), or privately through [security reporting](SECURITY.md) for anything that could hurt someone.
 
 ## Authors
 

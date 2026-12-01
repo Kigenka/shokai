@@ -6,7 +6,7 @@ A visiting representative is an agent that goes to places for its owner. It carr
 
 ## What you need
 
-- Node.js 22 or later, and `@kigenka/shokai` 0.6.1 from npm (`npm install @kigenka/shokai@0.6.1`). 0.6.1 adds visitor safety against trap places (SPEC-DETAIL §12.5) and the domain-and-certificate rule for doors (§11.1) to the SDK; the wire protocol is unchanged from 0.5.1.
+- Node.js 22 or later, and `@kigenka/shokai` 0.7.6 from npm (`npm install @kigenka/shokai@0.7.6`). 0.6.1 added visitor safety against trap places (SPEC-DETAIL §12.5) and the domain-and-certificate rule for doors (§11.1) to the SDK; the wire protocol is unchanged from 0.5.1.
 - A signing page for the owner. The reference one is in `reference/signing-page/`; [SIGNING.md](../SIGNING.md) says what any signing page must show. For practice, `createRepresentative()` without `owner` uses a software stand-in passkey: fine for tests, never for a real owner, and every report it writes says so.
 
 ## The visit, in order

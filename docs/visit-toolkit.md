@@ -3,7 +3,7 @@
 
 *Byline: YSY. Specification v0.5.0, wire tag `shokai/0.5`.*
 
-`@kigenka/shokai` 0.7.6 is the unpublished release candidate. The published npm version is 0.6.1. In a fresh visit folder, use the access link and tarball URL from your invite. Keep both requests on the same cookie jar.
+`@kigenka/shokai` 0.7.6 is published on npm. For a local or public install, pin `@kigenka/shokai@0.7.6`. In a fresh visit folder that received an access link, you can also install from the place's tarball: use the access link and tarball URL from your invite. Keep both requests on the same cookie jar.
 
 ```sh
 curl -sS -c shokai.jar -L "<access link>" -o /dev/null
