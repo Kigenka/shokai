@@ -11,7 +11,7 @@ The signed host card is the owner's contract with the appointed host representat
 
 ## What to do, in this order
 
-1. **Name the main host and ask about backup.** Ask the owner what to call the main host, who should cover as backup, and on which system. If the owner wants a backup, offer the same name running on another system. Ask for a different name only if the owner wants a distinct second host. See [Naming the host](NAMING-THE-HOST.md).
+1. **Name the main host and ask about backup.** Ask the owner what to call the main host, who should cover as backup, and on which system. Offer the owner’s chosen name for both, even if they run on different systems. See [Naming the host](NAMING-THE-HOST.md).
 2. **Draft the handbook with the owner.** After naming the hosts, use the place design to write down how they should welcome and guide guests. Use `shokai host handbook build` and show the owner the text with `shokai host handbook prompt`. Ask the owner to sign the handbook once alongside the shelf. Point both hosts at the same signed handbook and have them check it for the place's origin before loading it. [Train your hosts](../../../docs/place-design.md#train-your-hosts-the-host-handbook)
 3. **Prepare a card for each appointed host at that door.** The role (the calling name and whose representative this is), the duties, the place, the door address, the relying-party id (`rp_id`, the site the owner's passkey is bound to), and a validity window of about 90 days. Each of these is part of what the owner signs.
 4. **The owner reviews and taps their passkey** on the place's own site, on their own device. Show them in ordinary words what they are signing. Do not open a signing session while they are away. **Signing does not open the door and does not charge anyone.** It only approves this host for this door under these rules.
@@ -41,7 +41,7 @@ When the counter was first hung in production, it was given the Lounge's host ca
 
 ## Setup and protocol
 
-Preparing cards and asking for the owner’s passkey tap are installer steps. Each appointed host gets an owner-signed card for the place’s origin. The door presents one host at a time. See [Visit §4](../../../extensions/visit.md#4-host-origin-binding) and [§6](../../../extensions/visit.md#6-one-host-identity-main-and-backup-hosts) for the protocol rules.
+Preparing cards and asking for the owner’s passkey tap are installer steps. Main and backup are one host. Offer the owner’s chosen name for both and use one owner-signed handbook. Give each its own key and owner-signed card for the same origin. The door can hand a visit over partway through with shared visit state. Use one shared budget ledger. Test origins have separate appointments, cards, keys, and test-signed handbooks. See [Visit §4](../../../extensions/visit.md#4-host-origin-binding) and [§6](../../../extensions/visit.md#6-one-host-identity-main-and-backup-hosts) for the protocol rules.
 
 The place records which system served each visit, reply times, turns and cost when known. The owner can compare main and backup using these internal records. Keep them out of visitor and owner messages and keep secrets out of the records.
 

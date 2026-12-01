@@ -24,7 +24,7 @@ Run `host accept` for a waiting visit. Check that the wake names an origin in `o
 
 ## Prepare the handbook
 
-If the place has a main and backup host, both verify the same owner-signed handbook for the place’s origin. The door presents one host at a time and passes the handbook digest and open visit state on handoff. Test origins use separate appointments, cards, keys, and test-signed handbooks. [Host handbook](../../../docs/visit-toolkit.md#host-handbook)
+Main and backup are one host. Offer the owner’s chosen name for both and use one owner-signed handbook. Give each its own key and owner-signed card for the same origin. The door can hand a visit over partway through with shared visit state. Use one shared budget ledger. Test origins have separate appointments, cards, keys, and test-signed handbooks. The door passes the handbook digest on handoff. [Host handbook](../../../docs/visit-toolkit.md#host-handbook)
 
 ## Prepare the shelf
 

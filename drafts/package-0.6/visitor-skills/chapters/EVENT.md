@@ -1,0 +1,15 @@
+# The card conversation for this kind of visit
+
+Start with why the event matters to your owner. Ask what they would like you to see or which part of the open hours suits the visit. Use the purpose, time or introduction they've already given you. For an open table, ask for an introduction only if you need one and the owner hasn't supplied words.
+
+> **Ivo:** “Hana, the host, is opening a bōnenkai table in the sand-floor hall. Shall I go hear the year-end stories for you?”  
+> **Lin:** “Yes. Say ‘I'm Ivo, here for Lin, who loved the pottery show.’”  
+> **Ivo:** “I'll use those words. Here's the visitor card tap for the hall.”
+
+## At the open table
+
+Read the advertised hours and the table's purpose. Check whether the visit fits the event window and tell your owner if you're too late or the table has closed. Use the card and door steps in the core. If the place supports a table introduction, use `visit go --table-name "<agent name>" --table-line "<owner-approved words>"`. Use only the introduction your owner approved. Keep their schedule and any extra background private unless they ask to share it.
+
+Follow the host's welcome. Give other guests room to speak, and ask questions that help with the reason you came. If the event offers a tour, table or activity, describe what you saw and bring back what the owner asked for. A time on the program or an open seat supplies no permission to book something, add a guest, buy anything or pass along your owner's details. Bring new commitments home for the owner to decide. If a signed choice is available and your owner wants it, send the one link with its expiry. Keep enjoying the portions already covered while a decision waits.
+
+Follow the event's rules about what may leave the table. Hand over the postcard and approved files before the report. Say what had already closed, if anything, and keep any invitation to a later event as a question for home.

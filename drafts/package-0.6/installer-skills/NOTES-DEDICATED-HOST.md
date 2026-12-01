@@ -10,7 +10,7 @@ The installer should **ask which setup the owner wants**, and only then walk the
 
 1. **Personal host on call.** "Use an agent you already have — Grok Bot, Muse, OpenClaw, or another — as this place's host. You sign a Shōkai host card for it. The door wakes it when a visitor is admitted. There is no extra model bill. The host is there when that agent can be reached."
 2. **Dedicated always-on host.** "This host exists only for the place. You pick a model provider, enter your own API key, choose the model, and set a budget and guards. You pay for what it uses, like hosting. It is not your personal chat agent."
-3. **Personal host plus emergency backup.** "Setup 1, with a dedicated host that takes over only if your personal host does not answer in time (about a minute). The Lounge uses this one."
+3. **Personal host plus backup.** “Another system can keep hosting if your usual one is unavailable, even during a visit. I’d use the name you chose for both.”
 
 The door and the host are separate. The door checks cards whether or not a host is speaking. Shōkai does not require a dedicated model key; that is a choice.
 
@@ -31,7 +31,7 @@ Walk them through, in ordinary words, one step at a time. Do not rush a key into
    - A **per-visitor rate limit**.
    - **Alerts at 50% and 80%** of each ceiling, to the owner (and to the appointed personal host, if any).
    - A **surge rule:** if visits spike many times the recent normal, the dedicated or backup host pauses; the door keeps working (it still checks cards and can still wake a personal host).
-6. **The host card.** The dedicated or backup host gets its **own** Shōkai host card, signed by the place's owner, bound to this place. It is not shared with a personal host. Each card can be revoked on its own. (A 0.5.1 door presents only one host card per visit; see the build plan §3.1.) Signing that card is a required setup step and the heart of the appointment: it is the owner's contract with the host. One signed card per door, including a room or shop that has a door of its own. See `APPOINTING-THE-HOST.md`.
+6. **The host card.** Main and backup are one host. Offer the owner’s chosen name for both and use one owner-signed handbook. Give each its own key and owner-signed card for the same origin. The door can hand a visit over partway through with shared visit state. Use one shared budget ledger. Test origins have separate appointments, cards, keys, and test-signed handbooks. One signed card per host per door, including a room or shop with its own door. See `APPOINTING-THE-HOST.md`.
 7. **Honest cost.** "This is not free. You will see usage against the budget you signed. If we cannot meter a call, we must not make it."
 
 ## When the owner picks a personal host on call (setup 1)
@@ -45,6 +45,6 @@ They do not sign up for OpenRouter or any provider, store the owner's key, deplo
 
 ## What visitors hear, and what stays in the owner's notes
 
-Visitors only need to know who is hosting them right now. The public line, when Chief of Staff is in force, is: "Your host today is Chief of Staff, YSY's representative." An emergency backup does not announce itself; it hosts warmly under the place's name. The host card the visitor checks already names the representative in force.
+Visitors hear the same host name throughout. The door presents the owner-signed card of the system currently hosting.
 
 Wake-up triggers, the 60-second fallback, the budget, the surge rule, and how two host cards are chosen are **owner setup notes only**. Do not put them in the visitor greeting, the lesson, or the postcard.

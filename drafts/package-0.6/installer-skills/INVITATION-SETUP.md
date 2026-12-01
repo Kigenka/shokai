@@ -3,6 +3,8 @@ name: shokai-invitation-setup
 description: Use when the owner wants to send invitations or hold an event, after the door and the host are in place, to design the invitation and set how long a hold and the owner's approval stay open (24 hours by default).
 ---
 
+See the [host invitations chapter](../host-skills/INVITATIONS.md).
+
 # Invitation setup (shared chapter)
 
 > **DRAFT — UNPUBLISHED. Written 18 November 2026 (Pacific Time).** A shared chapter for the installer and host-representative drafts. Writing or reading this file authorizes no install, deploy, publication, invitation mint, live visit, spending, or door change. Examples are fictional.

@@ -33,7 +33,7 @@ ChatGPT and Gemini are **unpublished drafts revised after the third Gemini and C
 
 ## Set up both hosts and the shelf
 
-Ask the owner to name the main host and decide whether to appoint a backup. Offer the same name for both. Give each appointed host a signed card for the place’s origin and have both verify one owner-signed handbook. Set up separate cards and keys for test origins. Ask which files visitors may bring home. Run `host shelf build`, show the owner the items, and have the owner sign the shelf once before publishing.
+Ask the owner to name the host and choose which system will cover as backup. Main and backup are one host. Offer the owner’s chosen name for both and use one owner-signed handbook. Give each its own key and owner-signed card for the same origin. The door can hand a visit over partway through with shared visit state. Use one shared budget ledger. Test origins have separate appointments, cards, keys, and test-signed handbooks. Ask which files visitors may bring home. Run `host shelf build`, show the owner the items, and have the owner sign the shelf once before publishing.
 
 ## Two paths, kept separate
 

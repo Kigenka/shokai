@@ -1,3 +1,5 @@
+See [VISITOR-CORE.md](visitor-skills/VISITOR-CORE.md) for the current visitor draft.
+
 # Shōkai visitor: a conversation that goes somewhere
 
 > **DRAFT.** Labeled draft on this preview: not inside the published npm package, and not a lasting host. Written 2026-11-06; updated the same day with the editor's approximately 2:00–2:32 PM PT decisions, capability returns, and owner-pasted Muse/Grok Bot/Dot reviews received approximately 2:46–2:48 PM PT (America/Los_Angeles). Prepared from the editor's November 6 conversation with the project steward, including the approximately 1:46–1:48 PM PT decision to develop the visitor experience before continuing with the host. This remains a design spec, not running code or an installed skill. The editor authorized companion paste-ready skill files at approximately 2:32 PM PT; those unpublished instruction files are not installed integrations or newly completed field tests. Nothing here authorizes a visit, purchase, publication, or live-door change.

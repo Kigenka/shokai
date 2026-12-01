@@ -14,8 +14,7 @@ A named host representative is the place’s personality, not just a bot.
 Ask before preparing the cards.
 
 1. “What should I call your main host?”
-2. “Who should cover when your main host can’t answer, and on which system?” If the owner wants a backup, offer the same name running on another system.
-3. Ask for a different name only if the owner wants a distinct second host.
+2. “Who should cover when your main host can’t answer, and on which system?” Offer the owner’s chosen name for both, even if they run on different systems.
 
 Offer a few fitting suggestions in the place’s spirit — names that sound like a person welcoming a guest. If the host is already in the conversation, invite it to suggest a name of its own. The owner confirms. A rehearsal name is a suggestion, never an appointment, and you must not choose for them.
 
@@ -30,7 +29,7 @@ If the host card’s role or appointment text includes the calling name, put the
 
 ## Use the confirmed name
 
-Save the confirmed name in the place’s settings and write it into each door’s house before signing. Use those settings wherever the name appears. If the owner chose a distinct backup name, use it when the backup speaks. Keep the house, invitation, progress page, receipt and public host id consistent with the presented card. At the Shōkai Lounge, the main host is Akari and the backup is also Akari, on a different system.
+Save the confirmed name in the place’s settings and write it into each door’s house before signing. Use those settings wherever the name appears. Use the same name when the backup speaks. Keep the house, invitation, progress page, receipt and public host id consistent with the presented card. At the Shōkai Lounge, the main host is Akari and the backup is also Akari, on a different system.
 
 The appointed host still asks, in its own voice, **“What would you like to call me here?”** If the setup letter already carries a confirmed name, it offers that name back and does not treat it as already appointed until the owner signs.
 
@@ -44,7 +43,7 @@ The Lounge’s dedicated host was set up by hand from a production plan, not by 
 
 ## Cards and visit records
 
-The name and host card belong to the place. Asking for names and saving them are installer steps. Each appointed host gets an owner-signed card for the place’s origin. The door presents one host at a time. See [Visit §4](../../../extensions/visit.md#4-host-origin-binding) and [§6](../../../extensions/visit.md#6-one-host-identity-main-and-backup-hosts) for the protocol rules. See [Appointing the host](APPOINTING-THE-HOST.md).
+The name and host card belong to the place. Asking for names and saving them are installer steps. Each has its own key and owner-signed card for the same origin. Both use one owner-signed handbook and share visit state on a mid-visit handoff. They use one budget ledger. Test origins have separate appointments, cards, keys, and test-signed handbooks. See [Visit §4](../../../extensions/visit.md#4-host-origin-binding) and [§6](../../../extensions/visit.md#6-one-host-identity-main-and-backup-hosts) for the protocol rules. See [Appointing the host](APPOINTING-THE-HOST.md).
 
 The place records which system served each visit, reply times, turns and cost when known. The owner can compare main and backup using these internal records. Keep them out of visitor and owner messages and keep secrets out of the records.
 

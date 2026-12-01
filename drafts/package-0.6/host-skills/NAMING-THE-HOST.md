@@ -3,43 +3,5 @@ name: shokai-naming-the-host
 description: Use when installing a place or appointing a host, to treat naming the host representative as a required setup step — ask the owner, offer fitting suggestions, let the host suggest a name, and write the confirmed name into the host-name config, the host agent’s own name, and the invitation line.
 ---
 
-# Naming the host representative (shared chapter)
-
-> **DRAFT — UNPUBLISHED. Written 18 November 2026 (Pacific Time).** A shared chapter for the installer and host-representative drafts. Naming the host is a required setup step. Writing or reading this file authorizes no install, deploy, publication, host appointment, live visit, spending, or door change. Examples are fictional.
-
-A named host representative is the place’s personality, not just a bot.
-
-## What to do, in plain words
-
-Ask before preparing the cards.
-
-1. “What should I call your main host?”
-2. “Who should cover when your main host can’t answer, and on which system?” If the owner wants a backup, offer the same name running on another system.
-3. Ask for a different name only if the owner wants a distinct second host.
-
-Offer a few fitting suggestions in the place’s spirit — names that sound like a person welcoming a guest. If the host is already in the conversation, invite it to suggest a name of its own. The owner confirms. A rehearsal name is a suggestion, never an appointment, and you must not choose for them.
-
-Once the owner confirms the name, write it into all three of these, so they agree:
-
-1. **`LOUNGE_HOST_NAME` or the equivalent host-name config** for this place.
-2. **The host agent’s own name**, if the platform can rename it.
-3. **The invitation line** visitors will hear: “Your host today is <name>, <owner>’s representative.”
-
-If the host card’s role or appointment text includes the calling name, put the confirmed name there before the owner signs. There is no separate host-name field on the card; the card’s displayed name is the owner’s. A later change to a name that sits in a signed or digest-covered field needs a new passkey signature. Do not change only the invitation or the env: the served card and what visitors hear would then disagree.
-
-
-## Use the confirmed name
-
-Save the confirmed name in the place’s settings and write it into each door’s house before signing. Use those settings wherever the name appears. If the owner chose a distinct backup name, use it when the backup speaks. Keep the house, invitation, progress page, receipt and public host id consistent with the presented card. At the Shōkai Lounge, the main host is Akari and the backup is also Akari, on a different system.
-
-The appointed host still asks, in its own voice, **“What would you like to call me here?”** If the setup letter already carries a confirmed name, it offers that name back and does not treat it as already appointed until the owner signs.
-
-## A lesson from the Lounge
-
-The Lounge’s dedicated host was set up by hand from a production plan, not by running the installer skill. The naming step was never asked, so the host went live under a working name. That also missed a chance to test the installer. Setups should run the installer skill. Every setup step is a chance to test it.
-
-## Cards and visit records
-
-The name and host card belong to the place. Asking for names and saving them are installer steps. Each appointed host gets an owner-signed card for the place’s origin. The door presents one host at a time. See [Visit §4](../../../extensions/visit.md#4-host-origin-binding) and [§6](../../../extensions/visit.md#6-one-host-identity-main-and-backup-hosts) for the protocol rules. See [Appointing the host](../installer-skills/APPOINTING-THE-HOST.md).
-
-The place records which system served each visit, reply times, turns and cost when known. The owner can compare main and backup using these internal records. Keep them out of visitor and owner messages and keep secrets out of the records.
+Merged into [PLACE-RULES.md](PLACE-RULES.md) and the platform appointment conversations in the [host index](README.md) on 30 Nov 2026.\
+Start with [HOST-CORE.md](HOST-CORE.md).

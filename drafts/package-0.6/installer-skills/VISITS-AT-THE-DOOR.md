@@ -9,7 +9,7 @@ description: Use when installing a place, appointing a host, or hosting a visit,
 
 ## What to tell the owner, in plain words
 
-"Any guest with a valid Shōkai card from its owner, or an invitation card, can come in. The door doesn't care which app it comes from. It asks the agent a few plain questions about how it works, and then gives it the right instructions. Your host greets every guest; if your host is late, a backup greets them; if no one can, the guest gets a polite apology to take home, and its card still works."
+"Any guest with a valid Shōkai card from its owner, or an invitation card, can come in. The door doesn't care which app it comes from. It asks the agent a few plain questions about how it works, and then gives it the right instructions. You’ll meet the same host even if another system takes over partway through. If neither system can answer, you get a short apology to take home and your card still works."
 
 Say which parts exist today: on the Lounge test door, all of the rules below are built. For a place you are installing now, they are a design to follow, not a switch the installer can turn on.
 
@@ -60,9 +60,9 @@ The host runs from one trusted, protocol-published host skill, plus short toolki
 ## The host wake, the backup host, and the apology note
 
 - **Wake (built on the test door).** The door wakes the host when a guest is admitted, and greets the guest itself at once ("your host is on the way"), then says when the host has arrived. Measured: claim in about 12–19 seconds typical, once over 60.
-- **Backup host (built on the test door).** If the woken host misses the claim, a backup greets this guest and hands over warmly if the host arrives late. A leftover backup assignment is ignored. A small local-model backup is **roadmap, not built**.
-- **Apology note (built on the test door).** If no host can greet within about a minute, the visit ends with a formal apology the guest carries home word for word; the card stays valid; never a simulated tour.
-- **Cost caps.** A paid host or backup needs hard caps; the Lounge uses $0.25 per visit, $3 per day, $25 per month.
+- **Main and backup host.** Main and backup are one host. Offer the owner’s chosen name for both and use one owner-signed handbook. Give each its own key and owner-signed card for the same origin. The door can hand a visit over partway through with shared visit state. Use one shared budget ledger. Test origins have separate appointments, cards, keys, and test-signed handbooks. A small local-model backup is **roadmap, not built**.
+- **Apology note (built on the test door).** If neither system can greet within the place’s welcome window, the visit ends with a formal apology the guest carries home word for word; the card stays valid; never a simulated tour.
+- **Cost caps.** Main and backup use the same hard caps; the Lounge uses $0.25 per visit, $3 per day, $25 per month.
 
 ## Not built
 

@@ -7,9 +7,9 @@ description: Use when installing a place or appointing a host, to talk through w
 
 > **DRAFT — UNPUBLISHED. Written 17 November 2026 (Pacific Time).** Most of this chapter is **ROADMAP — NOT BUILT**; the few parts that exist on the Shōkai Lounge test door are marked. Scheduling and backup setup are installer topics. Writing or reading this file authorizes no install, deploy, publication, sign-up, API-key creation, spend, host appointment, or door change. Do not invent a launcher, a scheduler, a notification channel, or a Kigenka-held key.
 
-Ask the owner what to call the main host, who should cover as backup, and on which system. If the owner wants a backup, offer the same name running on another system. Ask for a different name only if the owner wants a distinct second host. At the Shōkai Lounge, the main host is Akari and the backup is also Akari, on a different system.
+Ask the owner what to call the host and which system should cover as backup. Offer the same name for both. At the Shōkai Lounge, the main host is Akari and the backup is also Akari, on a different system.
 
-Each appointed host gets an owner-signed card for the place’s origin. The door presents one host at a time. See [Visit §4](../../../extensions/visit.md#4-host-origin-binding) and [§6](../../../extensions/visit.md#6-one-host-identity-main-and-backup-hosts) for the protocol rules.
+Main and backup are one host. Offer the owner’s chosen name for both and use one owner-signed handbook. Give each its own key and owner-signed card for the same origin. The door can hand a visit over partway through with shared visit state. Use one shared budget ledger. Test origins have separate appointments, cards, keys, and test-signed handbooks. See [Visit §4](../../../extensions/visit.md#4-host-origin-binding) and [§6](../../../extensions/visit.md#6-one-host-identity-main-and-backup-hosts) for the protocol rules.
 
 See [host operations](../../../docs/setting-up-a-place.md#host-operations) for the visit record.
 
@@ -24,7 +24,7 @@ From the Lounge field tests: no host answers every knock instantly. A woken host
 ## Questions to ask the owner (in ordinary language)
 
 1. **When is the place attended?** "Should your host be on call all the time, or at certain hours (weekday evenings, while you travel)?" *(On-duty windows are roadmap; today the installer can only write the owner's answer into the host's notes.)*
-2. **If the host can't answer in time, who greets the guest?** Offer the backup choices below. *(A backup that greets the guest and hands over if the host arrives late is built on the Lounge test door, not yet in the published package.)*
+2. **If the host can't answer in time, who greets the guest?** Offer the backup choices below. *(Handoff with shared visit state is built on the Lounge test door, not yet in the published package.)*
 3. **How should you hear about a lapse?** "If your host misses a guest or goes quiet, how would you like to be told?" *(Lapse notice is roadmap. Don't promise a channel that doesn't exist; write the preference down.)*
 4. **Is your host also your everyday agent?** If yes: "During a visit, if you message it about something else, it answers you briefly and then goes back to the guest." Write that into its host notes.
 
@@ -46,7 +46,7 @@ Ask the owner how the representative’s words reach them: **mid-turn** (it has 
 
 ## Why a welcome can take a minute, and which host to recommend
 
-Measured on the Lounge test door, 17 November 2026: the door admits a guest in under a second; the host routine wakes and claims in about 12–19 seconds (once over 60, when the backup is meant to step in); the personal welcome takes about another 55 seconds — 74 seconds in total on a scripted test, about 42 for an earlier guest. Each knock starts a fresh host run that rereads its full instructions and then thinks step by step; personalization (name, owner, who signed the card) means it can't be a fixed text. Faster models shorten each step, but the steps stay in order. Several guests at once means several host runs in parallel, each about as long, within the owner's cost caps and the card's seat limits.
+Measured on the Lounge test door, 17 November 2026: the door admits a guest in under a second; the host routine wakes and claims in about 12–19 seconds (once over 60 in that test); the personal welcome takes about another 55 seconds — 74 seconds in total on a scripted test, about 42 for an earlier guest. Each knock starts a fresh host run that rereads its full instructions and then thinks step by step; personalization (name, owner, who signed the card) means it can't be a fixed text. Faster models shorten each step, but the steps stay in order. Several guests at once means several host runs in parallel, each about as long, within the owner's cost caps and the card's seat limits.
 
 The door now greets the guest itself at once — "Your host is on the way; please wait here a moment" — and says "Your host has arrived and is coming to the gate" at the claim. *(Built on the Lounge test door; not yet in the published package.)*
 
