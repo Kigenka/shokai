@@ -4,7 +4,7 @@ flowchart TD
   setupS["visit setup --wait --origin … --owner … --agent …<br/>Owner signs the visitor card once per agent."]
   setupI["visit setup --wait --invite … --owner … --agent …<br/>Prepare invitation passkey enrollment."]
   guide["Post the printed link immediately<br/>Read the place guide while the owner taps"]
-  done["Poll or check when the owner says done"]
+  done["Poll for the owner’s tap"]
   check["visit check"]
   ok["Exit 0: the place recorded the tap.<br/>Sign-session: your visitor card is signed.<br/>Invitation: your passkey for this invitation is ready."]
   wait["Exit 2: still waiting.<br/>The same link is resent."]
@@ -13,7 +13,7 @@ flowchart TD
   rooms["Rooms and spots:<br/>visit go, visit spot, visit pick"]
   talk["Conversation with a host:<br/>visit go, greet with visit say, then visit turns.<br/>A second door: visit door."]
   leave["visit leave<br/>Saves trip.json and the stamped postcard image<br/>Repeat leave returns the same signed take-homes"]
-  handover["Attach the postcard image first,<br/>then each approved take-home file in chat"]
+  handover["Attach the postcard image first,<br/>then each approved keepsake in chat"]
   report["visit report --dir … --language …<br/>Checks each item and writes a first-person report"]
   ask --> kind
   kind -->|sign-session| setupS
@@ -31,7 +31,7 @@ flowchart TD
   knock --> talk
   order["Optional order choice<br/>The owner picks at checkout<br/>One passkey tap approves the choice"]
   receipt["Read verified tap result and receipt"]
-  take["Optional take-home files<br/>Pick files or Bring them all; confirm with one passkey tap<br/>Nothing is bought<br/>Collect the files the owner approved"]
+  take["Optional keepsakes<br/>Pick files or Bring them all; confirm with one passkey tap<br/>Nothing is bought<br/>Collect the files the owner approved"]
   rooms --> take
   talk --> take
   talk --> order --> receipt --> take

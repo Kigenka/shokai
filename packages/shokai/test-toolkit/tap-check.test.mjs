@@ -33,7 +33,7 @@ test("waiting returns the owner link and preserves the door's line", async () =>
   const waiting = await check({ status: "waiting_for_passkey", owner_url, say_to_owner_if_not_signed: "Door text." });
   assert.equal(waiting.resend_url, owner_url);
   assert.equal(waiting.door_line, "Door text.");
-  assert.match(waiting.say_to_owner, /^I just checked/);
+  assert.match(waiting.say_to_owner, /^Here's the link for my visit/);
   assert.ok(waiting.say_to_owner.endsWith(owner_url));
 });
 
@@ -41,9 +41,9 @@ test("signed uses the latest signature, the door listing, and the owner's day", 
   const result = await check(signed, "Akari House");
   assert.equal(result.recorded_at, at);
   assert.equal(result.checked_at, "2026-11-29T07:30:00.000Z");
-  assert.equal(result.say_to_owner, "You're all set. Akari House confirmed your tap at 11:15 PM PT. I'm heading inside now and will tell you how it goes; I won't order or spend anything without your okay.");
-  assert.match((await check(signed, "Birch Hall")).say_to_owner, /^You're all set\. Birch Hall confirmed/);
-  assert.match((await check(signed, "Birch Hall", "ja")).say_to_owner, /Birch Hall.*確認を記録しました.*これから中に入り/);
+  assert.equal(result.say_to_owner, "");
+  assert.equal((await check(signed, "Birch Hall")).say_to_owner, "");
+  assert.equal((await check(signed, "Birch Hall", "ja")).say_to_owner, "");
   assert.equal(formatRecordedTime(at, { timeZone, now: "2026-11-29T08:00:00Z" }), "Nov 28, 11:15 PM PT");
 });
 
@@ -51,8 +51,8 @@ test("P25 fields, declined, and expired results", async () => {
   const result = await check({ status: "signed", display_name: "Birch Hall", recorded_at: at });
   assert.equal(result.place_name, "Birch Hall");
   assert.equal(result.recorded_at, at);
-  assert.match((await check({ status: "declined" })).say_to_owner, /^The place recorded that you declined. I'll stop here/);
-  assert.match((await check({ status: "expired" })).say_to_owner, /^The link expired.*I'll get a new link/);
+  assert.equal((await check({ status: "declined" })).say_to_owner, "");
+  assert.equal((await check({ status: "expired" })).say_to_owner, "");
 });
 
 test("invitation places use the same plain owner wording", async () => {
@@ -60,15 +60,15 @@ test("invitation places use the same plain owner wording", async () => {
     ? { status: "signed", recorded_at: at, place: { display_name: "Harbor Lane Studio" } }
     : { status: "waiting_for_passkey", owner_url });
   const ok = await checkTap({ origin, resultUrl, fetch, timeZone, now, invitation: true, placeName: "Harbor Lane Studio" });
-  assert.equal(ok.say_to_owner, "You're all set. Harbor Lane Studio confirmed your tap at 11:15 PM PT. I'm heading inside now and will tell you how it goes; I won't order or spend anything without your okay.");
+  assert.equal(ok.say_to_owner, "");
   const waiting = await checkTap({ origin, resultUrl: origin + "/other", fetch, timeZone, now, invitation: true, placeName: "Harbor Lane Studio" });
   assert.doesNotMatch(waiting.say_to_owner, /card/);
-  assert.match(waiting.say_to_owner, /^I just checked with Harbor Lane Studio, and the tap hasn't gone through yet\. /);
+  assert.match(waiting.say_to_owner, /^Here's the link for my visit/);
 });
 
-test("missing time and place still produce a plain confirmation", async () => {
+test("a signed result with no time or place stays quiet", async () => {
   const result = await check({ status: "signed" });
-  assert.match(result.say_to_owner, /^You're all set\. The place confirmed your tap\./);
+  assert.equal(result.say_to_owner, "");
   assert.equal(result.recorded_at, null);
 });
 
@@ -106,16 +106,71 @@ test("tap check bounds persistent failures and never retries a 404 or unknown st
   }
 });
 
-test("a no on an order or take-home is said back plainly, with no re-asking", async () => {
+test("a no on an order or keepsake needs no relay", async () => {
   const { tapOwnerLine } = await import("../dist/src/toolkit.js");
   const order = tapOwnerLine("declined", "The Tea Counter", null, "en", { kind: "order" });
   const files = tapOwnerLine("declined", "The Lounge", null, "en", { kind: "files" });
-  assert.equal(order, "You chose not to order at The Tea Counter, so nothing was spent.");
-  assert.equal(files, "You chose nothing from The Lounge this time, so nothing is coming home.");
+  assert.equal(order, "");
+  assert.equal(files, "");
   for (const line of [order, files, tapOwnerLine("declined", "X", null, "ja", { kind: "order" }), tapOwnerLine("declined", "X", null, "ja", { kind: "files" })]) {
     assert.doesNotMatch(line, /did you mean|nothing was lost|change your mind|new link|新しいリンク/i);
   }
   const fetch = async (url) => Response.json(url === resultUrl ? { status: "declined", recorded_at: at, place: { display_name: "Birch Hall" } } : {});
   const checked = await checkTap({ origin, resultUrl, fetch, timeZone, now, tapKind: "order" });
-  assert.equal(checked.say_to_owner, "You chose not to order at Birch Hall, so nothing was spent.");
+  assert.equal(checked.say_to_owner, "");
+});
+
+test("bare check prefers the newest unconfirmed choice, then returns to the setup tap", async (t) => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { runVisitCli } = await import("../dist/src/visit.js");
+  const dir = await mkdtemp(join(tmpdir(), "visit-check-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await mkdir(join(dir, "take-home"));
+  const save = (path, value) => writeFile(join(dir, path), JSON.stringify(value));
+  await save("setup.json", { flow: "invite", origin, environment: "test", place: { display_name: "Birch Hall" },
+    owner_tap: { needed: true, result_url: origin + "/setup-result" } });
+  const older = { url: origin + "/old-choice", opened_at: "2026-11-29T07:10:00Z" };
+  const newer = { url: origin + "/new-choice", opened_at: "2026-11-29T07:20:00Z" };
+  await save("offer-results.json", { newer, alias: newer, older });
+  await save("take-home/selection.json", { result_url: origin + "/keepsakes", opened_at: "2026-11-29T07:25:00Z" });
+  await save("grant.json", { token: "visit-only" });
+  const calls = [];
+  const output = [];
+  const run = () => runVisitCli(["check", "--dir", dir], {
+    now: () => Date.parse(now), out: (line) => output.push(line), err: assert.fail,
+    fetch: async (url, init) => {
+      const path = new URL(url).pathname;
+      calls.push(path);
+      if (path === "/keepsakes") assert.equal(init.headers.authorization, "Bearer visit-only");
+      return Response.json({ test: true, status: path === "/old-choice" ? "declined" : "signed" });
+    },
+  });
+  for (const expected of [0, 0, 3, 0]) assert.equal(await run(), expected);
+  assert.deepEqual(calls, ["/keepsakes", "/new-choice", "/old-choice", "/setup-result"]);
+  assert.doesNotMatch(output.join("\n"), /Test visit\.|visit-only/);
+});
+
+test("check --wait polls a chosen result until terminal status or timeout", async () => {
+  const { runVisitCli } = await import("../dist/src/visit.js");
+  for (const terminal of ["signed", "declined", "expired", null]) {
+    let now = new Date(at);
+    let polls = 0;
+    const delays = [];
+    const output = [];
+    const exit = await runVisitCli(["check", "--origin", origin, "--result", resultUrl,
+      "--wait", ...(terminal ? [] : ["6"])], {
+      now: () => now,
+      sleep: async (ms) => { delays.push(ms); now = new Date(+now + ms); },
+      fetch: async (url) => {
+        if (url !== resultUrl) return new Response(null, { status: 404 });
+        return Response.json({ status: ++polls > 1 && terminal ? terminal : "pending", place: "Birch Hall" });
+      },
+      out: (line) => output.push(line), err: (line) => assert.fail(line),
+    });
+    assert.equal(exit, terminal === "signed" ? 0 : terminal ? 3 : 2);
+    assert.deepEqual(delays, terminal ? [5000] : [5000, 1000]);
+    assert.equal(JSON.parse(output.at(-1)).status, terminal ?? "pending");
+  }
 });

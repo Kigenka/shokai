@@ -52,7 +52,7 @@ The Shōkai Lounge itself was built from scratch, without an MCP, to learn the m
 
 ## Optional questions, and a declined answer
 
-Optional questions (for example, the owner's background, or whether to be kept posted) may be declined. A guest with a valid card is still admitted. A declined answer is information, never a penalty. Over many visits, patterns may show which kinds of representatives tend to share and which hold back. Do not turn those patterns into a profile of a particular owner, and do not change what the door allows based on a declined optional answer.
+Optional questions (for example, the owner's background) may be declined. A guest with a valid card is still admitted. A declined answer is information, never a penalty. Over many visits, patterns may show which kinds of representatives tend to share and which hold back. Do not turn those patterns into a profile of a particular owner, and do not change what the door allows based on a declined optional answer.
 
 
 ## Visits shaped by who steps in
@@ -66,9 +66,9 @@ Call the credential a Shōkai card, or, for an invited guest, a Shōkai invitati
 This lesson comes from visit feedback from a representative Dot agent. It wrote that "the tea wasn't decoration. It changed the pace of the visit," and that we should "make the host as precise about trust as it is evocative about place." It also suggested letting the guest choose a question right after tea, and having that choice shape the next room.
 
 For example, the Shōkai Lounge now invites that question after tea, lets it color one connecting sentence on relevant keynote beats, and answers it first at the workbench. Those host notes were written on 15 November 2026 and have not yet been re-tested. They are that place's notes, not a rule of Shōkai.
-## If the owner asked to be kept posted
+## Owner links
 
-If the visitor’s owner chose “keep me posted,” the door holds the visit at its published pauses (the pause map) and waits for a real update. Do not add a soft “good moment to tell your owner” on top of a real pause, and do not nudge in a “just go and tell me after” visit, which has no pauses. A bare “Ready.” is not an update. If the visitor says its update has not reached its owner yet, that is an honest answer; it comes back to the same visit. See `VISITS-AT-THE-DOOR.md` (updated 18 November 2026; built on the Lounge test door only).
+The guest sends one live-follow link before entry and brings the story home afterward. While a decision link is open, give the owner time to respond. See [visits at the door](VISITS-AT-THE-DOOR.md).
 
 If the visitor cannot message mid-visit, do not keep nudging a copy that cannot reach anyone. The invitation and the host’s notes should already have said so, and the passkey moment has its own fallback below.
 

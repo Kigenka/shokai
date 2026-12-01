@@ -176,7 +176,7 @@ place checked: true | decision: grant | seat: [ 'menu.view' ]
 tools in my pass (wire: seat): [ 'menu.view' ]
 menu.view: sencha 6.00, hojicha 5.50, genmaicha 5.00
 order.place: MCP error -32012: not sent: order.place is not in this pass (it allows menu.view)
-report: The place with key …h5YFQaB5 (claims to be "Kettle & Leaf"; not verified) admitted me with a pass for "menu.view", no spending. I did 1 action; 1 was refused.
+report: The place with key …h5YFQaB5 (claims to be "Kettle & Leaf"; its Shōkai host card checked out) admitted me with a pass for "menu.view", no spending. I did 1 action; 1 was refused.
 ```
 
 The report names the place by what the visit verified, its key (new on every run, so yours ends differently), and its display name only as a claim ("claims to be"): a door can call itself anything (SPEC §2.1, C199).
@@ -236,7 +236,7 @@ no amount: the door refused it (REQUEST_INCOMPLETE)
 6.00 USD: ordered sencha for 6.00 USD
 visit 2: grant | same mandate: true
 6.00 more: not sent: 6.00 USD is more than the 4.00 USD left of the mandate
-report: The place with key …h5YFQaB5 (claims to be "Kettle & Leaf"; not verified) admitted me with a pass for "menu.view" and "order.place", up to 10.00 USD. I did 0 actions; 1 was refused. This was visit 2 under the mandate you signed. Earlier: here, 1 action done, 1 refused, 6.00 USD spent. In all under this mandate: 1 action done, 2 refused; spent 6.00 USD of the 10.00 USD allowed, 4.00 USD left.
+report: The place with key …h5YFQaB5 (claims to be "Kettle & Leaf"; its Shōkai host card checked out) admitted me with a pass for "menu.view" and "order.place", up to 10.00 USD. I did 0 actions; 1 was refused. This was visit 2 under the mandate you signed. Earlier: here, 1 action done, 1 refused, 6.00 USD spent. In all under this mandate: 1 action done, 2 refused; spent 6.00 USD of the 10.00 USD allowed, 4.00 USD left.
 ```
 
 What happened:
@@ -378,7 +378,7 @@ listing: menu.view (visitation, purchase), asks for nothing
 listing: order.place (purchase) spends, asks for nothing
 place checked: true | decision: grant | seat: [ 'menu.view' ]
 tools in my pass (wire: seat): [ 'menu.view' ]
-report: The place with key …h5YFQaB5 (claims to be "Kettle & Leaf"; not verified) admitted me with a pass for "menu.view", no spending. I did 0 actions; none were refused.
+report: The place with key …h5YFQaB5 (claims to be "Kettle & Leaf"; its Shōkai host card checked out) admitted me with a pass for "menu.view", no spending. I did 0 actions; none were refused.
 ```
 
 **When a call is refused.** Every refused `tools/call` is JSON-RPC error `-32012`; the message says why in words and `data.shokai` says it in fields: `refused_by` (`representative`, `door` or `gate`), `reason_code`, and the door's `act_decision`. Only a call with no pass is told "get a pass first" (0.5.0 said "get a seat first", the wire word). A tool outside the pass says so and lists what the pass allows; a spending act with no amount is asked for one; an amount in another currency, or past what's left of the limit, says that. Messages that start with `not sent:` come from your own representative, which checks the pass's tools and what remains of the mandate before sending (set `visit.checkSeatLocally = false` or `visit.checkMandateLocally = false` only to test a door's own enforcement).

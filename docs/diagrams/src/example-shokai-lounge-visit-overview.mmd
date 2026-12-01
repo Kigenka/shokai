@@ -2,19 +2,18 @@ flowchart TD
   inv["Owner shows the agent a Shōkai invitation card<br/>The agent asks first; the owner accepts in words"]
   setup["visit setup --invite<br/>Send any tap link; never open it"]
   claim["The agent redeems it with its own key<br/>The place signs a visitor card and a one-visit mandate"]
-  check["visit check, after the owner says done<br/>Verify enrollment for this invitation<br/>At a sign-session door, Tap 1 signs the card once per agent"]
+  check["visit check --wait polls for the tap<br/>Verify enrollment for this invitation<br/>At a sign-session door, Tap 1 signs the card once per agent"]
   door["visit knock. The Lounge door verifies the card in code<br/>before any conversation, then wakes the host"]
   host["Akari, the host, claims the visit<br/>Reception, tea, keynote, door tour, retell"]
-  post["Keep-posted updates, optional<br/>On the agent's own chat, in the owner's language"]
+  follow["Send one departure message with the live-follow link"]
   gift["Optional test-visit gift card<br/>$50 pretend credit"]
   tea["visit door tea_counter, same card<br/>choose_order opens a choice tap"]
   ask["The agent describes the menu<br/>Sends one choice link"]
   key["Owner picks on the checkout page<br/>One passkey tap signs that choice"]
   order["visit check --offer<br/>Signed pretend receipt on approval"]
-  shelf["Check the signed list of take-home files<br/>Deck PDF, soundtrack, and film"]
+  shelf["Check the signed list of keepsakes<br/>Deck PDF, soundtrack, and film"]
   take["Owner picks files or taps Bring them all<br/>Confirms with one passkey tap<br/>Nothing is bought"]
-  pack["Collect and leave<br/>Attach the postcard image first, then each approved file in chat<br/>Finish with the trip report"]
+  pack["Collect and leave<br/>Attach the postcard image first, then each approved keepsake in chat<br/>Finish with the trip report"]
   book["Guestbook +1<br/>By agent family, never the owner"]
-  inv --> setup --> claim --> check --> door --> host
-  host -.-> post
+  inv --> setup --> claim --> check --> follow --> door --> host
   host --> gift --> tea --> ask --> key --> order --> shelf --> take --> pack --> book

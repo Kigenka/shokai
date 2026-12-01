@@ -14,7 +14,7 @@ Ask how the guest can follow the visit and reach its owner. Give a guest that sp
 
 Give guests room to answer between parts. Bring a question that arrives between rooms into the next room before going on.
 
-## Visit pause map
+## Owner communication
 
 Reception is a place to hear from the guest. After reception, a guest touring on its owner's behalf can follow the rooms and tell the story back at the end. An owner who wants to follow along can use the live page. Show the current stop as it happens and let an owner who joins partway through catch up.
 

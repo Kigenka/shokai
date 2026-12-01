@@ -15,7 +15,7 @@ A plain get-it-done flow is a valid use of the same protocol. That is the usual 
 
 ## What can leave
 
-Choose what visitors may take home and what they experience on site. See [Visit §2](../extensions/visit.md#2-the-shelf-official-material) for the signed list of take-home files and [Visit §8](../extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page) for choice taps. For purchases, see [commerce through the place's checkout](commerce.md).
+Choose what visitors may take home and what they experience on site. See [Visit §2](../extensions/visit.md#2-the-shelf-official-material) for the signed list of keepsakes and [Visit §8](../extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page) for choice taps. For purchases, see [commerce through the place's checkout](commerce.md).
 
 [![Three layers of a place](diagrams/svg/three-layers.svg)](diagrams/svg/three-layers.svg) · [PNG](diagrams/png/three-layers.png)
 
@@ -29,9 +29,9 @@ An owner can follow a visit in three ways, and a place treats each one as normal
 
 Design for all three:
 
-- **The door waits while an owner link is open.** While a link from this visit (the visitor card, an order or choice, or take-home files) is open and unexpired, the door never idle-closes the visit. It pauses the idle clock and sends no "still there?" nudges, close warnings or "sorry we missed you" notes. The idle clock starts again after the owner signs or declines, or when the link expires. The visit's overall time limit still applies.
+- **The door waits while an owner link is open.** While a link from this visit (the visitor card, an order or choice, or keepsakes) is open and unexpired, the door never idle-closes the visit. It pauses the idle clock and sends no "still there?" nudges, close warnings or "sorry we missed you" notes. The idle clock starts again after the owner signs or declines, or when the link expires. The visit's overall time limit still applies.
 - **The representative keeps going where it can.** It finishes the parts of the visit that don't need the owner, keeps pending choices open, and never chooses for the owner.
-- **Everything comes home in one report.** The postcard first, then each take-home file, then what happened and anything still waiting for the owner.
+- **Everything comes home in one report.** The postcard first, then each keepsake, then what happened and anything still waiting for the owner.
 
 ## Design the moments the owner sees
 
@@ -39,11 +39,11 @@ Keep the visitor card page to one clear statement: what the passkey is for (this
 
 Give the live page one warm line about what's happening now. Use plain, positive words in the present tense. Let each stop appear as it happens and leave out missed or future stops, timers, and host status. In chat, the representative speaks as “I.”
 
-For a decision, the representative curates the options and sends one link. The owner makes one choice on one page and confirms it with one passkey tap, alongside the representative in real time. Say who is asking and what the tap does. Use words like “take-home files” when offering material to bring home.
+For a decision, the representative curates the options and sends one link. The owner makes one choice on one page and confirms it with one passkey tap, alongside the representative in real time. Say who is asking and what the tap does. Use words like “keepsakes” when offering material to bring home.
 
 See the [Lounge owner pages](the-shokai-lounge.md#the-owner-pages), the [Tea Counter example](https://shokaiprotocol.com/commerce#tea-counter-example), and [Visit §8](../extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page) for the choice-tap contract.
 
-At homecoming, the agent attaches the stamped postcard image first, then each approved take-home file in chat. The hand-over completes the visit.
+At homecoming, the agent attaches the stamped postcard image first, then each approved keepsake in chat. The hand-over completes the visit.
 
 ## One host, one name
 

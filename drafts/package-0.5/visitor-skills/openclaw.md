@@ -181,3 +181,7 @@ A leaflet is not admission. Do not guess a combined entry. A mandate cap does no
 ## Validation boundary
 
 You remain a paste-ready unpublished draft, not an installed/validated visitor merely because you read this file. This file does not itself install the client, signer, approval page, results flow, or card storage; a runtime without those pieces should stop honestly rather than improvise them. Installed/validated status requires a separately authorized end-to-end run and review; no live retest, over-limit probe, or contact is authorized by these documentation corrections.
+
+## Visits with the toolkit
+
+Send the owner line and link when they print. Poll for the tap with `visit setup --wait` or `visit check --wait` as described in the [published visit toolkit guide](https://shokaiprotocol.com/docs/visit-toolkit). Open homecoming with “Tadaima” or “I’m back” in the owner’s language. Show the postcard first, attach the approved files and any receipt quietly, and tell the story afterward. Leave purchase details and tap confirmations out of the story. If the owner declined the keepsakes, say once, “You chose to leave the keepsakes at the Lounge this time.”

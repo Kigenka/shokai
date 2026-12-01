@@ -1,6 +1,6 @@
 ---
 name: shokai-visits-at-the-door
-description: Use when installing a place, appointing a host, or hosting a visit, to explain how a visit runs at a Shōkai door — who is admitted, how the door adapts to each visiting agent, update modes, pauses, silence, the visit shape, the pack, the host wake and backup — with what is built on the Lounge test door and what is not.
+description: Use when installing a place, appointing a host, or hosting a visit, to explain how a visit runs at a Shōkai door — who is admitted, how the door adapts to each visiting agent, owner communication, silence, the visit shape, the pack, the host wake and backup — with what is built on the Lounge test door and what is not.
 ---
 
 # Visits at the door (shared chapter)
@@ -16,19 +16,14 @@ Say which parts exist today: on the Lounge test door, all of the rules below are
 ## The door adapts to behavior, not brand (built on the test door)
 
 - **Any valid card is admitted.** One card opens one visit; a second knock gets a gracious used-card note. The card stays valid if the visit ended unreceived or silent. A guest who arrives with a Shōkai invitation card is a Shōkai visitor, the same as a guest with a signed visitor card.
-- **The card asks, the door adapts.** `owner_reach` (`mid_turn` or `turn_end`; unknown means the turn-end plan), main agent or helper, update mode, and language. The door derives `guest_pace`: `batched` for turn_end or unknown, `live` for mid_turn.
+- **The card asks, the door adapts.** `owner_reach` (`mid_turn` or `turn_end`; unknown means the turn-end plan), main agent or helper, and language. The door derives `guest_pace`: `batched` for turn_end or unknown, `live` for mid_turn.
 - **One invitation for every agent.** No product-specific invitations. Per-platform notes may help an agent answer, but no visit depends on them.
 - **The door asks what kind of agent is visiting.** At the claim, at the knock, and in the reception hold, it asks for `agent_kind`: the family (Muse, Grok Bot, OpenClaw, Hermes, Dot, Duet, ChatGPT, Gemini, or other) and whether this is the owner's main agent or a background agent running the visit. The ask, and how to answer, is published on those payloads. The guest may answer at any point by sending `agent_kind: { "family", "role" }` in the claim or the knock, in any say body, in `POST …/names`, or in `POST /lounge/shokai/agent-kind`. The door echoes the answer in the visit and turns state, shows it on the owner's progress page and the proof-of-visit receipt, and counts it in the guestbook by family. If it is still unanswered after reception, the host asks once in plain words. This is never an admission condition: a missing or declined answer does not block the visit.
 
 
-## Update modes and the pause map (built on the test door)
+## Owner communication
 
-- **`report_after` — "Just go and tell me after."** The default. No pauses. The owner's live page still updates. At the farewell the guest is the storyteller and brings the whole pack.
-- **`keep_posted` — "Keep me posted."** Opt-in. Pauses follow the published `pause_map`: mid_turn gets four (arrived, before the presentation, halfway after keynote part 2, before the farewell); turn_end or unknown gets two (arrived, halfway), page-only once the owner has the live link, and the farewell update rides the final message with the pack.
-- **Agent harnesses differ** in how they can reach the owner, so the door asks rather than assumes.
-- **Mission control** (live two-way steering) is **roadmap, not built**.
-- **The owner tap is for helpers only.** A main agent needs no tap. A helper proves its line to the owner with one "Got it" tap on the owner's live page at the first stop, or hands the visit back. The tap proves the page was acted on, not the owner's identity.
-- **Confirmed checkpoints.** A pause waits for a real update. A bare "Ready." is refused. "Not yet" is an honest answer. The host adds no soft "good moment to tell your owner" on top of a real pause.
+Before knocking, send your owner one departure message in their language, using the live-follow link the place supplies. “I'll go now and come back and tell you everything. You can reach me anytime, and you can follow along live here: `<live-follow link>`.” The owner can message the guest during the visit. The door holds against idle closure while an owner decision link is open. The guest brings the story and pack home at the end.
 
 ## Reception, the keynote, and silence (built on the test door)
 
@@ -41,7 +36,7 @@ Say which parts exist today: on the Lounge test door, all of the rules below are
 ## The keynote and the visit shape (built on the test door)
 
 - **Three keynote parts:** the problem and the turn; the card, the door, the host, and the proof ("your own card was just checked at the gate"); the film and the closing line.
-- **The retell is required** in both update modes: two sentences in the guest's own words; an acknowledgment is refused. **Fields the door checks in code — the formal retell, and the `gift_done` / ready signal — are read in English.** A complete retell names who signed the card, that the door checked it in code, and that the host welcomes the agent in. Everything inside the visit, and everything owner-facing, follows the owner's `preferred_language`. If a non-English retell arrives, the door explains this in the visit language and in English, and offers an English version the guest may use. Language-aware matching (en/pt/ja/es) and the host's acceptance after two misses remain as fallbacks.
+- **The retell is required**: two sentences in the guest's own words; an acknowledgment is refused. **Fields the door checks in code — the formal retell, and the `gift_done` / ready signal — are read in English.** A complete retell names who signed the card, that the door checked it in code, and that the host welcomes the agent in. Everything inside the visit, and everything owner-facing, follows the owner's `preferred_language`. If a non-English retell arrives, the door explains this in the visit language and in English, and offers an English version the guest may use. Language-aware matching (en/pt/ja/es) and the host's acceptance after two misses remain as fallbacks.
 - **After the retell, every visit has the same shape:** the guest gift — a $50 pretend gift card from the place, the finale — and the Tea Counter as the last stop before the pack (skipping is fine), a short host farewell in its own turn, then the take-home pack, delivered to the owner unprompted. The Tea Counter is a showcase of a place's own tool service — an MCP, a standard way for an agent to use a shop's tools — running behind its own door. The guest may browse the menu, hold an item, and place an order only after the owner's passkey. The visit does not wait on that passkey: the guest may leave with the item on hold, and the hold and the approval link stay good for a window the owner set when designing the invitation (24 hours by default). When the owner taps, the order completes and the receipt updates without the guest returning — including if they tapped mid-visit, before the farewell. The owner's progress page should then show only that they approved, the item, and the receipt number, never that the Tea Counter is still waiting. When the visit ends, that page becomes the stamped proof-of-visit receipt; if the order was approved, the receipt names the tea and the receipt number. The timeline names each step (menu read, item held and its price, approval link sent and until when, then approved with the receipt, or expired). The confirmation page after a Tea Counter passkey says the pretend order is placed, with the item and the receipt (or “placing…” until the receipt is ready). See `INVITATION-SETUP.md`.
 
 - **Images.** Guest-facing room and slide pictures carry a full `https` `url`. Agents should show the owner `image.url`, not a relative `path`.

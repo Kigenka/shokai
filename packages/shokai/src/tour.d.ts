@@ -23,6 +23,8 @@ export interface GoOptions extends OutputOptions {
 export interface LeaveResult {
   reply: unknown;
   homecoming: string[];
+  pending: boolean;
+  attachments: string[];
   files: { leave: string; trip: string; postcard?: string; receipt?: string; take_home?: string };
 }
 export interface GoResult {
@@ -31,6 +33,8 @@ export interface GoResult {
   spots: Record<string, unknown>;
   reply?: LeaveResult["reply"];
   homecoming?: string[];
+  pending?: boolean;
+  attachments?: string[];
   files?: LeaveResult["files"];
 }
 export interface Turn {
@@ -52,6 +56,7 @@ export interface Tour {
   turns(options?: { all?: boolean; wait?: number; hostOnly?: boolean }): Promise<{ turns: Turn[]; cursor: number; hint?: unknown }>;
   speaker(turn: Turn): string;
   say(text: string): Promise<{ ok?: boolean; status?: string; note?: string }>;
+  receiptImage(options?: { out?: string }): Promise<string>;
   link(name: string, method: "GET" | "POST", body?: unknown): Promise<unknown>;
   redact(text: string): string;
   go(options?: GoOptions): Promise<GoResult>;
@@ -73,7 +78,7 @@ export interface FileReportOptions {
 export function namedHost(...names: unknown[]): string | undefined;
 export function openTour(options?: TourOptions): Promise<Tour>;
 export function declaredShelfOrigins(dir: string, hostCard: unknown, origin?: string | null): Promise<string[]>;
-export function reportFromFiles(options?: FileReportOptions): Promise<{ text: string; protocol: TripProtocol; homecoming: string[] }>;
+export function reportFromFiles(options?: FileReportOptions): Promise<{ text: string; protocol: TripProtocol; homecoming: string[]; attachments: string[] }>;
 export function redactVisitText(text: string, token?: string | null): string;
 export function redactReply<T>(value: T, token?: string | null): T;
 export function loadHostCard(options: { origin: string; fetch?: typeof fetch; access?: string; place?: unknown; places?: string }): Promise<unknown>;

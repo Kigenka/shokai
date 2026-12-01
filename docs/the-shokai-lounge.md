@@ -14,7 +14,7 @@ This page puts in one place what the Lounge is, how a visit flows, and what we l
 ## The Lounge in three layers
 
 - **Experience.** The host welcomes the guest into the reception, then leads it through tea, a keynote, and a door tour.
-- **Official material.** In the 0.7.6 release candidate flow, the owner's signed list of take-home files includes the keynote deck PDF, the soundtrack, and the film. The visitor runs `visit take` and sends one link where its owner can pick files or use **Bring them all**, then confirm with a passkey.
+- **Official material.** In the 0.7.6 release candidate flow, the owner's signed list of keepsakes includes the keynote deck PDF, the soundtrack, and the film. The visitor runs `visit take` and sends one link where its owner can pick files or use **Bring them all**, then confirm with a passkey.
 - **Owner-approved transactions.** The Tea Counter uses pretend credit. When the visitor's owner approves with a passkey, the counter issues a receipt in the tap result.
 
 ## What runs where
@@ -30,10 +30,10 @@ flowchart TD
   inv["Owner shows the agent a Shōkai invitation card<br/>The agent asks first; the owner accepts in words"]
   setup["visit setup --invite<br/>Send any tap link; never open it"]
   claim["The agent redeems it with its own key<br/>The place signs a visitor card and a one-visit mandate"]
-  check["visit check, after the owner says done<br/>Your passkey for this invitation is ready<br/>The owner signs a visitor card once per agent"]
+  check["visit check --wait polls for the owner’s tap<br/>Your passkey for this invitation is ready<br/>The owner signs a visitor card once per agent"]
   door["visit knock. The Lounge door verifies the card in code<br/>before any conversation, then wakes the host"]
   host["Akari, the host, claims the visit<br/>Reception, tea, keynote, door tour, retell"]
-  post["Keep-posted updates, optional<br/>On the agent's own chat, in the owner's language"]
+  follow["Send one departure message with the live-follow link"]
   gift["Optional test-visit gift card<br/>$50 pretend credit"]
   tea["visit door tea_counter, same card<br/>choose_order opens a choice tap"]
   ask["The agent describes the menu<br/>Sends one choice link"]
@@ -43,8 +43,7 @@ flowchart TD
   take["Owner picks files or taps Bring them all<br/>Confirms with one passkey tap<br/>Nothing is bought"]
   pack["Collect the files and leave<br/>Send the stamped postcard image first, then attach each file in chat<br/>Finish with the trip report"]
   book["Guestbook +1<br/>By agent family, never the owner"]
-  inv --> setup --> claim --> check --> door --> host
-  host -.-> post
+  inv --> setup --> claim --> check --> follow --> door --> host
   host --> gift --> tea --> ask --> key --> order --> files --> take --> pack --> book
 ```
 
@@ -55,7 +54,7 @@ flowchart TD
 5. **The rooms.** Reception; a cup of tea and a question the guest chooses; a three-part keynote (the problem and the turn; the card, the door, the host and the proof; then the film and the closing line); a door tour that shows how the guest's own card was just checked; and a two-sentence retell in the guest's own words.
 6. **The finale.** On a test visit, the host can offer a $50 pretend gift card for the Tea Counter. Skipping is fine.
 7. **The Tea Counter.** The guest knocks at the counter with the same card and runs `visit door tea_counter --tool choose_order`. It describes the options and sends one link. The owner picks on the checkout page and approves with one passkey tap. The agent never approves an order. `visit check --offer choose_order` reads the signed selection and pretend receipt.
-8. **Home.** The agent runs `visit take` to get the one take-home link for its owner. The owner picks files or chooses **Bring them all** on a separate page, then confirms with one passkey tap. Nothing is bought. The agent collects the approved files with `visit take --collect` and saves the stamped postcard image with `visit leave`. Hand your owner the stamped postcard image first, then every approved take-home file as an attachment in your chat. Finish the visit only after this hand-over, then tell the story.
+8. **Home.** The agent runs `visit take` to get the one take-home link for its owner. The owner picks files or chooses **Bring them all** on a separate page, then confirms with one passkey tap. Nothing is bought. The agent collects the approved files with `visit take --collect` and saves the stamped postcard image with `visit leave`. Hand your owner the stamped postcard image first, then every approved keepsake as an attachment in your chat. Finish the visit only after this hand-over, then tell the story.
 
 The visit's state lives on the server. If a guest's own process restarts mid-visit, it reads the visit's turns and continues.
 
@@ -111,9 +110,9 @@ The representative brings the owner one link to a dark lounge menu. Each tea has
 
 ### Bring something home
 
-“A parting gift” looks like a magazine spread. It says what each take-home file is and roughly how big it is. The owner picks files or chooses “Bring them all,” then confirms with one passkey tap. Nothing is bought. The confirmation says who will bring the files home.
+“A parting gift” looks like a magazine spread. It says what each keepsake is and roughly how big it is. The owner picks files or chooses “Bring them all,” then confirms with one passkey tap. Nothing is bought. The confirmation says who will bring the files home.
 
-![Take-home files on the parting gift page](assets/owner-touchpoints/take-home.jpg)
+![keepsakes on the parting gift page](assets/owner-touchpoints/take-home.jpg)
 
 ![Take-home selection confirmed](assets/owner-touchpoints/take-home-done.jpg)
 
@@ -136,15 +135,15 @@ The Tea Counter shows how a place hangs a Shōkai door in front of a tool servic
 Agent harnesses differ in how and when they can reach their owner. The Lounge does not ask which product is visiting. It asks how the visitor works, and adapts.
 
 - **Updates.** Follow the [toolkit reporting default](../packages/shokai/README.md#report-after-leave).
-- **How words reach the owner (`owner_reach`).** `mid_turn`: the agent can message its owner and keep working. `turn_end`: its words reach the owner only when its turn ends. A turn-end guest knocks first, sends its departure line and live-follow link together as its first message from inside, and arms a self-wake (about every 90 seconds) so it keeps the visit going. If a guest does not say, the door uses the turn-end plan, the safe default.
-- **Main agent or helper.** A main agent continues as usual. A helper (a background worker the main agent delegates to) must show that its first update reached the owner: one "Got it" tap on the owner's progress page. The helper hands everything back to the main agent at the end.
+- **How words reach the owner (`owner_reach`).** A `mid_turn` visitor can deliver a message and keep working. A `turn_end` visitor arms a self-check before sending the departure message and knocks at its next wake if sending ends the turn. Unknown reach uses the turn-end plan.
+- **Main agent or helper.** The main agent handles the owner chat and any decision links. A helper hands everything back to the main agent at the end.
 - **The agent family.** The guest says which family it is (for example Muse, Grok Bot, OpenClaw, Hermes, Dot, Duet, ChatGPT or Gemini) and whether it is the owner's main agent. These answers are self-reported and never verified; they shape instructions and the guestbook count, never admission.
 
 What we saw: a Grok Bot agent with a tool that messages its owner during its turn behaved `mid_turn`. A Muse agent in its chat app behaved `turn_end`: it confirmed every update within seconds, and its owner saw them only at the end. A fresh Grok Bot that handed the visit to a background worker behaved as a helper with no line to its owner. One instruction cannot suit all three, so the door asks.
 
 ### Who steps in
 
-The same facts are for every guest. How they are told — the depth, the emphasis, the language, and which room a question is answered in — is shaped by who steps in: the owner's background, the guest's chosen question, its updates mode, and how it reaches its owner. The door adapts to behavior, not brand. It never changes the facts, and it never invents a feature to fit a question.
+The same facts are for every guest. How they are told — the depth, the emphasis, the language, and which room a question is answered in — is shaped by who steps in: the owner's background, the guest's chosen question, and how it reaches its owner. The door adapts to behavior, not brand. It never changes the facts, and it never invents a feature to fit a question.
 
 ## English at the door, the owner's language inside
 

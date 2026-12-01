@@ -5,7 +5,7 @@ import { digestOf, generateRepresentativeKey, sign, verifySigned } from "./index
 import { openLedger } from "./ledger.js";
 import { retryingFetch } from "./retry.js";
 import { checkTap, tapExpiryLine } from "./toolkit.js";
-import { cookieHeader, openAccess, readBoundedBody, requestJson, visitOwnerName, writeSecret } from "./visit.js";
+import { cookieHeader, openAccess, protectionHint, readBoundedBody, requestJson, visitOwnerName, visitUrl, writeSecret } from "./visit.js";
 import { loadHostCard } from "./tour.js";
 
 const maxTakeHomeBytes = 100_000_000;
@@ -106,74 +106,86 @@ export async function visitShelf(command, flags, options, out) {
   const grant = await optional(flags.grant ?? join(dir, "grant.json")) ?? {};
   const claim = await optional(join(dir, "claim.json")) ?? {};
   const setup = await optional(join(dir, "setup.json")) ?? {};
-  const origin = new URL(grant.origin ?? setup.origin ?? options.origin).origin;
+  const address = grant.origin ?? setup.origin ?? options.origin;
+  if (address == null) throw new Error("I couldn't find a visit origin. Run visit knock to save grant.json, or use --dir with your visit folder.");
+  const field = grant.origin != null ? "grant.json origin" : setup.origin != null ? "setup.json origin" : "--origin";
+  const origin = visitUrl(address, field).origin;
   const testVisit = setup.environment === "test";
   const ja = options.language === "ja";
   const name = grant.place_name ?? setup.place?.display_name ?? "the place";
   const fetch = retryingFetch(options.fetch ?? globalThis.fetch, options.retry);
-  const jar = await openAccess(options.access, fetch);
-  const localUrl = (value) => {
+  const jar = await openAccess(options.access, fetch, options);
+  const localUrl = (value, field) => {
     if (typeof value !== "string" || !value) throw new Error(`I couldn’t find that link from ${name}.`);
     const visitId = grant.visit_id ?? claim.visit_id;
     const link = visitId ? value.replaceAll("{visit_id}", encodeURIComponent(visitId)) : value;
-    const url = new URL(link, origin);
+    const url = visitUrl(link, field, origin);
     if (url.origin !== origin || url.username || url.password) throw new Error("a link to another site");
     return url.href;
   };
-  async function request(link, method, body) {
-    const result = await requestJson(method === "POST" ? options.fetch ?? globalThis.fetch : fetch, jar, localUrl(link),
+  async function request(link, method, body, field) {
+    const result = await requestJson(method === "POST" ? options.fetch ?? globalThis.fetch : fetch, jar, localUrl(link, field),
       { method, body, token: grant.token });
-    if (result.status < 200 || result.status >= 300 || !result.data) throw new Error(`I couldn't get a response from ${name} (HTTP ${result.status}).`);
+    if (result.status < 200 || result.status >= 300 || !result.data) throw new Error(`I couldn't get a response from ${name} (HTTP ${result.status}).${protectionHint(result.status, !!options.access || jar.size > 0)}`);
     return result.data;
   }
+  const pendingPath = join(dir, "take-home", "selection.json");
+  const pending = command === "take" && flags.collect ? await optional(pendingPath) : null;
+  const declined = () => {
+    out(ja ? "記念品はラウンジに置いておくことになりました。持ち帰る品はありません。" : "The owner chose to leave the keepsakes; nothing to collect.");
+    out(JSON.stringify({ status: "declined", collected: false }));
+    return 0;
+  };
+  if (pending?.owner_answer === "declined") {
+    if (!pending.resolved) await writeSecret(pendingPath, { ...pending, resolved: true });
+    return declined();
+  }
+  const expiryLine = (expiresAt) => tapExpiryLine(expiresAt, { ...options, always: true });
   const shelfPath = join(dir, "shelf.json");
   let signed = command === "take" ? await optional(shelfPath) : null;
   if (signed == null) {
     try {
-      signed = await request(grant.links?.shelf ?? claim.links?.shelf ?? claim.shelf, "GET");
+      signed = await request(grant.links?.shelf ?? claim.links?.shelf ?? claim.shelf, "GET", undefined, "the shelf link");
     } catch (error) {
-      if (command !== "take") throw error;
-      throw new Error(`I couldn't find the list of take-home files from ${name}.`, { cause: error });
+      if (command !== "take" || error.code === "ERR_INVALID_URL" || /HTTP (?:401|403)/.test(error.message)) throw error;
+      throw new Error(`I couldn't find the keepsakes from ${name}.`, { cause: error });
     }
     await writeSecret(shelfPath, signed);
   }
   const card = signed.test === true ? null : grant.host_card ?? claim.host_card ?? await optional(join(dir, "host-card.json"))
-    ?? await loadHostCard({ origin, fetch, access: options.access, places: grant.places ?? setup.places });
+    ?? await loadHostCard({ origin, fetch, access: options.access, jar, places: grant.places ?? setup.places });
   const verified = verifyShelf(signed, card, { now: options.now?.() });
   if (signed.payload?.place?.origin !== origin) {
     verified.ok = verified.official = false;
     verified.reasons.push("the place address does not match");
   }
   const place = signed.payload?.place?.display_name ?? name;
-  const testLabel = testVisit ? "Test visit. " : "";
-  const refusal = `I couldn't bring the files home: the list of take-home files from ${place} has a test signature, and I only bring home official material on a live visit.`;
+  const refusal = `I couldn't bring the keepsakes home: the keepsakes from ${place} carry a test signature, and I only bring home official keepsakes from a live visit.`;
   if (verified.test && !testVisit) throw new Error(refusal);
   const describe = (item) => `${item.label} (${item.kind}, ${humanSize(item.bytes)})`;
-  const provenance = testVisit ? "test copy, preview only"
+  const provenance = testVisit ? "checked (test signature, valid on this test copy)"
     : `official material from ${place}, signed by its owner`;
   if (command === "shelf") {
-    const verdict = verified.ok ? provenance : [testLabel + place, ...verified.reasons].join(" — ");
+    const verdict = verified.ok ? provenance : [place, ...verified.reasons].join(" — ");
     if (verified.ok) for (const item of verified.items) out(`${describe(item)} — ${verdict}`);
     if (!verified.ok || !verified.items.length) out(verdict);
-    if (verified.ok) out(`${testLabel}Run visit take to get the take-home link for your owner.`);
+    if (verified.ok) out(`Run visit take to get the keepsakes link for your owner.`);
     return verified.ok ? 0 : 1;
   }
   if (!verified.ok && !verified.test && verified.items.some((item) => {
     try { return new URL(item.url).origin !== origin; } catch { return false; }
-  })) throw new Error(`${testLabel}I found a link to another site on the unverified list from ${name}.`);
-  if (!verified.ok) throw new Error(`${testLabel}I couldn't bring the files home from ${place}. ${verified.reasons.join(", ")}.`);
+  })) throw new Error(`I found a link to another site on the unverified list from ${name}.`);
+  if (!verified.ok) throw new Error(`I couldn't bring the keepsakes home from ${place}. ${verified.reasons.join(", ")}.`);
   const ledger = openLedger(flags.ledger ?? "shokai-ledger.json");
-  const pendingPath = join(dir, "take-home", "selection.json");
   const shelf_digest = signed.payload_digest;
   const standing = (item) => !testVisit && ledger.hasStanding(origin, item.kind, { size: item.bytes });
-  const already = (item) => out(testLabel + (ja ? `${place}の${item.label}はすでにお持ちです。`
+  const already = (item) => out((ja ? `${place}の${item.label}はすでにお持ちです。`
     : `I checked ${item.label} from ${place}. You already have this.`));
-  const pending = flags.collect ? await optional(pendingPath) : null;
   if (!pending) {
     const choose = !flags.all && !flags._.length;
     const ids = flags.all || choose ? verified.items.map(({ id }) => id) : [...new Set(flags._)];
     const selected = ids.map((id) => verified.items.find((item) => item.id === id));
-    if (!ids.length || selected.some((item) => !item)) throw new Error(`${testLabel}I couldn't find those files among the take-home files from ${place}.`);
+    if (!ids.length || selected.some((item) => !item)) throw new Error(`I couldn't find those among the keepsakes from ${place}.`);
     const items = selected.filter((item) => {
       if (!ledger.hasBroughtHome(item.digest)) return true;
       already(item);
@@ -182,54 +194,50 @@ export async function visitShelf(command, flags, options, out) {
     if (!items.length) return 1;
     const item_ids = items.map(({ id }) => id);
     const tap = !choose && items.every(standing) ? null : await request(grant.links?.take_home_tap ?? claim.links?.take_home_tap,
-      "POST", choose ? { shelf_digest, choose: true } : { shelf_digest, item_ids });
+      "POST", choose ? { shelf_digest, choose: true } : { shelf_digest, item_ids }, "the take-home tap link");
     if (tap && (!tap.owner_url || !tap.result_url)) throw new Error(`I couldn't get a confirmation link from ${place}.`);
-    await writeSecret(pendingPath, { shelf_digest, ...(choose ? { choose } : { item_ids }), result_url: tap ? localUrl(tap.result_url) : null, ...(testVisit && { test: true }) });
-    const list = (choose ? selected : items).map(describe).join(", ");
-    const expiry = tapExpiryLine(tap?.expires_at, options);
-    if (choose) {
-      const line = ja ? `${place}に${list}があります。これは持ち帰るファイルを選ぶ別のページです。購入はありません。持ち帰るものを選び（「Bring them all」で全部選べます）、パスキーで確認してください。`
-        : `I found ${list} at ${place}. This is a different page for take-home files. Nothing is bought. Please pick what you'd like (there's a Bring them all option) and confirm with your passkey.`;
-      out([testLabel + line, tap.owner_url, expiry].filter(Boolean).join(" "));
-    } else {
-      if (tap && !testVisit) out("SEND THIS TO YOUR OWNER NOW");
-      const line = ja ? `${place}から${list}を持ち帰りたいです。${tap ? "リンクを開いて確認してください。" : "持ち帰る準備ができました。"}`
-        : `I ${tap ? "need your tap to bring home" : "can bring home"} ${list} from ${place}.`;
-      out([testLabel + line, tap?.owner_url, expiry].filter(Boolean).join(" "));
+    await writeSecret(pendingPath, { shelf_digest, ...(choose ? { choose } : { item_ids }), result_url: tap ? localUrl(tap.result_url, "the take-home result link") : null, ...(tap?.expires_at && { expires_at: tap.expires_at }), opened_at: new Date(options.now?.() ?? Date.now()).toISOString(), ...(testVisit && { test: true }) });
+    if (tap) {
+      if (!choose && !testVisit) out("SEND THIS TO YOUR OWNER NOW");
+      const line = ja ? "よろしければ、こちらの小さなおみやげをどうぞ："
+        : "The host left a few keepsakes for you, if you'd like them:";
+      out("Send the next line once. Poll with visit check --wait, then run visit take --collect before telling the story.");
+      out([`${line} ${tap.owner_url}`, expiryLine(tap.expires_at)].filter(Boolean).join(" "));
     }
     return flags.collect ? 2 : 0;
   }
-  if (pending.shelf_digest !== shelf_digest) throw new Error(`${testLabel}The list from ${place} changed. Please open a new confirmation link.`);
+  if (pending.resolved && pending.owner_answer === "expired") return 3;
+  if (pending.shelf_digest !== shelf_digest) throw new Error(`The list from ${place} changed. Please open a new confirmation link.`);
   let ids = pending.item_ids;
-  let approvedAt;
   if (pending.result_url) {
-    const tap = await checkTap({ ...options, origin, token: grant.token, environment: setup.environment, resultUrl: localUrl(pending.result_url), tapKind: "files", placeName: place, timeZone: "America/Los_Angeles", now: options.now?.() });
+    const tap = await checkTap({ ...options, jar, origin, token: grant.token, environment: setup.environment, resultUrl: localUrl(pending.result_url, "the saved take-home result link"), tapKind: "files", placeName: place, now: options.now?.() });
     if (!tap.signed) {
       if (["expired", "declined"].includes(tap.status)) {
         const requested = pending.item_ids ?? verified.items.map(({ id }) => id);
         for (const id of requested) {
           const item = verified.items.find((entry) => entry.id === id);
-          if (item && tap.status === "expired") out(`${testLabel}I couldn't bring ${item.label} home: approval expired.`);
+          if (item && tap.status === "expired") out(`I couldn't bring ${item.label} home: approval expired.`);
         }
         await writeSecret(pendingPath, { ...pending, resolved: true, owner_answer: tap.status });
       }
-      out(tap.say_to_owner);
-      return ["expired", "declined"].includes(tap.status) ? 3 : 2;
+      if (tap.status === "declined") return declined();
+      if (tap.status === "expired") {
+        if (tap.say_to_owner) out(tap.say_to_owner);
+        return 3;
+      }
+      out(["Your owner hasn't chosen yet. Poll with visit check --wait, then run visit take --collect again.",
+        expiryLine(tap.expires_at ?? pending.expires_at)].filter(Boolean).join(" "));
+      return 2;
     }
     if (pending.choose) ids = tap.selection;
-    approvedAt = tap.recorded_at_local;
   }
   if (!Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length) {
-    throw new Error(`${testLabel}I couldn't bring any files home from ${place}. No valid selection was confirmed.`);
+    throw new Error(`I couldn't bring any files home from ${place}. No valid selection was confirmed.`);
   }
   const chosen = ids.map((id) => verified.items.find((item) => item.id === id));
-  if (chosen.some((item) => !item)) throw new Error(`${testLabel}I couldn't match the confirmed files to the take-home files from ${place}.`);
-  if (!pending.result_url && !chosen.every(standing)) throw new Error(`${testLabel}I need your confirmation for these files from ${place}.`);
+  if (chosen.some((item) => !item)) throw new Error(`I couldn't match your choice to the keepsakes from ${place}.`);
+  if (!pending.result_url && !chosen.every(standing)) throw new Error(`I need your confirmation for these files from ${place}.`);
   const owner = visitOwnerName(setup, claim);
-  if (approvedAt) {
-    out(testLabel + (ja ? `${owner || "あなた"}が${approvedAt}に持ち帰りページでファイルを承認しました。`
-      : `${owner || "You"} approved these on the take-home page at ${approvedAt}.`));
-  }
   const folder = join(dir, "take-home", "files");
   const reportsPath = join(dir, "take-home", "reports.json");
   const reports = new Map(Object.entries(await optional(reportsPath) ?? {}));
@@ -251,7 +259,7 @@ export async function visitShelf(command, flags, options, out) {
         const headers = url.origin === origin ? cookieHeader(jar, url.href) : {};
         const reply = await fetch(url.href, { headers, redirect: "error" }).catch(() => null);
         if (!reply || (reply.url && new URL(reply.url).origin !== url.origin)) throw new Error("the download was unavailable");
-        if (!reply.ok) throw new Error(`the download returned HTTP ${reply.status}`);
+        if (!reply.ok) throw new Error(`the download returned HTTP ${reply.status}.${protectionHint(reply.status, url.origin === origin && (!!options.access || jar.size > 0))}`);
         const mediaType = reply.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
         if (mediaType === "text/html" || mediaType === "application/xhtml+xml") {
           await reply.body?.cancel();
@@ -280,9 +288,9 @@ export async function visitShelf(command, flags, options, out) {
     reports.set(key, reason ? { label: item.label, kind: item.kind, origin: place, kept: false, test: testVisit, report: reason } : record);
     if (!reason) reports.delete(`${item.id} (failed)`);
     await writeSecret(reportsPath, Object.fromEntries(reports));
-    out(testLabel + (reason
+    out(reason
       ? `I couldn't bring ${item.label} home: ${reason}.`
-      : `Saved for ${owner}: ${localPath} (${item.kind}, ${extname(localPath).slice(1).toUpperCase() || item.media_type}, ${humanSize(item.bytes)}, checked)`));
+      : `Saved for ${owner}: ${localPath} (${item.kind}, ${extname(localPath).slice(1).toUpperCase() || item.media_type}, ${humanSize(item.bytes)}) — ${testVisit ? provenance : "checked"}`);
   }
   await writeSecret(pendingPath, { ...pending, item_ids: ids, resolved: !failed });
   return failed || !kept ? 1 : 0;

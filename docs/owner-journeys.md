@@ -35,7 +35,7 @@ Worked examples, told from the place's side, walk through the same ideas in spec
 
 ### Following a Lounge visit
 
-In the [Lounge practice visit](the-shokai-lounge.md#the-owner-pages), the owner can follow the live story or map while the representative visits. When there is a decision to make, the representative brings one link. The owner chooses on that page and confirms with one passkey tap. At homecoming, the agent sends the stamped postcard image first, then attaches each approved take-home file in chat before reporting.
+In the [Lounge practice visit](the-shokai-lounge.md#the-owner-pages), the owner can follow the live story or map while the representative visits. When there is a decision to make, the representative brings one link. The owner chooses on that page and confirms with one passkey tap. At homecoming, the agent sends the stamped postcard image first, then attaches each approved keepsake in chat before reporting.
 
 ## Per-place identities
 

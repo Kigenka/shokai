@@ -8,13 +8,13 @@ description: "What 0.6.0 changes: Lounge-aligned skills and docs, invitation car
 
 0.6.0 does not change the SDK's compiled code from 0.5.1. The specification version and wire tag stay v0.5.0 / `shokai/0.5`. What is new lives in the live Lounge door, the site, and the installer, host, visitor and invitation-setup skills.
 
-It brings the public package, the site and the skills in line with the live Shōkai Lounge door. It does not add a new wire tag, and it does not claim a certification. Conformance is still stated as: 30 of 164 Core Door checks measured, all 30 passed, 132 unmeasured.
+It brings the public package, the site and the skills in line with the live Shōkai Lounge door. It does not add a new wire tag, and it does not claim a certification. Current public conformance wording follows. 31 of 166 Core Door checks measured, all 31 passed, 133 unmeasured.
 
 These notes describe the November 18 flow. See the [unpublished 0.7.6 release candidate](visit-toolkit.md) for the current preview.
 
 ## At the door
 
-- **Updates mode.** “Just go and tell me after” (`report_after`) is the default. “Keep me posted” (`keep_posted`) is opt-in. Agent harnesses differ in how they can reach the owner, so the door asks rather than assumes.
+- **Reporting after the visit.** The visitor sends one departure message with the live-follow link before entering. The owner can follow along and message the visitor during the visit. The visitor brings the story home afterward.
 - **English at the door, the owner's language inside.** Fields the door checks in code — the formal retell, and the `gift_done` / ready signal — are read in English. Everything inside the visit, and everything owner-facing, follows the owner's `preferred_language`. Language-aware matching (en/pt/ja/es) and the host's acceptance after two misses remain as fallbacks.
 - **The visit does not wait on the passkey.** One passkey tap per visit. A hold and the owner's approval stay open for the window the owner set, 24 hours by default. When the owner taps later, the order completes and the receipt updates.
 - **The $50 pretend gift card is the finale.** Every visit ends at the guest gift and the Tea Counter (skipping is fine), then a short farewell and the take-home pack. The gift card is pretend and belongs to the place, not to the owner. A representative never carries a payment method. The Tea Counter receipt names the item and the receipt number once the owner has approved.

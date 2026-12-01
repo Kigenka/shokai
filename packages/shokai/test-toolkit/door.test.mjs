@@ -29,6 +29,7 @@ test("a second door lists without knocking and verifies signed calls on fresh se
   let crossOriginField;
   let useTeaCounter = false;
   const output = [];
+  let teaOwnerLine = "Our host gave us a gift card for the Tea Counter. Tonight’s teas are here, if one catches your eye:";
   const rpc = (name, args = {}) => ({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } });
   const fetch = async (input, init) => {
     const url = new URL(input);
@@ -70,7 +71,7 @@ test("a second door lists without knocking and verifies signed calls on fresh se
           : verdict.tool === "choose_order" ? { structuredContent: { approval_url: approval,
             result_url: origin + "/choice-result", expires_at: "2026-11-30T17:00:00Z",
             choice: { select: "one", options: [{ id: "sampler", label: "Tea sampler" }] },
-            say_to_owner: "Which tea would you like?" } }
+            say_to_owner: teaOwnerLine } }
           : { content: [{ type: "text", text: JSON.stringify({ hold: { hold_id: "h1" }, offer: { approve_link: approval, result_url: origin + "/order-result" }, say_to_owner: "I held your tea." }) }] };
         return Response.json({ jsonrpc: "2.0", id: body.id, result });
       }
@@ -104,12 +105,12 @@ test("a second door lists without knocking and verifies signed calls on fresh se
   assert.deepEqual(JSON.parse(await readFile(saved, "utf8")), menu);
 
   assert.equal(await run("door", "counter", "--tool", "hold_order", "--args", '{"item":"Jasmine"}', "--out", out), 0);
-  assert.equal(JSON.parse(output.at(-2)).approval_url, approval);
-  assert.equal(JSON.parse(output.at(-2)).say_to_owner, "I held your tea.");
-  assert.match(output.at(-1), /link to confirm the order at Counter/);
+  assert.equal(JSON.parse(output.at(-1)).approval_url, approval);
+  assert.equal(JSON.parse(output.at(-1)).say_to_owner, "See if something catches your eye: " + approval);
+  assert.match(output.at(-2), /See if something catches your eye/);
   assert.equal(await run("check", "--offer", "h1"), 0);
   assert.equal(resultReads, 2);
-  assert.match(output.at(-2), /Harbor Lane Studio recorded your tea order/);
+  assert.equal(JSON.parse(output.at(-1)).outcome, "receipt");
   assert.deepEqual(calls.map(({ tool, args }) => [tool, args]), [["see_menu", {}], ["hold_order", { item: "Jasmine" }]]);
   assert.equal(new Set(calls.map(({ seat }) => seat)).size, 2);
 
@@ -130,13 +131,11 @@ test("a second door lists without knocking and verifies signed calls on fresh se
     place_name: "The Lounge", actual_host_name: "Mara" }));
   assert.equal(await run("door", "tea-counter", "--tool", "choose_order"), 0, output.at(-1));
   assert.deepEqual(calls.at(-1).args, { visit_id: "lounge-seat" });
-  assert.match(output.at(-1), /pick on this page.*passkey.*This link works until/);
+  assert.equal(output.at(-1), teaOwnerLine + " " + approval);
   assert.equal(output.at(-1).split(approval).length - 1, 1);
-  assert.match(output.at(-1), /I found Tea sampler/);
-  assert.doesNotMatch(output.at(-1), /which tea|tell me|in chat/i);
-  assert.equal(await run("check", "--offer", "choose_order"), 0);
-  assert.match(output.at(-2), /Purchased with the \$50.*pretend guest gift card/);
-  assert.match(output.at(-2), /I received your selection: Tea sampler/);
+  assert.doesNotMatch(output.at(-1), /Tea sampler|passkey|nothing is charged|real money|done or skip|one stop needs|\$\d/i);
+  assert.equal(await run("check"), 0);
+  assert.equal(JSON.parse(output.at(-1)).outcome, "receipt");
   assert.equal(await run("check", "--result", origin + "/choice-result"), 0);
   assert.equal(calls.filter(({ tool }) => tool === "choose_order").length, 1);
   assert.ok(!calls.some(({ tool }) => tool === "place_order"));
@@ -152,11 +151,16 @@ test("a second door lists without knocking and verifies signed calls on fresh se
   assert.equal(ledger.pretend.by_currency.USD.visit_minor, 1200);
   assert.match(output.at(-2), /Pretend spend.*USD.*visit 1200/);
   assert.equal(await run("report"), 0);
-  assert.match(output.at(-2), /I couldn't find leave.json/);
-  const receipt = JSON.parse(output.at(-1)).takeaways.find(({ kind }) => kind === "receipt");
+  const report = JSON.parse(output.at(-2));
+  const receipt = report.takeaways.find(({ kind }) => kind === "receipt");
+  assert.ok(report.attachments.some((path) => /receipt-.*\.json$/.test(path)));
   assert.equal(receipt.origin, null);
   assert.equal(receipt.room, "tea_counter");
   assert.equal(receipt.room_label, "The Tea Counter");
-  assert.match(output.at(-2), /receipt from the Tea Counter/);
-  assert.match(output.at(-2), /I used \$12 of the pretend gift card/);
+  assert.doesNotMatch(output.at(-1), /Tea sampler/);
+  assert.doesNotMatch(output.at(-1), /receipt|gift card|charged|\$\d/i);
+  teaOwnerLine = "Pretend gift card. Nothing is charged. Just say done or skip.";
+  assert.equal(await run("door", "tea-counter", "--tool", "choose_order", "--language", "ja"), 0);
+  assert.match(output.at(-1), /気になるものがあれば、こちらからどうぞ/);
+  assert.doesNotMatch(output.at(-1), /パスキー|Tea sampler|charged|pretend|done|skip|\$\d/i);
 });

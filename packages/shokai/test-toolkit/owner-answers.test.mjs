@@ -5,16 +5,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ownerAnswers } from "../dist/src/tour.js";
 
-test("the trip report keeps the owner's no's: tea skipped, nothing taken home", async () => {
+test("homecoming mentions a keepsake decline without recapping the order", async () => {
   const dir = mkdtempSync(join(tmpdir(), "shokai-answers-"));
   try {
     assert.deepEqual(await ownerAnswers(dir), []);
     const offer = { url: "https://place.example/result", door: "tea_counter", options: [{ id: "sencha", kind: "tea" }], owner_answer: "declined" };
     writeFileSync(join(dir, "offer-results.json"), JSON.stringify({ choose_order: offer }));
+    assert.deepEqual(await ownerAnswers(dir), []);
     mkdirSync(join(dir, "take-home"));
     writeFileSync(join(dir, "take-home", "selection.json"), JSON.stringify({ resolved: true, owner_answer: "declined" }));
-    assert.deepEqual(await ownerAnswers(dir), ["My owner skipped the tea, so nothing was spent.", "My owner chose nothing to take home this time."]);
-    writeFileSync(join(dir, "offer-results.json"), JSON.stringify({ choose_order: { ...offer, options: [{ id: "mug", kind: "goods" }] } }));
-    assert.equal((await ownerAnswers(dir))[0], "My owner chose not to order, so nothing was spent.");
+    assert.deepEqual(await ownerAnswers(dir), ["You chose to leave the keepsakes at the Lounge this time."]);
+    assert.deepEqual(await ownerAnswers(dir, "ja"), ["今回は記念品をラウンジに置いておくことにしましたね。"]);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

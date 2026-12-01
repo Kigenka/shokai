@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import test from "node:test";
 import { developmentPasskey, generateRepresentativeKey, sign } from "../dist/src/index.js";
 import { openLedger } from "../dist/src/ledger.js";
@@ -29,16 +29,16 @@ test("shelf accepts the owner's signature and identifies test and failed signatu
   assert.equal(verifyShelf(sign({ ...body, expires_at: body.issued_at }, owner), hostCard, { now: body.issued_at }).official, false);
 });
 
-async function fixture(t, { data = "abc", foreign = false, tampered = false, standing = true, choice = false, testShelf = false, environment, selection = ["guide"], fields = {}, download } = {}) {
+async function fixture(t, { data = "abc", foreign = false, tampered = false, standing = true, choice = false, testShelf = false, environment, selection = ["guide"], fields = {}, download, protectedSite = false } = {}) {
   const dir = await mkdtemp(join(tmpdir(), "visit-shelf-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const ledgerPath = join(dir, "ledger.json");
   const ledger = openLedger(ledgerPath);
   if (standing) ledger.grant({ place: origin, scope: "pamphlet", max_size: 3, granted_via: "owner_words" });
   const token = "shelf-seat-fixture";
-  const grant = { origin, token, place_name: place.display_name, host_card: hostCard, links: { shelf: "/shelf", take_home_tap: "/take" } };
+  const grant = { origin, token, place_name: place.display_name, host_card: hostCard, links: { shelf: "/shelf", take_home_tap: "/take", entry_info: "/entry-info" } };
   await writeFile(join(dir, "grant.json"), JSON.stringify(grant));
-  await writeFile(join(dir, "setup.json"), JSON.stringify({ environment }));
+  await writeFile(join(dir, "setup.json"), JSON.stringify({ environment, ...(protectedSite && { access: origin + "/access-old" }) }));
   await writeFile(join(dir, "claim.json"), JSON.stringify({ card: { payload: { principal: { display_name: "Mara Bramble" } } } }));
   const item = { ...body.items[0], ...fields, url: (foreign ? "https://materials.example" : origin) + "/guide" };
   const other = { ...item, id: "extra", url: origin + "/extra" };
@@ -49,28 +49,33 @@ async function fixture(t, { data = "abc", foreign = false, tampered = false, sta
   const output = [];
   const calls = [];
   let tapStatus = "waiting_for_tap";
+  const fresh = origin + "/access-new";
   const fetch = async (url, init) => {
     calls.push(url);
+    const cookie = new Headers(init.headers).get("cookie");
+    if (url === fresh) return new Response(null, { headers: { "set-cookie": "preview=fresh; Path=/; Secure" } });
+    if (protectedSite && cookie !== "preview=fresh") return new Response(null, { status: 401 });
+    if (url === origin + "/entry-info") return Response.json({ welcome: "Ready" });
     if (url === origin + "/shelf") return Response.json(signed);
     if (url === origin + "/take") {
       assert.equal(init.method, "POST");
       assert.equal(new Headers(init.headers).get("Authorization"), "Bearer " + token);
       assert.deepEqual(JSON.parse(init.body), { shelf_digest: signed.payload_digest, ...(choice ? { choose: true } : { item_ids: ["guide"] }) });
-      return Response.json({ owner_url: origin + "/approve-files", result_url: origin + "/result" });
+      return Response.json({ owner_url: origin + "/approve-files", result_url: origin + "/result", expires_at: "2026-12-01T06:40:00Z" });
     }
     if (url === origin + "/result") {
       assert.equal(init.method, "GET");
       assert.equal(new Headers(init.headers).get("Authorization"), "Bearer " + token);
-      return Response.json({ status: tapStatus, place, test: testShelf, ...(tapStatus === "signed" && { signed_at: "2026-11-30T05:36:00Z", recorded_at: "2026-11-30T05:37:00Z" }), ...(choice && tapStatus === "signed" ? { selection } : {}) });
+      return Response.json({ status: tapStatus, expires_at: "2026-11-30T06:40:00Z", place, test: testShelf, ...(tapStatus === "signed" && { signed_at: "2026-11-30T05:36:00Z", recorded_at: "2026-11-30T05:37:00Z" }), ...(choice && tapStatus === "signed" ? { selection } : {}) });
     }
     if (url === item.url) return download?.() ?? new Response(data);
     if (url === other.url) return new Response(data);
     assert.fail("Unexpected address");
   };
-  const run = (...args) => runVisitCli([...args, "--dir", dir, "--ledger", ledgerPath], {
+  const run = (...args) => runVisitCli([args[0], "--dir", dir, "--ledger", ledgerPath, ...args.slice(1)], {
     fetch, now: () => new Date("2026-11-30T05:40:00Z"), out: (line) => output.push(line), err: (line) => output.push(line),
   });
-  return { dir, ledger, output, calls, run, item, approve: () => { tapStatus = "signed"; } };
+  return { dir, ledger, output, calls, run, item, fresh, approve: () => { tapStatus = "signed"; }, decline: () => { tapStatus = "declined"; } };
 }
 
 for (const [name, options, expected] of [
@@ -118,10 +123,10 @@ test("one tap covers selected files and a signed foreign URL can be collected on
   assert.match(f.output.at(-1), /you already have this/i);
   assert.equal(f.calls.filter((url) => url === f.item.url).length, 1);
   assert.equal(await f.run("report"), 0);
-  assert.match(f.output.at(-1), /Before the report, hand/);
+  assert.match(f.output.at(-3), /I'm back/);
   assert.equal(JSON.parse(f.output.at(-2)).files[0].local_path, file);
-  assert.match(f.output.at(-3), /official material from Harbor Lane Studio, signed by its owner/);
-  assert.match(f.output.at(-3), /from Harbor Lane Studio's take-home files/);
+  assert.ok(JSON.parse(f.output.at(-2)).attachments.includes(file));
+  assert.doesNotMatch(f.output.at(-1), /signed|take-home files|guide.txt/);
   assert.doesNotMatch(f.output.join("\n").replaceAll(f.dir, "<visit directory>"), /\bshelf\b/i);
 });
 
@@ -130,7 +135,6 @@ test("host builds an unsigned shelf and test-signs it with a fresh key", async (
   const dir = await mkdtemp(join(tmpdir(), "host-shelf-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const inputs = join(dir, "files");
-  const { mkdir } = await import("node:fs/promises");
   await mkdir(inputs);
   await writeFile(join(inputs, "guide.txt"), "abc");
   const unsigned = join(dir, "shelf.json");
@@ -160,17 +164,18 @@ for (const data of ["abc", "xyz"]) {
     const f = await fixture(t, { data, choice: true, testShelf: true, environment: "test" });
     assert.equal(await f.run("shelf"), 0);
     assert.equal(await f.run("take"), 0);
-    assert.match(f.output.at(-1), /different page for take-home files\. Nothing is bought\..*Bring them all.*passkey.*approve-files/);
+    assert.match(f.output.at(-1), /keepsakes.*approve-files/);
+    assert.doesNotMatch(f.output.at(-1), /take-home files|bring them all|passkey|charged|bought|guide.txt|[0-9]+\s*(?:bytes|KB|MB)/i);
     f.approve();
     assert.equal(await f.run("take", "--collect"), data === "abc" ? 0 : 1);
     assert.ok(f.calls.includes(f.item.url));
     assert.ok(!f.calls.includes(origin + "/extra"));
-    assert.match(f.output.at(-1), /test/i);
-    assert.ok(f.output.includes("Test visit. Mara Bramble approved these on the take-home page at 9:36 PM PT."));
+    assert.doesNotMatch(f.output.at(-1), /^Test visit\./);
+    assert.ok(!f.output.some((line) => /approved these on the take-home page/.test(line)));
     if (data === "abc") {
-      assert.match(f.output.at(-1), /^Test visit\. Saved for Mara Bramble: .*checked\)$/);
+      assert.match(f.output.at(-1), /^Saved for Mara Bramble: .*checked \(test signature, valid on this test copy\)$/);
       assert.equal(await f.run("report"), 0);
-      assert.match(f.output.at(-3), /test copy/);
+      assert.doesNotMatch(f.output.at(-1), /^Test visit\./);
       assert.doesNotMatch(f.output.at(-3), /official/);
     }
   });
@@ -201,7 +206,7 @@ test("collect opens a choice tap if needed and rejects an ID absent from the sig
   const f = await fixture(t, { choice: true, selection: ["unknown"] });
   assert.equal(await f.run("shelf"), 0);
   assert.equal(await f.run("take", "--collect"), 2);
-  assert.match(f.output.at(-1), /Bring them all/);
+  assert.match(f.output.at(-1), /keepsakes/);
   f.approve();
   assert.equal(await f.run("take", "--collect"), 1);
   assert.deepEqual(f.calls, [origin + "/shelf", origin + "/take", origin + "/result"]);
@@ -226,7 +231,7 @@ test("take reports a plain error if the place has no shelf link", async (t) => {
   const f = await fixture(t);
   await writeFile(join(f.dir, "grant.json"), JSON.stringify({ origin }));
   assert.equal(await f.run("take"), 1);
-  assert.match(f.output.at(-1), /take-home files/);
+  assert.match(f.output.at(-1), /keepsakes/);
   assert.doesNotMatch(f.output.at(-1), /\bshelf\b/i);
 });
 
@@ -259,4 +264,92 @@ test("collect uses the soundtrack extension and verify labels test visit records
     assert.equal(await verify(file), 1);
     assert.match(f.output.at(-1), /test signature refused on a live visit/);
   }
+});
+
+test("Japanese keepsakes relay offers only the link in one line", async (t) => {
+  const f = await fixture(t, { choice: true });
+  assert.equal(await f.run("take", "--language", "ja"), 0);
+  const line = f.output.at(-1);
+  assert.match(line, /おみやげ.*approve-files/);
+  assert.doesNotMatch(line, /[\r\n]|パスキー|guide\.txt|bring them all|charged|[0-9]+\s*(?:bytes|KB|MB)/i);
+});
+
+test("shelf, take and take --collect accept the visit's relative report directory", async (t) => {
+  const f = await fixture(t, { standing: false, choice: true });
+  const out = join(f.dir, "out");
+  await mkdir(out);
+  const dir = relative(process.cwd(), out);
+  assert.equal(await f.run("shelf", "--dir", dir), 0, f.output.at(-1));
+  assert.equal(await f.run("take", "--dir", dir), 0, f.output.at(-1));
+  assert.match(f.output.join("\n"), /approve-files/);
+  f.approve();
+  assert.equal(await f.run("take", "--collect", "--dir", dir), 0, f.output.at(-1));
+  assert.equal(await readFile(join(f.dir, "take-home/files/guide.txt"), "utf8"), "abc");
+});
+
+test("take identifies a missing visit and names a malformed origin field", async (t) => {
+  const f = await fixture(t);
+  const missing = join(f.dir, "..", "missing-visit");
+  for (const args of [["take"], ["take", "--collect"]]) {
+    assert.equal(await f.run(...args, "--dir", missing), 1);
+    assert.match(f.output.at(-1), /grant\.json.*--dir/);
+  }
+  await writeFile(join(f.dir, "grant.json"), JSON.stringify({ origin: "invalid-origin" }));
+  assert.equal(await f.run("take"), 1);
+  assert.match(f.output.at(-1), /Invalid URL.*grant\.json origin/);
+});
+
+test("take identifies malformed shelf and saved result links without printing their values", async (t) => {
+  const f = await fixture(t, { standing: false, choice: true });
+  const path = join(f.dir, "grant.json");
+  const grant = JSON.parse(await readFile(path, "utf8"));
+  const malformed = "https://[broken]?token=private-test-value";
+  await writeFile(path, JSON.stringify({ ...grant, links: { ...grant.links, shelf: malformed } }));
+  assert.equal(await f.run("take"), 1);
+  assert.match(f.output.at(-1), /Invalid URL.*shelf link/);
+
+  await writeFile(path, JSON.stringify(grant));
+  assert.equal(await f.run("take"), 0);
+  const selectionPath = join(f.dir, "take-home", "selection.json");
+  const selection = JSON.parse(await readFile(selectionPath, "utf8"));
+  await writeFile(selectionPath, JSON.stringify({ ...selection, result_url: malformed }));
+  assert.equal(await f.run("take", "--collect"), 1);
+  assert.match(f.output.at(-1), /Invalid URL.*saved take-home result link/);
+  assert.doesNotMatch(f.output.join("\n"), /private-test-value/);
+});
+
+test("protected visit commands replace a revoked access link and honor a visit cookie jar", async (t) => {
+  const f = await fixture(t, { choice: true, protectedSite: true });
+  assert.equal(await f.run("take"), 1);
+  assert.match(f.output.at(-1), /the place's access link may have expired/i);
+  await writeFile(join(f.dir, "shokai.jar"), "#HttpOnly_studio.example\tFALSE\t/\tTRUE\t0\tpreview\tfresh\n");
+  f.calls.length = 0;
+  assert.equal(await f.run("shelf"), 0);
+  assert.deepEqual(f.calls, [origin + "/shelf"]);
+  assert.equal(await f.run("take"), 0);
+  assert.equal(await f.run("check"), 2);
+  assert.equal(await f.run("take", "--collect"), 2);
+  assert.match(f.output.at(-1), /Poll with visit check --wait.*This link works until 10:40 PM PT/);
+  await rm(join(f.dir, "shokai.jar"));
+  f.approve();
+  assert.equal(await f.run("take", "--collect", "--access", f.fresh), 0, f.output.at(-1));
+  assert.equal(JSON.parse(await readFile(join(f.dir, "setup.json"), "utf8")).access, f.fresh);
+  assert.equal(await f.run("shelf"), 0);
+  assert.equal(await f.run("get", "entry_info"), 0, f.output.at(-1));
+  assert.match(f.output.at(-1), /"welcome": "Ready"/);
+  assert.ok(!f.output.join("\n").includes(f.fresh));
+});
+
+
+test("take shows a long expiry in the owner's timezone and collects a decline cleanly", async (t) => {
+  const f = await fixture(t, { choice: true });
+  assert.equal(await f.run("take", "--tz", "America/New_York"), 0);
+  assert.match(f.output.at(-1), /This link works until Dec 1, 1:40 AM ET/);
+  f.decline();
+  for (let i = 0; i < 2; i++) {
+    assert.equal(await f.run("take", "--collect"), 0);
+    assert.equal(f.output.at(-2), "The owner chose to leave the keepsakes; nothing to collect.");
+    assert.deepEqual(JSON.parse(f.output.at(-1)), { status: "declined", collected: false });
+  }
+  assert.equal(f.calls.filter((url) => url === origin + "/result").length, 1);
 });

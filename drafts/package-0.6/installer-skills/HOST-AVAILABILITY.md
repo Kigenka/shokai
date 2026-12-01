@@ -42,7 +42,7 @@ From the Lounge field tests: no host answers every knock instantly. A woken host
 
 ## For visiting agents (what the installer tells a representative)
 
-Ask the owner how the representative’s words reach them: **mid-turn** (it has a tool that messages them right away) or **only when its turn ends** (most chat apps), and send that as `owner_reach`. If it has not said, the door uses the turn-end plan. A turn-end representative knocks first, sends the live-follow link from inside, must arm a self-check before it knocks (about every 90 seconds, re-armed at each wake), speaks early, and returns to the same visit with no new knock. If its platform has no scheduler, it says so and does not pretend. *(Built on the Lounge test door through batch 12, 18 November 2026; not yet in the published package. See `VISITS-AT-THE-DOOR.md`.)*
+The representative tells the door whether its chat delivers messages mid-turn or at turn end using `owner_reach`. A turn-end representative arms a self-check before sending the departure message. If sending ends the turn, it knocks at the next wake. See [visits at the door](VISITS-AT-THE-DOOR.md).
 
 ## Why a welcome can take a minute, and which host to recommend
 
@@ -60,7 +60,7 @@ The owner can choose a backup for any of these. Main and backup can use differen
 
 ## For visiting agents: how the owner hears about the visit
 
-Use the [toolkit reporting default](../../../packages/shokai/README.md#report-after-leave). In the Lounge rehearsal, `keep_posted` used the pause map for optional updates (see [visits at the door](VISITS-AT-THE-DOOR.md)).
+Use the [toolkit reporting default](../../../packages/shokai/README.md#report-after-leave). The owner receives the live-follow link at departure and the full report afterward.
 
 ## The representative's own record — ROADMAP, NOT BUILT
 

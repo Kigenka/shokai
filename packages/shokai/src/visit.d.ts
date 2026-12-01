@@ -1,7 +1,7 @@
 import type { RetryOptions } from "./retry.js";
 import type { Environment, TapRecord } from "./toolkit.js";
 
-export type CookieJar = Map<string, { value: string; domain?: string }>;
+export type CookieJar = Map<string, { value: string; domain?: string; name?: string; path?: string; subdomains?: boolean; secure?: boolean; expires?: number }>;
 export interface VisitOptions {
   timeZone?: string;
   now?: () => number;
@@ -34,11 +34,12 @@ export interface InviteSetupResult {
   key_path: string;
   files: Record<string, string>;
   place_name: string | null;
+  /** Link introduction, if needed. A supplied door message is read from claim.json before knock. */
   say_to_owner: string | null;
   owner_url: string | null;
   result_url: string | null;
   read_this: string[];
-  /** Quoted invitation details for the owner, available only in this setup result. */
+  /** Suitable invitation excerpts, quoted as the place’s words and available only in this setup result. */
   owner_invitation_quote?: string;
   note: string;
 }
@@ -66,13 +67,15 @@ export type KnockResult = {
 export function visitOwnerName<F = string>(setup: unknown, claim: unknown, fallback?: F): string | F;
 export function readBoundedBody(response: Response, limit: number, tooLarge: string): Promise<Buffer>;
 export function cookieHeader(jar: CookieJar, url: string): { cookie?: string };
-export function openAccess(url: string | undefined, fetchFn?: typeof fetch): Promise<CookieJar>;
+export function visitUrl(value: unknown, field: string, base?: string | URL): URL;
+export function openAccess(url: string | undefined, fetchFn?: typeof fetch, options?: { dir?: string; accessOverride?: boolean }): Promise<CookieJar>;
+export function protectionHint(status: number, protectedSite?: boolean): string;
 export function saveRepresentativeKey(key: unknown, path: string): Promise<unknown>;
 export function loadOrCreateKey(path: string): Promise<{ key: unknown; created: boolean }>;
-export function visitSetup(opts: VisitOptions & { origin: string; owner: string; agent?: string; signSession?: string }): Promise<SetupResult>;
+export function visitSetup(opts: VisitOptions & { origin: string; owner: string; agent?: string; reach?: "mid_turn" | "turn_end"; signSession?: string }): Promise<SetupResult>;
 export function visitSetup(opts: VisitOptions & { invite: string; owner?: string; agent?: string;
-  role?: "main" | "helper"; fields?: readonly string[] }): Promise<InviteSetupResult>;
-export function knockFromResult(opts: VisitOptions & { resultUrl?: string; result_url?: string }): Promise<KnockResult>;
+  role?: "main" | "helper"; reach?: "mid_turn" | "turn_end"; agentFamily?: string; fields?: readonly string[] }): Promise<InviteSetupResult>;
+export function knockFromResult(opts: VisitOptions & { resultUrl?: string; result_url?: string; followSent?: boolean }): Promise<KnockResult>;
 export function requestJson(fetchFn: typeof fetch, jar: CookieJar, url: string, opts?: { method?: string; body?: unknown; token?: string; idempotencyKey?: string }):
   Promise<{ status: number; headers: Headers; text: string; data: unknown }>;
 export function cookieTransport(jar: CookieJar, fetchFn?: typeof fetch): ((url: string, body: unknown) => Promise<unknown>) &

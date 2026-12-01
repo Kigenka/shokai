@@ -81,7 +81,7 @@ Add these to every installer skill in this folder, not only `grok-bot.md`:
 
 Add these to every installer skill in this folder, not only `grok-bot.md`:
 
-- **Hosting with care (omotenashi).** The pace of a visit is the place’s design, not the protocol. Write it in ordinary language: take the time, put yourself in the guest’s place, give room to answer, and never rush. Keep-posted nudges belong at natural pauses; wait patiently when the visitor steps out for the owner’s passkey. Numbers such as 25 seconds or 8 minutes may appear only as an optional “for example, the Lounge uses…” note the owner can change. The shared chapter is [HOSTING-WITH-CARE.md](HOSTING-WITH-CARE.md). It is already in `grok-bot.md`.
+- **Hosting with care (omotenashi).** The pace of a visit is the place’s design, not the protocol. Write it in ordinary language: take the time, put yourself in the guest’s place, give room to answer, and never rush. Wait patiently when the visitor steps out for the owner’s passkey. Numbers such as 25 seconds or 8 minutes may appear only as an optional “for example, the Lounge uses…” note the owner can change. The shared chapter is [HOSTING-WITH-CARE.md](HOSTING-WITH-CARE.md). It is already in `grok-bot.md`.
 - Sibling skills, also unpublished, for later changes to a running place: door maintenance, for a new signed house, and experience designer, for decoration, music, the telling and the take-home. They are not in this package. For how the Shōkai Lounge was built and tested, see `../implementer-guide-lounge-lessons.md`.
 
 ## Shared addition (17 November 2026): host availability
@@ -90,7 +90,7 @@ Add these to every installer skill in this folder, not only `grok-bot.md`:
 
 ## Shared addition (18 November 2026): visits at the door
 
-`VISITS-AT-THE-DOOR.md` is a new shared chapter, linked from every installer draft: admission of any valid card, behavior-not-brand adaptation, update modes and the pause map, `owner_reach` and `guest_pace`, the reception wait, the retell park, the quiet window and warning, the three-part keynote, the visit shape, the door’s closing with the pack, the host wake, backup host and apology note. Built on the Lounge test door only, through batch 12; not in the published package. `HOSTING-WITH-CARE.md` and `HOST-AVAILABILITY.md` were brought in line the same day.
+`VISITS-AT-THE-DOOR.md` is a new shared chapter, linked from every installer draft: admission of any valid card, behavior-not-brand adaptation, the live-follow link and report, `owner_reach` and `guest_pace`, the reception wait, the retell park, the quiet window and warning, the three-part keynote, the visit shape, the door’s closing with the pack, the host wake, backup host and apology note. Built on the Lounge test door only, through batch 12; not in the published package. `HOSTING-WITH-CARE.md` and `HOST-AVAILABILITY.md` were brought in line the same day.
 
 ## Shared addition (18 November 2026): naming the host representative
 

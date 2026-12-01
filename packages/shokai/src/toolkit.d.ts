@@ -18,6 +18,7 @@ export interface TapOptions extends Omit<DoorOptions, "jar" | "fetch" | "origin"
   fetch?: typeof fetch;
   retry?: RetryOptions;
   access?: string;
+  dir?: string;
   timeZone?: string;
   language?: Language;
   now?: DateInput;
@@ -35,6 +36,7 @@ export interface TapResult extends TapRecord {
   checked_at: string;
   resend_url: string | null;
   door_line: string | null;
+  /** Empty after a signed or declined decision. Expired keepsake links can supply a closing line. */
   say_to_owner: string;
   next: unknown;
 }
@@ -43,9 +45,9 @@ export function listingPlaceName(place: unknown): string | null;
 export function placeFromDoor(options: DoorOptions): Promise<unknown>;
 export function placeNameFromDoor(options: DoorOptions): Promise<string | null>;
 export function tapRecord(result: unknown, fallbackPlace?: string | null): TapRecord;
-export function tapExpiryLine(expiresAt: string | null | undefined, options?: { language?: string; timeZone?: string; now?: DateInput }): string;
+export function tapExpiryLine(expiresAt: string | null | undefined, options?: { language?: string; timeZone?: string; now?: DateInput; always?: boolean }): string;
 export function tapOwnerLine(status: string, place: string | null, link?: string | null, language?: string, options?: { expires_at?: string; timeZone?: string; now?: DateInput; kind?: string; recorded_at_local?: string }): string;
-export function readTapResult(fetchFn: typeof fetch, jar: CookieJar, resultUrl: string, token?: string): Promise<Record<string, unknown>>;
+export function readTapResult(fetchFn: typeof fetch, jar: CookieJar, resultUrl: string, token?: string, protectedSite?: boolean): Promise<Record<string, unknown>>;
 export function checkTap(options: TapOptions): Promise<TapResult>;
 
 export function receiptRoom(item: unknown, door?: string): { room?: string; room_label?: string };

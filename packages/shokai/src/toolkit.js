@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { digestOf, verifySigned } from "./index.js";
 import { retryingFetch } from "./retry.js";
-import { openAccess, requestJson } from "./visit.js";
+import { openAccess, protectionHint, requestJson, visitUrl } from "./visit.js";
 
 export function formatRecordedTime(iso, { timeZone, locale = "en-US", now = new Date() } = {}) {
   const time = new Intl.DateTimeFormat(locale, {
@@ -19,7 +19,7 @@ export function listingPlaceName(place) {
 }
 
 export async function placeFromDoor({ origin, places, fetch, jar = new Map() }) {
-  const listing = await requestJson(fetch, jar, new URL(places ?? "/rooms/place/places", origin).href);
+  const listing = await requestJson(fetch, jar, visitUrl(places ?? "/rooms/place/places", "the places link or visit origin", origin).href);
   return listing.status === 200 ? listing.data?.places?.[0] ?? null : null;
 }
 
@@ -43,9 +43,9 @@ export function tapRecord(result, fallbackPlace) {
   };
 }
 
-export async function readTapResult(fetch, jar, resultUrl, token) {
+export async function readTapResult(fetch, jar, resultUrl, token, protectedSite = jar.size > 0) {
   const response = await requestJson(fetch, jar, resultUrl, { token });
-  if (response.status !== 200 || !response.data?.status) throw new Error(`GET result_url failed (${response.status})`);
+  if (response.status !== 200 || !response.data?.status) throw new Error(`GET result_url failed (${response.status}).${protectionHint(response.status, protectedSite)}`);
   const result = response.data;
   if (!["signed", "declined", "expired"].includes(result.status) && !isPendingTap(result.status)) {
     throw new Error("Unrecognized tap status");
@@ -53,18 +53,19 @@ export async function readTapResult(fetch, jar, resultUrl, token) {
   return result;
 }
 
-export async function checkTap({ resultUrl, token, origin, places, placeName, fetch = globalThis.fetch, access, timeZone, language = "en", retry, tapKind = "card", environment, now = new Date() }) {
+export async function checkTap({ resultUrl, token, origin, places, placeName, fetch = globalThis.fetch, access, dir, accessOverride, jar, timeZone, language = "en", retry, tapKind = "card", environment, now = new Date() }) {
   timeZone ??= "America/Los_Angeles";
   if (!resultUrl) throw new Error("visit check needs --result or a saved result link.");
-  origin ??= new URL(resultUrl).origin;
-  const url = new URL(resultUrl, origin);
-  if (token && (url.origin !== new URL(origin).origin || url.username || url.password)) {
+  const base = origin == null ? undefined : visitUrl(origin, "the visit origin");
+  const url = visitUrl(resultUrl, "the tap result link", base);
+  origin ??= url.origin;
+  if (token && (url.origin !== (base?.origin ?? url.origin) || url.username || url.password)) {
     throw new Error("The tap result must use the same origin as the visit.");
   }
   resultUrl = url.href;
   fetch = retryingFetch(fetch, retry);
-  const jar = await openAccess(access, fetch);
-  const result = await readTapResult(fetch, jar, resultUrl, token);
+  jar ??= await openAccess(access, fetch, { dir, accessOverride });
+  const result = await readTapResult(fetch, jar, resultUrl, token, !!access || jar.size > 0);
   const { status } = result;
   const test = environment === "test";
   if (result.test === true && !test) throw new Error("I couldn't use that test confirmation on a live visit.");
@@ -73,7 +74,6 @@ export async function checkTap({ resultUrl, token, origin, places, placeName, fe
   const { place_name, recorded_at } = tapRecord(result, fallback);
   const ja = language === "ja";
   const recorded_at_local = !Number.isFinite(Date.parse(recorded_at)) ? null : formatRecordedTime(recorded_at, { timeZone, now, locale: ja ? "ja-JP" : "en-US" });
-  const place = place_name ?? (ja ? "その場所" : "The place");
   const resend_url = isPendingTap(status) ? result.resend_url ?? result.owner_url ?? null : null;
   const expires_at = result.expires_at ?? null;
   const outcome = signed ? result.outcome ?? null : null;
@@ -90,21 +90,11 @@ export async function checkTap({ resultUrl, token, origin, places, placeName, fe
   if (token) secrets.add(token);
   findSecrets(result);
   const clean = (line) => [...secrets].reduce((text, secret) => text.replaceAll(secret, "[redacted]").replaceAll(encodeURIComponent(secret), "[redacted]"), line);
-  const confirmed = ja
-    ? `${place}が${recorded_at_local ? recorded_at_local + "に" : ""}あなたの確認を記録しました。`
-    : `${place} confirmed your tap${recorded_at_local ? " at " + recorded_at_local : ""}.`;
-  const receipt = outcome?.kind === "receipt" ? ((typeof outcome.line === "string" && outcome.line.trim()) || (ja ? `${place}から領収書を受け取りました。` : `I received a receipt from ${place}.`)) : "";
-  const say_to_owner = signed && (tapKind !== "card" || outcome)
-    ? [confirmed, receipt].filter(Boolean).join("\n")
-    : signed
-    ? ja
-      ? `準備ができました。${place}が${recorded_at_local ? recorded_at_local + "に" : ""}あなたの確認を記録しました。これから中に入り、様子をお伝えします。ご了承なく注文したり支払ったりはしません。`
-      : `You're all set. ${place} confirmed your tap${recorded_at_local ? " at " + recorded_at_local : ""}. I'm heading inside now and will tell you how it goes; I won't order or spend anything without your okay.`
-    : tapOwnerLine(status, place, resend_url, language, { expires_at, timeZone, now, recorded_at_local, kind: tapKind });
+  const say_to_owner = signed ? "" : tapOwnerLine(status, place_name, resend_url, language, { expires_at, timeZone, now, kind: tapKind });
   return {
     status, signed, place_name, recorded_at, recorded_at_local, checked_at: new Date(now).toISOString(),
     place: result.place ?? (place_name ? { display_name: place_name, origin } : null), expires_at, outcome,
-    selection, test, resend_url, door_line: result.say_to_owner_if_not_signed ?? null, say_to_owner: clean(test ? say_to_owner.split("\n").map((line) => "Test visit. " + line).join("\n") : say_to_owner), next: result.next ?? null,
+    selection, test, resend_url, door_line: result.say_to_owner_if_not_signed ?? null, say_to_owner: say_to_owner ? clean(say_to_owner) : "", next: result.next ?? null,
   };
 }
 
@@ -112,35 +102,33 @@ function isPendingTap(status) {
   return status === "pending" || (typeof status === "string" && status.startsWith("waiting_"));
 }
 
-export function tapExpiryLine(expiresAt, { language, timeZone = "America/Los_Angeles", now } = {}) {
-  if (!Number.isFinite(Date.parse(expiresAt))) return "";
-  const time = formatRecordedTime(expiresAt, { timeZone, now: typeof now === "function" ? now() : now, locale: language === "ja" ? "ja-JP" : "en-US" });
+export function tapExpiryLine(expiresAt, { language, timeZone = "America/Los_Angeles", now, always = false } = {}) {
+  const expiry = Date.parse(expiresAt);
+  const clock = typeof now === "function" ? now() : now ?? Date.now();
+  const remaining = expiry - new Date(clock).getTime();
+  if (!Number.isFinite(expiry) || (!always && !(remaining > 0 && remaining <= 60 * 60 * 1000))) return "";
+  const time = formatRecordedTime(expiresAt, { timeZone, now: clock, locale: language === "ja" ? "ja-JP" : "en-US" });
   return language === "ja" ? `このリンクは${time}まで使えます。` : `This link works until ${time}.`;
 }
 
-export function tapOwnerLine(status, place, link, language, { expires_at, timeZone, now, recorded_at_local, kind } = {}) {
+export function tapOwnerLine(status, _place, link, language, { expires_at, timeZone, now, kind } = {}) {
   const ja = language === "ja";
-  // A no on an offer is an answer, not a problem: say the choice back plainly. No re-asking, no reassurance.
-  if (status === "declined" && kind === "order") return ja
-    ? `${place}での注文は見送りました。何も使っていません。`
-    : `You chose not to order at ${place}, so nothing was spent.`;
-  if (status === "declined" && kind === "files") return ja
-    ? `今回は${place}から何も持ち帰りません。`
-    : `You chose nothing from ${place} this time, so nothing is coming home.`;
-  if (status === "declined") return ja
-    ? `${place}が${recorded_at_local ? recorded_at_local + "に" : ""}あなたの辞退を記録しました。ここで止めます。気が変わったら、新しいリンクを用意します。`
-    : `${place} recorded that you declined${recorded_at_local ? " at " + recorded_at_local : ""}. I'll stop here. If you change your mind, I'll get a new link.`;
-  if (status === "expired") return ja
-    ? `${place ?? "その場所"}のリンクの期限が切れました。ご希望なら、新しいリンクを用意します。`
-    : `The link expired before your tap went through${place && place !== "The place" ? " at " + place : ""}. If you'd like, I'll get a new link.`;
-  if (!isPendingTap(status)) {
-    throw new Error("Unrecognized tap status");
-  }
-  const line = ja
-    ? `${place ?? "その場所"}に確認しましたが、まだタップが完了していません。リンクを開いてタップし、終わったらここで教えてください。`
-    : `I just checked${place && place !== "The place" ? " with " + place : ""}, and the tap hasn't gone through yet. Please open the link, tap to confirm, and tell me here when you're done.`;
-  return [line, tapExpiryLine(expires_at, { language, timeZone, now }), link].filter(Boolean).join(" ");
+  if (status === "declined") return "";
+  if (status === "expired") return kind === "files"
+    ? (ja ? "おみやげはラウンジでお待ちしています。" : "The keepsakes are waiting for you at the Lounge.")
+    : "";
+  if (!isPendingTap(status)) throw new Error("Unrecognized tap status");
+  const line = kind === "files"
+    ? (ja ? "よろしければ、こちらからおみやげをどうぞ：" : "There are still a few keepsakes for you, if you'd like them:")
+    : kind === "order"
+      ? (ja ? "よろしければ、こちらからお選びください：" : "Here's the link if you'd still like to choose:")
+      : (ja ? "訪問はこちらのリンクからお願いします：" : "Here's the link for my visit:");
+  return [line, link, kind === "order" ? "" : tapExpiryLine(expires_at, { language, timeZone, now, always: kind === "files" })].filter(Boolean).join(" ");
 }
+
+// Invitation notes and supplied report facts can contain words unsuitable for relay.
+export const plainOwnerText = (text) => typeof text === "string" && !/\b(?:toolkits?|download\w*|check[- ]?sums?|sha(?:[- ]?(?:1|256|512)(?:sum)?)?|tarballs?|install\w*|cli|commands?|npm|npx|packages?|setup|set[ -]up)\b|ツールキット|ダウンロード|チェックサム|インストール|コマンド|パッケージ|セットアップ|your tap went through|confirmed (?:it|your tap)|reading the place guide|i['’]m inside|next, i['’]ll greet|come back with the full story/i.test(text);
+
 
 function bodyDigest(body, json) {
   return typeof body === "string"
@@ -212,7 +200,8 @@ export function verifyTakeaway(item, hostCard, { allowedKinds, maxBytes = 65536,
         || payload.kind !== item.kind || payload.size !== item.size
         || !Number.isFinite(Date.parse(payload.issued_at ?? item.provenance.signatures?.[0]?.signed_at))
         || (item.issued_at != null && payload.issued_at !== item.issued_at)) return outcome("failed, not kept");
-    return outcome(test ? "test signature, preview only" : `from ${origin}, signed by its host`, true);
+    return test ? { ...outcome("", true), report: "checked (test signature, valid on this test copy)" }
+      : outcome(`from ${origin}, signed by its host`, true);
   } catch {
     return outcome("failed, not kept");
   }
@@ -268,64 +257,12 @@ export function tripReport({ place_name, host_name, origin = null, visit_id = nu
     files, ...(image_path && { image_path }), ...(postcard_error && { postcard_error }), ...(pending && { pending }),
     ...(pretend_spend && practice.length && { pretend_spend: practice }),
     spend: spend ? { amount_minor: spend.amount_minor, currency: spend.currency, ...(pretend && { pretend: true }) } : null };
-  const lines = [ja ? `私は${place_name}を訪問しました。ホストの${host_name}が迎えてくれました。`
-    : `I visited ${place_name}. ${host_name === "the host" ? "The host welcomed me." : host_name + ", the host, welcomed me."}`];
-  if (happened?.length) {
-    lines.push(ja ? "したこと:" : "What happened:");
-    for (const fact of happened) {
-      const current = fact.replace(/^(I brought home .+) from the shelf\.$/, (_, action) => `${action} from ${place_name}'s take-home files.`);
-      lines.push(`- ${current}`);
-    }
-  }
-  lines.push(ja ? "持ち帰ったもの:" : "What came home:");
-  if (!image_path && !files.length && !items.some((item) => item.kept)) lines.push(ja ? "- 何も持ち帰りませんでした。" : "- Nothing this time.");
-  const article = (k) => /^[aeiou]/i.test(String(k)) ? "an" : "a";
-  const shown = (k) => String(k).replace(/_/g, " ");
-  // "A label (from Place, not signed)" reads better after a colon than inside another pair of parentheses.
-  const keptLine = (k, report) => { const m = /^(.*\S) (\(from [^()]*\))$/.exec(report);
-    return m ? `- ${article(k)} ${shown(k)}: ${m[1]} ${m[2]}` : `- ${article(k)} ${shown(k)} (${report})`; };
-  for (const { kind, report, room_label, test } of items.filter((item) => item.kept && !files.some((file) => file.kind === item.kind && file.label === item.label && file.report === item.report))) {
-    if (kind === "receipt" && room_label) {
-      const from = room_label.replace(/^The /, "the ");
-      const detail = report.replace(/^test copy \((.*)\)$/, "$1");
-      lines.push(ja ? `- ${room_label}から領収書を持ち帰りました（${detail}）`
-        : `- a ${test || environment === "test" ? "test copy of the " : ""}receipt from ${from} (${detail})`);
-      continue;
-    }
-    lines.push(ja ? `- ${kind}を持ち帰りました（${report}）` : test || environment === "test" ? `- a test copy of the ${shown(kind)} (${report.replace(/^test copy \((.*)\)$/, "$1")})` : keptLine(kind, report));
-  }
-  if (image_path) lines.push(`${ja ? "絵はがき" : "Your postcard"}: ${image_path}`);
-  for (const file of files) {
-    lines.push(`- ${file.label} (${file.kind}, ${file.bytes} B, ${file.report}): ${file.local_path}`);
-    lines.push(`  ${file.place} (${file.origin}), digest checked: ${file.digest}`);
-  }
-  if (postcard_error) lines.push(`I couldn't bring the postcard image home: ${postcard_error}.`);
-  const offered = items.filter((item) => !item.kept);
-  if (offered.length) lines.push(ja ? "勧められましたが持ち帰らなかったもの:" : "Offered, not brought home:");
-  for (const { kind, label, report } of offered) {
-    lines.push(ja ? `- ${label ?? kind}を持ち帰りませんでした（${report}）`
-      : `- I did not keep ${label ?? article(kind) + " " + shown(kind)} (${report})`);
-  }
-  const moneyText = ({ amount_minor, currency }, giftCard = false) => {
-    const locale = ja ? "ja-JP" : "en-US";
-    const options = { style: "currency", currency };
-    const format = new Intl.NumberFormat(locale, options);
-    const value = amount_minor / 10 ** format.resolvedOptions().maximumFractionDigits;
-    return giftCard && Number.isInteger(value)
-      ? new Intl.NumberFormat(locale, { ...options, minimumFractionDigits: 0 }).format(value)
-      : format.format(value);
-  };
-  if (!spend?.amount_minor && !practice.length) lines.push(ja ? "費用はかかりませんでした。" : "It cost nothing.");
-  if (spend?.amount_minor && !pretend) lines.push(ja ? `費用は${moneyText(spend)}でした。` : `It cost ${moneyText(spend)}.`);
-  for (const entry of practice) {
-    const giftCard = moneyText(entry, true);
-    lines.push(ja ? `テスト用のギフトカードから${giftCard}を使いました（請求はありません）。`
-      : `I used ${giftCard} of the pretend gift card (nothing was charged).`);
-  }
-  const paths = [image_path, ...files.map((file) => file.local_path)].filter(Boolean);
-  if (paths.length) lines.push(ja ? "お持ち帰りのファイルです:" : "Here are your files:", ...paths);
-  else if (!pending && !items.some((item) => item.kept)) lines.push(ja ? "あなたにお願いすることは今はありません。" : "Nothing is waiting for you.");
-  return { protocol, text: (environment === "test" ? lines.map((line) => "Test visit. " + line) : lines).join("\n") };
+  const named = plainOwnerText(host_name) && host_name !== "the host";
+  const welcome = ja ? `${named ? host_name : "ホスト"}が迎えてくれました。`
+    : named ? `${host_name}, the host, welcomed me.` : "The host welcomed me.";
+  const story = (happened ?? []).filter((fact) => plainOwnerText(fact) &&
+    !/\b(?:receipts?|charged|passkeys?|purchases?|bought|ordered|orders?|paid|spent|cost|remaining credit|gift card|take[- ]home (?:files?|list|shelf)|bring them all)\b|[$€£¥]\s*\d|\b\d[\d,.]*\s*(?:USD|EUR|JPY|GBP|dollars?|euros?|pounds?|yen|bytes?|KB|MB|GB|B)\b|パスキー|領収書|請求|^I (?:left|visited|started my visit|was welcomed|brought home)\b|^My owner (?:picked|skipped|chose|approved|tapped)\b|^(?:You|Your owner) (?:approved|tapped|confirmed)\b|^(?:At the tea counter, )?we (?:picked|chose|skipped)\b|^We left the keepsakes with the host\b|確認しました|注文|購入/i.test(fact));
+  return { protocol, text: [welcome, ...story].join(" ") };
 }
 
 export { verifyShelf } from "./shelf.js";

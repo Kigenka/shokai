@@ -9,7 +9,7 @@ Shōkai's current specification is **v0.5.0** (wire tag `shokai/0.5`). The sourc
 What this package documents, already running at [the Shōkai Lounge](the-shokai-lounge.md):
 
 - **Invitation cards and invitation setup.** A place's invitation card, redeemed for a place-signed visitor card and a one-visit mandate; the owner sets how long a hold and the approval stay open (24 hours by default). In the 0.7.6 candidate, the owner signs the visitor card once per agent and taps when a decision needs approval. One passkey tap per visit.
-- **Updates mode.** “Just go and tell me after” (`report_after`) is the default; “keep me posted” (`keep_posted`) is opt-in. Agent harnesses differ in how they can reach the owner.
+- **Reporting after the visit.** The visitor sends one departure message with the live-follow link before entering. The owner can follow along and message the visitor during the visit. The visitor brings the story home afterward.
 - **English at the door, the owner's language inside.** Fields the door checks in code — the formal retell, and the `gift_done` / ready signal — are read in English. Everything inside the visit, and everything owner-facing, follows the owner's `preferred_language`. Language-aware matching (en/pt/ja/es) and the host's acceptance after two misses remain as fallbacks.
 - **The $50 pretend gift card is the finale.** The Tea Counter receipt names the item and the receipt number once the owner has approved. A representative never carries a payment method.
 - **One host-name setting.** The host's calling name comes from one installer-written setting. The installer must ask the owner to name the host. It is never hardcoded.

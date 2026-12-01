@@ -36,7 +36,7 @@ test("setup names a folder by place, owner-local time and visit ID and reuses it
     assert.equal(await runVisitCli(["setup", "--origin", origin, "--owner", "Mara Bramble", "--agent", "Noor"], io), 0);
     const folder = join("visits", "harbor-lane-studio", "2026-11-29-0915-12345678");
     assert.ok(lines.includes("Visit folder: " + folder));
-    assert.match(lines[0], /Harbor Lane Studio.*This link works until 10:00 AM PT/s);
+    assert.match(lines[0], /Here's the link for my visit.*This link works until 10:00 AM PT/s);
     assert.ok((await readdir(folder)).includes("setup.json"));
     assert.equal(await runVisitCli(["check"], io), 2);
     assert.equal(resultRequests, 1);
@@ -98,10 +98,12 @@ test("report uses the host who spoke and puts unsigned materials outside what ca
   assert.ok(trip.takeaways.every((item) => item.kept === false));
   assert.equal(trip.takeaways[1].report, "a link to another site");
   assert.equal(await runVisitCli(["report", "--dir", dir], io), 0);
-  assert.match(lines.at(-2), /What came home:\n- Nothing this time.\n[^\n]*no verified postcard[^\n]*\nOffered, not brought home:/);
-  assert.match(lines.at(-2), /not signed/);
+  assert.match(lines.at(-3), /couldn't bring the postcard home/);
+  const report = JSON.parse(lines.at(-2));
+  assert.equal(report.postcard_error, "the place supplied no verified postcard");
+  assert.ok(report.takeaways.every(({ kept }) => !kept));
   assert.equal(await runVisitCli(["report", "--dir", folder], io), 0);
-  assert.equal(JSON.parse(lines.at(-1)).host_name, "Iris Quill");
+  assert.equal(JSON.parse(lines.at(-2)).host_name, "Iris Quill");
 });
 
 test("two concurrent ledger writers cannot spend the same remaining cap", async (t) => {

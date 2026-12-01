@@ -63,7 +63,7 @@ test("test souvenirs use their own signature and still check the body", () => {
   const item = { ...takeaway({ greeting: "Welcome" }), test: true };
   const otherHost = { representative_id: representativePublic(generateRepresentativeKey()).id };
   const options = { environment: "test" };
-  assert.equal(verifyTakeaway(item, otherHost, options).report, "test copy (test signature, preview only)");
+  assert.equal(verifyTakeaway(item, otherHost, options).report, "checked (test signature, valid on this test copy)");
   assert.equal(verifyTakeaway(item, otherHost, options).kept, true);
   assert.equal(verifyTakeaway({ ...item, body: "changed" }, otherHost, options).kept, false);
   assert.match(verifyTakeaway(item, otherHost).report, /test signature refused on a live visit/);

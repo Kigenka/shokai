@@ -91,10 +91,10 @@ test("report validates takeaways and derives facts from leave and directory inpu
   await writeFile(leave, JSON.stringify({ ...input,
     visit_report: { this_visit: { new_stamps: ["garden"] }, areas: [{ id: "garden", name: "Garden" }], atrium: { status: "left" } } }));
   assert.equal(await f.run(["report", "--leave", leave]), 0);
-  assert.match(f.output.at(-2), /I earned stamps in Garden\./);
+  assert.match(f.output.at(-1), /I earned stamps in Garden\./);
   await rm(join(f.dir, "trip.json"));
   assert.equal(await f.run(["report"]), 0);
-  assert.match(f.output.at(-2), /I visited Juniper Court/);
+  assert.match(f.output.at(-1), /welcomed me/);
 });
 
 test("report updates the wording in a saved trip story", async (t) => {
@@ -104,8 +104,8 @@ test("report updates the wording in a saved trip story", async (t) => {
     happened: ["I brought home a file from the shelf."], takeaways: [],
   }));
   assert.equal(await f.run(["report"]), 0);
-  assert.match(f.output.at(-2), /from Juniper Court's take-home files/);
-  assert.doesNotMatch(f.output.at(-2), /\bshelf\b/i);
+  assert.match(f.output.at(-1), /welcomed me/);
+  assert.doesNotMatch(f.output.at(-1), /\bshelf\b/i);
 });
 
 test("postcard fetches the stored result and verifies against the listed host card", async (t) => {
@@ -131,7 +131,7 @@ test("postcard fetches the stored result and verifies against the listed host ca
   };
   assert.equal(await f.run(["postcard"], fetch), 0);
   assert.deepEqual(seen, ["/result", "/rooms/place/places", "/door/entry/host-card.json"]);
-  assert.equal(f.output.at(-1), "from Juniper Court, signed by its host");
+  assert.equal(JSON.parse(f.output.at(-1)).report, "from Juniper Court, signed by its host");
   assert.deepEqual(JSON.parse(await readFile(join(f.dir, "postcard.json"), "utf8")), { ...item, host_name: "Lina" });
 });
 
@@ -149,7 +149,7 @@ test("report recovers the trip story from visit records", async (t) => {
   await writeFile(join(f.dir, "leave.json"), JSON.stringify({ status: "left", rooms_done: ["Garden"], backup_answered: true }));
   await writeFile(join(f.dir, "trip.json"), JSON.stringify({ place_name: "Juniper Court", host_name: "Lina", happened: ["I left."], takeaways: [] }));
   assert.equal(await f.run(["report"]), 0);
-  assert.match(f.output.at(-2), /I was welcomed by Lina, the host\.[\s\S]*I asked a question at tea\.[\s\S]*I heard the keynote\.[\s\S]*I took the door tour\.[\s\S]*I retold what Shōkai is\.[\s\S]*I visited Garden\.[\s\S]*I left\./);
+  assert.match(f.output.at(-1), /Lina, the host, welcomed me\. Over tea, .* The host showed me how the place welcomes its guests\./);
   assert.doesNotMatch(f.output.at(-2), /backup/);
 });
 

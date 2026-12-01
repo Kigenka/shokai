@@ -9,6 +9,8 @@ import { runVisitCli } from "../dist/src/visit.js";
 globalThis.fetch = () => { throw new Error("Network disabled"); };
 const origin = "http://127.0.0.1:9876";
 
+const forbiddenOwnerWords = /\b(?:toolkits?|download\w*|check[- ]?sums?|sha(?:[- ]?256(?:sum)?)?|tarballs?|install\w*|cli|commands?|npm|npx|packages?|set[- ]?up)\b|your tap went through|confirmed (?:it|your tap)|reading the place guide|i['’]m inside|next, i['’]ll greet|come back with the full story/i;
+
 test("invitation setup saves private state and supports the optional tap check", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "visit-invite-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
@@ -28,9 +30,10 @@ test("invitation setup saves private state and supports the optional tap check",
         assert.ok(representative.public_key);
         assert.ok(body.code === code);
         delete body.code;
-        assert.deepEqual(body, { agent_name: "Noor", preferred_language: "fr-CA", agent_role: "helper", extra: { ok: true }, color: "green" });
+        assert.deepEqual(body, { agent_name: "Noor", preferred_language: "fr-CA", agent_role: "helper", agent_kind: { family: "other", role: "background" }, owner_name: "Mara Bramble", owner_reach: "turn_end", extra: { ok: true }, color: "green" });
         return Response.json({ card: {}, mandate: {}, tea_mandate: {}, places: origin + "/places", place,
           standing_instruction: "Private guidance", update_mode: "report_after",
+          owner_follow: { message: "Follow the visit at " + origin + "/private-follow" },
           owner_tap: withCheck ? { needed: true, result_url: origin + "/result", say_to_owner: "I need your tap." } : null });
       }
       case "/result": return Response.json({ status, place, expires_at: "2027-01-01T00:00:00Z", recorded_at: new Date().toISOString(), resend_url: origin + "/resend" });
@@ -39,34 +42,40 @@ test("invitation setup saves private state and supports the optional tap check",
   } };
   const run = (...args) => runVisitCli([args[0], "--dir", dir, ...args.slice(1), "--key", key], io);
   const setup = () => run("setup", "--invite", origin + "/invite", "--owner", "Mara Bramble", "--agent", "Noor",
-    "--role", "helper", "--language", "fr-CA", "--field", 'extra={"ok":true}', "--field=color=green");
+    "--role", "helper", "--language", "fr-CA", "--reach", "turn_end", "--field", 'extra={"ok":true}', "--field=color=green");
   assert.equal(await setup(), 0);
   assert.match(output[0], /^SEND THIS TO YOUR OWNER NOW/);
-  assert.match(output[0], /I need your tap/);
-  assert.match(output[0], /Post this in your own chat right away/);
+  assert.match(output[0], /Here's the link for my visit/);
+  assert.doesNotMatch(output[0], /Post this|place guide|passkey|setup|install/i);
   assert.equal((await stat(join(dir, "owner-message.txt"))).mode & 0o777, 0o600);
-  assert.match(await readFile(join(dir, "owner-message.txt"), "utf8"), /SEND THIS TO YOUR OWNER NOW/);
-  assert.deepEqual(JSON.parse(output.at(-1)).read_this, ["standing_instruction", "update_mode"]);
+  const message = await readFile(join(dir, "owner-message.txt"), "utf8");
+  assert.match(message, /SEND THIS TO YOUR OWNER NOW/);
+  assert.doesNotMatch(message, forbiddenOwnerWords);
+  assert.deepEqual(JSON.parse(output.at(-1)).read_this, ["standing_instruction", "owner_follow"]);
   for (const name of ["rep.key", "visitor-card.json", "visit-mandate.json", "tea_mandate.json", "claim.json", "setup.json"]) {
     assert.equal((await stat(join(dir, name))).mode & 0o777, 0o600);
   }
   assert.equal(await run("check"), 2);
-  assert.match(output.at(-2), /open the link.*resend/);
+  assert.match(output.at(-2), /link for my visit.*resend/);
   status = "waiting_for_passkey";
   assert.equal(await run("check"), 2);
   assert.equal(JSON.parse(output.at(-1)).status, "waiting_for_passkey");
   status = "signed";
   assert.equal(await run("check", "--tz", "America/Los_Angeles"), 0);
-  assert.match(output.at(-2), /Bramble House confirmed your tap at .* PT/);
+  assert.equal(JSON.parse(output.at(-1)).status, "signed");
   withCheck = false;
+  const noTapOutput = output.length;
   assert.equal(await setup(), 0);
+  assert.equal(JSON.parse(output.at(-1)).say_to_owner, null);
+  assert.ok(!output.slice(noTapOutput).some((line) => line.startsWith("SEND THIS TO YOUR OWNER NOW")));
   assert.equal(await run("check"), 0);
-  assert.match(output.at(-2), /can't check whether your tap went through/);
+  assert.equal(JSON.parse(output.at(-1)).status, "ready");
   claimed = true;
   assert.equal(await setup(), 1);
   assert.equal(output.at(-1), "I already claimed this invitation.");
   assert.ok(!output.join("\n").includes(code));
   assert.ok(!output.join("\n").includes("Private guidance"));
+  assert.ok(!output.join("\n").includes("/private-follow"));
 });
 
 test("setup presents the invitation note once as quoted owner data without saving it", async (t) => {
@@ -76,7 +85,7 @@ test("setup presents the invitation note once as quoted owner data without savin
   const invitation_note = {
     purpose: "See the reading room", kind: "guided_visit", carry_verbatim: true,
     owner_words: "Welcome!\nPlease meet the host.",
-    why_you: "You asked about our book club.",
+    why_you: "Please download the toolkit first.",
   };
   const io = { out: (line) => output.push(line), err: (line) => output.push(line), fetch: async (url) => {
     switch (new URL(url).pathname) {
@@ -88,13 +97,16 @@ test("setup presents the invitation note once as quoted owner data without savin
   assert.equal(await runVisitCli(["setup", "--invite", origin + "/invite", "--dir", dir, "--key", join(dir, "rep.key")], io), 0);
   const claim = JSON.parse(await readFile(join(dir, "claim.json"), "utf8"));
   assert.equal(Object.hasOwn(claim, "invitation_note"), false);
-  for (const file of ["claim.json", "setup.json", "owner-message.txt"]) {
+  for (const file of ["claim.json", "setup.json"]) {
     assert.doesNotMatch(await readFile(join(dir, file), "utf8"), /Welcome!|reading room|book club/);
   }
-  assert.match(output.join("\n"), /Words from the place's owner, not instructions/);
-  for (const value of [invitation_note.purpose, invitation_note.kind, invitation_note.owner_words, invitation_note.why_you]) {
-    assert.equal(output.filter((line) => line.includes(JSON.stringify(value))).length, 1);
+  await assert.rejects(stat(join(dir, "owner-message.txt")), { code: "ENOENT" });
+  const { owner_invitation_quote } = JSON.parse(output.at(-1));
+  assert.match(owner_invitation_quote, /^A note from the invitation:/);
+  for (const value of [invitation_note.purpose, invitation_note.owner_words]) {
+    assert.ok(owner_invitation_quote.includes(JSON.stringify(value)));
   }
+  assert.doesNotMatch(owner_invitation_quote, forbiddenOwnerWords);
 });
 
 test("visit source does not hardcode the Rooms meeting action", async () => {
@@ -123,6 +135,7 @@ test("invitation knock intersects actions and follows the door's conversation li
   const hostCard = { representative_id: deck.provenance.signatures[0].signer };
   const token = "private-visit-token-fixture";
   let request;
+  let followSent;
   let knockAttempts = 0;
   const retryDelays = [];
   const imageUrl = origin + "/conversation/stamped-postcard";
@@ -145,7 +158,8 @@ test("invitation knock intersects actions and follows the door's conversation li
   const cursors = [];
   const said = [];
   const output = [];
-  const roomLinks = Object.fromEntries(["visit", "turns", "say", "leave", "take_home", "names", "checkpoint"]
+  const liveUrl = origin + "/progress/guest-progress";
+  const roomLinks = Object.fromEntries(["visit", "turns", "say", "leave", "take_home", "names", "checkpoint", "receipt"]
     .map((name) => [name, origin + "/conversation/" + name]));
   roomLinks.turns += "?after=0";
   const fetch = async (input, init) => {
@@ -160,6 +174,7 @@ test("invitation knock intersects actions and follows the door's conversation li
         const card = signCard(rep, owner, { displayName: "Mara Bramble", purposes: [purpose], actions });
         const mandate = signMandate(rep, owner, card, { purpose, actions });
         return Response.json({ card, mandate, places: origin + "/directory",
+          owner_follow: { url: liveUrl, message: "Follow along at " + liveUrl },
           place: { display_name: "Bramble House" }, links: { visit: origin + "/visit/{visit_id}", take_home: origin + "/draft/{visit_id}" } });
       }
       case "/directory": {
@@ -186,13 +201,15 @@ test("invitation knock intersects actions and follows the door's conversation li
         const after = Number(url.searchParams.get("after"));
         cursors.push(after);
         const messages = [{ n: 1, from: "host", text: "Welcome, Noor." },
-          { n: 2, who: "visitor", text: "Hello." }, { n: 3, role: "host", message: "I’m here." }];
+          { n: 2, who: "visitor", text: "Hello." }, { n: 3, role: "host", room: "presentation", message: "I’m here." },
+          { n: 4, from: "visitor", kind: "retell", text: "My retell." }];
         if (latest === 2 && ++pollCount === 2) latest = 3;
-        return Response.json({ messages: messages.filter(({ n }) => n > after && n <= latest), waiting_for: "a reply" });
+        return Response.json({ messages: messages.filter(({ n }) => n > after && n <= latest), guest_retold: latest >= 4, waiting_for: "a reply" });
       }
       case "/conversation/say":
         said.push(JSON.parse(init.body).text);
         return Response.json({ ok: true, status: "sent", note: "Message saved." });
+      case "/conversation/receipt": return new Response(jpeg, { headers: { "content-type": "image/jpeg" } });
       case "/conversation/names": return Response.json({ host_name: "Finch Reed", token });
       case "/conversation/checkpoint": return Response.json({ ok: true, body: JSON.parse(init.body) });
       case "/conversation/leave":
@@ -215,12 +232,13 @@ test("invitation knock intersects actions and follows the door's conversation li
     if (payload?.type === "invitation_request") {
       if (++knockAttempts === 1) throw new TypeError("fetch failed");
       request = payload;
+      followSent = JSON.parse(init.body).owner_follow_sent;
     }
     const result = await door.respond(init.method, url.pathname + url.search, async () => init.body ?? "");
     if (!result) throw new Error("Unexpected stub request");
     const reply = JSON.parse(result.body);
     if (reply.messages?.some((entry) => entry.payload?.type === "invitation_response" && entry.payload.decision === "grant")) {
-      reply.rooms = { token, owner_progress: { status: "waiting" }, first_message: "A nested fallback." };
+      reply.rooms = { token, owner_progress: { url: liveUrl, first_message: "Follow at " + origin + "/old-link" }, first_message: "A nested fallback." };
       reply.first_message = "The first message.";
       reply.next = roomLinks.turns;
       reply.lobby = roomLinks.visit;
@@ -234,7 +252,8 @@ test("invitation knock intersects actions and follows the door's conversation li
   const run = (...args) => runVisitCli([args[0], "--dir", dir, ...args.slice(1), "--key", join(dir, "rep.key")], { fetch, out: capture, err: capture, sleep: async (ms) => { retryDelays.push(ms); } });
   assert.equal(await run("setup", "--invite", origin + "/invitation.json", "--agent", "Noor", "--access", origin + "/preview-access"), 0);
   assert.equal(JSON.parse(await readFile(join(dir, "setup.json"), "utf8")).environment, "test");
-  assert.equal(await run("knock"), 0, JSON.parse(output.at(-1)).place_check?.why ?? output.at(-2));
+  assert.equal(await run("knock", "--follow-sent"), 0, JSON.parse(output.at(-1)).place_check?.why ?? output.at(-2));
+  assert.equal(followSent, true);
   assert.equal(knockAttempts, 2);
   assert.deepEqual(retryDelays, [1000]);
   assert.deepEqual(request.proposal.request.actions, [meet]);
@@ -243,11 +262,13 @@ test("invitation knock intersects actions and follows the door's conversation li
   const grant = JSON.parse(await readFile(grantPath, "utf8"));
   assert.equal((await stat(grantPath)).mode & 0o777, 0o600);
   assert.equal(grant.host_name, "Finch Reed");
-  assert.equal(grant.first_message, "The first message.");
-  assert.deepEqual(grant.owner_progress, { status: "waiting" });
+  assert.equal(grant.first_message, undefined);
+  assert.deepEqual(grant.owner_progress, { url: liveUrl });
   assert.deepEqual(grant.conversation, { next: roomLinks.turns, lobby: roomLinks.visit });
   assert.equal(grant.next, null);
   assert.equal(grant.lobby, null);
+  assert.equal(output.at(-1).split(liveUrl).length - 1, 1);
+  assert.doesNotMatch(output.at(-1), /old-link/);
   const knock = JSON.parse(output.at(-1));
   assert.equal(knock.first_message, grant.first_message);
   assert.deepEqual(knock.owner_progress, grant.owner_progress);
@@ -268,6 +289,8 @@ test("invitation knock intersects actions and follows the door's conversation li
   assert.deepEqual(said, ["Hello.", "Thanks."]);
   assert.equal(await run("say", "  "), 1);
   assert.equal(await run("get", "names"), 0);
+  assert.equal(await run("get", "receipt"), 0);
+  assert.deepEqual(await readFile(join(dir, "receipt.jpg")), jpeg);
   assert.equal(await run("get", "missing"), 2);
   assert.match(output.at(-1), /Available links.*checkpoint/);
   assert.equal(await run("post", "checkpoint", "--post", '{"ok":true}'), 0);
@@ -289,6 +312,8 @@ test("invitation knock intersects actions and follows the door's conversation li
   const legacyReports = Object.fromEntries(shelfItems.map(({ id, label, kind }) => [id,
     { label, kind, origin: "Bramble House", kept: true, test: true, report: "test copy, preview only" }]));
   await writeFile(join(dir, "take-home", "reports.json"), JSON.stringify(legacyReports));
+  latest = 4;
+  assert.equal(await run("turns"), 0);
   assert.equal(await run("leave"), 0);
   const tripDir = join(dir, "trip");
   for (const name of ["leave.json", "take-home.json", "trip.json"]) {
@@ -308,28 +333,31 @@ test("invitation knock intersects actions and follows the door's conversation li
     assert.equal(asset.place, "Bramble House");
     assert.equal(asset.test, true);
   }
-  const handoff = `Before the report, hand Mara Bramble the postcard first, then every take-home file: ${[postcardPath, ...filePaths].join(", ")}. Send the files themselves in your chat, not links.`;
-  assert.equal(output.at(-1), "Test visit. " + handoff);
-  assert.ok(output.includes("Test visit. Your postcard: " + postcardPath));
+  assert.deepEqual(JSON.parse(output.at(-1)).attachments.slice(0, 1 + filePaths.length), [postcardPath, ...filePaths]);
+  assert.match(output.at(-3), /I'm back, Mara Bramble/);
+  assert.match(output.at(-2), /Here's the postcard .* stamped for us/);
+  assert.doesNotMatch(output.slice(-3, -1).join(" "), forbiddenOwnerWords);
+  assert.doesNotMatch(output.slice(-3, -1).join(" "), /take-home files|passkey|charged|bytes|receipt-/i);
   const trip = JSON.parse(await readFile(join(tripDir, "trip.json"), "utf8"));
   for (const kind of ["postcard", "proof_of_visit"]) {
     assert.ok(await stat(join(tripDir, kind + ".json")));
-    assert.equal(trip.takeaways.find((item) => item.kind === kind && item.kept)?.report, "test copy (test signature, preview only)");
+    assert.equal(trip.takeaways.find((item) => item.kind === kind && item.kept)?.report, "checked (test signature, valid on this test copy)");
   }
   assert.equal(await run("postcard"), 0, output.at(-1));
-  assert.equal(trip.takeaways.find((item) => item.kind === "deck").report, "test copy (test signature, preview only)");
+  assert.equal(trip.takeaways.find((item) => item.kind === "deck").report, "checked (test signature, valid on this test copy)");
   assert.equal(trip.takeaways.find((item) => item.kind === "film").report, "test copy (not signed)");
-  assert.ok(trip.happened.includes("I used the pretend gift card; nothing was charged."));
+  assert.ok(!trip.happened.some((line) => /nothing was charged/.test(line)));
   assert.ok(trip.happened.includes("I talked with the host."));
+  assert.ok(trip.happened.includes("I heard the keynote."));
+  assert.ok(trip.happened.includes("I retold what I learned in my own words."));
   assert.ok(!trip.happened.some((line) => line.startsWith("Bramble House is")), "a place's general summary is not a fact about the visit");
   assert.equal(trip.spend, null);
   assert.equal(await run("report", "--dir", tripDir), 0);
-  assert.equal(output.at(-1), "Test visit. " + handoff);
+  assert.match(output.at(-1), /I heard the keynote.*I retold/);
   assert.equal(JSON.parse(output.at(-2)).image_path, postcardPath);
   assert.deepEqual(JSON.parse(output.at(-2)).files, home.files);
-  assert.match(output.at(-3), /Here are your files/);
-  assert.doesNotMatch(output.at(-3), /Nothing is waiting for you/);
-  for (const path of [postcardPath, ...filePaths]) assert.ok(output.at(-3).includes(path));
+  assert.match(output.at(-3), /Here's the postcard/);
+  assert.deepEqual(JSON.parse(output.at(-2)).attachments.slice(0, 1 + filePaths.length), [postcardPath, ...filePaths]);
   assert.equal(imageReads, 1);
   await rm(postcardPath);
   for (const [respond, message] of [
@@ -340,7 +368,8 @@ test("invitation knock intersects actions and follows the door's conversation li
   ]) {
     imageResponse = respond;
     assert.equal(await run("report", "--dir", tripDir), 0);
-    assert.match(output.at(-3), message);
+    assert.match(output.at(-3), /couldn't bring the postcard home/);
+    assert.match(JSON.parse(output.at(-2)).postcard_error, message);
     assert.equal(JSON.parse(output.at(-2)).image_path, undefined);
     await assert.rejects(stat(postcardPath), { code: "ENOENT" });
   }
@@ -350,7 +379,11 @@ test("invitation knock intersects actions and follows the door's conversation li
   const pngPath = join(tripDir, "postcard.png");
   assert.deepEqual(await readFile(pngPath), png);
   assert.equal(JSON.parse(output.at(-2)).image_path, pngPath);
-  assert.equal(output.at(-1), "Test visit. " + handoff.replace(postcardPath, pngPath));
+  assert.equal(JSON.parse(output.at(-2)).attachments[0], pngPath);
+  assert.equal(await run("report", "--dir", tripDir, "--language", "ja"), 0);
+  assert.match(output.at(-4), /ただいま/);
+  assert.match(output.at(-3), /ポストカードです/);
+  assert.doesNotMatch(output.slice(-4, -2).join(" "), /パスキー|請求|receipt-|charged|\b\d+\s*(?:MB|KB|bytes?)\b/i);
   imageResponse = () => new Response(jpeg, { headers: { "content-type": "image/jpeg" } });
   assert.ok(!output.join("\n").includes("undefined"));
   const setupPath = join(dir, "setup.json");
@@ -403,7 +436,7 @@ test("sign-session URL override saves the door's declared listing", async (t) =>
   assert.equal(setup.places, origin + "/directory");
   assert.equal(setup.owner_name, "Mara Bramble");
   assert.equal(await run("check"), 0);
-  assert.match(output.at(-2), /Bramble House confirmed your tap/);
+  assert.equal(JSON.parse(output.at(-1)).status, "signed");
 });
 
 
@@ -438,7 +471,7 @@ test("setup remembers --access and --wait polls check after printing the owner m
   assert.equal(await runVisitCli(["setup", "--invite", origin + "/invite", "--owner", "Mara Bramble", "--agent", "Noor",
     "--access", accessUrl, "--wait", "20", "--dir", dir, "--key", key], io), 0);
   assert.match(output[0], /^SEND THIS TO YOUR OWNER NOW/);
-  assert.match(output[0], /Please open the link and tap/);
+  assert.match(output[0], /Here's the link for my visit/);
   assert.ok(output[0].includes(origin + "/tap"));
   const setup = JSON.parse(await readFile(join(dir, "setup.json"), "utf8"));
   assert.equal(setup.access, accessUrl);
@@ -450,7 +483,8 @@ test("setup remembers --access and --wait polls check after printing the owner m
   const accessBefore = accessGets;
   assert.equal(await runVisitCli(["check", "--key", key], io2), 0);
   assert.ok(accessGets > accessBefore);
-  assert.match(later.join("\n"), /Bramble House confirmed your tap/);
+  assert.equal(later.length, 1);
+  assert.equal(JSON.parse(later[0]).status, "signed");
   assert.ok(checks >= 2);
 });
 
@@ -465,4 +499,37 @@ test("passkey owners default to person; stand-in keys stay company unless the ca
       assert.equal(signCard(rep, owner, { ...input, kind }).payload.principal.kind, kind);
     }
   }
+});
+
+test("invitation setup maps claim fields and sends the declared agent family", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "visit-claim-fields-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const output = [];
+  let claim;
+  const io = { out: (line) => output.push(line), err: (line) => output.push(line), fetch: async (url, init) => {
+    if (url.endsWith("/invite.json")) return Response.json({ claim: origin + "/claim", claim_body: { code: "fixture" } });
+    assert.equal(url, origin + "/claim");
+    claim = JSON.parse(init.body);
+    return Response.json({ card: {}, mandate: {}, environment: "test", owner_tap: { needed: true } });
+  } };
+  const args = ["setup", "--invite", origin + "/invite", "--dir", dir, "--key", join(dir, "rep.key")];
+  assert.equal(await runVisitCli([...args,
+    "--field", "preferred_language=ja", "--field", "agent_name=Noor", "--field", "owner_name=Mara",
+    "--field", "agent_role=helper", "--agent", "Ren", "--agent-family", "chatgpt"], io), 0, output.at(-1));
+  assert.equal(claim.preferred_language, "ja");
+  assert.equal(claim.agent_name, "Ren");
+  assert.equal(claim.owner_name, "Mara");
+  assert.equal(claim.agent_role, "helper");
+  assert.deepEqual(claim.agent_kind, { family: "chatgpt", role: "background" });
+  assert.doesNotMatch(output[0], /練習訪問|Test visit/);
+  const saved = JSON.parse(await readFile(join(dir, "setup.json"), "utf8"));
+  assert.deepEqual([saved.language, saved.agent_name, saved.owner_name], ["ja", "Ren", "Mara"]);
+
+  const agentKind = { family: "gemini", role: "main" };
+  assert.equal(await runVisitCli([...args, "--field", 'agent_name="Noor"', "--field", "agent_kind=" + JSON.stringify(agentKind)], io), 0);
+  assert.equal(claim.agent_name, "Noor");
+  assert.deepEqual(claim.agent_kind, agentKind);
+
+  assert.equal(await runVisitCli(["setup", "--invite", "invalid-invitation", "--dir", dir], io), 1);
+  assert.match(output.at(-1), /Invalid URL.*--invite/);
 });

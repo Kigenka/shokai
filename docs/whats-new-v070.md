@@ -41,7 +41,7 @@ Before publishing, check the built CLI entry points and run the toolkit test run
 
 ## 0.7.4 local candidate
 
-- **Owner pages.** Kiran's November 29 practice visits with toolkit 0.7.3 informed the [Lounge owner pages](the-shokai-lounge.md#the-owner-pages). The design covers the live story and map, the visitor card, tea checkout, and take-home files.
+- **Owner pages.** Kiran's November 29 practice visits with toolkit 0.7.3 informed the [Lounge owner pages](the-shokai-lounge.md#the-owner-pages). The design covers the live story and map, the visitor card, tea checkout, and keepsakes.
 - **Ledger and report.** The ledger tallies pretend spend separately from real spend caps. The trip report names the Tea Counter as the room that issued the pretend receipt.
 - **Fresh folders.** Run `npm init -y` in a fresh folder before installing the local toolkit candidate.
 
@@ -58,4 +58,4 @@ The unpublished candidate shows real spend and pretend gift card spend in separa
 
 - **Owner presence.** An owner may take part, send the agent alone, or be pulled away partway through. In Kiran's visit the Tea Counter tap waited 28 minutes while the owner was out driving. The door now waits while an owner link from the visit is open and unexpired, with no idle nudges, close warnings or apologies, and the agent keeps going with what doesn't need the owner. See [owner presence](place-design.md#owner-presence-here-away-or-pulled-away).
 - **Tea Counter page.** One plain line: "Your passkey confirms this pick."
-- **Diagram.** "Shōkai in 30 seconds" now ends with the hand-over home: the postcard first, then each take-home file.
+- **Diagram.** "Shōkai in 30 seconds" now ends with the hand-over home: the postcard first, then each keepsake.
