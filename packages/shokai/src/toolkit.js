@@ -53,7 +53,7 @@ export async function readTapResult(fetch, jar, resultUrl, token, protectedSite 
   return result;
 }
 
-export async function checkTap({ resultUrl, token, origin, places, placeName, fetch = globalThis.fetch, access, dir, accessOverride, jar, timeZone, language = "en", retry, tapKind = "card", environment, now = new Date() }) {
+export async function checkTap({ resultUrl, token, origin, places, placeName, fetch = globalThis.fetch, access, dir, accessOverride, jar, timeZone, language = "en", retry, tapKind = "card", environment, ownerJourneyUrl, now = new Date() }) {
   timeZone ??= "America/Los_Angeles";
   if (!resultUrl) throw new Error("visit check needs --result or a saved result link.");
   const base = origin == null ? undefined : visitUrl(origin, "the visit origin");
@@ -74,7 +74,9 @@ export async function checkTap({ resultUrl, token, origin, places, placeName, fe
   const { place_name, recorded_at } = tapRecord(result, fallback);
   const ja = language === "ja";
   const recorded_at_local = !Number.isFinite(Date.parse(recorded_at)) ? null : formatRecordedTime(recorded_at, { timeZone, now, locale: ja ? "ja-JP" : "en-US" });
-  const resend_url = isPendingTap(status) ? result.resend_url ?? result.owner_url ?? null : null;
+  const resend_url = isPendingTap(status)
+    ? (ownerJourneyUrl === undefined ? result.resend_url ?? result.owner_url ?? null : ownerJourneyUrl)
+    : null;
   const expires_at = result.expires_at ?? null;
   const outcome = signed ? result.outcome ?? null : null;
   const selection = signed && Array.isArray(result.selection) && result.selection.every((id) => typeof id === "string")
@@ -90,11 +92,11 @@ export async function checkTap({ resultUrl, token, origin, places, placeName, fe
   if (token) secrets.add(token);
   findSecrets(result);
   const clean = (line) => [...secrets].reduce((text, secret) => text.replaceAll(secret, "[redacted]").replaceAll(encodeURIComponent(secret), "[redacted]"), line);
-  const say_to_owner = signed ? "" : tapOwnerLine(status, place_name, resend_url, language, { expires_at, timeZone, now, kind: tapKind });
+  const say_to_owner = signed || (ownerJourneyUrl === null && isPendingTap(status)) ? "" : tapOwnerLine(status, place_name, resend_url, language, { expires_at, timeZone, now, kind: tapKind });
   return {
     status, signed, place_name, recorded_at, recorded_at_local, checked_at: new Date(now).toISOString(),
     place: result.place ?? (place_name ? { display_name: place_name, origin } : null), expires_at, outcome,
-    selection, test, resend_url, door_line: result.say_to_owner_if_not_signed ?? null, say_to_owner: say_to_owner ? clean(say_to_owner) : "", next: result.next ?? null,
+    selection, test, resend_url, door_line: ownerJourneyUrl === undefined ? result.say_to_owner_if_not_signed ?? null : null, say_to_owner: say_to_owner ? clean(say_to_owner) : "", next: result.next ?? null,
   };
 }
 
@@ -112,7 +114,8 @@ export function tapExpiryLine(expiresAt, { language, timeZone = "America/Los_Ang
 }
 
 export function tapOwnerLine(status, _place, link, language, { expires_at, timeZone, now, kind } = {}) {
-  const ja = language === "ja";
+  const base = String(language ?? "en").toLowerCase().split("-")[0];
+  const ja = base === "ja";
   if (status === "declined") return "";
   if (status === "expired") return kind === "files"
     ? (ja ? "おみやげはラウンジでお待ちしています。" : "The keepsakes are waiting for you at the Lounge.")
@@ -122,12 +125,13 @@ export function tapOwnerLine(status, _place, link, language, { expires_at, timeZ
     ? (ja ? "よろしければ、こちらからおみやげをどうぞ：" : "There are still a few keepsakes for you, if you'd like them:")
     : kind === "order"
       ? (ja ? "よろしければ、こちらからお選びください：" : "Here's the link if you'd still like to choose:")
-      : (ja ? "訪問はこちらのリンクからお願いします：" : "Here's the link for my visit:");
+      : ({ ja: "訪問はこちらのリンクからお願いします：", fr: "Voici le lien pour ma visite :",
+      es: "Aquí tienes el enlace para mi visita:", pt: "Aqui está o link da minha visita:" }[base] ?? "Here's the link for my visit:");
   return [line, link, kind === "order" ? "" : tapExpiryLine(expires_at, { language, timeZone, now, always: kind === "files" })].filter(Boolean).join(" ");
 }
 
 // Invitation notes and supplied report facts can contain words unsuitable for relay.
-export const plainOwnerText = (text) => typeof text === "string" && !/\b(?:toolkits?|download\w*|check[- ]?sums?|sha(?:[- ]?(?:1|256|512)(?:sum)?)?|tarballs?|install\w*|cli|commands?|npm|npx|packages?|setup|set[ -]up)\b|ツールキット|ダウンロード|チェックサム|インストール|コマンド|パッケージ|セットアップ|your tap went through|confirmed (?:it|your tap)|reading the place guide|i['’]m inside|next, i['’]ll greet|come back with the full story/i.test(text);
+export const plainOwnerText = (text) => typeof text === "string" && !/\b(?:toolkits?|download\w*|check[- ]?sums?|sha(?:[- ]?(?:1|256|512)(?:sum)?)?|tarballs?|install\w*|cli|commands?|npm|npx|packages?|setup|set[ -]up)\b|ツールキット|ダウンロード|チェックサム|インストール|コマンド|パッケージ|セットアップ|\b(?:[a-z][a-z0-9]*_[a-z0-9_]+|mandate|protocol|passkeys?|bearer|token)\b|https?:\/\/|lounge-test-[A-Za-z0-9_-]{24}|your tap went through|confirmed (?:it|your tap)|reading the place guide|i['’]m inside|next, i['’]ll greet|come back with the full story/i.test(text);
 
 
 function bodyDigest(body, json) {

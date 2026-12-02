@@ -1,3 +1,4 @@
+import type { VisitDeliverable } from "./shelf.js";
 import type { RetryOptions } from "./retry.js";
 import type { Language, TakeawayReport, TripProtocol } from "./toolkit.js";
 
@@ -25,6 +26,7 @@ export interface LeaveResult {
   homecoming: string[];
   pending: boolean;
   attachments: string[];
+  delivery?: string;
   files: { leave: string; trip: string; postcard?: string; receipt?: string; take_home?: string };
 }
 export interface GoResult {
@@ -48,21 +50,39 @@ export interface Turn {
   message?: string;
   [key: string]: unknown;
 }
+export interface VisitTurnFields {
+  room_turns?: Record<string, number>;
+  closing_turns?: Record<string, number>;
+  closing_note?: string;
+  door_farewell_fallback?: number;
+  waiting_for_owner?: string;
+  owner_present?: boolean;
+  owner_present_at?: string;
+  owner_present_source?: string;
+  take_home_ready?: boolean;
+  visit_complete?: boolean;
+  owner_choice?: unknown;
+  deliverables?: VisitDeliverable[];
+  deliverables_pending?: boolean;
+}
+export interface TurnBatch extends VisitTurnFields { turns: Turn[]; cursor?: number; hint?: unknown }
+export type ProcessTurns = (batch: TurnBatch) => void | Promise<void>;
 export interface Tour {
   readonly placeName: string;
   readonly hostName: string;
   conversation: boolean;
   refreshVisit(): Promise<void>;
-  turns(options?: { all?: boolean; wait?: number; hostOnly?: boolean }): Promise<{ turns: Turn[]; cursor: number; hint?: unknown }>;
+  turns(options?: { all?: boolean; wait?: number; hostOnly?: boolean; process?: ProcessTurns }): Promise<TurnBatch & { cursor: number }>;
   speaker(turn: Turn): string;
-  say(text: string): Promise<{ ok?: boolean; status?: string; note?: string }>;
+  say(text: string): Promise<VisitTurnFields & { ok?: boolean; status?: string; note?: string }>;
+  homecoming(options?: OutputOptions & { delivered?: boolean }): Promise<{ attachments: string[]; delivery?: string; reply?: unknown }>;
   receiptImage(options?: { out?: string }): Promise<string>;
   link(name: string, method: "GET" | "POST", body?: unknown): Promise<unknown>;
   redact(text: string): string;
   go(options?: GoOptions): Promise<GoResult>;
   spot(name: string, options?: OutputOptions & { post?: unknown }): Promise<unknown>;
   pick(room: string): Promise<unknown>;
-  leave(options?: OutputOptions): Promise<LeaveResult>;
+  leave(options?: OutputOptions & { process?: ProcessTurns }): Promise<LeaveResult>;
   postcard(options?: OutputOptions): Promise<{ file: string | null; verification: TakeawayReport }>;
 }
 export interface FileReportOptions {

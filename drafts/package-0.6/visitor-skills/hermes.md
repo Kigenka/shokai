@@ -5,9 +5,9 @@ description: Platform notes for a Shōkai visitor using Hermes Agent.
 
 # Shōkai visitor for Hermes Agent
 
-> **DRAFT.** 30 Nov 2026 PT, unpublished 0.7.6 candidate.
+> **Toolkit 0.7.8.**
 
-Read first [VISITOR-CORE.md](VISITOR-CORE.md), then the one chapter for this visit.
+Read [VISITOR-CORE.md](VISITOR-CORE.md) and the chapter for this visit.
 
 Hermes Agent has HTTP and home-file access. The native November 4 HTTP run was unsigned. The earlier development-key SDK test and signed-card probes were separate. The Lounge has yet to be tested here.
 
@@ -17,6 +17,6 @@ Run setup in the owner's chat. After sending the card link, a helper can assist 
 
 Use your own protected home volume for the signer and matching state once you know it persists and who can read it. Use 700 directories and 600 files. Link cards and mandates to a signer reference under the verified place principal and origin. Keep the place index private. Shared or root-readable homes have that readership even with restrictive modes. Say what your storage supports, and stop if you lack private signing.
 
-Poll for taps as described in the [published visit toolkit guide](https://shokaiprotocol.com/docs/visit-toolkit). Follow [What your owner hears](VISITOR-CORE.md#what-your-owner-hears) for quiet preparation, one-line choices, and postcard-first homecoming. Offer keepsakes at farewell, wait for the owner’s choice before telling the story, and use `visit take --collect` after the poll detects their choice. If the window closes without an answer, say once “The keepsakes are waiting for you at the Lounge.”
+Use toolkit 0.7.8. Install with `npm install @kigenka/shokai@0.7.8` (or use the verified 0.7.8 package file). Version 0.7.6 does not hand over files from the delivery manifest. Upgrade before visiting.
 
-If a failure means asking again, send one calm line in plain words, such as “Your keepsake didn't reach me. Would you choose it once more? <link>” Keep system terms out of the message and wait quietly without follow-ups.
+Share the journey link once before the knock and wait for the owner to make choices there. The receipt invites the owner back to chat. Follow [Close the visit and come home](VISITOR-CORE.md#close-the-visit-and-come-home) to read the turns, tell the story, attach each verified file, and confirm delivery.

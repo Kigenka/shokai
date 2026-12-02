@@ -5,12 +5,12 @@
   "guide": "AGENT-INSTALL.md",
   "package": {
     "name": "@kigenka/shokai",
-    "min_version": "0.7.6",
+    "min_version": "0.7.8",
     "status": "published",
-    "published_npm_version": "0.7.6",
-    "verify": "Compare sha256sum kigenka-shokai-0.7.6.tgz with the SHA-256 supplied by the place or its site before installing.",
-    "install": "npm install @kigenka/shokai@0.7.6",
-    "install_from_file": "npm install ./kigenka-shokai-0.7.6.tgz",
+    "published_npm_version": "0.7.8",
+    "verify": "Compare sha256sum kigenka-shokai-0.7.8.tgz with the SHA-256 supplied by the place or its site before installing.",
+    "install": "npm install @kigenka/shokai@0.7.8",
+    "install_from_file": "npm install ./kigenka-shokai-0.7.8.tgz",
     "run_prefix": "npx --no-install",
     "bin": "shokai"
   },
@@ -32,9 +32,9 @@
   "steps": [
     {
       "id": "install",
-      "run": "npm install @kigenka/shokai@0.7.6",
+      "run": "npm install @kigenka/shokai@0.7.8",
       "by": "agent",
-      "when": "before any shokai command; or install ./kigenka-shokai-0.7.6.tgz after the package file matches the SHA-256 supplied by the place or its site"
+      "when": "before any shokai command; or install ./kigenka-shokai-0.7.8.tgz after the package file matches the SHA-256 supplied by the place or its site"
     },
     {
       "id": "detect",

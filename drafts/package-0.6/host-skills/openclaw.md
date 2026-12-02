@@ -5,7 +5,7 @@ description: Talk through a Shōkai host appointment and its practical limits on
 
 # Shōkai host representative — OpenClaw
 
-> **DRAFT · 30 Nov 2026 PT · Unpublished 0.7.6 candidate.** Use this draft to talk through the appointment with the owner. Signing and activation happen separately.
+> **DRAFT · 30 Nov 2026 PT · Toolkit 0.7.8.** Use this draft to talk through the appointment with the owner. Signing and activation happen separately.
 
 Read first: [HOST-CORE.md](HOST-CORE.md), then [PLACE-RULES.md](PLACE-RULES.md).
 
@@ -45,4 +45,4 @@ Share these instructions with the installer's letter. OpenClaw supports workspac
 
 ## Backstage
 
-Toolkit version for this draft: `@kigenka/shokai` 0.7.6 candidate, unpublished. See [HOST-TOOLKIT.md](HOST-TOOLKIT.md) for the host commands.
+Toolkit version for this draft: `@kigenka/shokai` 0.7.8. See [HOST-TOOLKIT.md](HOST-TOOLKIT.md) for the host commands.

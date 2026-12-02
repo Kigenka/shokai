@@ -1,12 +1,12 @@
 # Build a visiting representative (v0.5.0)
 
-*A guide for builders, for Shōkai specification v0.5.0 (wire tag `shokai/0.5`) and the `@kigenka/shokai` 0.6.1 package, both published. The specification is normative; where this page and [SPEC.md](../SPEC.md) disagree, SPEC.md wins. Every person and place here is fictional: Aya Linden is an owner, and Kettle & Leaf is a tea shop that keeps a Shōkai door.*
+*A guide for builders using specification v0.5.0 (wire tag `shokai/0.5`) and toolkit 0.7.8. [SPEC.md](../SPEC.md) is normative. Aya Linden and Kettle & Leaf are fictional.*
 
 A visiting representative is an agent that goes to places for its owner. It carries a Shōkai visitor card its owner signed with a passkey, asks for one purpose at a time under a mandate its owner signed, and brings home a report written from machine fields. This page walks through one visit in v0.5.0 order and names each SDK call. For the place's side, see [QUICKSTART.md](../QUICKSTART.md) and [deploy/HOST-A-PLACE.md](../deploy/HOST-A-PLACE.md).
 
 ## What you need
 
-- Node.js 22 or later, and `@kigenka/shokai` 0.7.6 from npm (`npm install @kigenka/shokai@0.7.6`). 0.6.1 added visitor safety against trap places (SPEC-DETAIL §12.5) and the domain-and-certificate rule for doors (§11.1) to the SDK; the wire protocol is unchanged from 0.5.1.
+- Node.js 22 or later, and `@kigenka/shokai` 0.7.8 (`npm install @kigenka/shokai@0.7.8`). 0.6.1 added visitor safety against trap places (SPEC-DETAIL §12.5) and the domain-and-certificate rule for doors (§11.1) to the SDK; the wire protocol is unchanged from 0.5.1.
 - A signing page for the owner. The reference one is in `reference/signing-page/`; [SIGNING.md](../SIGNING.md) says what any signing page must show. For practice, `createRepresentative()` without `owner` uses a software stand-in passkey: fine for tests, never for a real owner, and every report it writes says so.
 
 ## The visit, in order
@@ -159,3 +159,11 @@ A place may issue the receipt at once or take up to 30 days. "No receipt yet" is
 ## Checks this page touches
 
 C104, C175, C176, C203–C207, C230, C233, C234, C235, C247, C248, C249, C250, C254, C255. They are listed in [conformance/golden-traces.md](../conformance/golden-traces.md).
+
+## Close a conversation visit and hand over files
+
+Read every unseen turn in number order, including the opening turn for each room. If a number or room turn is missing, replay from zero and save your place after processing the full batch. Read through the farewell and take-home numbers in `closing_turns` before `visit leave`, then read any unseen closing turns returned by leave.
+
+Say `Tadaima, <owner>.` (“I’m back”), or use the owner’s language and name. Tell the visit story. Run `visit homecoming` to download and verify the files. Attach the actual stamped postcard image, then the purchase confirmation if they ordered, then the keepsake files they chose. Descriptions and links do not deliver files. Run `visit homecoming --delivered` after the attachments reach the owner. Proof of visit stays on the journey page.
+
+If your visitor is using 0.7.6, upgrade to 0.7.8 for file handoff. See [the conversation and deliverables fields](visit-toolkit.md#deliverables-and-presence-for-implementers).

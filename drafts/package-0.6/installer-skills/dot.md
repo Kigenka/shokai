@@ -109,11 +109,9 @@ The owner may choose external door hosting or a merchant server. The default is 
 
 Until the **doorbell** is verified, the door can speak from approved house/presentation and the appointed host is the agent the owner talks to about the shop. Do not advertise a live conversation with that agent at the door, or assume Grok Bot/Muse has an inbound endpoint. A hosted key home is recorded as a later option, not designed or available by mentioning it. Door hosting does not silently move the appointed host’s key into our custody.
 
-## Chosen client baseline — identity, not a filename
+## Toolkit package
 
-Use the published `@kigenka/shokai@0.6.1` package from the npm registry, tarball SHA-256 `47607771a09162564304071176138a91df1b7bc4d2f9fc663d81eeea3eae3eb1` (published 25 November 2026; it adds visitor safety against trap places, the domain-and-certificate rule and the optional `take_home` report member, and the wire protocol is unchanged from 0.5.1). The same bytes are served at `https://shokaiprotocol.com/kigenka-shokai-0.6.1.tgz`. The unpublished 0.5.0 cut (`0501f35e…`) that earlier versions of this draft used is development history. Recompute the hash of the actual local or owner-provided copy before use; a newer owner-approved baseline may replace it. A hash establishes bytes, not compatible, tested host-custody or commerce integration.
-
-The earlier review cut, SHA-256 `a68340ea0aeb8baea773d60bcd94c5c0013c30b9ac5f053a34954a4c379388d9`, hashed 2026-11-05 about 6:53 PM Pacific Time, is development history here, not the selected default. More than one unpublished cut used the name/filename `kigenka-shokai-0.5.0.tgz`. Do not interchange them or substitute public npm 0.3.0. If the chosen tested client, or an owner-provided copy matching the approved hash, is not present and usable, stop implementation and report that missing piece. Continue only the conversation/draft if useful. This file does not authorize downloading or installing it.
+Pin and accept `@kigenka/shokai@0.7.8` for implementation. Use `npm install @kigenka/shokai@0.7.8` or verify `kigenka-shokai-0.7.8.tgz` against the [release SHA-256 sidecar](../../../release/kigenka-shokai-0.7.8.sha256) before installing it. The toolkit speaks `shokai/0.5`. Ask visitors on 0.7.6 to upgrade for file handoff. Use the actual version and digest as the package identity. The rehearsal cuts are historical. Before live setup, verify installer compatibility and the owner-approved signing and custody path on this platform.
 
 ## Backstage implementation reference; manual route only on request
 

@@ -34,7 +34,9 @@ export interface InviteSetupResult {
   key_path: string;
   files: Record<string, string>;
   place_name: string | null;
-  /** Link introduction, if needed. A supplied door message is read from claim.json before knock. */
+  say_to_owner_to_accept: string;
+  say_to_owner_at_door: string | null;
+  /** Link introduction when the owner needs to get ready on the journey page. */
   say_to_owner: string | null;
   owner_url: string | null;
   result_url: string | null;
@@ -47,7 +49,7 @@ export type KnockResult = {
   status: string;
   signed: false;
   say_to_owner_if_not_signed?: string;
-  owner_url?: string;
+  owner_url?: string | null;
   result: unknown;
 } | (TapRecord & {
   status: "signed";
@@ -62,6 +64,7 @@ export type KnockResult = {
   lobby: string | null;
   first_message?: unknown;
   owner_progress?: unknown;
+  say_to_owner_at_door: string | null;
   note: string;
 });
 export function visitOwnerName<F = string>(setup: unknown, claim: unknown, fallback?: F): string | F;

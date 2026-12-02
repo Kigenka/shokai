@@ -1,6 +1,6 @@
 # The Shōkai Lounge
 
-An example of one place's own rules for the unpublished 0.7.6 candidate. Akari welcomes guests here. The same [host core](../HOST-CORE.md) applies.
+An example of one place's own rules for the 0.7.8 toolkit. Akari welcomes guests here. The same [host core](../HOST-CORE.md) applies.
 
 ## Reception
 

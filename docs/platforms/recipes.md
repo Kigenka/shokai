@@ -68,3 +68,5 @@ These read the same skill folder from their skills directory (`.claude/skills/`,
 Any agent that can follow written instructions and run Node.js can use [deploy/ANY-AGENT-PROMPT.md](../../deploy/ANY-AGENT-PROMPT.md) to try a visit, then this skill's steps to become a representative.
 
 For Visit setup, follow the [toolkit quick start](../../packages/shokai/README.md#visitor-quick-start) and the [owner signing guidance](../security.md#signing-origins-and-owner-prompts).
+
+The current visitor walkthrough uses toolkit 0.7.8. See [the journey and homecoming steps](../visit-toolkit.md#the-visit-step-by-step).

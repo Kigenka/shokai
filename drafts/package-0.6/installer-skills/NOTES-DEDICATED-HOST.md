@@ -1,5 +1,7 @@
 # Installer notes — choosing a host (dedicated, on call, or backup) — 2026-11-13
 
+For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.8`.
+
 > UNPUBLISHED NOTES. Not a complete installer and not a built feature. Writing or reading this file authorizes no install, no API-key signup, no deploy and no spend. Add this chapter to the installer conversation when an owner is appointing a host. Do not invent a deploy launcher, a Kigenka-held key, or a store for the owner's provider secret.
 
 These notes follow YSY's Lounge hosting decisions (November 13, 2026, afternoon, Pacific Time). The three setups are also in `../LEARNING-ROOM-BUILD-2026-11-13.md` §3.1.

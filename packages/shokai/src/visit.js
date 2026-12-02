@@ -1,4 +1,5 @@
-// Unpublished @kigenka/shokai visit helpers (0.7.6). Do not publish without the owner's go.
+// SPDX-License-Identifier: Apache-2.0
+// @kigenka/shokai visit helpers.
 // One-command setup: make/save/read-back the representative key, open a sign session (preview cookie if needed), print say_to_owner.
 // Knock-from-result: given result_url, save the signed card and mandate, knock, report rooms.next.
 
@@ -265,6 +266,7 @@ async function inviteSetup(opts) {
   const passkey = claim.owner_passkey;
   const needed = tap?.needed ?? (passkey?.ready === false);
   const environment = await setupEnvironment(claim, { origin, places: claim.places ?? info.places, fetch: fetchFn, jar });
+  const journey = ownerJourneyUrl(claim.owner_follow?.url, origin, code);
   const files = {};
   const documents = {
     "visitor-card.json": claim.card,
@@ -273,26 +275,28 @@ async function inviteSetup(opts) {
       .map(([name, value]) => [name + ".json", value])),
     "claim.json": durableClaim,
     "setup.json": { flow: "invite", origin, environment, places: claim.places ?? info.places ?? null, door: info.door ?? null,
-      owner_name: visitOwnerName(null, claim, owner ?? null), agent_name: agent ?? null, time_zone: opts.timeZone, language, key_path: keyPath, links: claim.links ?? {}, owner_tap: tap ?? (needed ? { needed } : null), place: claim.place ?? null,
+      owner_name: visitOwnerName(null, claim, owner ?? null), agent_name: agent ?? null, time_zone: opts.timeZone, language, key_path: keyPath, links: claim.links ?? {}, owner_journey_url: journey, owner_tap: tap ?? (needed ? { needed } : null), place: claim.place ?? null,
       ...(opts.access || opts.accessUrl ? { access: opts.access || opts.accessUrl } : {}) },
   };
   for (const [name, value] of Object.entries(documents)) files[name] = await writeSecret(join(dir, name), value);
-  const hasDeparture = typeof claim.owner_follow?.message === "string" && !!claim.owner_follow.message.trim();
+  const departureLine = ownerAtDoorLine(language, journey);
   const readThis = ["standing_instruction", "owner_follow", "departure_guide", "turn_end_plan", "visit_shape"]
     .filter((name) => Object.hasOwn(claim, name));
   const publicText = (value) => typeof value === "string" ? redact(value) : null;
-  const ownerWords = ["purpose", "owner_words", "why_you"].map((name) => publicText(invitation_note?.[name]))
-    .filter((line) => line && plainOwnerText(line));
+  const ownerWords = ["purpose", "owner_words", "why_you"].map((name) => invitation_note?.[name])
+    .filter((line) => plainOwnerText(line) && !line.includes(code)).map(publicText);
   return {
     environment, key_path: keyPath, files, visit_id: claim.visit_id, place_name: publicText(listingPlaceName(claim)),
-    say_to_owner: needed ? tapRequestLine(language) : null,
-    owner_url: needed ? publicText(tap?.owner_url ?? passkey?.setup_url) : null,
+    say_to_owner_to_accept: invitationConsentLine(language),
+    say_to_owner: needed && journey ? tapRequestLine(language) : null,
+    owner_url: needed ? journey : null,
     result_url: needed ? publicText(tap?.result_url) : null,
     expires_at: needed ? publicText(tap?.expires_at ?? passkey?.expires_at) : null,
     read_this: readThis,
-    note: hasDeparture
-      ? "At the door, send owner_follow.message from claim.json once, then run visit knock --follow-sent. Continue quietly unless your owner needs to act."
-      : "The place's guidance is saved in claim.json; read it after you send the tap link, before you knock.",
+    say_to_owner_at_door: departureLine,
+    note: INVITATION_AGENT_ONLY + (departureLine
+      ? " At the door, send say_to_owner_at_door (or use your own words with that link) once before you knock. Tell your owner to stay on that page and answer anything the Lounge asks there. If you already sent the journey link, do not send it again. Once your owner is ready, run visit knock --follow-sent."
+      : " Read the place's guidance in claim.json before you knock."),
     ...(ownerWords.length && {
       owner_invitation_quote: (language === "ja" ? "招待状に添えられていた言葉です。" : "A note from the invitation:") + " " + ownerWords.map((line) => JSON.stringify(line)).join(" "),
     }),
@@ -432,6 +436,9 @@ export async function knockFromResult(opts) {
     .catch((error) => { if (error.code !== "ENOENT") throw error; }) : null;
   const fetchFn = retryingFetch(opts.fetch ?? fetch, opts.retry);
   if (!origin) throw new Error("visit knock needs --origin");
+  const language = setup?.language ?? opts.language;
+  const journey = invite && Object.hasOwn(setup, "owner_journey_url")
+    ? ownerJourneyUrl(setup.owner_journey_url, origin) : ownerJourneyUrl(claim?.owner_follow?.url, origin);
   if (!invite && !resultUrl) throw new Error("visit knock needs --result-url");
   const jar = await openAccess(opts.access || opts.accessUrl, fetchFn, opts);
   let result;
@@ -445,10 +452,11 @@ export async function knockFromResult(opts) {
     if (result.status !== "signed") {
       const place = listingPlaceName(result) ?? listingPlaceName(setup) ??
         await placeNameFromDoor({ origin, places: setup?.places, fetch: fetchFn, jar });
-      return { status: result.status, signed: false, say_to_owner_if_not_signed: tapOwnerLine(result.status,
-        place ?? (opts.language === "ja" ? "その場所" : "The place"), null, opts.language,
-        { expires_at: result.expires_at, timeZone: opts.timeZone, now: opts.now?.() }),
-      owner_url: result.resend_url ?? result.owner_url, result };
+      const owner_url = invite ? journey : (result.resend_url ?? result.owner_url);
+      const line = invite && !owner_url ? "" : tapOwnerLine(result.status, place, null, ownerLanguage(language),
+        { expires_at: result.expires_at, timeZone: opts.timeZone, now: opts.now?.() });
+      return { status: result.status, signed: false, say_to_owner_if_not_signed: line,
+        owner_url: ["declined", "expired"].includes(result.status) ? null : owner_url, result };
     }
   }
   if (invite) {
@@ -477,11 +485,12 @@ export async function knockFromResult(opts) {
   const visitId = visit.encounterId ?? rooms?.visit_id ?? null;
   const ownerProgress = envelope?.owner_progress ?? rooms?.owner_progress ?? visit.response?.owner_progress
     ?? (claim?.owner_follow?.url ? { url: claim.owner_follow.url } : undefined);
-  const repeatDeparture = !opts.followSent && !claim?.owner_follow?.url;
+  const progressUrl = ownerJourneyUrl(ownerProgress?.url, origin) ?? journey;
+  const repeatDeparture = !opts.followSent && !journey;
+  const firstMessage = repeatDeparture ? ownerAtDoorLine(language, progressUrl) : null;
   const progress = {
-    first_message: repeatDeparture ? envelope?.first_message ?? rooms?.first_message ?? visit.response?.first_message : undefined,
-    owner_progress: ownerProgress && (repeatDeparture ? ownerProgress
-      : Object.fromEntries(Object.entries(ownerProgress).filter(([field]) => field !== "first_message"))),
+    first_message: firstMessage ?? undefined,
+    owner_progress: progressUrl ? { url: progressUrl, ...(firstMessage && { first_message: firstMessage }) } : undefined,
   };
   const next = envelope?.next ?? rooms?.next ?? null;
   const lobby = envelope?.lobby ?? rooms?.lobby ?? null;
@@ -538,7 +547,8 @@ export async function knockFromResult(opts) {
     mandate_path: mandatePath,
     grant_path: grantPath,
     next, lobby, ...progress,
-    note: seated ? "Read next and lobby to continue the visit." : "Read place_check for the door's decision.",
+    say_to_owner_at_door: ownerAtDoorLine(language, journey),
+    note: INVITATION_AGENT_ONLY + (seated ? " Read next and lobby to continue the visit." : " Read place_check for the door's decision."),
   }, token);
 }
 
@@ -831,13 +841,13 @@ const KEEPSAKES_PENDING = "Wait for your owner’s keepsakes choice and run visi
 const OWNER_MESSAGE_MARKER = "SEND THIS TO YOUR OWNER NOW";
 const VISIT_USAGE = `In a fresh visit folder, download the protected preview tarball named in your invite:
   curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-  curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.6.tgz "<tarball url>"
-  sha256sum kigenka-shokai-0.7.6.tgz
+  curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.8.tgz "<tarball url>"
+  sha256sum kigenka-shokai-0.7.8.tgz
 
 Compare with the SHA-256 in your invite. If the sha doesn't match, stop. Don't install.
 If it matches, run:
   npm init -y
-  npm install ./kigenka-shokai-0.7.6.tgz
+  npm install ./kigenka-shokai-0.7.8.tgz
 
 Usage:
   shokai visit setup --invite <url> [--owner "<name>"] [--agent "<name>"] [--language <tag>] [--role main|helper] [--reach mid_turn|turn_end] [--agent-family <family>] [--field name=value]... [--access <url>] [--wait [seconds]]
@@ -857,6 +867,7 @@ Usage:
   shokai visit spot <name> [--post '<json>' | --post-file <file>]
   shokai visit pick <room>
   shokai visit leave [--out <dir>]
+  shokai visit homecoming [--out <dir>] [--delivered]   collect verified attachments, then acknowledge after handing them to your owner
   shokai visit postcard [--out <dir>]
     Visit commands read ./grant.json, --grant <path>, or grant.json beside --key or in --dir <dir>.
   shokai visit report (--input <trip.json> | --leave <leave.json> | --dir <out>) [--origin <place>] [--language en|ja] [--tz <IANA>]
@@ -881,7 +892,7 @@ If you need to ask again after a failure, send one calm line, for example "Your 
 setup --wait [seconds] polls after printing the link. check --wait [seconds] polls a saved tap (both default to 300 seconds).
 --help on any visit subcommand only prints this usage; it never talks to a door or writes files.
 knock saves the grant once the door seats me. Run visit go to enter.
-The published @kigenka/shokai package is what to trust. This visit command is an unpublished 0.7.6 until it ships.`;
+The published @kigenka/shokai package is what to trust. Use @kigenka/shokai@0.7.8 for manifest file handoff.`;
 
 function wantsHelp(cmd, argv, f) {
   if (["help", "--help", "-h"].includes(cmd)) return true;
@@ -928,8 +939,48 @@ async function applySavedAccess(common) {
   return setup;
 }
 
+const ownerLanguage = (language) => String(language ?? "en").toLowerCase().split("-")[0];
+const INVITATION_AGENT_ONLY = "For you as the visiting agent. Do not repeat this to your owner. Keep invitation codes, field names, and protocol terms to yourself. For an invitation, share only the journey link in chat. Ask the one-line question only if your owner hasn't already said yes. Use your owner's language, translating the line if needed.";
+const INVITATION_CONSENT = {
+  en: "The Shōkai Lounge has invited me in as your representative. Shall I go?",
+  ja: "あなたの代理として、Shōkai Lounge に招かれました。行ってきてもよろしいですか？",
+  pt: "O Shōkai Lounge me convidou para uma visita em seu nome. Posso ir?",
+  es: "El Shōkai Lounge me invitó a visitarlo en tu nombre. ¿Voy?",
+  fr: "Le Shōkai Lounge m'a invité à vous représenter. Puis-je y aller ?",
+};
+const DEPARTURE_LINE = {
+  en: "I'm going in. Watch me here:",
+  ja: "入ります。こちらでご覧ください：",
+  pt: "Estou entrando. Acompanhe-me por aqui:",
+  es: "Voy a entrar. Sígueme desde aquí:",
+  fr: "J'y entre. Suivez-moi ici :",
+};
+function invitationConsentLine(language) {
+  return INVITATION_CONSENT[ownerLanguage(language)] ?? INVITATION_CONSENT.en;
+}
+
+function ownerJourneyUrl(value, origin, invitationCode) {
+  try {
+    const url = new URL(sameDoorUrl(value, origin));
+    if (/^\/i\//i.test(url.pathname) || [...url.searchParams.keys()].some((key) => /code|mandate|invitation/i.test(key)) ||
+        (invitationCode && url.href.includes(encodeURIComponent(invitationCode))))
+      return null;
+    return url.href;
+  } catch (error) {
+    if (error instanceof DoorCliError) return null;
+    throw error;
+  }
+}
+
+function ownerAtDoorLine(language, url) {
+  if (!url) return null;
+  const base = ownerLanguage(language);
+  const lead = DEPARTURE_LINE[base] ?? DEPARTURE_LINE.en;
+  return lead + (base === "ja" ? "" : " ") + url;
+}
+
 function tapRequestLine(language) {
-  return tapOwnerLine("pending", null, null, language);
+  return tapOwnerLine("pending", null, null, ownerLanguage(language));
 }
 
 function tapCheckUnavailable(language) {
@@ -952,6 +1003,7 @@ async function waitForTap(common, setup, seconds, io) {
   for (;;) {
     const { status, signed, place_name, recorded_at, recorded_at_local, resend_url, say_to_owner } =
       await checkTap({ ...common, origin: common.origin ?? setup?.origin, places: setup?.places,
+        ownerJourneyUrl: setup?.owner_journey_url,
         placeName: listingPlaceName(setup ?? {}),
         resultUrl, timeZone: common.timeZone, now: now() });
     if (signed) {
@@ -1103,6 +1155,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
     let tap;
     for (;;) {
       tap = await checkTap({ ...common, origin: f.origin ?? setup?.origin, places: setup?.places, token,
+        ownerJourneyUrl: setup?.owner_journey_url,
         placeName: listingPlaceName(setup ?? {}),
         resultUrl: resultUrl ?? setup?.owner_tap?.result_url ?? setup?.result_url,
         tapKind: offer?.kind ?? (resultUrl ? "result" : "card"), now: now() })
@@ -1153,24 +1206,26 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
     print(result.report, verdict);
     return result.ok ? 0 : 1;
   }
-  if (["turns", "say", "get", "post", "go", "spot", "pick", "leave", "postcard"].includes(cmd)) {
+  if (["turns", "say", "get", "post", "go", "spot", "pick", "leave", "postcard", "homecoming"].includes(cmd)) {
     let tour;
     try {
       tour = await openTour({ ...common, grant: f.grant });
       const out = (value) => io.out(tour.redact(value));
       const options = { out: f.out };
-      const showTurns = async (options) => {
-        const { turns, cursor, hint } = await tour.turns(options);
+      const printTurns = (result) => {
+        const { turns, hint, closing_note } = result;
         if (f.json === true) {
-          out(JSON.stringify({ turns, cursor }));
+          out(JSON.stringify(result));
           return;
         }
         for (const turn of turns) {
           const text = turn.text ?? turn.message;
-          if (typeof text === "string") out(`${tour.speaker(turn)}: ${text}`);
+          if (typeof text === "string") out(`${turn.n == null || !result.room_turns ? "" : `#${turn.n} `}${tour.speaker(turn)}: ${text}`);
         }
+        if (closing_note) out(closing_note);
         if (hint != null) out(`Next: ${(typeof hint === "string" ? hint : JSON.stringify(hint)).slice(0, 240)}`);
       };
+      const showTurns = (options) => tour.turns({ ...options, process: printTurns });
       const postBody = async () => {
         if (f.post !== undefined && f.post_file !== undefined) throw new Error("Use one of --post or --post-file.");
         try {
@@ -1182,6 +1237,8 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
       };
       if (cmd === "turns") {
         await showTurns({ all: f.all === true, wait: f.wait === true ? NaN : Number(f.wait ?? 0) });
+      } else if (cmd === "homecoming") {
+        out(JSON.stringify(await tour.homecoming({ ...options, delivered: f.delivered === true })));
       } else if (cmd === "say") {
         out(JSON.stringify(await tour.say(f.text ?? f._.join(" "))));
       } else if (cmd === "get" && f._[0] === "receipt") {
@@ -1199,11 +1256,11 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         const result = cmd === "go"
           ? await tour.go({ ...options, tableName: f.table_name, tableLine: f.table_line,
             language: f.language, spots: f.spots, leave: f.leave === true })
-          : await tour.leave(options);
+          : await tour.leave({ ...options, process: printTurns });
         if (result.files) {
           if (result.pending) out(KEEPSAKES_PENDING);
           for (const line of result.homecoming ?? []) out(line);
-          out(JSON.stringify({ files: result.files, attachments: result.attachments }));
+          out(JSON.stringify({ files: result.files, attachments: result.attachments, delivery: result.delivery }));
         } else {
           out(JSON.stringify(result, null, 2));
         }
@@ -1317,6 +1374,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
       lobby: result.lobby,
       first_message: result.first_message,
       owner_progress: result.owner_progress,
+      say_to_owner_at_door: result.say_to_owner_at_door,
       place_check: result.place_check,
       card_path: result.card_path,
       mandate_path: result.mandate_path,

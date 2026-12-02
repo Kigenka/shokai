@@ -71,3 +71,5 @@ These are still unbuilt in v0.5.0. They are not features of this release.
 - **Already shipped** (since the 0.3 line, and still true in Core v0.5.0): `createDoor({ card })` presents a door Shōkai card the owner signed with a passkey, verified at start and refused if tampered with or withdrawn (see [scenarios/dual-role.md](../../scenarios/dual-role.md#where-rc4-stands-honest-notes)). The owner signs with their passkey on their own device; [SIGNING.md](../../SIGNING.md) is the profile of what they must see, not a hosted page.
 
 For Visit setup, follow the [toolkit quick start](../../packages/shokai/README.md#visitor-quick-start) and the [owner signing guidance](../security.md#signing-origins-and-owner-prompts).
+
+The current visitor walkthrough uses toolkit 0.7.8. See [the journey and homecoming steps](../visit-toolkit.md#the-visit-step-by-step).

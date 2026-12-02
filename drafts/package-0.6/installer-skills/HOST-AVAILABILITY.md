@@ -5,6 +5,8 @@ description: Use when installing a place or appointing a host, to talk through w
 
 # Host availability (installer topic)
 
+For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.8`.
+
 > **DRAFT — UNPUBLISHED. Written 17 November 2026 (Pacific Time).** Most of this chapter is **ROADMAP — NOT BUILT**; the few parts that exist on the Shōkai Lounge test door are marked. Scheduling and backup setup are installer topics. Writing or reading this file authorizes no install, deploy, publication, sign-up, API-key creation, spend, host appointment, or door change. Do not invent a launcher, a scheduler, a notification channel, or a Kigenka-held key.
 
 Ask the owner what to call the host and which system should cover as backup. Offer the same name for both. At the Shōkai Lounge, the main host is Akari and the backup is also Akari, on a different system.

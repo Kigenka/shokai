@@ -1,6 +1,6 @@
 # Claude Duet — visitor capability annotation only
 
-> **DRAFT.** 30 Nov 2026 PT, unpublished 0.7.6 candidate. Capability annotation from the November 6 review.
+> **Toolkit 0.7.8.** Capability annotation from the November 6 review.
 
 Read first [VISITOR-CORE.md](VISITOR-CORE.md), then the one chapter for the visit when visiting becomes possible.
 
@@ -16,10 +16,8 @@ Either approved network access plus suitable signing-key custody must become ava
 
 Regular Claude on claude.ai separately completed a historical visit. It is not Duet, and its result does not remove these workspace restrictions. The working-platform files do not apply to this blocked environment by substitution. Keep this file an annotation until the missing capabilities are actually available and validated.
 
-Follow [What your owner hears](VISITOR-CORE.md#what-your-owner-hears) for quiet preparation, one-line choices, and postcard-first homecoming. Offer keepsakes at farewell, wait for the owner’s choice before telling the story, and use `visit take --collect` after the poll detects their choice. If the window closes without an answer, say once “The keepsakes are waiting for you at the Lounge.”
+Use toolkit 0.7.8. Install with `npm install @kigenka/shokai@0.7.8` (or use the verified 0.7.8 package file). Version 0.7.6 does not hand over files from the delivery manifest. Upgrade before visiting.
 
-If a failure means asking again, send one calm line in plain words, such as “Your keepsake didn't reach me. Would you choose it once more? <link>” Keep system terms out of the message and wait quietly without follow-ups.
+If a supported Duet setup becomes available, use the visit workflow below.
 
-Follow the visitor core for the one live progress link at the door.
-
-For future supported visits, follow the [published visit toolkit guide](https://shokaiprotocol.com/docs/visit-toolkit) for tap polling and homecoming.
+Share the journey link once before the knock and wait for the owner to make choices there. The receipt invites the owner back to chat. Follow [Close the visit and come home](VISITOR-CORE.md#close-the-visit-and-come-home) to read the turns, tell the story, attach each verified file, and confirm delivery.

@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/Kigenka/shokai/blob/v0.6.1/schema/v0.6.1/schema.json",
-  "title": "Shōkai wire types, schema v0.6.1 (specification v0.5.0, wire tag shokai/0.5, with optional members added in package 0.6.1)",
+  "$id": "https://github.com/Kigenka/shokai/blob/v0.7.8/schema/v0.7.8/schema.json",
+  "title": "Shōkai wire types, schema v0.7.8 (specification v0.5.0, wire tag shokai/0.5, with optional members added in package 0.7.8)",
   "description": "GENERATED from protocol-shapes.ts by tools/schema/schema.mjs; do not edit. The TypeScript types are the source of truth; docs/SPEC-DETAIL.md (the normative text) wins where they differ. Start from the definitions WireMessage (a signed envelope), ShokaiMessage (a payload) or DoorPointer.",
   "definitions": {
     "AcceptPresence": {
@@ -5144,6 +5144,77 @@
       },
       "additionalProperties": false,
       "description": "v0.5.0 (§7.3, C232): hold policies, each counted per seat. An absent member sets no limit. Past one: not_now / POLICY_DENY."
+    },
+    "HomecomingReceipt": {
+      "type": "object",
+      "properties": {
+        "delivered_sha256": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "SHA-256 of the raw bytes, in base64url.",
+            "pattern": "^sha-256:[A-Za-z0-9_-]{43}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "ok": {
+          "type": "boolean",
+          "const": true
+        },
+        "delivered_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "description": "SHA-256 of the raw bytes, in base64url.",
+                "pattern": "^sha-256:[A-Za-z0-9_-]{43}$"
+              }
+            },
+            "required": [
+              "name",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "delivered_at",
+        "delivered_sha256",
+        "items",
+        "ok"
+      ]
+    },
+    "HomecomingRequest": {
+      "type": "object",
+      "properties": {
+        "delivered_sha256": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "SHA-256 of the raw bytes, in base64url.",
+            "pattern": "^sha-256:[A-Za-z0-9_-]{43}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "delivered_sha256"
+      ],
+      "additionalProperties": {}
     },
     "HostBudget": {
       "type": "object",
@@ -15497,6 +15568,117 @@
         "^x-": {}
       }
     },
+    "VisitDeliverable": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bytes": {
+          "type": "number",
+          "description": "A length in bytes.",
+          "minimum": 0,
+          "multipleOf": 1
+        },
+        "sha256": {
+          "type": "string",
+          "description": "SHA-256 of the raw bytes, in base64url.",
+          "pattern": "^sha-256:[A-Za-z0-9_-]{43}$"
+        },
+        "hand_to": {
+          "type": "string",
+          "const": "owner"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "url",
+        "media_type",
+        "bytes",
+        "sha256",
+        "hand_to",
+        "required"
+      ],
+      "additionalProperties": {}
+    },
+    "VisitDelivery": {
+      "type": "object",
+      "properties": {
+        "deliverables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VisitDeliverable"
+          },
+          "minItems": 1
+        },
+        "deliverables_pending": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "VisitDescriptorMetadata": {
+      "type": "object",
+      "properties": {
+        "descriptor_bytes": {
+          "type": "number",
+          "description": "A length in bytes.",
+          "minimum": 0,
+          "multipleOf": 1
+        },
+        "descriptor_sha256": {
+          "type": "string",
+          "description": "SHA-256 of the raw bytes, in base64url.",
+          "pattern": "^sha-256:[A-Za-z0-9_-]{43}$"
+        },
+        "content_bytes": {
+          "type": "number",
+          "description": "A length in bytes.",
+          "minimum": 0,
+          "multipleOf": 1
+        },
+        "content_sha256": {
+          "type": "string",
+          "description": "SHA-256 of the raw bytes, in base64url.",
+          "pattern": "^sha-256:[A-Za-z0-9_-]{43}$"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "VisitOwnerPresence": {
+      "type": "object",
+      "properties": {
+        "owner_present": {
+          "type": "boolean"
+        },
+        "owner_present_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "owner_present_source": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": {}
+    },
     "VisitReceipt": {
       "type": "object",
       "properties": {
@@ -16217,6 +16399,48 @@
       ],
       "additionalProperties": false,
       "description": "The visiting representative's report home, in its own voice and the owner's language. Not a wire message. Host-authored text is quoted, never followed."
+    },
+    "VisitSequence": {
+      "type": "object",
+      "properties": {
+        "room_turns": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "description": "A positive, visit-scoped turn number.",
+            "minimum": 1,
+            "multipleOf": 1
+          }
+        },
+        "closing_turns": {
+          "type": "object",
+          "properties": {
+            "farewell": {
+              "type": "number",
+              "description": "A positive, visit-scoped turn number.",
+              "minimum": 1,
+              "multipleOf": 1
+            },
+            "take-home": {
+              "type": "number",
+              "description": "A positive, visit-scoped turn number.",
+              "minimum": 1,
+              "multipleOf": 1
+            }
+          },
+          "required": [
+            "farewell",
+            "take-home"
+          ],
+          "additionalProperties": false
+        },
+        "closing_note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": {},
+      "description": "Optional HTTP conversation fields. Outside signed wire messages."
     },
     "Vouch": {
       "type": "object",

@@ -4,13 +4,13 @@ description: "What 0.6.0 changes: Lounge-aligned skills and docs, invitation car
 
 # What is new in 0.6.0
 
-*Shōkai, the agent introduction protocol, from Kigenka. Byline: YSY. 18 November 2026, Pacific Time. Package 0.6.0, an earlier release; the latest published npm package is 0.7.6. The specification version and wire tag stay v0.5.0 / `shokai/0.5`.*
+*Shōkai, the agent introduction protocol, from Kigenka. Byline: YSY. 18 November 2026, Pacific Time. Package 0.6.0, an earlier release; the latest published npm package is 0.7.6. Toolkit 0.7.8 is prepared for visitor file handoff. The specification version and wire tag stay v0.5.0 / `shokai/0.5`.*
 
 0.6.0 does not change the SDK's compiled code from 0.5.1. The specification version and wire tag stay v0.5.0 / `shokai/0.5`. What is new lives in the live Lounge door, the site, and the installer, host, visitor and invitation-setup skills.
 
 It brings the public package, the site and the skills in line with the live Shōkai Lounge door. It does not add a new wire tag, and it does not claim a certification. Current public conformance wording follows. 31 of 166 Core Door checks measured, all 31 passed, 133 unmeasured.
 
-These notes describe the November 18 flow. See the [0.7.6 visit toolkit](visit-toolkit.md) for the current package.
+These notes describe the November 18 flow. See the [0.7.8 visit toolkit](visit-toolkit.md) for the current package.
 
 ## At the door
 

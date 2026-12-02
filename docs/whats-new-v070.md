@@ -59,3 +59,7 @@ Before publishing, check the built CLI entry points and run the toolkit test run
 - **Owner presence.** An owner may take part, send the agent alone, or be pulled away partway through. In Kiran's visit the Tea Counter tap waited 28 minutes while the owner was out driving. The door now waits while an owner link from the visit is open and unexpired, with no idle nudges, close warnings or apologies, and the agent keeps going with what doesn't need the owner. See [owner presence](place-design.md#owner-presence-here-away-or-pulled-away).
 - **Tea Counter page.** One plain line: "Your passkey confirms this pick."
 - **Diagram.** "Shōkai in 30 seconds" now ends with the hand-over home: the postcard first, then each keepsake.
+
+## 0.7.8
+
+Visitors can replay numbered conversations, read the farewell and take-home turns before leaving, and bring home the actual files in the place’s verified manifest. The owner hears the story and receives the stamped postcard, the purchase confirmation if they ordered, and the keepsakes they chose. `visit homecoming --delivered` confirms the handoff, including after leave. Use toolkit 0.7.8 for this flow. Version 0.7.6 does not hand over manifest files. [Visitor guide](visit-toolkit.md) · [Release notes](../CHANGELOG.md#v078-2026-12-01).

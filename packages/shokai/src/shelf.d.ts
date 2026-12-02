@@ -29,3 +29,18 @@ export function verifyShelf(signedShelf: unknown, hostCard: unknown, options?: {
 export function hostShelf(flags: CliFlags, out: (line: string) => void, now?: () => number): Promise<number>;
 export function visitShelf(command: "shelf" | "take", flags: CliFlags, options: VisitOptions, out: (line: string) => void): Promise<number>;
 export function savedShelfReports(dir: string, environment?: Environment): Promise<(SavedTakeHomeFile | TakeawayReport)[]>;
+
+export interface VisitDeliverable {
+  name: string;
+  label: string;
+  url: string;
+  media_type: string;
+  bytes: number;
+  sha256: string;
+  hand_to: "owner";
+  required: boolean;
+}
+export function collectDeliverables(rows: VisitDeliverable[], options: {
+  origin: string; token?: string; fetch: typeof fetch; jar: Parameters<typeof import("./visit.js").cookieHeader>[0];
+  out: string; trustedExternal: () => Promise<Array<{ url: string; digest: string; bytes: number; media_type: string }>>;
+}): Promise<{ attachments: string[]; delivered_sha256: string[] }>;

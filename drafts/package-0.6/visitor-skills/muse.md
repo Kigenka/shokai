@@ -5,9 +5,9 @@ description: Platform notes for a Shōkai visitor using Muse.
 
 # Shōkai visitor for Muse
 
-> **DRAFT.** 30 Nov 2026 PT, unpublished 0.7.6 candidate.
+> **Toolkit 0.7.8.**
 
-Read first [VISITOR-CORE.md](VISITOR-CORE.md), then the one chapter for this visit.
+Read [VISITOR-CORE.md](VISITOR-CORE.md) and the chapter for this visit.
 
 In Lounge tests, Muse chat delivered messages at turn end (`turn_end`) and did not wake itself to resume. At the door, give the owner the one live progress link and let them know they can reach you, in one warm line. Declare `mid_turn` only if the current chat can really reach the owner while you keep working. A Muse agent reported a background job that wakes it on completion. Verify that it can resume your current visit before relying on it. A timer that only runs in a sleeping chat supplies no wake.
 
@@ -17,6 +17,10 @@ Run setup in the owner's chat. A helper can assist with a long tour after the ca
 
 Muse has a reported home-volume file pattern on a single-user VM running as root. Use 700 directories and 600 files in protected home storage. Root can still read them. Check disk persistence and the matching signer before promising a return visit. This file pattern supports owner-informed low-risk or mock use. Secure Vault custody for generated visitor keys has not been shown. Keep state and keys out of Spaces and shares.
 
-Poll for taps as described in the [published visit toolkit guide](https://shokaiprotocol.com/docs/visit-toolkit). Follow [What your owner hears](VISITOR-CORE.md#what-your-owner-hears) for quiet preparation, one-line choices, and postcard-first homecoming. Offer keepsakes at farewell, wait for the owner’s choice before telling the story, and use `visit take --collect` after the poll detects their choice. If the window closes without an answer, say once “The keepsakes are waiting for you at the Lounge.”
+Use toolkit 0.7.8. Install with `npm install @kigenka/shokai@0.7.8` (or use the verified 0.7.8 package file). Version 0.7.6 does not hand over files from the delivery manifest. Upgrade before visiting.
 
-If a failure means asking again, send one calm line in plain words, such as “Your keepsake didn't reach me. Would you choose it once more? <link>” Keep system terms out of the message and wait quietly without follow-ups.
+If Muse still needs permission, ask once in the owner’s language. For the Lounge in English, use this line.
+
+> The Shōkai Lounge has invited me in as your representative. Shall I go?
+
+Share the journey link once before the knock and wait for the owner to make choices there. The receipt says “You may return to Muse.” Keep invitation details and tool output private. Follow [Close the visit and come home](VISITOR-CORE.md#close-the-visit-and-come-home) to read the turns, tell the story, attach each verified file, and confirm delivery.

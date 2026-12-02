@@ -2985,3 +2985,90 @@ export type DeletionReceiptMessage = RitualHeader & {
    */
   outside_services: { name: string; role: "classifier" | "model_provider"; status: "confirmed" | "pending" }[];
 };
+
+/** A positive, visit-scoped turn number.
+ * @minimum 1
+ * @multipleOf 1
+ */
+type VisitTurnNumber = number;
+
+/** A length in bytes.
+ * @minimum 0
+ * @multipleOf 1
+ */
+type VisitByteLength = number;
+
+/** SHA-256 of the raw bytes, in base64url.
+ * @pattern ^sha-256:[A-Za-z0-9_-]{43}$
+ */
+type VisitFileDigest = string;
+
+/** Optional HTTP conversation fields. Outside signed wire messages. */
+export interface VisitSequence {
+  room_turns?: Record<string, VisitTurnNumber>;
+  closing_turns?: { farewell: VisitTurnNumber; "take-home": VisitTurnNumber };
+  /** @minLength 1 */
+  closing_note?: string;
+  [key: string]: unknown;
+}
+
+export interface VisitDeliverable {
+  /** @minLength 1 */
+  name: string;
+  /** @minLength 1 */
+  label: string;
+  /** @format uri */
+  url: string;
+  /** @minLength 1 */
+  media_type: string;
+  bytes: VisitByteLength;
+  sha256: VisitFileDigest;
+  hand_to: "owner";
+  required: boolean;
+  [key: string]: unknown;
+}
+
+export interface VisitDelivery {
+  /** @minItems 1 */
+  deliverables?: VisitDeliverable[];
+  deliverables_pending?: boolean;
+  [key: string]: unknown;
+}
+
+export interface VisitDescriptorMetadata {
+  descriptor_bytes?: VisitByteLength;
+  descriptor_sha256?: VisitFileDigest;
+  content_bytes?: VisitByteLength;
+  content_sha256?: VisitFileDigest;
+  [key: string]: unknown;
+}
+
+export interface HomecomingRequest {
+  /**
+   * @minItems 1
+   * @uniqueItems true
+   */
+  delivered_sha256: VisitFileDigest[];
+  [key: string]: unknown;
+}
+
+export interface HomecomingReceipt extends HomecomingRequest {
+  ok: true;
+  /** @format date-time */
+  delivered_at: string;
+  /** @minItems 1 */
+  items: {
+    /** @minLength 1 */
+    name: string;
+    sha256: VisitFileDigest;
+  }[];
+}
+
+export interface VisitOwnerPresence {
+  owner_present?: boolean;
+  /** @format date-time */
+  owner_present_at?: string;
+  /** @minLength 1 */
+  owner_present_source?: string;
+  [key: string]: unknown;
+}

@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Yu Sung Yeh
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { runVisitCli } from "../dist/src/visit.js";
+
+const { v078: { at_door } } = JSON.parse(await readFile(new URL("../conformance-data/test-vectors.json", import.meta.url)));
+const link = at_door.owner_follow.url;
+const origin = new URL(link).origin;
+const code = "K9Up3W7a";
+const INVITATION_CODE_PATTERN = "(?:[0-9A-HJ-NP-Za-km-z]{6,12}|lounge-test-[A-Za-z0-9_-]{24})";
+
+for (const [language, url, expected] of [
+  [at_door.language, link, at_door.say_to_owner_at_door],
+  ["ja-JP", "/journey", "入ります。こちらでご覧ください：" + link],
+  ["es", link, "Voy a entrar. Sígueme desde aquí: " + link],
+  ["en", "https://other.example/progress/owner", null],
+  ["en", link.replace("://", "://fixture@"), null],
+  ["en", "javascript:alert(1)", null],
+  ["en", origin + "/i/" + code, null],
+  ["en", link + "?invitation_code=" + code, null],
+  ["en", link + "/" + code, null],
+  ["en", undefined, null],
+]) {
+  test("setup authors the departure line for " + JSON.stringify([language, url]), async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "visit-owner-at-door-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const output = [];
+    const io = {
+      out: (line) => output.push(line),
+      err: () => assert.fail("setup returned an error"),
+      fetch: async (input) => {
+        switch (new URL(input).pathname) {
+          case "/invite.json":
+            return Response.json({ origin, claim: origin + "/claim", claim_body: { code } });
+          case "/claim":
+            return Response.json({ card: {}, mandate: {}, environment: "live",
+              owner_follow: { url, message: "a place-written sentence" } });
+          default:
+            assert.fail("unexpected stub request");
+        }
+      },
+    };
+    assert.equal(await runVisitCli(["setup", "--invite", origin + "/invite", "--language", language,
+      "--dir", dir, "--key", join(dir, "rep.key")], io), 0);
+    const setup = JSON.parse(output.at(-1));
+    assert.equal(setup.say_to_owner_at_door, expected);
+    assert.match(setup.note, /Do not repeat this to your owner/);
+    assert.match(code, new RegExp(`^${INVITATION_CODE_PATTERN}$`));
+    for (const line of Object.entries(setup).filter(([name]) => name.startsWith("say_to_owner")).map(([, line]) => line).filter(Boolean)) {
+      assert.ok(!line.includes(code));
+      assert.ok((line.match(/https?:\/\/\S+/g) ?? []).every((url) => url === link));
+      assert.doesNotMatch(line.replace(link, ""), /\b(?:[a-z][a-z0-9]*_[a-z0-9_]+|mandate|protocol|passkey|bearer|token)\b/i);
+    }
+    assert.doesNotMatch(output.join("\n"), /place-written sentence/);
+    if (expected) assert.match(setup.note, /send say_to_owner_at_door.*own words.*once before you knock/);
+  });
+}

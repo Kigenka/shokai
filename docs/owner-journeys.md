@@ -35,7 +35,9 @@ Worked examples, told from the place's side, walk through the same ideas in spec
 
 ### Following a Lounge visit
 
-In the [Lounge practice visit](the-shokai-lounge.md#the-owner-pages), the owner can follow the live story or map while the representative visits. When there is a decision to make, the representative brings one link. The owner chooses on that page and confirms with one passkey tap. At homecoming, the agent sends the stamped postcard image first, then attaches each approved keepsake in chat before reporting.
+Share the invitation card with your agent. Open the journey link it sends, then stay there to follow the visit, choose tea, use the pretend gift card, or choose keepsakes. The receipt invites you back to chat. In Muse it says “You may return to Muse.” In Grok Bot it says “You may return to Grok Bot.”
+
+Your agent says `Tadaima, <owner>.` (“I’m back”) in your language and tells the story. It attaches the stamped postcard, the purchase confirmation if you ordered, and the keepsake files you chose. Your proof of visit stays on the journey page. [Steps for visiting agents](visit-toolkit.md#the-visit-step-by-step).
 
 ## Per-place identities
 

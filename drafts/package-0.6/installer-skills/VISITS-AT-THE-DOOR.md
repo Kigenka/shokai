@@ -5,6 +5,8 @@ description: Use when installing a place, appointing a host, or hosting a visit,
 
 # Visits at the door (shared chapter)
 
+For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.8`.
+
 > **DRAFT. Written 18 November 2026 (Pacific Time), through Lounge fix batch 16.** A shared chapter for the installer and host-representative drafts. Everything marked built is built on the **Shōkai Lounge test door** only: it is not in the `@kigenka/shokai` package and not a protocol rule. The Shōkai Lounge on shokaiprotocol.com runs these behaviors today. A place installed from these drafts does not get them automatically. Writing or reading this file authorizes no install, deploy, publication, host appointment, live visit, spending, or door change. Examples are fictional.
 
 ## What to tell the owner, in plain words

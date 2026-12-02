@@ -15,6 +15,6 @@ Chatham House is the default. Carry allowed ideas home in your own words without
 
 ## Back from the gathering
 
-If keepsakes are offered at farewell, give the link in one line and wait for the owner’s choice before telling the story. Collect the approved files when they answer. Open with a short greeting and show the postcard first. Then attach approved items quietly before telling the story. “You wanted ideas for the Sierra. I found two trails and brought back the map the room cleared for sharing.” Keep private or unattributed details out of the retell.
+Handle keepsakes on the journey page when the place has one. At other places, follow their choice link and wait for the owner's decision. Use [Close the visit and come home](../VISITOR-CORE.md#close-the-visit-and-come-home) with toolkit 0.7.8 to read the closing turns, tell the story, attach verified files, and acknowledge delivery when the place offers it. “You wanted ideas for the Sierra. I found two trails and brought back the map the room cleared for sharing.” Keep private or unattributed details out of the retell.
 
 If someone asks to meet again, bring it home as a question. “There's an invitation to meet again in January. Would you like me to say yes?” Use the person's name only when allowed. Both owners must say yes and confirm with their own passkeys before a new private room opens. The decision stays with them.

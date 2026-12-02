@@ -3161,5 +3161,118 @@
         "expect": "reject"
       }
     ]
+  },
+  "v078": {
+    "status": "Optional HTTP visit features in toolkit 0.7.8",
+    "sequence": {
+      "cursor_before": 8,
+      "first_read": [
+        {
+          "n": 10,
+          "room": "retell"
+        }
+      ],
+      "room_turns": {
+        "door-tour": 9,
+        "farewell": 17,
+        "take-home": 18
+      },
+      "closing_turns": {
+        "farewell": 17,
+        "take-home": 18
+      },
+      "replay_after": 0,
+      "replay_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "cursor_after_processing": 18,
+      "cursor_after_failed_processing": 8,
+      "leave_returns": [
+        17,
+        18
+      ]
+    },
+    "delivery": {
+      "payload_utf8": "fixture postcard bytes",
+      "manifest": [
+        {
+          "name": "postcard.jpg",
+          "label": "Stamped postcard",
+          "url": "https://place.example/visit/078/postcard",
+          "media_type": "image/jpeg",
+          "bytes": 22,
+          "sha256": "sha-256:UIsKmO9twTaobLPcz7oT5e6srfmJRwi48l1mCHktQTU",
+          "hand_to": "owner",
+          "required": true
+        }
+      ],
+      "acknowledge_after_leave": {
+        "delivered_sha256": [
+          "sha-256:UIsKmO9twTaobLPcz7oT5e6srfmJRwi48l1mCHktQTU"
+        ]
+      },
+      "acknowledgment": {
+        "ok": true,
+        "delivered_at": "2026-12-02T03:48:00Z",
+        "delivered_sha256": [
+          "sha-256:UIsKmO9twTaobLPcz7oT5e6srfmJRwi48l1mCHktQTU"
+        ],
+        "items": [
+          {
+            "name": "postcard.jpg",
+            "sha256": "sha-256:UIsKmO9twTaobLPcz7oT5e6srfmJRwi48l1mCHktQTU"
+          }
+        ]
+      },
+      "retry_same_response": true,
+      "reject_missing_required_digest": true,
+      "descriptor_metadata": {
+        "descriptor_utf8": "{\"kind\":\"postcard\"}",
+        "descriptor_bytes": 19,
+        "descriptor_sha256": "sha-256:QY9CeQYO6E-HXGMNcfhN8J6D5S3wAK2GdP9Mm9k2e98",
+        "content_bytes": 22,
+        "content_sha256": "sha-256:UIsKmO9twTaobLPcz7oT5e6srfmJRwi48l1mCHktQTU"
+      }
+    },
+    "presence": {
+      "link_view": {
+        "owner_present": false,
+        "owner_follow": {
+          "sent": true
+        }
+      },
+      "passkey_action": {
+        "owner_present": true,
+        "owner_present_at": "2026-12-02T03:41:45Z",
+        "owner_present_source": "journey_passkey",
+        "owner_follow": {
+          "sent": false
+        }
+      }
+    },
+    "at_door": {
+      "owner_follow": {
+        "url": "https://place.example/journey"
+      },
+      "language": "en",
+      "say_to_owner_at_door": "I'm going in. Watch me here: https://place.example/journey"
+    }
   }
 }

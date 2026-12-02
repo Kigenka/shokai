@@ -9,7 +9,7 @@ cd "$root/packages/shokai"
 v="$(node -p "require('./package.json').version")"
 npm run sync --silent >/dev/null && npm run build --silent
 tmp="$(mktemp -d)"
-cp -r package.json README.md LICENSE LICENSE-docs NOTICE src dist conformance-data agent-install spec "$tmp"/
+cp -r package.json README.md CHANGELOG.md LICENSE LICENSE-docs NOTICE src dist conformance-data agent-install spec "$tmp"/
 (cd "$tmp" && npm pkg delete private && npm pkg delete scripts.prepack && npm pack --pack-destination "$root/release" >/dev/null)
 cd "$root/release" && sha256sum "kigenka-shokai-$v.tgz" > "kigenka-shokai-$v.sha256" && cat "kigenka-shokai-$v.sha256"
 rm -rf "$tmp"

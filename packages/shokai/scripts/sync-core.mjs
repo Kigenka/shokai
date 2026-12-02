@@ -65,6 +65,13 @@ const shipped = new Set(Object.entries(SPEC_FILES).filter(([, s]) => s).map(([re
 const toPosix = (x) => x.split(sep).join("/");
 function outwardLinks(rel, srcPath, text) {
   if (!rel.endsWith(".md")) return text;
+  if (rel === "QUICKSTART.md") {
+    const version = TAG.slice(1);
+    text = text.replace(
+      `Use the npm install command when ${version} is available there.`,
+      `The npm commands use @kigenka/shokai ${version}, published on npm.`,
+    );
+  }
   const fromRepo = toPosix(relative(ROOT, dirname(srcPath)));
   return text.split(/(```[\s\S]*?```|`[^`\n]*`)/g).map((part, i) => i % 2 ? part : part.replace(/\]\(([^)\s]+)((?:\s+"[^"]*")?)\)/g, (m, href, title) => {
     if (/^(https?:|mailto:|#|\/)/.test(href)) return m;

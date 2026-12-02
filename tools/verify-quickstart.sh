@@ -17,10 +17,8 @@ cd "$TMP" && mkdir shokai-quickstart && cd shokai-quickstart
 npm init -y >/dev/null && npm pkg set type=module
 # The dependency pins come from QUICKSTART.md itself (its `npm install @kigenka/shokai@<package version> …` line). The test still installs a local package file so it does not need the registry:
 # the test installs exactly what the reader is told to install, and fails if the document stops pinning them.
-# The walkthrough installs a local tarball (or SHOKAI_QUICKSTART_TGZ). The document's
-# `npm install` line must pin the version readers can get from npm today. When the
-# package in this tree is still unpublished, that is release-status latest_on_npm.
-PKGV="$(node -e 'const pkg=require(process.argv[1]), st=require(process.argv[2]); const unpublished=st.npm_status==="unpublished"||st.npm_status==="candidate"; console.log((unpublished&&st.latest_on_npm)||pkg.version)' "$ROOT/packages/shokai/package.json" "$ROOT/release/release-status.json")"
+# Read the version from the tarball so that a prepared package can be tested before npm publication.
+PKGV="$(tar -xOzf "$TGZ" package/package.json | node -p 'JSON.parse(require("node:fs").readFileSync(0,"utf8")).version')"
 PINS="$(python3 - "$ROOT/QUICKSTART.md" "$PKGV" <<'PY'
 import re,sys
 doc=open(sys.argv[1]).read(); v=sys.argv[2]

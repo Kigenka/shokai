@@ -3,7 +3,9 @@ name: shokai-host-toolkit
 description: Use when appointing or running a host, to follow the no-helper host ritual — one trusted host skill, short toolkit commands for owner-facing jobs, private state on the host's own machine.
 ---
 
-# Host toolkit for the unpublished 0.7.6 candidate
+# Host toolkit for 0.7.8
+
+Pin and accept `@kigenka/shokai@0.7.8` for implementation. Use `npm install @kigenka/shokai@0.7.8` or verify `kigenka-shokai-0.7.8.tgz` against the [release SHA-256 sidecar](../../../release/kigenka-shokai-0.7.8.sha256) before installing it. The toolkit speaks `shokai/0.5`. Ask visitors on 0.7.6 to upgrade for file handoff.
 
 > **Draft. Byline: YSY.** See the [visit toolkit guide](../../../docs/visit-toolkit.md) for preview installation.
 

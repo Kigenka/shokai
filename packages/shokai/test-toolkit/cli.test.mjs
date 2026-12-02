@@ -35,9 +35,9 @@ test("dispatches visit help and ledger commands without contacting a door", asyn
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const help = await cli("help");
   assert.equal(help.status, 0);
-  assert.match(help.stdout, /curl -sS -c shokai\.jar -L "<access link>" -o \/dev\/null\n +curl -sS -b shokai\.jar -L -o kigenka-shokai-0\.7\.6\.tgz "<tarball url>"/);
-  assert.match(help.stdout, /sha256sum kigenka-shokai-0\.7\.6\.tgz[\s\S]*If the sha doesn't match, stop\. Don't install\.[\s\S]*npm init -y\n +npm install \.\/kigenka-shokai-0\.7\.6\.tgz/);
-  for (const command of ["setup", "knock", "check", "door", "go", "turns", "say", "spot", "pick", "leave", "postcard", "report", "verify", "ledger"]) {
+  assert.match(help.stdout, /curl -sS -c shokai\.jar -L "<access link>" -o \/dev\/null\n +curl -sS -b shokai\.jar -L -o kigenka-shokai-0\.7\.8\.tgz "<tarball url>"/);
+  assert.match(help.stdout, /sha256sum kigenka-shokai-0\.7\.8\.tgz[\s\S]*If the sha doesn't match, stop\. Don't install\.[\s\S]*npm init -y\n +npm install \.\/kigenka-shokai-0\.7\.8\.tgz/);
+  for (const command of ["setup", "knock", "check", "door", "go", "turns", "say", "spot", "pick", "leave", "postcard", "homecoming", "report", "verify", "ledger"]) {
     assert.match(help.stdout + help.stderr, new RegExp("shokai visit " + command));
   }
   // Every visit subcommand reaches the visit CLI (not the remote-door demo): door with no setup says so plainly.

@@ -7,6 +7,8 @@ See the [host invitations chapter](../host-skills/INVITATIONS.md).
 
 # Invitation setup (shared chapter)
 
+For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.8`.
+
 > **DRAFT — UNPUBLISHED. Written 18 November 2026 (Pacific Time).** A shared chapter for the installer and host-representative drafts. Writing or reading this file authorizes no install, deploy, publication, invitation mint, live visit, spending, or door change. Examples are fictional.
 
 The installer skill sets up the place and its door, then hands off to host setup (naming and appointing the host, then signing the host card). The visitor-side leaflet and visitor-card skill come next, for the guest's side. This skill comes later: when the owner wants to send invitations, or hold an event, the host walks them through it and, metaphorically, prints the cards.

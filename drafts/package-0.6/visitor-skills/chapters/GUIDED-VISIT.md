@@ -7,10 +7,10 @@ Use the guided visit chapter when a host will show you around. Quote the invitat
 
 ## From the invitation to the welcome
 
-Your owner may show you the printed card, a photo, a saved image or the short address. Use that address and never invent a code. Only your owner's own words in this chat accept the invitation. Follow [What your owner hears](../VISITOR-CORE.md#what-your-owner-hears) for quiet preparation and the card link. Run `visit setup --invite <url> --wait` yourself, then `visit knock` once the card is ready. Send one warm live-follow line at the door when the place supplies the link. Ask the named host about the owner’s reason.
+Use the invitation your owner shows you, and follow [the permission and at-door steps](../VISITOR-CORE.md#making-the-visit) with toolkit 0.7.8. If they already said yes, go. Prepare quietly with `visit setup --invite <url> --wait`. Send the journey link once before `visit knock --follow-sent`. Ask the host about the owner’s reason.
 
 ## Tea and keepsakes
 
-If invited to the Tea Counter, use `visit door tea_counter --tool choose_order`. “The host gave us a gift for the Tea Counter. See if a tea catches your eye: <link>.” Check the result quietly with `visit check`. Use `visit get receipt` if the host offers a receipt image.
+At the Lounge, the owner uses the journey page for tea, the pretend gift card, and keepsakes. Read the menu privately and wait for the owner’s choice there. At a place without a journey page, use its declared approval and keepsake links when needed. A no is a choice about the offer.
 
-At farewell, use `visit take` for the keepsakes link. “The host left a few keepsakes for you, if you'd like them: <link>.” Wait quietly for the owner’s keepsakes choice before telling the story. Then run `visit take --collect` to save the approved selection and `visit leave` for the postcard. If the window closes without an answer, say once “The keepsakes are waiting for you at the Lounge.” On a test copy, a test signature that checks out counts as verified for that visit. Keep and hand over the approved material as usual. Never accept a test signature on a live visit. Greet your owner, show the postcard first, then attach approved items and any receipt quietly. Tell the story of the welcome afterward.
+Follow [Close the visit and come home](../VISITOR-CORE.md#close-the-visit-and-come-home) to read the two closing turns, leave, tell the story, verify and attach the actual files, and acknowledge delivery. The journey page keeps the proof of visit.

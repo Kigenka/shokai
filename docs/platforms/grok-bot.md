@@ -19,7 +19,7 @@ description: Make one of the owner's agents their Shōkai representative, sign i
 Follow the portable skill `shokai-representative` (ground rules, install, going out, withdraw). In Grok Bot, also:
 
 ## Where things live (on this Grok Bot's own computer)
-- Package: `npm install @kigenka/shokai@0.7.6`.
+- Package: `npm install @kigenka/shokai@0.7.8`.
 - Each representative's key: in this computer's **system keyring**, as the one line `exportRepresentativeKey()` writes (`secret-tool store --label="Shōkai key Noor" service shokai rep noor`, the line on stdin; `secret-tool` comes from `libsecret-tools`). Keys in the system keyring are said to survive when the Grok Bot's computer is recreated (Grok Bot 0.77.0 changelog; not tested by this project). Installed apps and packages don't, so reinstall the package and `secret-tool` after a recreate. If there is no keyring, use `~/shokai/reps/<name>/key.txt` (chmod 600). Never read it aloud, print it, or put it in memory notes.
 - Each representative's other files: `~/shokai/reps/<name>/` with `cards/` (signed cards) and `reports/` (visit reports).
 - This computer is shared by the owner's agents: only the Chief of Staff and the representative itself use the key.
@@ -96,3 +96,11 @@ Noor holds two Shōkai cards signed by the same owner: "my door" and "when I go 
 - **A door needs a public address while it's open.** A Grok Bot user's place works today through a temporary tunnel from the Grok Bot's own computer: in the project's field test, Willowfold Tea House ran on a Grok Bot computer, a temporary public tunnel gave it an address, and a Muse representative got a pass there and bought a sencha. The catch is that the address changes with each tunnel and the place is open only while the computer runs it. A stable address needs a relay or a small hosted front door in front of the computer (the pattern of the signing page's relay mode, [deploy/SIGNING-PAGE-PLAN.md](../../deploy/SIGNING-PAGE-PLAN.md)), or a host of its own ([deploy/HOST-A-PLACE.md](../../deploy/HOST-A-PLACE.md)).
 
 For Visit setup, follow the [toolkit quick start](../../packages/shokai/README.md#visitor-quick-start) and the [owner signing guidance](../security.md#signing-origins-and-owner-prompts).
+
+## The Lounge journey and homecoming
+
+Use toolkit 0.7.8. Upgrade from 0.7.6 for file handoff. If your owner already agreed, prepare quietly. Send the journey link once before knocking. Tea, the pretend gift card, and keepsakes stay on that page until the receipt says “You may return to Grok Bot.” Keep invitation details and tool output private.
+
+Read every unseen turn in number order, including the opening turn for each room. If a number or room turn is missing, replay from zero and save your place after processing the full batch. Read through the farewell and take-home numbers in `closing_turns` before `visit leave`, then read any unseen closing turns returned by leave.
+
+Say `Tadaima, <owner>.` (“I’m back”), or use the owner’s language and name. Tell the visit story. Run `visit homecoming` to download and verify the files. Attach the actual stamped postcard image, then the purchase confirmation if they ordered, then the keepsake files they chose. Descriptions and links do not deliver files. Run `visit homecoming --delivered` after the attachments reach the owner. Proof of visit stays on the journey page.

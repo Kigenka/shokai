@@ -11,6 +11,7 @@ export interface TapOptions extends Omit<DoorOptions, "jar" | "fetch" | "origin"
   tapKind?: string;
   environment?: Environment;
   resultUrl: string;
+  ownerJourneyUrl?: string | null;
   token?: string;
   placeName?: string | null;
   p25?: boolean;

@@ -16,7 +16,8 @@ test("invitation setup saves private state and supports the optional tap check",
   t.after(() => rm(dir, { recursive: true, force: true }));
   const key = join(dir, "rep.key");
   const output = [];
-  const code = "private-invitation-fixture";
+  const code = "K9Up3W7a";
+  const journey = origin + "/progress/my-visit";
   let status = "pending";
   let withCheck = true;
   let claimed = false;
@@ -33,7 +34,7 @@ test("invitation setup saves private state and supports the optional tap check",
         assert.deepEqual(body, { agent_name: "Noor", preferred_language: "fr-CA", agent_role: "helper", agent_kind: { family: "other", role: "background" }, owner_name: "Mara Bramble", owner_reach: "turn_end", extra: { ok: true }, color: "green" });
         return Response.json({ card: {}, mandate: {}, tea_mandate: {}, places: origin + "/places", place,
           standing_instruction: "Private guidance", update_mode: "report_after",
-          owner_follow: { message: "Follow the visit at " + origin + "/private-follow" },
+          owner_follow: { url: journey, message: "Follow the visit at " + origin + "/private-follow" },
           owner_tap: withCheck ? { needed: true, result_url: origin + "/result", say_to_owner: "I need your tap." } : null });
       }
       case "/result": return Response.json({ status, place, expires_at: "2027-01-01T00:00:00Z", recorded_at: new Date().toISOString(), resend_url: origin + "/resend" });
@@ -45,7 +46,7 @@ test("invitation setup saves private state and supports the optional tap check",
     "--role", "helper", "--language", "fr-CA", "--reach", "turn_end", "--field", 'extra={"ok":true}', "--field=color=green");
   assert.equal(await setup(), 0);
   assert.match(output[0], /^SEND THIS TO YOUR OWNER NOW/);
-  assert.match(output[0], /Here's the link for my visit/);
+  assert.match(output[0], /Voici le lien pour ma visite/);
   assert.doesNotMatch(output[0], /Post this|place guide|passkey|setup|install/i);
   assert.equal((await stat(join(dir, "owner-message.txt"))).mode & 0o777, 0o600);
   const message = await readFile(join(dir, "owner-message.txt"), "utf8");
@@ -56,10 +57,20 @@ test("invitation setup saves private state and supports the optional tap check",
     assert.equal((await stat(join(dir, name))).mode & 0o777, 0o600);
   }
   assert.equal(await run("check"), 2);
-  assert.match(output.at(-2), /link for my visit.*resend/);
+  assert.match(output.at(-2), /Voici le lien pour ma visite/);
+  assert.ok(output.at(-2).includes(journey));
+  assert.doesNotMatch(output.at(-2), /resend/);
   status = "waiting_for_passkey";
   assert.equal(await run("check"), 2);
   assert.equal(JSON.parse(output.at(-1)).status, "waiting_for_passkey");
+  assert.equal(await run("knock"), 2);
+  assert.equal(output.at(-1), journey);
+  const relayed = [message, output.at(-2)];
+  for (const text of relayed) {
+    assert.ok(!text.includes(code));
+    assert.doesNotMatch(text, /\b(?:[a-z][a-z0-9]*_[a-z0-9_]+|mandate|protocol|passkey|bearer|token)\b/i);
+    assert.ok((text.match(/https?:\/\/\S+/g) ?? []).every((url) => url === journey));
+  }
   status = "signed";
   assert.equal(await run("check", "--tz", "America/Los_Angeles"), 0);
   assert.equal(JSON.parse(output.at(-1)).status, "signed");
@@ -254,6 +265,7 @@ test("invitation knock intersects actions and follows the door's conversation li
   assert.equal(JSON.parse(await readFile(join(dir, "setup.json"), "utf8")).environment, "test");
   assert.equal(await run("knock", "--follow-sent"), 0, JSON.parse(output.at(-1)).place_check?.why ?? output.at(-2));
   assert.equal(followSent, true);
+  assert.equal(JSON.parse(output.at(-1)).say_to_owner_at_door, "I'm going in. Watch me here: " + liveUrl);
   assert.equal(knockAttempts, 2);
   assert.deepEqual(retryDelays, [1000]);
   assert.deepEqual(request.proposal.request.actions, [meet]);
@@ -267,7 +279,7 @@ test("invitation knock intersects actions and follows the door's conversation li
   assert.deepEqual(grant.conversation, { next: roomLinks.turns, lobby: roomLinks.visit });
   assert.equal(grant.next, null);
   assert.equal(grant.lobby, null);
-  assert.equal(output.at(-1).split(liveUrl).length - 1, 1);
+  assert.equal(output.at(-1).split(liveUrl).length - 1, 2);
   assert.doesNotMatch(output.at(-1), /old-link/);
   const knock = JSON.parse(output.at(-1));
   assert.equal(knock.first_message, grant.first_message);
@@ -460,6 +472,7 @@ test("setup remembers --access and --wait polls check after printing the owner m
         return new Response("ok", { status: 200 });
       case "/invite.json": return Response.json({ claim: origin + "/claim", claim_body: { code }, door: origin + "/door" });
       case "/claim": return Response.json({ card: {}, mandate: {}, places: origin + "/places", place,
+        owner_follow: { url: origin + "/progress/my-visit" },
         owner_tap: { needed: true, result_url: origin + "/result", say_to_owner: "Please tap.", owner_url: origin + "/tap" } });
       case "/result":
         checks += 1;
@@ -472,7 +485,8 @@ test("setup remembers --access and --wait polls check after printing the owner m
     "--access", accessUrl, "--wait", "20", "--dir", dir, "--key", key], io), 0);
   assert.match(output[0], /^SEND THIS TO YOUR OWNER NOW/);
   assert.match(output[0], /Here's the link for my visit/);
-  assert.ok(output[0].includes(origin + "/tap"));
+  assert.ok(output[0].includes(origin + "/progress/my-visit"));
+  assert.ok(!output[0].includes(origin + "/tap"));
   const setup = JSON.parse(await readFile(join(dir, "setup.json"), "utf8"));
   assert.equal(setup.access, accessUrl);
   assert.ok(!output.join("\n").includes(accessUrl));

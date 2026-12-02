@@ -2071,6 +2071,7 @@
     ]
   },
   "vectors": {
+    "v078": "informative",
     "jcs_digest": "core-door",
     "ed25519": "core-door",
     "possession_proof": "core-door",

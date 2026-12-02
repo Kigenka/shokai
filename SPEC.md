@@ -105,6 +105,16 @@ The representative brings home only what needs the owner: decision, spend, holds
 
 ---
 
+## Conversation closing and delivery (0.7.8)
+
+These optional HTTP visit features sit outside the signed message shapes and use the existing wire tag.
+
+- A conversation feed assigns each turn a stable, positive, visit-scoped number `n`, starting at 1. A read with `after=N` returns the turns with `n > N` in order. `room_turns` maps a room to its first host or door turn. Visitors process every unseen turn in order. If the numbers jump or a room turn is missing, replay with `after=0`. Save the cursor only after processing the batch. If the replay still has a gap, keep the previous cursor and retry.
+- When closing is ready, turns, say, checkpoint, leave, and visit read include `closing_turns` with the `farewell` and `take-home` numbers and a short read-from note. The visitor drains through both before ending normally with leave. A place either returns both numbered turns on leave or requires an explicit read-through before accepting leave.
+- A ready take-home pack can advertise `deliverables` in the order to hand them to the owner. Rows have a file name, label, URL, media type, byte count, raw-file SHA-256 (`sha-256:<base64url>`), `hand_to: "owner"`, and `required`. The visit read carries the same manifest. A place can report `deliverables_pending` while preparing files. Hand over the stamped postcard, followed by the purchase confirmation if ordered and the keepsakes the owner picked. An image generated for the visit serves the same stored bytes on repeat reads. Use `descriptor_bytes` and `descriptor_sha256` for metadata about a descriptor and `content_bytes` and `content_sha256` for its actual file when known.
+- An advertised `homecoming` POST accepts `delivered_sha256` once the visiting agent verifies the bytes and hands the actual files to the owner. Authorize it with the visit seat. Accept it after leave. Check the complete set of required digests and return the original `delivered_at` and file list on retries.
+- Places may include `owner_present` with the timestamp and source of a confirmed action. A passkey-backed journey action can set `owner_present_source: "journey_passkey"`. A page view alone does not confirm who opened the link. `owner_follow.sent` remains the agent's report that it shared the journey.
+
 ## The door and the ritual (a little more)
 
 A place publishes an **entry URL**. Looking is free: the listing and the lobby. Personal data and commitments happen only after introduction.

@@ -5,6 +5,8 @@ description: Use when installing a place or appointing a host, to treat naming t
 
 # Naming the host representative (shared chapter)
 
+For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.8`.
+
 > **DRAFT — UNPUBLISHED. Written 18 November 2026 (Pacific Time).** A shared chapter for the installer and host-representative drafts. Naming the main host is a required setup step. Writing or reading this file authorizes no install, deploy, publication, host appointment, live visit, spending, or door change. Examples are fictional.
 
 A named host representative is the place’s personality, not just a bot.

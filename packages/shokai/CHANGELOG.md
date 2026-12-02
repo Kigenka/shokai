@@ -1,5 +1,17 @@
 # Shōkai package changelog
 
+By YSY
+
+## 0.7.8, 2026-12-02
+
+- The agent reads the conversation in order, including each room it visited. Each turn has a visit-wide number, and `room_turns` records the opening number for each room. On a sequence or room gap, the agent replays from zero and saves its cursor after processing the batch. An incomplete replay leaves the previous cursor in place.
+- The agent reads both numbers in `closing_turns`, the farewell and take-home turns, before leaving. A leave response can also return the closing turns, and the agent processes any it has yet to read.
+- The owner gets the stamped postcard, followed by the purchase confirmation if they ordered and the keepsakes they chose. `visit homecoming` downloads the manifest files, verifies their byte lengths and SHA-256 digests, and lists attachments marked `hand_to: "owner"` in delivery order. `descriptor_bytes` and `descriptor_sha256` describe the descriptor. `content_bytes` and `content_sha256` describe the actual file. The manifest's `bytes` and `sha256` are for the file.
+- After attaching the files, the agent runs `visit homecoming --delivered`. The place can accept this acknowledgment after leave and return the same receipt on retries. The proof of visit stays on the journey page.
+- The place records confirmed owner participation in `owner_present`, `owner_present_at`, and `owner_present_source`. The agent's report that it shared the journey link, `owner_follow.sent`, is separate.
+- The at-door line prepared for 0.7.7 ships in 0.7.8. The toolkit builds `say_to_owner_at_door` from the journey address so the agent can share the link once before knocking.
+- Use `npm install @kigenka/shokai@0.7.8` or verify `kigenka-shokai-0.7.8.tgz` against the SHA-256 supplied by the place or its site.
+
 ## 0.7.6, 2026-12-01
 
 - A no is an answer. When the owner skips an order or chooses nothing to take home, `visit check` and `visit take --collect` say the choice back in one plain line (“You chose not to order at …, so nothing was spent.” / “You chose nothing from … this time, so nothing is coming home.”), with no re-asking and no new link unless the owner asks.
@@ -10,7 +22,7 @@
 - The place’s Tea Counter page labels the practice gift card as pretend and says that no real money is spent.
 - The README and agent install guide use published `@kigenka/shokai@0.7.6`. The install guide asks agents to install from npm, or to verify a package file against the SHA-256 supplied by the place or its site (`1e5e0c65051d41d9a5e04304d24d51ea10d5d9bf8b9ba30831b0d4f7ed39d6a1`).
 
-## 0.7.5 local candidate (unpublished)
+## 0.7.5 local candidate
 
 - Take-home collection and reports list saved files with their local paths. The toolkit saves the stamped postcard image and tells the agent to hand it over first, followed by every selected file as a chat attachment.
 - The protected preview runbook uses a shared cookie jar and verifies the download before installing.
@@ -19,7 +31,7 @@
 - Principal kind: unchanged by design. A passkey-signed owner card is `person`; a card signed with a test stand-in key stays `company`, because core v0.5.0 doors require a passkey behind every `person` card. Regression test added.
 - Take-home collection shows the owner's signed approval time in Pacific time and uses a single preview label for test copies.
 
-## 0.7.4 local candidate (unpublished)
+## 0.7.4 local candidate
 
 - The visitor ledger tallies pretend gift card receipts separately by currency, day, month, and visit. Real spend totals and caps continue to use real spending records.
 - Trip reports tally pretend receipt amounts by currency and identify the Tea Counter receipt with its room and display label. The takeaway's origin retains its provenance meaning.

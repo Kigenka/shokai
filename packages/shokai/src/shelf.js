@@ -339,3 +339,54 @@ export async function savedShelfReports(dir, environment) {
     return { ...missing, kept: false, report: "the saved file is missing or did not match the recorded digest" };
   }));
 }
+
+/** Collect the visit's owner-addressed manifest without opening another choice. */
+export async function collectDeliverables(rows, { origin, token, fetch, jar, out, trustedExternal }) {
+  if (!Array.isArray(rows) || !rows.length) throw new Error("The visit has not supplied a deliverables manifest.");
+  const names = new Set();
+  for (const row of rows) {
+    if (!row || !safeId(row.name) || row.name.length > 160 || names.has(row.name.toLowerCase()) ||
+        typeof row.label !== "string" || typeof row.url !== "string" ||
+        !Number.isSafeInteger(row.bytes) || row.bytes < 0 || row.bytes > maxTakeHomeBytes ||
+        !/^sha-256:[A-Za-z0-9_-]{43}$/.test(row.sha256) ||
+        typeof row.media_type !== "string" || !/^[\w.+-]+\/[\w.+-]+$/.test(row.media_type) ||
+        row.hand_to !== "owner" || typeof row.required !== "boolean")
+      throw new Error("The visit supplied an invalid deliverable.");
+    names.add(row.name.toLowerCase());
+  }
+
+  let external;
+  const attachments = [];
+  const digests = new Set();
+  for (const row of rows) {
+    const url = visitUrl(row.url, row.name, origin);
+    const local = url.origin === origin;
+    if (!local) {
+      external ??= await trustedExternal();
+      if (url.protocol !== "https:" || !external.some((item) => item.url === url.href && item.digest === row.sha256 &&
+          item.bytes === row.bytes && item.media_type === row.media_type)) {
+        throw new Error(row.name + " does not match a file on the signed shelf.");
+      }
+    }
+    const path = resolve(out, row.name);
+    if (!await matchesSavedFile(path, { bytes: row.bytes, digest: row.sha256 })) {
+      const headers = { accept: row.media_type, ...(local ? cookieHeader(jar, url.href) : {}) };
+      if (local && token) headers.authorization = "Bearer " + token;
+      const reply = await fetch(url.href, { headers, redirect: "error" });
+      if (!reply.ok || (reply.url && new URL(reply.url).href !== url.href))
+        throw new Error(row.name + " could not be downloaded.");
+      const mediaType = reply.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+      if (mediaType !== row.media_type.toLowerCase()) {
+        await reply.body?.cancel();
+        throw new Error(row.name + " did not match the declared media type.");
+      }
+      const bytes = await readBoundedBody(reply, row.bytes, row.name + " exceeded the declared size.");
+      if (bytes.length !== row.bytes) throw new Error(row.name + " did not match the declared size.");
+      if (digestBytes(bytes) !== row.sha256) throw new Error(row.name + " digest did not match the manifest.");
+      await writeSecret(path, bytes);
+    }
+    attachments.push(path);
+    if (row.required) digests.add(row.sha256);
+  }
+  return { attachments, delivered_sha256: [...digests] };
+}

@@ -1,7 +1,7 @@
 import { appendFile, readFile, readdir, stat } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { basename, dirname, join, resolve } from "node:path";
-import { savedShelfReports, verifyShelf } from "./shelf.js";
+import { collectDeliverables, savedShelfReports, verifyShelf } from "./shelf.js";
 import { retryingFetch } from "./retry.js";
 import { cookieHeader, openAccess, protectionHint, readBoundedBody, requestJson, visitOwnerName, visitUrl, writeSecret } from "./visit.js";
 import { listingPlaceName, placeFromDoor, plainOwnerText, receiptRoom, tripReport, verifyTakeaway } from "./toolkit.js";
@@ -141,7 +141,7 @@ function reportTakeaway(item, hostCard, options) {
 }
 
 function storyText(value) {
-  return value.replace(/https?:\/\/[^\s<>"']+/gi, "").replace(/\/workspace\/\S+/g, "").replace(/\s+/g, " ").trim();
+  return value.replace(/https?:\/\/[^\s<>"']+/gi, "").replace(/(^|\s)\/(?:[^/\s]+\/)+[^\s]+/g, "$1").replace(/\s+/g, " ").trim();
 }
 
 function firstPersonFacts(...records) {
@@ -269,6 +269,24 @@ function signedReceipt(reply) {
     reply].find((item) => typeof item?.kind === "string" && (item.provenance || (item.kind === "receipt" && item.test === true)));
 }
 
+const turnFields = (reply) => Object.fromEntries([
+  "room_turns", "closing_turns", "closing_note", "door_farewell_fallback", "waiting_for_owner",
+  "owner_present", "owner_present_at", "owner_present_source", "take_home_ready", "visit_complete",
+  "owner_choice", "deliverables", "deliverables_pending",
+].filter((key) => Object.hasOwn(reply, key)).map((key) => [key, reply[key]]));
+
+function numberedBatch(reply, cursor, seenRooms) {
+  const batch = (reply.turns ?? reply.messages ?? [])
+    .filter((turn) => !Number.isSafeInteger(turn.n) || turn.n > cursor)
+    .sort((a, b) => (a.n ?? 0) - (b.n ?? 0));
+  const numbered = new Map(batch.filter(({ n }) => Number.isSafeInteger(n)).map((turn) => [turn.n, turn]));
+  const next = [...numbered.keys()].at(-1) ?? cursor;
+  const roomTurns = { ...reply.room_turns, ...reply.closing_turns };
+  const gap = next - cursor !== numbered.size || (Number.isSafeInteger(reply.cursor) && reply.cursor > next) ||
+    Object.entries(roomTurns).some(([room, n]) => n <= cursor ? seenRooms[room] !== n : numbered.get(n)?.room !== room);
+  return { batch: batch.filter(({ n }, i) => !Number.isSafeInteger(n) || i === 0 || batch[i - 1].n !== n), next, roomTurns, gap };
+}
+
 export async function openTour({ grant: grantPath, dir, key, access, accessOverride, fetch = globalThis.fetch, retry, sleep = delay, now = Date.now } = {}) {
   const path = resolve(grantPath ?? join(dir ?? (key ? dirname(resolve(key)) : "."), "grant.json"));
   const grant = await readJson(path);
@@ -304,7 +322,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
       const message = reply?.message ?? reply?.error?.message ?? reply?.why ?? reply?.note;
       const details = [code, message].filter((part) => typeof part === "string").join(" — ");
       throw Object.assign(new Error(redact(`Door HTTP ${status}${details ? " " + details : ""}${protectionHint(status, !!access || jar.size > 0)}`)),
-        { ended: status === 410 || ["ended", "visit_ended"].includes(reply?.status) || ["ended", "visit_ended"].includes(code) });
+        { doorStatus: status, ended: status === 410 || ["ended", "visit_ended"].includes(reply?.status) || ["ended", "visit_ended"].includes(code) });
     }
     if (reply.payload?.kind === "shokai.host_handbook" && reply.test === true && environment !== "test") {
       throw new Error("I couldn't use the handbook on a live visit because it has a test signature.");
@@ -405,7 +423,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
   async function takeHome(reply, { both = false } = {}) {
     let pack = packFrom(reply);
     for (const name of ["take_home", "visit"]) {
-      if (both ? pack.postcard && pack.proof_of_visit : postcardFrom(pack)) break;
+      if (both ? pack.deliverables || (pack.postcard && pack.proof_of_visit) : postcardFrom(pack)) break;
       const link = grant.links?.[name];
       if (!link) continue;
       try {
@@ -461,7 +479,8 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     const homecoming = await saveHomecoming(out, trip, filesFromShelf,
       accepted.postcard?.kind === "postcard" ? accepted.postcard : null, accepted, hostName, files);
     files.trip = await writeSecret(join(out, "trip.json"), redactReply(trip, token));
-    return { reply: redactReply(reply, token), files, pending: trip.pending, homecoming: trip.pending ? [] : homecoming, attachments: homecomingAttachments(trip, receipts) };
+    return { reply: redactReply(reply, token), files, pending: trip.pending, homecoming: trip.pending ? [] : homecoming,
+      ...await leaveAttachments(home, out, trip, receipts) };
   }
 
   function declared(name) {
@@ -479,25 +498,35 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     return [turn.who, turn.role, turn.speaker?.role, speaker(turn)].some((value) => mine.some((name) => name.toLowerCase() === String(value).toLowerCase()));
   }
 
-  async function turns({ all = false, wait = 0, hostOnly = false } = {}) {
+  async function turns({ all = false, wait = 0, hostOnly = false, process } = {}) {
     if (!Number.isFinite(wait) || wait < 0) throw new Error("Use --wait with a nonnegative number of seconds.");
     const cursorPath = join(dirname(path), "turns-cursor.json");
     const saved = await readJson(cursorPath, true);
-    const previous = saved && saved.visit_id === grant.visit_id && Number.isSafeInteger(saved.cursor) && saved.cursor >= 0
+    const previous = saved?.visit_id === grant.visit_id && Number.isSafeInteger(saved.cursor) && saved.cursor >= 0
       ? saved.cursor : 0;
     let cursor = all ? 0 : previous;
+    let seenRooms = all || !previous ? {} : { ...saved.room_turns };
     const activity = saved?.visit_id === grant.visit_id ? { ...saved.activity } : {};
-    const collected = [];
-    const fresh = [];
-    let hint;
+    let collected = [];
+    let hint, fields = {};
+    let replayed = false;
     const until = now() + wait * 1000;
     for (;;) {
       const url = sameOrigin(declared("turns"), origin, "the turns link");
       url.searchParams.set("after", String(cursor));
       const reply = await request(url.href, "GET");
-      const batch = (reply.turns ?? reply.messages ?? []).filter((turn) => !Number.isSafeInteger(turn.n) || turn.n > cursor);
-      for (const turn of [...batch].sort((a, b) => (a.n ?? 0) - (b.n ?? 0))) {
-        if (Number.isSafeInteger(turn.n)) cursor = Math.max(cursor, turn.n);
+      const { batch, next, roomTurns, gap } = numberedBatch(reply, cursor, seenRooms);
+      if (gap) {
+        if (replayed) throw new Error("The visit is missing a numbered turn. Retry the read before leaving.");
+        cursor = 0;
+        seenRooms = {};
+        collected = [];
+        replayed = true;
+        continue;
+      }
+      cursor = next;
+      seenRooms = { ...seenRooms, ...roomTurns };
+      for (const turn of batch) {
         const name = speaker(turn);
         if (!isMine(turn) && turn.room === "presentation") activity.keynote = true;
         const roles = [turn.from, turn.who, turn.role, turn.speaker?.role];
@@ -507,22 +536,24 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
         }
       }
       if (reply.guest_retold === true || (reply.guest_retold == null && reply.retell?.recorded === true)) activity.retell = true;
-      if (batch.length) await saveGrant();
-      if (Number.isSafeInteger(reply.cursor)) cursor = Math.max(cursor, reply.cursor);
       hint = reply.next ?? reply.waiting_for;
-      collected.push(...(hostOnly ? batch.filter((turn) => !isMine(turn)) : batch));
-      fresh.push(...batch.filter((turn) => Number.isSafeInteger(turn.n) && turn.n > previous && !fresh.some((seen) => seen.n === turn.n)));
+      fields = { ...fields, ...turnFields(reply) };
+      collected.push(...batch);
       if (!wait || batch.some((turn) => !isMine(turn)) || now() >= until) break;
       await sleep(Math.min(2000, Math.max(0, until - now())));
     }
-    await writeSecret(cursorPath, { visit_id: grant.visit_id, cursor: Math.max(previous, cursor), activity });
-    // Keep a local transcript so `visit report` can tell the owner what happened. Text only; never links or secrets.
-    const lines = fresh.sort((a, b) => a.n - b.n).map((turn) => {
+    const result = redactReply({ ...fields, turns: hostOnly ? collected.filter((turn) => !isMine(turn)) : collected, cursor, hint }, token);
+    if (process) await process(result);
+    // Keep a local transcript for the trip report. Persist the cursor last.
+    const fresh = collected.filter(({ n }) => Number.isSafeInteger(n) && n > previous);
+    const lines = fresh.map((turn) => {
       const text = typeof turn.text === "string" ? turn.text : typeof turn.message === "string" ? turn.message : "";
       return text.trim() ? `${isMine(turn) ? "visitor" : speaker(turn) ?? "host"}: ${text.replace(/\s+/g, " ").trim()}` : "";
     }).filter(Boolean);
     if (lines.length) await appendFile(join(dirname(path), "turns.log"), redactReply(lines, token).join("\n") + "\n", { mode: 0o600 });
-    return redactReply({ turns: collected, cursor, hint }, token);
+    if (collected.length) await saveGrant();
+    await writeSecret(cursorPath, { visit_id: grant.visit_id, cursor, room_turns: seenRooms, activity });
+    return result;
   }
 
   async function say(text) {
@@ -533,16 +564,20 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     grant.say_number = n;
     await saveGrant();
     const reply = await request(url, "POST", { text }, idempotencyKey);
-    return redactReply({ ok: reply.ok, status: reply.status, note: reply.note }, token);
+    return redactReply({ ok: reply.ok, status: reply.status, note: reply.note, ...turnFields(reply) }, token);
   }
 
-  async function conversationLeave({ out = join(dirname(path), "trip") } = {}) {
+  async function conversationLeave({ out = join(dirname(path), "trip"), process } = {}) {
     const endedAt = new Date(now()).toISOString();
-    // Older folders have only a transcript. Recover the visit metadata when the place still serves its turns.
-    if (!(await readJson(join(dirname(path), "turns-cursor.json"), true))?.activity) {
-      await turns({ all: true }).catch(() => {});
-    }
+    // Some older places no longer serve turns after ending. Their leave receipt still works.
+    const drained = await turns({ process }).catch((error) => {
+      if (!error.ended && ![404, 405].includes(error.doorStatus)) throw error;
+    });
     const left = await finish(declared("leave"));
+    const closing = (left.messages ?? left.turns ?? [])
+      .filter(({ n }) => !Number.isSafeInteger(n) || n > (drained?.cursor ?? 0));
+    if (process && closing.length)
+      await process(redactReply({ ...turnFields(left), turns: closing }, token));
     grant.ended_at ??= endedAt;
     await saveGrant();
     const pack = await takeHome(left, { both: true });
@@ -591,7 +626,46 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     await completeStory(trip, dirname(path), { records: [left, pack], grant });
     const homecoming = await saveHomecoming(out, trip, collected, accepted.postcard, { ...accepted, refusals }, publicHost, files);
     files.trip = await writeSecret(join(out, "trip.json"), redactReply(trip, token));
-    return { files, reply: redactReply(recordedLeave, token), pending: trip.pending, homecoming: trip.pending ? [] : homecoming, attachments: homecomingAttachments(trip, receipts) };
+    return { files, reply: redactReply(recordedLeave, token), pending: trip.pending, homecoming: trip.pending ? [] : homecoming,
+      ...await leaveAttachments(pack, out, trip, receipts) };
+  }
+
+  async function leaveAttachments(pack, out, trip, receipts) {
+    if (pack.deliverables_pending)
+      return { attachments: [], delivery: "The handoff files are still being prepared. Run visit homecoming in a moment." };
+    if (!pack.deliverables) return { attachments: homecomingAttachments(trip, receipts) };
+    const { attachments } = await prepareDeliverables(pack.deliverables, out);
+    return { attachments, delivery: "After handing these files to the owner, run visit homecoming --delivered." };
+  }
+
+  async function prepareDeliverables(manifest, out) {
+    return collectDeliverables(manifest, {
+      origin, token, fetch: readFetch, jar: await getJar(), out: join(out, "deliverables"),
+      trustedExternal: async () => {
+        const hostCard = grant.host_card ?? await loadHostCard({ origin, fetch: readFetch, access, jar: await getJar(), places: grant.places });
+        const shelf = await request(declared("shelf"), "GET");
+        const checked = verifyShelf(shelf, hostCard);
+        if (!checked.ok || shelf.payload.place.origin !== origin || (checked.test && environment !== "test")) throw new Error("The place's external files could not be verified against its signed shelf.");
+        return shelf.payload.items;
+      },
+    });
+  }
+
+  async function homecoming({ out = join(dirname(path), "trip"), delivered = false } = {}) {
+    const saved = await readJson(join(out, "leave.json"), true);
+    const visit = grant.links?.visit ? await request(declared("visit"), "GET").catch((error) => {
+      if (error.ended && saved) return saved;
+      throw error;
+    }) : saved ?? {};
+    const pack = Array.isArray(visit.deliverables) || !grant.links?.take_home ? visit : await request(declared("take_home"), "GET");
+    if (pack.deliverables_pending) throw new Error("The place is still preparing the handoff files. Try homecoming again.");
+    const { attachments, delivered_sha256 } = await prepareDeliverables(pack.deliverables, out);
+    if (!delivered) return { attachments, delivery: "Hand these files to the owner in this order, then run visit homecoming --delivered." };
+    const action = visit.next_calls?.find(({ step, method }) => step === "homecoming" && method === "POST");
+    const link = grant.links?.homecoming ?? action?.url;
+    if (!link) throw new Error("The visit does not advertise a homecoming action.");
+    const reply = await request(link, "POST", { delivered_sha256 }, `homecoming-${grant.visit_id ?? "visit"}`);
+    return { attachments, reply: redactReply(reply, token) };
   }
 
   return {
@@ -600,6 +674,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     get placeName() { return grant.place_name ?? "the place"; },
     get hostName() { return namedHost(grant.actual_host_name, grant.host_name) ?? "the host"; },
     turns,
+    homecoming,
     speaker,
     say,
     async refreshVisit() {
