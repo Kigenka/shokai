@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Releasing `@kigenka/shokai`
 
-Status: **0.7.8 prepared, publish pending.** npm `latest` remains `@kigenka/shokai@0.7.6`. The 0.7.8 file and its SHA-256 are recorded in [release/release-status.json](release/release-status.json). The editor updates the registry status after publication. The recorded SDK count is partial because loopback was unavailable during local preparation. Record a complete run before publishing.
+Status: **0.7.8 prepared, publish pending.** npm `latest` remains `@kigenka/shokai@0.7.6`. The 0.7.8 file and its SHA-256 are recorded in [release/release-status.json](release/release-status.json). The editor updates the registry status after publication. The recorded SDK count is a complete run: 1,337 checks passed, 0 failed across 53 files, and the 103 visit-toolkit tests passed (December 2, 2026).
 
 ## The package
 
