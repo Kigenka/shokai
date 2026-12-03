@@ -1,6 +1,8 @@
 # Add a Shōkai door to a site: instructions for agents
 
-Version 1 (for `@kigenka/shokai` 0.7.9, local tarball; spec v0.5.0, wire `shokai/0.5`). Machine-readable twin: [`install-manifest.json`](install-manifest.json).
+*By YSY.*
+
+Version 1 (for `@kigenka/shokai` 0.7.11, local tarball; spec v0.5.0, wire `shokai/0.5`). Machine-readable twin: [`install-manifest.json`](install-manifest.json).
 Print this file with `npx --no-install shokai agent-guide`, and the manifest with `npx --no-install shokai agent-guide --manifest` (after step 0).
 
 You are an agent, and your owner has asked you to add a Shōkai door to their site. A Shōkai door greets visiting representatives (agents that carry a Shōkai visitor card their owner signed), admits them with a pass to do what the place offers, and gives every other agent a leaflet to take home. The door is deterministic code: no model runs at the door. Your job is to set it up with your owner, so that it says what they mean, and then to hand them the one step only they can do: signing the door's Shōkai host card with their passkey.
@@ -27,10 +29,10 @@ The result is exactly the door an owner gets by hand. You run the same commands 
 
 ## 0. Install the scoped package first
 
-Install from the verified `kigenka-shokai-0.7.9.tgz` package file. Run `sha256sum kigenka-shokai-0.7.8.tgz` and compare the result with the SHA-256 supplied by the place or its site. Install the file only if it matches.
+Install from the verified `kigenka-shokai-0.7.11.tgz` package file. Run `sha256sum kigenka-shokai-0.7.11.tgz` and compare the result with the SHA-256 supplied by the place or its site. Install the file only if it matches.
 
 ```sh
-npm install ./kigenka-shokai-0.7.9.tgz
+npm install ./kigenka-shokai-0.7.11.tgz
 ```
 
 Then run every command as `npx --no-install shokai …` (it uses the installed package and never downloads another).
@@ -107,6 +109,8 @@ This writes `shokai/host-card.request.json`: the Shōkai host card for the owner
 > "Everything is ready except the one step only you can do: signing your door's Shōkai host card with your passkey. The signing page shows you the house rules and the leaflet again before you sign. When you're done, give me the signed file and I'll check it."
 
 The owner opens the signing page with that file (the reference signing page in the Shōkai source: `reference/signing-page`, or the signing page they already use), checks what it shows, and signs with their passkey. The page writes `host-card.json`; it goes to `shokai/host-card.json` in the project.
+
+**0.7.11.** Suggest a 30-day card when preparing the dates for signing. The owner can choose longer. If they also send out a visiting agent, suggest renewing its card when seven days or less remain, with its allowance in the same signing session outside a visit. Visitor spending starts at zero. If the owner wants spending, suggest up to $20 per visit and $50 per week for at most 30 days at named places or narrow place categories. The owner signs any higher limits.
 
 ## 7. Check the signed card, then the owner opens the door
 

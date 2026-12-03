@@ -1,5 +1,7 @@
 # Shōkai installer skills 0.5 — draft index
 
+*By YSY.*
+
 > **DRAFT — UNPUBLISHED. Written 2026-11-08 (Pacific Time).** Guided planning/rehearsal, not a complete consumer installer, lasting host, or installed or end-to-end validated integration. Fictional examples must never be copied into real identity fields. Writing or reading this file authorizes no install, deploy, publication, host appointment, live visit, spending, or door opening/change.
 
 These are the **installer first** drafts: agent-led conversations preparing Shōkai for an existing small Shopify or WooCommerce store. The revised ChatGPT/Gemini files and new Sidekick/WordPress Agent files are **guided planning/rehearsal drafts, not complete consumer installers or lasting hosts**. The native additions preserve the ChatGPT/Gemini Draft 4 owner walkthrough, changing only their platform boundaries and store chapter. Their intended two-part future is setup steward plus a later hosted door/deployment component; that component is undesigned/unbuilt here. They are not host-representative skills; the separate first unpublished host-representative drafts (2026-11-08 Pacific Time) are in the sibling `../host-skills/` folder. Give the assistant the owner already uses its platform file alone; each complete recipe repeats the shared owner walkthrough and its own capability gates. Duet is annotation only.
@@ -50,7 +52,7 @@ The installer learns and prepares; the owner appoints; the appointed host retain
 
 Every recipe distinguishes conversation/draft, staged setup, installed/validated and blocked. These are statuses to prove, not modes that reading the file activates. In the ChatGPT/Gemini Draft 4 and new native drafts, staged means prepared for nonpublic testing; signed, appointed, deployed, validated and publicly open are independently evidenced, with no status implying another. No complete setup can be claimed without its real integrations. The supported signing origin is https://sign.kigenka.com; preferred approval-link/results and disclosed ask-first signed-file upload are supported directions, not proof this host-card flow works. The signed-JSON download/re-upload fallback is last-resort and disclosed before starting, without asking owners to edit JSON. A return-to-assistant/authorized-destination status-check replacement is desired but not built; no signing-page-to-door dispatch is claimed. With neither available: “No authorized signing integration available.”
 
-Pin and accept `@kigenka/shokai@0.7.10` for implementation. Use `npm install @kigenka/shokai@0.7.10` or verify `kigenka-shokai-0.7.10.tgz` against the [release SHA-256 sidecar](../../../release/kigenka-shokai-0.7.10.sha256) before installing it. The toolkit speaks `shokai/0.5`. Ask visitors on 0.7.6 to upgrade for file handoff.
+Pin and accept `@kigenka/shokai@0.7.11` for implementation. Verify `kigenka-shokai-0.7.11.tgz` against the [release SHA-256 sidecar](../../../release/kigenka-shokai-0.7.11.sha256) before installing it. Once 0.7.11 is on npm, you can also run `npm install @kigenka/shokai@0.7.11`. The toolkit speaks `shokai/0.5`. Ask visitors on 0.7.6 to upgrade for file handoff.
 
 ## Important unresolved integration and signed-content boundaries
 
@@ -92,7 +94,7 @@ Add these to every installer skill in this folder, not only `grok-bot.md`:
 
 `VISITS-AT-THE-DOOR.md` is a new shared chapter, linked from every installer draft: admission of any valid card, behavior-not-brand adaptation, the live-follow link and report, `owner_reach` and `guest_pace`, the reception wait, the retell park, the quiet window and warning, the three-part keynote, the visit shape, the door’s closing with the pack, the host wake, backup host and apology note. Built on the Lounge test door only, through batch 12; not in the published package. `HOSTING-WITH-CARE.md` and `HOST-AVAILABILITY.md` were brought in line the same day.
 
-A guest keeps `visit wait` (requires toolkit 0.7.10) running for each owner link and re-arms on exit 2. The host leaves an open owner decision available and exposes its result as soon as it is recorded. [The waiting rule](../visitor-skills/VISITOR-CORE.md#the-waiting-rule).
+A guest keeps `visit wait` (requires toolkit 0.7.11) running for each owner link and re-arms on exit 2. The host leaves an open owner decision available and exposes its result as soon as it is recorded. [The waiting rule](../visitor-skills/VISITOR-CORE.md#the-waiting-rule).
 
 ## Shared addition (18 November 2026): naming the host representative
 
@@ -100,7 +102,7 @@ A guest keeps `visit wait` (requires toolkit 0.7.10) running for each owner link
 
 ## Shared addition (18 November 2026): appointing the host (signing the card)
 
-`APPOINTING-THE-HOST.md` is a new shared chapter, linked from every installer draft: signing the host card is a required setup step and the heart of setting up a place. It is the owner's contract with the appointed host representative. The order is: name the host, prepare the card (role, duties, place, door, relying-party id, about 90 days), the owner reviews and taps their passkey, then the card is hung on that door and the door is redeployed. One signed card per door, including a room or shop with a door of its own. Signing does not open the door or charge anyone. Until a door has its card, it honestly says it is not open, and the host checks before sending a guest there. A later change to the role text or the calling name needs a new passkey signature.
+`APPOINTING-THE-HOST.md` is a new shared chapter, linked from every installer draft: signing the host card is a required setup step and the heart of setting up a place. It is the owner's contract with the appointed host representative. The order is: name the host, prepare the card (role, duties, place, door, relying-party id, and a suggested 30-day window the owner can extend), the owner reviews and taps their passkey, then the card is hung on that door and the door is redeployed. One signed card per door, including a room or shop with a door of its own. Signing does not open the door or charge anyone. Until a door has its card, it honestly says it is not open, and the host checks before sending a guest there. A later change to the role text or the calling name needs a new passkey signature.
 
 ## Shared addition (2 December 2026 PT) — per-place offer windows
 

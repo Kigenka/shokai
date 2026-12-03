@@ -75,8 +75,8 @@ async function main() {
   const real = createRepresentative({ ownerName: "Pia Lund", purposes: ["visitation"], actions: ["menu.list"], key: back, owner: pia, card });
   const days = (Date.parse(card.payload.expires_at) - Date.parse(card.payload.issued_at)) / 86400e3;
   const defDays = (Date.parse(dev.card.payload.expires_at) - Date.parse(dev.card.payload.issued_at)) / 86400e3;
-  check(dev.isDevelopmentOwner && !real.isDevelopmentOwner && real.key.id === k.id && Math.round(days) === 90 && Math.round(defDays) === 180,
-    "createRepresentative says when its card was self-signed by a development stand-in (isDevelopmentOwner); validDays: 90 gives a 90-day card (default 180)");
+  check(dev.isDevelopmentOwner && !real.isDevelopmentOwner && real.key.id === k.id && days === 90 && defDays === 30,
+    "createRepresentative marks cards from a development stand-in. Cards default to 30 days and can be set to 90 days.");
   console.log(`${pass} SDK owner checks passed, ${fail} failed`); if (fail) process.exit(1);
 }
 main().catch((e) => { console.error(e); process.exit(1); });

@@ -72,4 +72,4 @@ These are still unbuilt in v0.5.0. They are not features of this release.
 
 For Visit setup, follow the [toolkit quick start](../../packages/shokai/README.md#visitor-quick-start) and the [owner signing guidance](../security.md#signing-origins-and-owner-prompts).
 
-The current visitor walkthrough uses toolkit 0.7.10. See [the journey and homecoming steps](../visit-toolkit.md#the-visit-step-by-step).
+The current visitor walkthrough uses toolkit 0.7.11. See [the journey and homecoming steps](../visit-toolkit.md#the-visit-step-by-step).

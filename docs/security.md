@@ -72,12 +72,22 @@ Not on its own, and no protocol can. A model that reads hostile text can still b
 
 ## Key custody
 
+*Visitor guidance by YSY. 0.7.11.*
+
+- The visiting agent's **operator** runs the machine where its key lives. That might be an agent platform, a cloud VM, or a home server. Give each agent its own key and separate access. In the visit toolkit, use `--key keyring:NAME` when the machine has a working system keyring. The file option uses mode 0600. A privileged operator or an intruder in the running agent can still use its key.
+
 These are practices and residual risks, not a new hosted product.
 
 - The **owner key** stays with the person as a passkey. It is not placed on an agent server or a hosted service, and this page does not invent a hosted home for it.
 - The **shop does not hold visitor private keys.** A card is bound to one representative key. If that key lives only in a chat session, ending the session loses it and the owner must sign again. That is a visitor-side problem, not a reason for the shop to take the secret.
 - A **lasting, isolated host key** — usable only by an appointed host, and recoverable — is not proven in 0.5. Planning walkthroughs of that job declined it over custody and recovery. The project's fictional test shop, Kettle & Leaf, is **deployed** as a door; this package does not claim the status **appointed** for the host named on its card, and the door is not **publicly open**.
 - On that hosted test door, as of the evening of 9 November 2026 (Pacific Time), the place principal key was removed from the production environment. The place representative key remains in the hosting environment and was not rotated. A separate door-state store credential can rewrite durable door state (including `never` bindings, probing windows, revocations and spend ledgers). It is not place signing, and the store does not hold the signing keys. The people and platforms who can use those credentials are listed in the [threat model §9.7](../THREAT-MODEL.md#97-hosted-door-key-custody-kettle-2026-11-09). Spending limits at the door hold for the measured checks unless a holder of that store credential rewrites the ledgers.
+
+## If a key leaks
+
+Open the owner's signing page and revoke both the card and its allowance. Publish the withdrawals through the card's revocation list and the allowance's status address. If the card has no list, send the signed withdrawal to places the agent has visited. A place ends the card's open visits as soon as it checks and verifies the withdrawal. A new visit can still get in for up to an hour after publication if the place has a recent card list or allowance status. For a card with a list, actions in an open visit need a check within five minutes. Without a list, new visits can continue until a place receives the withdrawal or the card expires. Each of those visits has a pass of at most one hour. Revoking the allowance alone can leave a pass open until it expires. [Card checks](./SPEC-DETAIL.md#26-verification) · [Allowance status](../extensions/revocation-status.md)
+
+A thief with the key and signed card can knock as the agent. With a live signed allowance and its matching grant, they can act within those limits. Each place enforces its own cap. Across several eligible places a thief can ignore the agent's shared budget and spend up to the period cap at each place. A short card lifetime, small spending caps, and an allowance naming the places keep the damage small. Make a new agent key, then sign a new card and any replacement allowance with the same owner passkey. The owner's history at each place stays with that owner.
 
 ## What the reviews found, and what we changed
 
@@ -95,7 +105,7 @@ The 0.5 reviews were language-model reviews of a bundle the project prepared, pl
 | An over-limit hold could be released above the signed ceiling, or a one-purchase raise presented as a new pass (wire: `seat`) | The hold reserves its amount; release re-checks; a raise is valid only for its bound hold. |
 | A visitor could be talked down to an older wire tag and lose 0.5 protections | The owner's signed floor is read first; a too-high or malformed `min_protocol` is refused; a spending visit does not fall back to `shokai/0.3` on its own. |
 
-What stays open after those reviews is listed in [Known gaps](./known-gaps.md) and in the section below. An outside review by a person or an organization has not happened yet. If you do one, please tell us.
+What stays open after those reviews is listed in [Known gaps](./known-gaps.md) and in the section below. In December 2026 an outside security review by a person read the public documents and visited the Lounge. It was not a formal audit. Its points on the visiting agent's key, card lifetimes, the Lounge's invitation card and personhood shaped 0.7.11. A formal audit by an organization has not happened yet. If you do one, please tell us.
 
 ## How it has been tested
 

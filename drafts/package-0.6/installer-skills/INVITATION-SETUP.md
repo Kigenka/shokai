@@ -7,7 +7,7 @@ See the [host invitations chapter](../host-skills/INVITATIONS.md).
 
 # Invitation setup (shared chapter)
 
-For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.10`.
+For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.11`.
 
 > **DRAFT — UNPUBLISHED. Written 18 November 2026 (Pacific Time).** A shared chapter for the installer and host-representative drafts. Writing or reading this file authorizes no install, deploy, publication, invitation mint, live visit, spending, or door change. Examples are fictional.
 
@@ -46,7 +46,7 @@ Do not print a working code in examples. Use a fictional address.
 
 ## Keep the guest's owner decision open
 
-When the guest sends the owner the approval link, it keeps `visit wait` (requires toolkit 0.7.10) running and re-arms immediately on exit 2. The guest can carry on with work already authorized. If the visit finishes first, the door keeps the choice available through the owner-link window. When the owner decides, update the result, receipt and progress page. Treat the signed result as the decision.
+When the guest sends the owner the approval link, it keeps `visit wait` (requires toolkit 0.7.11) running and re-arms immediately on exit 2. The guest can carry on with work already authorized. If the visit finishes first, the door keeps the choice available through the owner-link window. When the owner decides, update the result, receipt and progress page. Treat the signed result as the decision.
 
 If the window ends without approval, the hold expires and nothing is placed. The record says so plainly.
 

@@ -38,6 +38,7 @@ Numbered proposals for changing the Shōkai specification. A proposal isn't norm
 | P39 | [Visit links and stamp times](./P39-visit-links-and-stamp-times.md): a door's map of named links after admission, invitation-claim fields, and stamp times that say when a stamp was earned | Folded into the draft Visit extension (extensions/visit.md) 0.1; this page is kept as history. |
 | P40 | [Visit progress feed](./P40-visit-progress-feed.md): an optional, informative feed of a visit's stops (done, now, upcoming) with order and times, for an owner following along; rendering stays the place's own | Draft, informative only; not in core 0.5.0
 | P41 | [Wait for every owner link](./P41-owner-link-wait.md) | Design proposal (2026-12-02) |
+| P42 | [Personhood proof at a door](./P42-personhood-proof.md) | Draft proposal |
 | Notes | [Short notes shipped with v0.5.0](./NOTES-V050.md): several doors for one place, passkeys on phones, Shōkai on calls, other languages | Notes; not normative |
 
 **Provisional adoption in v0.5.0.** P27, P28 and P31 §2.9 are adopted provisionally: GOVERNANCE.md asks for a 14-day open discussion before a proposal is adopted, and that discussion hasn't happened yet because the repository isn't public. It will run before v0.5.0 is released, and any change it brings will be recorded in CHANGELOG.md (SPEC §13 item 29).

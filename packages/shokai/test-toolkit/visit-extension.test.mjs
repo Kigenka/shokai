@@ -97,13 +97,14 @@ test("report uses the host who spoke and puts unsigned materials outside what ca
   assert.equal(trip.ended_at, new Date(now()).toISOString());
   assert.ok(trip.takeaways.every((item) => item.kept === false));
   assert.equal(trip.takeaways[1].report, "a link to another site");
+  const reportStart = lines.length;
   assert.equal(await runVisitCli(["report", "--dir", dir], io), 0);
-  assert.match(lines.at(-3), /couldn't bring the postcard home/);
-  const report = JSON.parse(lines.at(-2));
+  assert.ok(lines.slice(reportStart).includes("I couldn't bring the postcard home."));
+  const report = JSON.parse(lines.at(-1));
   assert.equal(report.postcard_error, "the place supplied no verified postcard");
   assert.ok(report.takeaways.every(({ kept }) => !kept));
   assert.equal(await runVisitCli(["report", "--dir", folder], io), 0);
-  assert.equal(JSON.parse(lines.at(-2)).host_name, "Iris Quill");
+  assert.equal(JSON.parse(lines.at(-1)).host_name, "Iris Quill");
 });
 
 test("two concurrent ledger writers cannot spend the same remaining cap", async (t) => {

@@ -344,6 +344,7 @@ test("polling bounds, heartbeat, expiry and timeouts follow the local clock", as
 
 test("the waiting rule is present in the CLI and principal visitor guides", async () => {
   const root = new URL("../../../", import.meta.url);
+  const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
   for (const file of [
     "docs/platforms/shokai-representative/SKILL.md",
     "drafts/package-0.6/visitor-skills/VISITOR-CORE.md",
@@ -352,7 +353,7 @@ test("the waiting rule is present in the CLI and principal visitor guides", asyn
   ]) {
     const guide = await readFile(new URL(file, root), "utf8");
     assert.match(guide, /visit wait/, file);
-    assert.match(guide, /0\.7\.10/, file);
+    assert.ok(guide.includes(version), `${file} should name toolkit ${version}`);
     assert.match(guide, /(?:keep .*running|start it again|re-arm)/i, file);
     assert.doesNotMatch(guide, banned, file);
   }

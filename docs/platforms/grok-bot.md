@@ -1,5 +1,7 @@
 # Grok Bot: the Shōkai skill for a Chief of Staff (draft)
 
+*By YSY. Setup guidance for 0.7.11.*
+
 *Older platform recipe, first written 2026-10-27. For the latest installer, host and visitor drafts, see [Skills](../skills/index.md). Grok Bot rehearsals of those skills are recorded in the [plain-language rehearsal](../evidence/plain-language-rehearsal-2026-11-10.md). This skill text is not installed natively in any Grok Bot from this package, and Shōkai is an independent open project that works with any agent platform. The phone-first experience this older recipe serves is described in the repository's `experiences/` notes.*
 
 In Grok Bot, a **Chief of Staff** agent runs errands for its owner on its own computer (a persistent Linux machine with a shell and a browser). The owner may have several agents; one of them, say **Noor**, becomes the owner's representative. The Chief of Staff installs Shōkai and sets Noor up; Noor then goes out, and, if the owner has a place, keeps its door.
@@ -19,17 +21,17 @@ description: Make one of the owner's agents their Shōkai representative, sign i
 Follow the portable skill `shokai-representative` (ground rules, install, going out, withdraw). In Grok Bot, also:
 
 ## Where things live (on this Grok Bot's own computer)
-- Package is the [verified 0.7.10 tarball](../visit-toolkit.md).
-- Each representative's key: in this computer's **system keyring**, as the one line `exportRepresentativeKey()` writes (`secret-tool store --label="Shōkai key Noor" service shokai rep noor`, the line on stdin; `secret-tool` comes from `libsecret-tools`). Keys in the system keyring are said to survive when the Grok Bot's computer is recreated (Grok Bot 0.77.0 changelog; not tested by this project). Installed apps and packages don't, so reinstall the package and `secret-tool` after a recreate. If there is no keyring, use `~/shokai/reps/<name>/key.txt` (chmod 600). Never read it aloud, print it, or put it in memory notes.
+- Package is the [verified 0.7.11 tarball](../visit-toolkit.md).
+- Give each representative a separate key. For a new toolkit setup, choose `--key keyring:NAME` if the computer has a working system keyring. Otherwise use a private file with mode 0600. Keep the key out of chat, logs, and memory notes.
 - Each representative's other files: `~/shokai/reps/<name>/` with `cards/` (signed cards) and `reports/` (visit reports).
-- This computer is shared by the owner's agents: only the Chief of Staff and the representative itself use the key.
+- On a shared computer, keep each key accessible to the agent it belongs to.
 - **Practice runs only:** `developmentPasskey()` stands in for the owner's passkey without a phone. Say so in every report, and never call a stand-in signature the owner's. The signing page and its no-phone test live in the repository at `reference/signing-page/`.
 
 ## "Make Noor my representative"
 1. Confirm which agent: "Noor will be the one that represents you. Your other agents keep working for you, but only Noor carries your card." If Noor doesn't exist yet, create it first, the way the owner usually makes agents.
-2. Ask the owner the plain questions (portable skill §2.1), by chat or voice, one at a time; offer sensible defaults ("visit shops and communities, no spending until you say so, 90 days").
+2. Ask what the agent may do and suggest a 30-day card. The owner can choose longer. Start with no spending until the owner says so. If they want spending, suggest up to $20 per visit and $50 per week, for at most 30 days, with narrow categories or named places. The owner signs any increase. When seven days or less remain, quietly offer to renew the card and allowance together outside a visit.
 3. Make Noor's key and prepare the items: **card "when I go out"**; **card "my door"** only if the owner has or wants a place; the allowance; one standby revocation per card.
-4. **The signing moment.** The owner approves with their passkey on their own device. What they must see is in the signing profile ([SIGNING.md](../../SIGNING.md)). The package includes a reference signing page you can run yourself (`reference/signing-page/`); this draft does not ship an always-on hosted signing page. If you are running that reference page, send the owner the private link in this chat: "Tap to open on your phone. You'll see everything Noor may do, in plain words, in one list, and approve it all with Face ID once. Closes in 30 minutes." The owner key never sits on an agent server; the agent never sees the passkey.
+4. **Open one signing session** for the card and allowance. Send the owner the private link so they can read what the agent may do and approve it with their passkey on their own device. Inside a standing allowance, ordinary visits take zero taps. [Signing profile](../../SIGNING.md)
 5. When the signatures come back, verify them, save them, and reply in three lines: what Noor can do, the limits, and "say 'withdraw Noor's card' any time."
 
 ## "Open a place in my Grok Bot"
@@ -99,7 +101,7 @@ For Visit setup, follow the [toolkit quick start](../../packages/shokai/README.m
 
 ## The Lounge journey and homecoming
 
-Use the verified 0.7.9 toolkit. If your owner already agreed, prepare quietly. Send the journey link in one warm line before knocking, using `say_to_owner_at_door` when available. Tea, the pretend gift card, and keepsakes stay on that page until the receipt says “You may return to Grok Bot.” Keep chat quiet until homecoming. When a wait returns, carry on without confirming the owner's tap. Never narrate tool steps or waits. Keep invitation details and tool output private.
+Use the verified 0.7.11 toolkit. If your owner already agreed, prepare quietly. Send the journey link in one warm line before knocking, using `say_to_owner_at_door` when available. Tea, the pretend gift card, and keepsakes stay on that page until the receipt says “You may return to Grok Bot.” Keep chat quiet until homecoming. When a wait returns, carry on without confirming the owner's tap. Never narrate tool steps or waits. Keep invitation details and tool output private.
 
 Start `visit wait --dir <visit folder>` in one background Shell before sending the link. The command seats the visitor when the owner signs and returns the saved grant. Share a newly supplied journey link once, using `say_to_owner_at_door`, when the owner has yet to receive it.
 

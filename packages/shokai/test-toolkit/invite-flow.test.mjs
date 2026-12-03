@@ -218,7 +218,9 @@ test("invitation knock intersects actions and follows the door's conversation li
           { n: 2, who: "visitor", text: "Hello." }, { n: 3, role: "host", room: "presentation", message: "I’m here." },
           { n: 4, from: "visitor", kind: "retell", text: "My retell." }];
         if (latest === 2 && ++pollCount === 2) latest = 3;
-        return Response.json({ messages: messages.filter(({ n }) => n > after && n <= latest), guest_retold: latest >= 4, waiting_for: "a reply" });
+        return Response.json({ messages: messages.filter(({ n }) => n > after && n <= latest),
+          guest_retold: latest >= 4, waiting_for: "a reply",
+          ...(latest === 3 && after === 2 && { owner_choice: { approval_url: origin + "/select" } }) });
       }
       case "/conversation/say":
         said.push(JSON.parse(init.body).text);
@@ -293,8 +295,11 @@ test("invitation knock intersects actions and follows the door's conversation li
   assert.equal(await run("say", "Hello."), 0);
   assert.ok(output.includes("host: Welcome, Noor."));
   latest = 2;
+  const turnsStart = output.length;
   assert.equal(await run("turns", "--wait", "3", "--json"), 0);
-  assert.equal(JSON.parse(output.at(-1)).cursor, 3);
+  const turns = JSON.parse(output.slice(turnsStart).join("\n"));
+  assert.equal(turns.cursor, 3);
+  assert.equal(turns.next_step.command, "visit wait");
   assert.deepEqual(cursors, [0, 1, 2]);
   assert.deepEqual(retryDelays, [1000, 1000, 2000]);
   assert.equal((await stat(join(dir, "turns-cursor.json"))).mode & 0o777, 0o600);
@@ -329,6 +334,7 @@ test("invitation knock intersects actions and follows the door's conversation li
   await writeFile(join(dir, "take-home", "reports.json"), JSON.stringify(legacyReports));
   latest = 4;
   assert.equal(await run("turns"), 0);
+  const leaveStart = output.length;
   assert.equal(await run("leave"), 0);
   const tripDir = join(dir, "trip");
   for (const name of ["leave.json", "take-home.json", "trip.json"]) {
@@ -351,10 +357,13 @@ test("invitation knock intersects actions and follows the door's conversation li
   const handoff = JSON.parse(output.at(-1));
   assert.deepEqual(handoff.attachments.slice(0, 1 + filePaths.length), [postcardPath, ...filePaths]);
   assert.match(handoff.delivery, /^Agent only\..*helper, return the file paths/);
-  assert.match(output.at(-2), /Here's the postcard .* stamped for us/);
-  assert.doesNotMatch(output.at(-2), /Tadaima|ただいま/);
-  assert.doesNotMatch(output.slice(-2, -1).join(" "), forbiddenOwnerWords);
-  assert.doesNotMatch(output.slice(-2, -1).join(" "), /take-home files|passkey|charged|bytes|receipt-/i);
+  const leaveOutput = output.slice(leaveStart, -1);
+  assert.ok(leaveOutput.includes("2. Attach this postcard first, before any story: " + postcardPath));
+  const postcardLine = leaveOutput.find((line) => line.startsWith("Here's the postcard "));
+  assert.match(postcardLine, /Here's the postcard .* stamped for us/);
+  assert.doesNotMatch(postcardLine, /Tadaima|ただいま/);
+  assert.doesNotMatch(postcardLine, forbiddenOwnerWords);
+  assert.doesNotMatch(postcardLine, /take-home files|passkey|charged|bytes|receipt-/i);
   const trip = JSON.parse(await readFile(join(tripDir, "trip.json"), "utf8"));
   for (const kind of ["postcard", "proof_of_visit"]) {
     assert.ok(await stat(join(tripDir, kind + ".json")));
@@ -369,12 +378,14 @@ test("invitation knock intersects actions and follows the door's conversation li
   assert.ok(trip.happened.includes("I retold what I learned in my own words."));
   assert.ok(!trip.happened.some((line) => line.startsWith("Bramble House is")), "a place's general summary is not a fact about the visit");
   assert.equal(trip.spend, null);
+  const reportStart = output.length;
   assert.equal(await run("report", "--dir", tripDir), 0);
-  assert.match(output.at(-1), /I heard the keynote.*I retold/);
-  assert.equal(JSON.parse(output.at(-2)).image_path, postcardPath);
-  assert.deepEqual(JSON.parse(output.at(-2)).files, home.files);
-  assert.match(output.at(-3), /Here's the postcard/);
-  assert.deepEqual(JSON.parse(output.at(-2)).attachments.slice(0, 1 + filePaths.length), [postcardPath, ...filePaths]);
+  assert.match(output.at(-2), /I heard the keynote.*I retold/);
+  const report = JSON.parse(output.at(-1));
+  assert.equal(report.image_path, postcardPath);
+  assert.deepEqual(report.files, home.files);
+  assert.ok(output.slice(reportStart, -2).some((line) => line.startsWith("Here's the postcard ")));
+  assert.deepEqual(report.attachments.slice(0, 1 + filePaths.length), [postcardPath, ...filePaths]);
   assert.equal(imageReads, 1);
   await rm(postcardPath);
   for (const [respond, message] of [
@@ -384,10 +395,12 @@ test("invitation knock intersects actions and follows the door's conversation li
     [() => new Response(null, { status: 403 }), /HTTP 403/],
   ]) {
     imageResponse = respond;
+    const retryStart = output.length;
     assert.equal(await run("report", "--dir", tripDir), 0);
-    assert.match(output.at(-3), /couldn't bring the postcard home/);
-    assert.match(JSON.parse(output.at(-2)).postcard_error, message);
-    assert.equal(JSON.parse(output.at(-2)).image_path, undefined);
+    assert.ok(output.slice(retryStart).includes("I couldn't bring the postcard home."));
+    const retry = JSON.parse(output.at(-1));
+    assert.match(retry.postcard_error, message);
+    assert.equal(retry.image_path, undefined);
     await assert.rejects(stat(postcardPath), { code: "ENOENT" });
   }
   const png = Buffer.from("89504e470d0a1a0a", "hex");
@@ -395,12 +408,15 @@ test("invitation knock intersects actions and follows the door's conversation li
   assert.equal(await run("report", "--input", join(tripDir, "trip.json")), 0);
   const pngPath = join(tripDir, "postcard.png");
   assert.deepEqual(await readFile(pngPath), png);
-  assert.equal(JSON.parse(output.at(-2)).image_path, pngPath);
-  assert.equal(JSON.parse(output.at(-2)).attachments[0], pngPath);
+  const pngReport = JSON.parse(output.at(-1));
+  assert.equal(pngReport.image_path, pngPath);
+  assert.equal(pngReport.attachments[0], pngPath);
+  const japaneseStart = output.length;
   assert.equal(await run("report", "--dir", tripDir, "--language", "ja"), 0);
-  assert.match(output.at(-3), /ポストカードです/);
-  assert.doesNotMatch(output.at(-3), /Tadaima|ただいま、/);
-  assert.doesNotMatch(output.slice(-3, -2).join(" "), /パスキー|請求|receipt-|charged|\b\d+\s*(?:MB|KB|bytes?)\b/i);
+  const japanesePostcardLine = output.slice(japaneseStart, -1).find((line) => line.endsWith("ポストカードです。"));
+  assert.ok(japanesePostcardLine);
+  assert.doesNotMatch(japanesePostcardLine, /Tadaima|ただいま、/);
+  assert.doesNotMatch(japanesePostcardLine, /パスキー|請求|receipt-|charged|\b\d+\s*(?:MB|KB|bytes?)\b/i);
   imageResponse = () => new Response(jpeg, { headers: { "content-type": "image/jpeg" } });
   assert.ok(!output.join("\n").includes("undefined"));
   const setupPath = join(dir, "setup.json");

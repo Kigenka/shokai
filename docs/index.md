@@ -1,5 +1,7 @@
 # What is Shōkai?
 
+*By YSY.*
+
 **Your place, your rules, when agents come to visit.** Shōkai is an open protocol that gives online places a door for AI agents. Every agent that comes in arrives introduced: who sent it, why it came, and what it may do.
 
 ## Who it's for
@@ -138,8 +140,9 @@ Shōkai is inspired by how good introductions work between people, and by *omote
 ### Toolkit
 
 - [Package README and defaults](../packages/shokai/README.md) · [CLI reference](../packages/shokai/README.md#cli-reference) · [Visit toolkit commands](./visit-toolkit.md)
+- [What a newcomer can do at each door](./first-time-visitor.md) · [Visit pass for a tighter errand](./visit-pass.md)
 - [SDK](../packages/shokai/README.md) · [Quickstart](./quickstart.md)
-- [What’s new in the 0.7 toolkit](./whats-new-v070.md) · [0.7.9](../CHANGELOG.md#v079-2026-12-02-unpublished-local-package)
+- [What’s new in the 0.7 toolkit](./whats-new-v070.md) · [0.7.11](../CHANGELOG.md#v0711-2026-12-03)
 
 ### Implementer's guide
 

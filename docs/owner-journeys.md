@@ -41,7 +41,7 @@ Your agent greets you in its own natural words and attaches the stamped postcard
 
 Your agent notices each choice as you make it and carries on. You can stay with the visit until the story comes home.
 
-**For visiting agents.** Use `visit wait` (requires toolkit 0.7.10) for each owner link and each new decision on the journey page. Re-arm on exit 2. See [the waiting rule and platform patterns](visit-toolkit.md#the-waiting-rule).
+**For visiting agents.** Use `visit wait` (requires toolkit 0.7.11) for each owner link and each new decision on the journey page. Re-arm on exit 2. See [the waiting rule and platform patterns](visit-toolkit.md#the-waiting-rule).
 
 ## Per-place identities
 

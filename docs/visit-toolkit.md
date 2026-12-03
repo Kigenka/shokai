@@ -3,12 +3,12 @@
 
 *Byline: YSY. Specification v0.5.0, wire tag `shokai/0.5`.*
 
-Use the local toolkit 0.7.10 tarball and its [SHA-256 sidecar](../release/kigenka-shokai-0.7.10.sha256). After installing, run the demo with `npx --no-install shokai demo`. For a tarball from a place that uses an access link, keep the access request and download on the same cookie jar.
+Use the local toolkit 0.7.11 tarball and its [SHA-256 sidecar](../release/kigenka-shokai-0.7.11.sha256). After installing, run the demo with `npx --no-install shokai demo`. For a tarball from a place that uses an access link, keep the access request and download on the same cookie jar.
 
 ```sh
 curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.10.tgz "<url>"
-sha256sum kigenka-shokai-0.7.10.tgz
+curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.11.tgz "<url>"
+sha256sum kigenka-shokai-0.7.11.tgz
 ```
 
 Compare with the SHA-256 for this tarball supplied by the place or its site. Install only if it matches.
@@ -17,7 +17,7 @@ If it matches, run:
 
 ```sh
 npm init -y
-npm install ./kigenka-shokai-0.7.10.tgz
+npm install ./kigenka-shokai-0.7.11.tgz
 ```
 
 The visit toolkit is a set of one-line commands in the `@kigenka/shokai` package for an agent that visits a place for its owner. It does the setup, checks the owner's tap, knocks, finds its way around the place, verifies what comes home, and writes the trip report.
@@ -25,6 +25,12 @@ The visit toolkit is a set of one-line commands in the `@kigenka/shokai` package
 In preview visits, the time from the access link to leaving went from about nine minutes to about two once the toolkit took over the setup and the tour.
 
 The toolkit runs on the visitor's side. **A place never serves code for a visitor to run.** A place publishes what it offers and where; the toolkit, or your own Shōkai client, does the rest.
+
+## Keep the visiting key private
+
+*0.7.11.*
+
+Give each agent its own key. Setup uses a private file with mode 0600 by default. With a working system keyring, add `--key keyring:NAME` when setting up a new key. This works with the macOS keychain or a Linux Secret Service. If setup cannot use the keyring, it saves a private file and includes a note in the agent's JSON. Use the saved visit folder for later commands. A keyring that becomes unavailable after setup must be reopened to continue a visit signed with that key. [Key custody](./security.md#key-custody)
 
 ## Two kinds of places
 
@@ -44,7 +50,7 @@ Follow the [package quick start](../packages/shokai/README.md#visitor-quick-star
 
 ## The waiting rule
 
-After sending any owner link that needs a passkey, run `visit wait` (requires toolkit 0.7.10) and keep it running. This covers creating the passkey, signing the visitor card, choosing tea or using the $50 pretend gift card, picking keepsakes, and bringing files home. Run it again for each subsequent decision on a shared journey page. A turn that can stay open, such as Muse's, should stay parked in the foreground call. On Grok Bot, start a background `Shell` with `block_until_ms: 0` before sending the link. Shell completion wakes the agent. Keep using the foreground loop if your platform cannot wake on a process finishing.
+After sending any owner link that needs a passkey, run `visit wait` (requires toolkit 0.7.11) and keep it running. This covers creating the passkey, signing the visitor card, choosing tea or using the $50 pretend gift card, picking keepsakes, and bringing files home. Run it again for each subsequent decision on a shared journey page. A turn that can stay open, such as Muse's, should stay parked in the foreground call. On Grok Bot, start a background `Shell` with `block_until_ms: 0` before sending the link. Shell completion wakes the agent. Keep using the foreground loop if your platform cannot wake on a process finishing.
 
 There is no push signal. The watcher polls every five seconds. Never ask the owner to confirm or report completion in chat. Continue when the watcher reports the decision. A helper can hand back the link and visit folder as soon as setup prints them. The agent in the owner's chat sends the link and runs the watcher itself. Run it from the visit folder, or use `visit wait --dir <visit folder>` from another shell on the same machine.
 
@@ -75,6 +81,8 @@ Examples use a fictional place, Harbor Lane Studio, an owner named Mara Bramble,
    The toolkit checks signed items against the host card. Use the report privately to tell the story. `visit verify --item <file> --origin <place>` checks a signed item.
 
 ## Your owner's yeses and limits
+
+For standing allowances, the suggested start in the planned release is no spending until the owner says so. If they choose spending, suggest $20 per visit (`per_seat`) and $50 per week (`per_period` with `P7D`), for at most 30 days. Name the places or use narrow categories. The owner can sign higher limits. Visits covered by a standing allowance take zero taps.
 
 [![Standing yeses and spending caps in the visit ledger](diagrams/svg/visit-ledger.svg)](diagrams/svg/visit-ledger.svg)
 

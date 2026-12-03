@@ -91,10 +91,10 @@ test("report validates takeaways and derives facts from leave and directory inpu
   await writeFile(leave, JSON.stringify({ ...input,
     visit_report: { this_visit: { new_stamps: ["garden"] }, areas: [{ id: "garden", name: "Garden" }], atrium: { status: "left" } } }));
   assert.equal(await f.run(["report", "--leave", leave]), 0);
-  assert.match(f.output.at(-1), /I earned stamps in Garden\./);
+  assert.match(f.output.at(-2), /I earned stamps in Garden\./);
   await rm(join(f.dir, "trip.json"));
   assert.equal(await f.run(["report"]), 0);
-  assert.match(f.output.at(-1), /welcomed me/);
+  assert.match(f.output.at(-2), /welcomed me/);
 });
 
 test("report updates the wording in a saved trip story", async (t) => {
@@ -104,8 +104,9 @@ test("report updates the wording in a saved trip story", async (t) => {
     happened: ["I brought home a file from the shelf."], takeaways: [],
   }));
   assert.equal(await f.run(["report"]), 0);
-  assert.match(f.output.at(-1), /welcomed me/);
-  assert.doesNotMatch(f.output.at(-1), /\bshelf\b/i);
+  const story = f.output.at(-2);
+  assert.match(story, /welcomed me/);
+  assert.doesNotMatch(story, /\bshelf\b/i);
 });
 
 test("postcard fetches the stored result and verifies against the listed host card", async (t) => {
@@ -149,8 +150,9 @@ test("report recovers the trip story from visit records", async (t) => {
   await writeFile(join(f.dir, "leave.json"), JSON.stringify({ status: "left", rooms_done: ["Garden"], backup_answered: true }));
   await writeFile(join(f.dir, "trip.json"), JSON.stringify({ place_name: "Juniper Court", host_name: "Lina", happened: ["I left."], takeaways: [] }));
   assert.equal(await f.run(["report"]), 0);
-  assert.match(f.output.at(-1), /Lina, the host, welcomed me\. Over tea, .* The host showed me how the place welcomes its guests\./);
-  assert.doesNotMatch(f.output.at(-2), /backup/);
+  const story = f.output.at(-2);
+  assert.match(story, /Lina, the host, welcomed me\. Over tea, .* The host showed me how the place welcomes its guests\./);
+  assert.doesNotMatch(story, /backup/);
 });
 
 test("tour leave keeps a test postcard and proof from a different signer", async (t) => {

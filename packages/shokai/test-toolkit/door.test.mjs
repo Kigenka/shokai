@@ -153,14 +153,14 @@ test("a second door lists without knocking and verifies signed calls on fresh se
   assert.equal(ledger.pretend.by_currency.USD.visit_minor, 1200);
   assert.match(output.at(-2), /Pretend spend.*USD.*visit 1200/);
   assert.equal(await run("report"), 0);
-  const report = JSON.parse(output.at(-2));
+  const report = JSON.parse(output.at(-1));
   const receipt = report.takeaways.find(({ kind }) => kind === "receipt");
   assert.ok(report.attachments.some((path) => /receipt-.*\.json$/.test(path)));
   assert.equal(receipt.origin, null);
   assert.equal(receipt.room, "tea_counter");
   assert.equal(receipt.room_label, "The Tea Counter");
-  assert.doesNotMatch(output.at(-1), /Tea sampler/);
-  assert.doesNotMatch(output.at(-1), /receipt|gift card|charged|\$\d/i);
+  assert.doesNotMatch(output.at(-3), /Tea sampler/);
+  assert.doesNotMatch(output.at(-3), /receipt|gift card|charged|\$\d/i);
   teaOwnerLine = "Pretend gift card. Nothing is charged. Just say done or skip.";
   assert.equal(await run("door", "tea-counter", "--tool", "choose_order", "--language", "ja"), 0);
   assert.match(output.at(-3), /気になるものがあれば、こちらからどうぞ/);

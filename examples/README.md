@@ -4,7 +4,7 @@ Working doors and visitors you can run. Place stories you read, and situations a
 
 The protocol calls the grant a place gives a **pass**. On the wire the field is still `seat` in both 0.3 and 0.5. The diagrams on the main example pages were redrawn from the 11 November 2026 0.5 recordings; they say pass in the prose and `seat` only where the wire field or a reason code is shown. Use `@kigenka/shokai@0.6.1`. The public GitHub repository is [Kigenka/shokai](https://github.com/Kigenka/shokai) at v0.6.1. Some examples still need the project tree, not only the npm package.
 
-**New here?** Run the local demo when the package is available on npm with `npx @kigenka/shokai@0.7.10 demo`, then read [How Shōkai works](../docs/how-it-works.md): a tea shop, an anonymous visitor who gets the leaflet, and a representative that introduces itself and buys a green tea within its owner's limit.
+**New here?** Run the local demo when the package is available on npm with `npx @kigenka/shokai@0.7.11 demo`, then read [How Shōkai works](../docs/how-it-works.md): a tea shop, an anonymous visitor who gets the leaflet, and a representative that introduces itself and buys a green tea within its owner's limit.
 
 **See also:** [worked examples](../docs/examples/index.md) and the [Quickstart](../QUICKSTART.md). Use cases live on the documentation site.
 

@@ -150,8 +150,7 @@ export type CardInput = { displayName: string; kind?: S.PrincipalKind; role?: st
 export { classify, PenaltyLedger, SETUP_REASON_CODES, MAX_NEVER_DAYS, type PenaltyKind, type PenaltyEvidence, type PenaltyOutcome, type PenaltyLedgerOptions, type Appeal, type MisconductFinding } from "./penalties.js";
 /**
  * A representative card signed by its owner (a person's card carries the passkey owner binding, §2.3).
- * `validDays` defaults to 180; the protocol sets no lifetime. Shorter is safer (it limits what a stolen representative key can
- * do, §2.6): the representative skills ask for 90 days or less, so pass `validDays: 90` there.
+ * `validDays` defaults to 30. The owner can choose a longer lifetime and each place decides what it accepts (§2.6).
  */
 export function signCard(rep: Ed25519Signer, owner: PasskeyOwner | Ed25519Signer, c: CardInput, platform: Ed25519Signer = newEd25519()): S.SignedCard {
   const at = plusDays(nowIso(), -1 / 1440); const kind = c.kind ?? (owner.kind === "passkey" ? "person" : "company");
@@ -159,13 +158,55 @@ export function signCard(rep: Ed25519Signer, owner: PasskeyOwner | Ed25519Signer
   const card: S.RepresentativeCard = { card_id: randomId("card"), protocol: PROTOCOL, representative_id: rep.id,
     principal: { principal_id: owner.id, kind, display_name: c.displayName }, role: c.role ?? `${c.displayName}'s representative`, standing: { tier: "standard" },
     mandate_scope: { purposes: c.purposes, actions: c.actions }, locales: c.locales ?? ["en-US"],
-    representative_key: { key_id: rep.key_id, alg: "Ed25519", public_key: b64u(rep.pubRaw) }, issued_at: at, expires_at: plusDays(at, c.validDays ?? 180),
+    representative_key: { key_id: rep.key_id, alg: "Ed25519", public_key: b64u(rep.pubRaw) }, issued_at: at, expires_at: plusDays(at, c.validDays ?? 30),
     ...(owner.kind === "passkey" ? { owner_binding: { method: "passkey_webauthn" as const, owner_id: owner.id, platform_key: platform.id, rp_id: owner.rpId } as S.RepresentativeCard["owner_binding"] } : {}),
     kind: c.cardKind ?? "visitor", ...(c.shownToOwner ? { shown_to_owner: c.shownToOwner } : {}), ...(c.ownerPrompts ? { owner_prompts: c.ownerPrompts } : {}), ...(c.cardKind === "host" && c.host ? c.host : {}) };
   if (c.cardKind === "host" && !c.host) throw new Error("a Shōkai host card needs `host` (place, host_scope, house_digest; org_approval for an organization), §2.3");
   if (forbiddenMembers(card).length) throw new Error("a Shōkai card never carries a password, code, session or account or card number (§5.4)");
   return sign(card, owner, at);
 }
+
+export type VisitPassOptions = {
+  grantId: string;
+  /** Fresh random bytes (at least 16), encoded as base64url. */
+  salt: string;
+  /** The place's verified principal DID from its host card. */
+  counterparty: string;
+  placeCategory: S.PlaceCategory;
+  purpose: S.PurposeCode;
+  actions: readonly string[];
+  /** Unix time in milliseconds. Prepare this close to the owner's signing time. */
+  now: number;
+  /** Use true for a USD $10 cap, or give the amount the owner asked to review. Omit for zero spending. */
+  spend?: boolean | S.Money;
+};
+
+/** Prepare the unsigned grant and 10-minute validity window for a one-place allowance (§5.2). */
+export function visitPassGrant(o: VisitPassOptions): { grant: S.AllowanceGrant; valid_from: S.Timestamp; expires_at: S.Timestamp } {
+  if (!/^did:(key|jwk|web):[A-Za-z0-9._:%-]+$/.test(o.counterparty)) throw new Error("Use the place's verified principal DID.");
+  if (!o.grantId.trim() || !/^[A-Za-z0-9_-]{22,}$/.test(o.salt)) throw new Error("Give the grant a name and a fresh base64url salt of at least 16 bytes.");
+  if (!o.actions.length || o.actions.some((action) => !action.trim())) throw new Error("Name the actions for this errand.");
+  if (o.spend && ["invitation", "introduction", "visitation", "gathering", "presentation", "gift"].includes(o.purpose)) {
+    throw new Error("Choose a purpose that allows spending.");
+  }
+  const amount = o.spend === true ? { value: "10.00", currency: "USD" } : o.spend || undefined;
+  if (amount && !parseMoney(amount)) throw new Error("Use a decimal amount and an ISO currency code.");
+  const validFrom = Math.floor(o.now / 1000) * 1000;
+  return {
+    grant: {
+      grant_id: o.grantId, salt: o.salt, counterparties: [o.counterparty], place_categories: [o.placeCategory],
+      purposes: [o.purpose], actions: [...o.actions],
+      ...(amount && { spend: {
+        per_seat: { value: amount.value, currency: amount.currency },
+        per_period: { value: amount.value, currency: amount.currency },
+        period: "P1D",
+      } }),
+    },
+    valid_from: new Date(validFrom).toISOString().replace(".000Z", "Z"),
+    expires_at: new Date(validFrom + 600_000).toISOString().replace(".000Z", "Z"),
+  };
+}
+
 /**
  * What the owner signs in a mandate (§5.1). `limits.max_amount` is the spending allowance: without it the mandate authorises
  * no spending at all (D11), and the non-spending purposes (`visitation`, `invitation`, `introduction`) must not carry one.

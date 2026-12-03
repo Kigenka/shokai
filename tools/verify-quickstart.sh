@@ -15,15 +15,17 @@ else ( cd "$ROOT/packages/shokai" && npm pack --silent --pack-destination "$TMP"
 TGZ="$(ls "$TMP"/kigenka-shokai-*.tgz)"
 cd "$TMP" && mkdir shokai-quickstart && cd shokai-quickstart
 npm init -y >/dev/null && npm pkg set type=module
-# The dependency pins come from QUICKSTART.md itself (its `npm install @kigenka/shokai@<package version> …` line). The test still installs a local package file so it does not need the registry:
+# The dependency pins come from the matching npm install line in QUICKSTART.md.
 # the test installs exactly what the reader is told to install, and fails if the document stops pinning them.
 # Read the version from the tarball so that a prepared package can be tested before npm publication.
 PKGV="$(tar -xOzf "$TGZ" package/package.json | node -p 'JSON.parse(require("node:fs").readFileSync(0,"utf8")).version')"
 PINS="$(python3 - "$ROOT/QUICKSTART.md" "$PKGV" <<'PY'
 import re,sys
 doc=open(sys.argv[1]).read(); v=sys.argv[2]
-m=re.search(r"^npm install @kigenka/shokai@" + re.escape(v) + r" ((?:\S+@\d\S*\s*)+)$", doc, re.M)
-assert m, f"QUICKSTART.md: no pinned `npm install @kigenka/shokai@{v} <deps@version>` line"
+version=re.escape(v)
+package=rf"(?:@kigenka/shokai@{version}|(?:\S+/)?kigenka-shokai-{version}\.tgz)"
+m=re.search(rf"^npm install {package} ((?:\S+@\d\S*\s*)+)$", doc, re.M)
+assert m, f"QUICKSTART.md: no npm install line for Shōkai {v} with pinned dependencies"
 pins=m.group(1).split()
 need={"@modelcontextprotocol/sdk","zod"}
 have={p.rsplit("@",1)[0] for p in pins}

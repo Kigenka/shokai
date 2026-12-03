@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Setting up a place: what we learned at Kettle & Leaf and the Shōkai Lounge
 
+*By YSY.*
+
 *Shōkai, the agent introduction protocol, from Kigenka. Learned on a fictional tea house, Kettle & Leaf (`https://kettle.shokaiprotocol.com`, `shokai/0.5`, mock money), November 5–6, 2026, and on real visits to the Shōkai Lounge, 13–18 November 2026. The shopkeeper in the Kettle notes is a fictional owner. All times are Pacific Time.*
 
 For the step-by-step server guide, see [Host a real place](../deploy/HOST-A-PLACE.md). This page is what the guide doesn't tell you: what tripped us up running a door for visitors. Lounge visit evidence is in [Shōkai Lounge visits, 13–15 November 2026](evidence/lounge-visits-2026-11.md). The longer operator inventory for the hosted test shop (build pin, measured checks, who can use the host key and the state store) lives under Evidence: [Kettle operator notes](evidence/kettle-operator-notes.md). A lasting unattended host is not proven; see [Known gaps](known-gaps.md).
@@ -120,7 +122,7 @@ Once the names are agreed, draft the handbook with the owner from the room plan 
 
 ### 3. Sign a card for each host at each door it serves
 
-Signing the host card is the heart of setup. It is the owner's contract with the appointed host representative: who keeps this door, under which duties, for which place, for about 90 days. The order is: name the host, prepare the card (role, duties, place, door address, and `rpId`, the domain identifier WebAuthn uses to scope the passkey), the owner reviews and taps their passkey on the place's own site, then the signed card is hung on that door and the door is redeployed. Signing does not open the door and does not charge anyone. If the role text or the name later changes, sign again. See [Appointing the host](../drafts/package-0.6/installer-skills/APPOINTING-THE-HOST.md).
+Signing the host card is the heart of setup. It is the owner's contract with the appointed host representative: who keeps this door, under which duties, for which place, and for how long. Suggest 30 days and let the owner choose longer. The order is: name the host, prepare the card (role, duties, place, door address, and `rpId`, the domain identifier WebAuthn uses to scope the passkey), the owner reviews and taps their passkey on the place's own site, then the signed card is hung on that door and the door is redeployed. Signing does not open the door and does not charge anyone. If the role text or the name later changes, sign again. See [Appointing the host](../drafts/package-0.6/installer-skills/APPOINTING-THE-HOST.md).
 
 **Each door has its own signed cards.** The Lounge has two doors: the Lounge itself, and the Tea Counter. A card signed for one will not open the other. A door that does not yet have its own card should say honestly that it is not open. The host checks before sending a guest there.
 

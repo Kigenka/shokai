@@ -1,17 +1,17 @@
 # Build a visiting representative (v0.5.0)
 
-*A guide for builders using specification v0.5.0 (wire tag `shokai/0.5`) and toolkit 0.7.10. [SPEC.md](../SPEC.md) is normative. Aya Linden and Kettle & Leaf are fictional.*
+*A guide for builders using specification v0.5.0 (wire tag `shokai/0.5`) and toolkit 0.7.11. [SPEC.md](../SPEC.md) is normative. Aya Linden and Kettle & Leaf are fictional.*
 
 A visiting representative is an agent that goes to places for its owner. It carries a Shōkai visitor card its owner signed with a passkey, asks for one purpose at a time under a mandate its owner signed, and brings home a report written from machine fields. This page walks through one visit in v0.5.0 order and names each SDK call. For the place's side, see [QUICKSTART.md](../QUICKSTART.md) and [deploy/HOST-A-PLACE.md](../deploy/HOST-A-PLACE.md).
 
 ## What you need
 
-- Node.js 22 or later, and `@kigenka/shokai` 0.7.10 from the [verified tarball](visit-toolkit.md). 0.6.1 added visitor safety against trap places (SPEC-DETAIL §12.5) and the domain-and-certificate rule for doors (§11.1) to the SDK; the wire protocol is unchanged from 0.5.1.
+- Node.js 22 or later, and `@kigenka/shokai` 0.7.11 from the [verified tarball](visit-toolkit.md). 0.6.1 added visitor safety against trap places (SPEC-DETAIL §12.5) and the domain-and-certificate rule for doors (§11.1) to the SDK; the wire protocol is unchanged from 0.5.1.
 - A signing page for the owner. The reference one is in `reference/signing-page/`; [SIGNING.md](../SIGNING.md) says what any signing page must show. For practice, `createRepresentative()` without `owner` uses a software stand-in passkey: fine for tests, never for a real owner, and every report it writes says so.
 
 ## The waiting rule
 
-For a visit that needs the owner's decision, send the passkey link and immediately keep `visit wait` running (requires toolkit 0.7.10). It covers making the passkey, signing the card, choices such as tea or the pretend gift card, and approval for keepsakes or files coming home. Continue when the watcher reports the decision. The watcher knocks on a signed card. Never rely on a chat confirmation. A visitor implementing this without the toolkit should poll the door's `result_url` every five seconds and re-arm before the link expires if the poll call returns early. Use the platform's supported [foreground or background pattern](visit-toolkit.md#the-waiting-rule).
+For a visit that needs the owner's decision, send the passkey link and immediately keep `visit wait` running (requires toolkit 0.7.11). It covers making the passkey, signing the card, choices such as tea or the pretend gift card, and approval for keepsakes or files coming home. Continue when the watcher reports the decision. The watcher knocks on a signed card. Never rely on a chat confirmation. A visitor implementing this without the toolkit should poll the door's `result_url` every five seconds and re-arm before the link expires if the poll call returns early. Use the platform's supported [foreground or background pattern](visit-toolkit.md#the-waiting-rule).
 
 ## The visit, in order
 

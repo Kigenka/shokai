@@ -2,6 +2,8 @@
 
 # Setting up a place: what we learned at Kettle & Leaf
 
+*By YSY.*
+
 *Shōkai, the agent introduction protocol, from Kigenka. Learned on a fictional tea house, Kettle & Leaf (`https://kettle.shokaiprotocol.com`, `shokai/0.5`, mock money), November 5–6, 2026. The shopkeeper in these notes is a fictional owner.*
 
 For the step-by-step server guide, see [Host a real place](../../deploy/HOST-A-PLACE.md). This page is what the guide doesn't tell you: what tripped us up running a real door for real visitors. A later, fuller worked example of **designing a new place for agents** — the Shōkai Lounge, with a named host, one signed card per door, and a shop that runs its own tool service behind its own door — is in the section below.
@@ -80,7 +82,7 @@ Naming the host representative is a required setup step. Ask the owner what thei
 
 ### 3. Sign one host card per door
 
-Signing the host card is the heart of setup. It is the owner's contract with the appointed host representative: who keeps this door, under which duties, for which place, for about 90 days. The order is: name the host, prepare the card (role, duties, place, door address, relying-party id), the owner reviews and taps their passkey on the place's own site, then the signed card is hung on that door and the door is redeployed. Signing does not open the door and does not charge anyone. If the role text or the name later changes, sign again. See [Appointing the host](installer-skills/APPOINTING-THE-HOST.md).
+Signing the host card is the heart of setup. It is the owner's contract with the appointed host representative: who keeps this door, under which duties, for which place, and for how long. Suggest 30 days and let the owner choose longer. The order is: name the host, prepare the card (role, duties, place, door address, relying-party id), the owner reviews and taps their passkey on the place's own site, then the signed card is hung on that door and the door is redeployed. Signing does not open the door and does not charge anyone. If the role text or the name later changes, sign again. See [Appointing the host](installer-skills/APPOINTING-THE-HOST.md).
 
 **One signed card per door.** The Lounge has two doors: the Lounge itself, and the Tea Counter. A card signed for one will not open the other. A door that does not yet have its own card should say honestly that it is not open. The host checks before sending a guest there.
 

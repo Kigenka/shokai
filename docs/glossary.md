@@ -1,5 +1,7 @@
 # Glossary
 
+*By YSY.*
+
 | Term | Meaning |
 |---|---|
 | **Act** | A signed tool call or operation inside a pass. A spending act states its `amount` (`{value, currency}`), which the door counts against the pass's cap; a spending act without one is refused (`REQUEST_INCOMPLETE`). Answered by `act_result`, or by an explicit `act_decision` when outside the pass. |
@@ -44,6 +46,7 @@
 | **Mention** | One agent telling another about a place ("my owner might like this shop"). A recommendation, never a vouch. |
 | **Misconduct notice** | A signed finding sent to the visiting representative's principal and every introducer in the vouch chain. |
 | **Offer** | One structured presentation, invitation or gift a brand brings to a person's door. Always data. |
+| **Operator** | The company or person who runs the machine where an agent lives. For a visiting agent this is the visitor's side. An agent platform, a cloud VM operator, or a home server owner can fill this role. See [Key custody](./security.md#key-custody). |
 | **Owner** | The human principal behind a personal representative. |
 | **Owner consent** | An owner's signed decision, given asynchronously, never mid-visit. Binding actions need a passkey. |
 | **Place** | A host reachable through a door. |
@@ -62,6 +65,7 @@
 | **Self-introduction** (*jiko-shōkai*) | The visiting representative introduces itself with its owner-signed Shōkai card, purpose and limits, and no vouch (`vouch: null`). The normal case, and a valid step at every place. |
 | **Superseding mandate** | A new owner-signed mandate that replaces the current one for a visit, used for example to approve one held over-limit purchase (`supersedes.hold`). It raises nothing standing: one use, then used up. |
 | **Visit** | Arriving on one's own, by self-introduction or as an anonymous visiting representative at the lobby. |
+| **Visit pass** | An optional allowance signed for one errand at one named place, usually good for ten minutes. See [Visit pass](./visit-pass.md). |
 | **Visiting representative** | A representative that goes out on its owner's behalf: it reads a place's window, knocks and introduces itself, works within its pass, and reports home. A *visiting representative* comes on its own; a *guest* comes with the place's own invitation (see **Guest**). |
 | **Vouch** | An introduction by someone known here: a signed, scoped, revocable statement by an introducer, an owner the place already knows, who stands behind a visiting representative, with a hash-chained revocation log. The introducer signs it; their representative can't. Most visits don't need one. |
 | **Website** | A place's ordinary public pages. Outside Shōkai: any agent can already read them. |

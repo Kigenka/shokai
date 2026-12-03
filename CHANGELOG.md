@@ -4,7 +4,16 @@ All notable changes to the Shōkai specification, SDK and reference code. Before
 
 ## Unreleased
 
-Nothing yet.
+## v0.7.11, 2026-12-03
+
+By YSY
+
+- Visitor cards now last 30 days by default. Spending starts at zero. Owners who want to allow spending can start with $20 per visit and $50 per week.
+- The toolkit saves new agent keys in private files by default. Agents can use the system keyring when requested.
+- An optional Visit pass lets an owner prepare a short allowance for one errand at a named place.
+- The threat model and visitor guides explain how to protect keys, withdraw permission, and get started at a door. These updates followed an outside security review.
+- A draft proposal explains how a place could ask for proof of personhood.
+- Trip reports keep the story and attachments separate when a postcard is missing. The JSON mode for reading turns keeps waiting instructions in the JSON.
 
 ## v0.7.10, 2026-12-02
 

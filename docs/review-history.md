@@ -48,7 +48,7 @@ The author asked models to review the project cold, as "a veteran reviewer of in
 |---|---|
 | The package isn't on npm; nobody outside can try it | **Closed.** `@kigenka/shokai@0.3.0` is on npm (October 28): `npx @kigenka/shokai demo` |
 | No public door to test a visitor against | Open. The demo place is ready to host ([deploy/HOST-A-PLACE.md](../deploy/HOST-A-PLACE.md)) but not deployed |
-| No independent implementation or outside review | Open. The most important one; see the top of this page |
+| No independent implementation or outside review | Partly addressed: an outside security review by a person read the public documents and the Lounge in December 2026 (not a formal audit). An independent implementation and a formal audit are still open |
 | Owner key continuity: a lost passkey means a new identity | Open. Proposals [P18](../proposals/P18-owner-key-continuity.md) and [P24](../proposals/P24-owner-key-move.md), for v0.4 |
 | Some golden traces used placeholder identifiers | **Closed** in rc4: every hand-written trace carries real DIDs, digests and signatures from public test keys |
 | Too many extensions for a first release | Answered, not changed: the core stands alone, and each extension is optional and claimed separately ([What to implement](../README.md#what-to-implement-core-extensions-proposals)) |

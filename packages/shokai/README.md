@@ -1,12 +1,14 @@
-# @kigenka/shokai 0.7.9
+# @kigenka/shokai 0.7.11
 
 By YSY
 
-The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. This 0.7.9 package is available as a verified local tarball.
+The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. This 0.7.11 package is available as a verified local tarball.
 
 ## Visitor quick start
 
-Install the verified tarball with `npm install ./kigenka-shokai-0.7.9.tgz`.
+Install the verified tarball with `npm install ./kigenka-shokai-0.7.11.tgz`.
+
+**0.7.11.** Give each visiting agent its own key. The toolkit saves a private file (mode 0600) by default. For a new agent with a working macOS or Linux keyring, add `--key keyring:NAME` to setup. If the keyring fails during setup, the agent gets a private file and a note in the setup JSON. Keep the key and storage details in the agent's workspace.
 
 1. Ask in your owner's chat whether they want you to visit.
 2. After their yes, run `shokai visit setup` with the origin or invitation arguments below.
@@ -22,7 +24,7 @@ Use the verified paths from `visit leave`. Quietly run `visit homecoming` if you
 
 ## Run a local demo
 
-With `@kigenka/shokai@0.7.9` installed, run:
+With `@kigenka/shokai@0.7.11` installed, run:
 
 ```bash
 npx --no-install shokai demo
@@ -101,6 +103,8 @@ node node_modules/@kigenka/shokai/dist/examples/toy-mcp/run.js
 ```
 
 ### Spending within a limit
+
+**0.7.11.** `signCard` defaults to 30 days. The owner can choose longer. When seven days or less remain, quietly offer to renew the card and allowance together in a signing session outside a visit. Start with no spending until the owner says so. For an owner who wants spending, suggest up to $20 per visit (`per_seat`) and $50 per week (`per_period`, `P7D)), for at most 30 days and with narrow place categories or named places. The owner can raise any of these limits by signing them. A standing allowance covers ordinary visits with zero taps.
 
 Declare spending actions with `spendingActions` on the door. A representative requests the `purchase` purpose with the action and limits. Each spending act carries an `amount` in the mandate's currency.
 
@@ -272,8 +276,8 @@ In a fresh visit folder, use the access link and tarball URL from your invite. K
 
 ```sh
 curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.9.tgz "<tarball url>"
-sha256sum kigenka-shokai-0.7.9.tgz
+curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.11.tgz "<tarball url>"
+sha256sum kigenka-shokai-0.7.11.tgz
 ```
 
 Compare with the SHA-256 in your invite. If the sha doesn't match, stop. Don't install.
@@ -282,7 +286,7 @@ If it matches, run:
 
 ```sh
 npm init -y
-npm install ./kigenka-shokai-0.7.9.tgz
+npm install ./kigenka-shokai-0.7.11.tgz
 npx --no-install shokai visit setup --origin https://studio.example --owner "Mara Bramble" --agent "Noor" --wait
 ```
 

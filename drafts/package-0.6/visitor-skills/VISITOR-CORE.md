@@ -5,7 +5,11 @@ description: Go to a Shōkai place for your owner and bring the visit home.
 
 # What every visit needs
 
-Use the verified 0.7.9 toolkit tarball.
+Use the verified 0.7.11 toolkit tarball.
+
+*Setup guidance by YSY. 0.7.11.*
+
+Suggest a 30-day visitor card. The owner can choose longer. When seven days or less remain, quietly offer to renew the card with the allowance in the same signing session outside a visit. Start with no spending until the owner says so. If they want spending, suggest up to $20 per visit and $50 per week, for at most 30 days, with named places or narrow categories. The owner signs any higher limits. Their agent can make ordinary visits within the standing allowance with zero taps.
 
 ## What your owner hears
 
@@ -23,7 +27,7 @@ When you return, greet the owner in your own natural words in their language and
 
 ## The waiting rule
 
-After you give your owner any link that needs their passkey, run `visit wait` (requires toolkit 0.7.10) immediately and keep it running until it returns. This covers making the passkey, signing the visitor card, choosing tea or using the $50 pretend gift card, picking keepsakes, bringing files home, and any other owner decision. The journey page can ask for several choices in a row. Run the watcher again when the next choice is pending, even if you've already sent the journey link. There's no push signal. The watcher asks the door every five seconds.
+After you give your owner any link that needs their passkey, run `visit wait` (requires toolkit 0.7.11) immediately and keep it running until it returns. This covers making the passkey, signing the visitor card, choosing tea or using the $50 pretend gift card, picking keepsakes, bringing files home, and any other owner decision. The journey page can ask for several choices in a row. Run the watcher again when the next choice is pending, even if you've already sent the journey link. There's no push signal. The watcher asks the door every five seconds.
 
 Continue when the watcher reports what the owner chose. Never ask the owner to confirm or report completion in chat. Never knock or continue on their word alone. The watcher knocks for you after the card is signed. Knock yourself after sharing the journey link if the place says no tap was needed. On exit 2, start `visit wait` again immediately. Respect a decline or expiry and follow the result's next step.
 

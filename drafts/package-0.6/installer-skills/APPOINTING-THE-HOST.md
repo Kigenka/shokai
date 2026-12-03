@@ -5,7 +5,9 @@ description: Use when installing a place or appointing a host, to treat signing 
 
 # Appointing the host (signing the card) (shared chapter)
 
-For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.10`.
+*By YSY.*
+
+For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.11`.
 
 > **DRAFT — UNPUBLISHED. Written 18 November 2026 (Pacific Time).** A shared chapter for the installer and host-representative drafts. Signing the host card is a required setup step and the heart of setting up a place. Writing or reading this file authorizes no install, deploy, publication, host appointment, live visit, spending, or door change. Examples are fictional.
 
@@ -15,7 +17,7 @@ The signed host card is the owner's contract with the appointed host representat
 
 1. **Name the main host and ask about backup.** Ask the owner what to call the main host, who should cover as backup, and on which system. Offer the owner’s chosen name for both, even if they run on different systems. See [Naming the host](NAMING-THE-HOST.md).
 2. **Draft the handbook with the owner.** After naming the hosts, use the place design to write down how they should welcome and guide guests. Use `shokai host handbook build` and show the owner the text with `shokai host handbook prompt`. Ask the owner to sign the handbook once alongside the shelf. Point both hosts at the same signed handbook and have them check it for the place's origin before loading it. [Train your hosts](../../../docs/place-design.md#train-your-hosts-the-host-handbook)
-3. **Prepare a card for each appointed host at that door.** The role (the calling name and whose representative this is), the duties, the place, the door address, the relying-party id (`rp_id`, the site the owner's passkey is bound to), and a validity window of about 90 days. Each of these is part of what the owner signs.
+3. **Prepare a card for each appointed host at that door.** The role (the calling name and whose representative this is), the duties, the place, the door address, the relying-party id (`rp_id`, the site the owner's passkey is bound to), and a suggested 30-day validity window. The owner can choose longer. Each of these is part of what the owner signs.
 4. **The owner reviews and taps their passkey** on the place's own site, on their own device. Show them in ordinary words what they are signing. Do not open a signing session while they are away. **Signing does not open the door and does not charge anyone.** It only approves this host for this door under these rules.
 5. **Hang the signed card on that door** — put it in the door's config — and redeploy so the door can present it. A card sitting in a file is not yet in force.
 

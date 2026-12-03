@@ -8,4 +8,5 @@ export function formatHomecomingScript(input?: {
   delivery?: string;
   homecoming?: string[];
   story?: string;
+  includePostcard?: boolean;
 }): string[];

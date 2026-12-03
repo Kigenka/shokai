@@ -22,6 +22,7 @@ import { retryingFetch } from "./retry.js";
 import { visitShelf } from "./shelf.js";
 import { openLedger } from "./ledger.js";
 import { withOwnerPacing } from "./owner-pacing.js";
+import { keyringName, keyringToolAvailable, readKeyring, writeKeyring, withKeyringLock } from "./visit-keyring.js";
 
 const KEY_MODE = 0o600;
 
@@ -110,13 +111,21 @@ export async function openAccess(url, fetchFn = fetch, { dir, accessOverride = f
   return jar;
 }
 
-export async function saveRepresentativeKey(key, path) {
-  const abs = resolve(path);
-  await mkdir(dirname(abs), { recursive: true });
-  const text = exportRepresentativeKey(key).trim() + "\n";
-  await writeFile(abs, text, { mode: KEY_MODE });
-  await chmod(abs, KEY_MODE);
-  const back = importRepresentativeKey(await readFile(abs, "utf8"));
+function keyReference(path) {
+  return keyringName(path) ? path : resolve(path);
+}
+
+function visitDirectory(opts) {
+  const reference = opts.key ?? "./rep.key";
+  return resolve(opts.dir ?? (keyringName(reference) ? "." : dirname(resolve(reference))));
+}
+
+function fallbackKeyPath(dir, name) {
+  return resolve(dir, `rep-${name}.key`);
+}
+
+function verifySavedKey(key, text) {
+  const back = importRepresentativeKey(text);
   const a = representativePublic(key), b = representativePublic(back);
   if (a.id !== b.id || a.public_key !== b.public_key) {
     throw new Error("saved key did not read back with the same public key; not asking for a tap. Make a new key and save it again.");
@@ -124,20 +133,102 @@ export async function saveRepresentativeKey(key, path) {
   return back;
 }
 
-export async function loadOrCreateKey(path) {
-  const abs = resolve(path);
+async function saveKeyFile(key, abs) {
+  await mkdir(dirname(abs), { recursive: true });
+  const text = exportRepresentativeKey(key).trim() + "\n";
+  await writeFile(abs, text, { mode: KEY_MODE });
+  await chmod(abs, KEY_MODE);
+  return verifySavedKey(key, await readFile(abs, "utf8"));
+}
+
+async function saveKeyringKey(key, name) {
+  await writeKeyring(name, exportRepresentativeKey(key).trim());
+  const text = await readKeyring(name);
+  if (!text) throw new Error("The saved keyring entry could not be read.");
+  return verifySavedKey(key, text);
+}
+
+export async function saveRepresentativeKey(key, path) {
+  const name = keyringName(path);
+  if (!name) return saveKeyFile(key, resolve(path));
+  return withKeyringLock(name, async () => {
+    const fallback = fallbackKeyPath(".", name);
+    if (await readKeyFile(fallback)) return saveKeyFile(key, fallback);
+    try { return await saveKeyringKey(key, name); }
+    catch { return saveKeyFile(key, fallback); }
+  });
+}
+
+async function readKeyFile(abs) {
   try {
     const existing = importRepresentativeKey(await readFile(abs, "utf8"));
     await chmod(abs, KEY_MODE);
-    return { key: existing, created: false };
+    return existing;
   } catch (e) {
     if (e && e.code !== "ENOENT") {
       throw new Error(`could not read ${abs} as a Shōkai representative key (${e.message ?? e}). Make a new key and save it with exportRepresentativeKey (mode 600).`);
     }
+    return null;
   }
+}
+
+async function loadFileKey(abs) {
+  const existing = await readKeyFile(abs);
+  if (existing) return { key: existing, created: false };
   const key = generateRepresentativeKey();
-  await saveRepresentativeKey(key, abs);
+  await saveKeyFile(key, abs);
   return { key, created: true };
+}
+
+async function loadSetupKey(reference, dir) {
+  const name = keyringName(reference);
+  if (!name) {
+    const file = await loadFileKey(reference);
+    return { ...file, storage: { key_path: reference, key_storage: "file", ...(await keyringToolAvailable() &&
+      { key_storage_note: "For system keyring storage, use --key keyring:NAME when setting up a new agent key." }) } };
+  }
+  return withKeyringLock(name, async () => {
+    const fallback = fallbackKeyPath(dir, name);
+    const existing = await readKeyFile(fallback);
+    const key_storage_note = existing
+      ? "Using the private file saved for this keyring reference."
+      : "The system keyring could not store this key. Using a private file with mode 0600.";
+    const storage = { key_path: fallback, key_storage: "file", key_storage_note };
+    if (existing) return { key: existing, created: false, storage };
+    let newKey;
+    try {
+      const stored = await readKeyring(name);
+      if (!stored) newKey = generateRepresentativeKey();
+      const key = stored ? importRepresentativeKey(stored) : await saveKeyringKey(newKey, name);
+      return { key, created: !stored, storage: { key_path: reference, key_storage: "keyring" } };
+    } catch {
+      const file = newKey ? { key: await saveKeyFile(newKey, fallback), created: true } : await loadFileKey(fallback);
+      return { ...file, storage };
+    }
+  });
+}
+
+export async function loadOrCreateKey(path) {
+  if (!keyringName(path)) return loadFileKey(resolve(path));
+  const { key, created } = await loadSetupKey(path, ".");
+  return { key, created };
+}
+
+async function readVisitKey(reference, dir, setup) {
+  const name = keyringName(reference);
+  if (!name) return importRepresentativeKey(await readFile(reference, "utf8"));
+  if (setup?.key_reference === reference && typeof setup.key_path === "string" && !keyringName(setup.key_path)) {
+    return importRepresentativeKey(await readFile(setup.key_path, "utf8"));
+  }
+  try {
+    const text = await readKeyring(name);
+    if (text) return importRepresentativeKey(text);
+  } catch { /* Try a file created during setup. */ }
+  if (setup?.key_reference !== reference) {
+    const fallback = await readKeyFile(fallbackKeyPath(dir, name));
+    if (fallback) return fallback;
+  }
+  throw new Error("The representative key is unavailable. Reopen the system keyring or use the key file saved at setup.");
 }
 
 export function visitOwnerName(setup, claim, fallback = "your owner") {
@@ -244,9 +335,9 @@ async function inviteSetup(opts) {
   }
   const claimUrl = visitUrl(info.claim, "the invitation's claim link", url);
   const origin = visitUrl(info.origin ?? claimUrl.origin, "the invitation's origin").origin;
-  const keyPath = resolve(opts.key ?? join(opts.dir ?? ".", "rep.key"));
-  const dir = resolve(opts.dir ?? dirname(keyPath));
-  const { key } = await loadOrCreateKey(keyPath);
+  const reference = keyReference(opts.key ?? join(opts.dir ?? ".", "rep.key"));
+  const dir = visitDirectory(opts);
+  const { key, storage } = await loadSetupKey(reference, dir);
   const representative = representativePublic(key);
   const response = await requestJson(fetchFn, jar, claimUrl.href, { method: "POST", body: {
     code, representative, agent_name: agent, owner_name: owner, preferred_language: language, agent_role: role,
@@ -284,7 +375,8 @@ async function inviteSetup(opts) {
       .map(([name, value]) => [name + ".json", value])),
     "claim.json": durableClaim,
     "setup.json": { flow: "invite", origin, environment, places: claim.places ?? info.places ?? null, door: info.door ?? null,
-      owner_name: visitOwnerName(null, claim, owner ?? null), agent_name: agent ?? null, time_zone: opts.timeZone, language, key_path: keyPath, links: claim.links ?? {}, owner_journey_url: journey, owner_tap: entryTap, place: claim.place ?? null,
+      owner_name: visitOwnerName(null, claim, owner ?? null), agent_name: agent ?? null, time_zone: opts.timeZone, language, key_path: storage.key_path, links: claim.links ?? {}, owner_journey_url: journey, owner_tap: entryTap, place: claim.place ?? null,
+      ...(keyringName(reference) && { key_reference: reference }),
       ...(opts.access || opts.accessUrl ? { access: opts.access || opts.accessUrl } : {}) },
   };
   for (const [name, value] of Object.entries(documents)) files[name] = await writeSecret(join(dir, name), value);
@@ -295,7 +387,7 @@ async function inviteSetup(opts) {
   const ownerWords = ["purpose", "owner_words", "why_you"].map((name) => invitation_note?.[name])
     .filter((line) => plainOwnerText(line) && !line.includes(code)).map(publicText);
   return {
-    environment, key_path: keyPath, files, visit_id: claim.visit_id, place_name: publicText(listingPlaceName(claim)),
+    environment, ...storage, files, visit_id: claim.visit_id, place_name: publicText(listingPlaceName(claim)),
     say_to_owner_to_accept: invitationConsentLine(language),
     ...message,
     result_url: needed ? publicText(entryTap.result_url) : null,
@@ -314,7 +406,7 @@ async function inviteSetup(opts) {
 }
 
 async function readSetup(opts) {
-  const dir = resolve(opts.dir ?? dirname(resolve(opts.key ?? "./rep.key")));
+  const dir = visitDirectory(opts);
   try { return await readJsonFile(join(dir, "setup.json")); }
   catch (error) { if (error.code !== "ENOENT") throw error; return null; }
 }
@@ -329,7 +421,8 @@ export async function visitSetup(opts) {
   const owner = String(opts.owner ?? "").trim();
   const agent = opts.agent != null && String(opts.agent).trim() ? String(opts.agent).trim() : undefined;
   const language = ownerLanguage(opts.language);
-  const keyPath = resolve(opts.key ?? join(opts.dir ?? ".", "rep.key"));
+  const reference = keyReference(opts.key ?? join(opts.dir ?? ".", "rep.key"));
+  const dir = visitDirectory(opts);
   const fetchFn = opts.fetch ?? fetch;
   if (!origin) throw new Error("visit setup needs --origin (the place URL, no trailing slash required)");
   if (!owner) throw new Error("visit setup needs --owner (your owner's name)");
@@ -337,7 +430,7 @@ export async function visitSetup(opts) {
   const sessionUrl = opts.signSession ?? origin + "/rooms/sign/session";
   visitUrl(sessionUrl, "the signing session link");
   const jar = await openAccess(opts.access || opts.accessUrl, fetchFn, opts);
-  const { key, created } = await loadOrCreateKey(keyPath);
+  const { key, created, storage } = await loadSetupKey(reference, dir);
   const representative = representativePublic(key);
   const body = { owner_name: owner, language, representative, ...(agent ? { agent_name: agent } : {}) };
   let res = await requestJson(fetchFn, jar, sessionUrl, { method: "POST", body });
@@ -353,12 +446,13 @@ export async function visitSetup(opts) {
   const message = setupMessage(res.data.owner_url, res.data.expires_at, { ...opts, language });
   opts.onOwnerMessage?.(message);
   const environment = await setupEnvironment(res.data, { origin, places: res.data.places, fetch: fetchFn, jar });
-  await writeSecret(join(opts.dir ?? dirname(keyPath), "setup.json"), {
-    flow: "sign-session", origin, owner_name: owner, environment, time_zone: opts.timeZone, language, owner_reach: opts.reach, key_path: keyPath, place: res.data.place ?? null, places: res.data.places ?? null, owner_url: message.owner_url, result_url: res.data.result_url ?? null, expires_at: res.data.expires_at ?? null,
+  await writeSecret(join(dir, "setup.json"), {
+    flow: "sign-session", origin, owner_name: owner, environment, time_zone: opts.timeZone, language, owner_reach: opts.reach, key_path: storage.key_path, place: res.data.place ?? null, places: res.data.places ?? null, owner_url: message.owner_url, result_url: res.data.result_url ?? null, expires_at: res.data.expires_at ?? null,
+    ...(keyringName(reference) && { key_reference: reference }),
     ...(opts.access || opts.accessUrl ? { access: opts.access || opts.accessUrl } : {}),
   });
   return {
-    key_path: keyPath,
+    ...storage,
     environment, key_created: created,
     visit_id: res.data.visit_id,
     place_name: listingPlaceName(res.data),
@@ -444,8 +538,8 @@ export async function knockFromResult(opts, { beforeKnock, retryKnock = true, co
   const invite = setup?.flow === "invite";
   const origin = String((invite ? setup.origin : opts.origin ?? setup?.origin) ?? "").replace(/\/$/, "");
   const resultUrl = opts.resultUrl || opts.result_url || setup?.result_url;
-  const keyPath = resolve(opts.key ?? "./rep.key");
-  const outDir = resolve(opts.dir ?? dirname(keyPath));
+  const keyPath = keyReference(opts.key ?? (setup?.key_reference ? setup.key_path : "./rep.key"));
+  const outDir = visitDirectory(opts);
   const claim = invite ? await readJsonFile(join(outDir, "claim.json"))
     .catch((error) => { if (error.code !== "ENOENT") throw error; }) : null;
   const rawFetch = opts.fetch ?? fetch;
@@ -478,7 +572,7 @@ export async function knockFromResult(opts, { beforeKnock, retryKnock = true, co
     result = { ...result, status: "signed", card: await readJsonFile(cardPath), mandate: await readJsonFile(mandatePath) };
   }
   if (!result.card || !result.mandate) throw new Error("result is signed but has no card or mandate");
-  const key = importRepresentativeKey(await readFile(keyPath, "utf8"));
+  const key = await readVisitKey(keyPath, outDir, setup);
   if (!invite) {
     await writeSecret(cardPath, result.card);
     await writeSecret(mandatePath, result.mandate);
@@ -783,16 +877,16 @@ async function saveTapReceipt({ outcome, selected, place, recorded_at, offer, vi
     place, item, amount_minor: minor, currency, pretend, receipt_id: id, at: recorded_at, visit_id,
     ...((common.environment === "test" || receipt.test === true || details.test === true) && { test: true }),
   });
-  const dir = common.dir ?? dirname(resolve(common.key ?? "./rep.key"));
+  const dir = visitDirectory(common);
   const file = join(dir, "take-home", `receipt-${createHash("sha256").update(JSON.stringify([place, id])).digest("hex")}.json`);
   return writeSecret(file, { ...saved, ...receiptRoom(receipt, offer?.door), report: line || `${item}, receipt ${id}`, kept: true });
 }
 
 async function runDoor(f, opts, io) {
-  const keyPath = resolve(opts.key ?? "./rep.key");
-  const dir = resolve(opts.dir ?? dirname(keyPath));
+  const dir = visitDirectory(opts);
   const setup = await readSetup(opts);
   if (setup?.flow !== "invite") throw new DoorCliError("I need to set up an invitation before I can use its doors.");
+  const keyPath = keyReference(opts.key ?? (setup.key_reference ? setup.key_path : "./rep.key"));
   const claim = await readJsonFile(join(dir, "claim.json"));
   const doors = Object.entries(claim.doors ?? {});
   const secrets = new Set();
@@ -826,7 +920,7 @@ async function runDoor(f, opts, io) {
     }
     args.visit_id = grant.visit_id;
   }
-  const key = importRepresentativeKey(await readFile(keyPath, "utf8"));
+  const key = await readVisitKey(keyPath, dir, setup);
   const fetchFn = opts.fetch ?? fetch;
   const jar = await openAccess(opts.access, retryingFetch(fetchFn, opts.retry), opts);
   const sameOriginFetch = (url, init) => fetchFn(sameDoorUrl(url, setup.origin), { ...init, redirect: "error" });
@@ -916,13 +1010,13 @@ export function ownerWaitNotice(out) {
 }
 const VISIT_USAGE = `In a fresh visit folder, download the protected preview tarball named in your invite:
   curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-  curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.9.tgz "<tarball url>"
-  sha256sum kigenka-shokai-0.7.9.tgz
+  curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.11.tgz "<tarball url>"
+  sha256sum kigenka-shokai-0.7.11.tgz
 
 Compare with the SHA-256 in your invite. If the sha doesn't match, stop. Don't install.
 If it matches, run:
   npm init -y
-  npm install ./kigenka-shokai-0.7.9.tgz
+  npm install ./kigenka-shokai-0.7.11.tgz
 
 Usage:
   shokai visit setup --invite <url> [--owner "<name>"] [--agent "<name>"] [--language <tag>] [--role main|helper] [--reach mid_turn|turn_end] [--agent-family <family>] [--field name=value]... [--access <url>] [--wait [seconds]]
@@ -931,8 +1025,8 @@ Usage:
   shokai visit get <link-name>
   shokai visit post <link-name> [--post '<json>'|--post-file <file>]
   shokai visit door <name> [--tool <tool>] [--args '<json>'] [--out <dir>] [--language en|ja]
-  shokai visit setup --origin <place> --owner "<name>" [--sign-session <url>] [--agent "<your name>"] [--reach mid_turn|turn_end] [--key ./rep.key] [--language en] [--access <preview access url>] [--wait [seconds]]
-  shokai visit knock [--follow-sent] [--origin <place> --result-url <url>] [--key ./rep.key] [--access <preview access url>] [--dir <out>]
+  shokai visit setup --origin <place> --owner "<name>" [--sign-session <url>] [--agent "<your name>"] [--reach mid_turn|turn_end] [--key ./rep.key|keyring:NAME] [--language en] [--access <preview access url>] [--wait [seconds]]
+  shokai visit knock [--follow-sent] [--origin <place> --result-url <url>] [--key ./rep.key|keyring:NAME] [--access <preview access url>] [--dir <out>]
   shokai visit shelf [--dir <path>]   lists the place's take-home files (optional)
   shokai visit take [<id...>|--all|--collect] [--dir <path>] [--access <url>]   gets the owner link or saves the approved files
   shokai visit collect [--dir <path>] [--out <dir>] [--timeout <seconds>] [--interval <seconds>] [--access <url>]
@@ -971,7 +1065,7 @@ After sending an owner link, run visit wait (toolkit 0.7.9) and keep it running.
 setup --wait [seconds] and check --wait [seconds] retain their 300-second default. check --wait also knocks when the saved entry tap succeeds.
 --help on any visit subcommand only prints this usage; it never talks to a door or writes files.
 knock saves the grant once the door seats me. Run visit go to enter.
-Use the verified @kigenka/shokai 0.7.9 tarball for this visit toolkit.`;
+Use the verified @kigenka/shokai 0.7.11 tarball for this visit toolkit.`;
 
 function wantsHelp(cmd, argv, f) {
   if (["help", "--help", "-h"].includes(cmd)) return true;
@@ -1010,7 +1104,7 @@ async function applySavedAccess(common) {
   if (override) {
     visitUrl(override, "--access");
     if (setup && setup.access !== override) {
-      const dir = common.dir ?? dirname(resolve(common.key ?? "./rep.key"));
+      const dir = visitDirectory(common);
       await writeSecret(join(dir, "setup.json"), { ...setup, access: override });
     }
   }
@@ -1279,7 +1373,7 @@ async function saveOwnerAnswer(dir, target, { status, recorded_at }) {
 
 const knockMarker = (dir) => join(dir, "visit-knock.json");
 async function cliKnock(common, options, confirmedTap) {
-  const dir = common.dir ?? dirname(resolve(common.key ?? "./rep.key"));
+  const dir = visitDirectory(common);
   if (await hasGrantFile(dir)) return null;
   if ((await entries(dir)).some(({ name }) => name === basename(knockMarker(dir)))) {
     throw new Error("A knock was already attempted. Check the visit before continuing.");
@@ -1319,7 +1413,7 @@ async function runOwnerWait(f, common, io, collect) {
   const sleep = io.sleep ?? ((ms) => new Promise((done) => setTimeout(done, ms)));
   const started = Number(now());
   const deadline = timeout === 0 ? Infinity : started + timeout * 1000;
-  const dir = resolve(common.dir ?? dirname(resolve(common.key ?? "./rep.key")));
+  const dir = visitDirectory(common);
   const setup = await readSetup(common);
   const grant = await optionalJson(f.grant ?? join(dir, "grant.json"));
   const claim = await optionalJson(join(dir, "claim.json"));
@@ -1522,7 +1616,7 @@ async function runOwnerWait(f, common, io, collect) {
 }
 
 async function runVisitCollect(f, common, io) {
-  const dir = resolve(common.dir ?? dirname(resolve(common.key ?? "./rep.key")));
+  const dir = visitDirectory(common);
   const grant = await optionalJson(f.grant ?? join(dir, "grant.json"));
   const shelfFlags = { ...f, collect: true };
   const handoff = (attachments) => io.out(JSON.stringify({ attachments,
@@ -1590,7 +1684,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
   const common = { origin: f.origin, key: f.key, access: f.access, accessUrl: f.access, dir: f.dir, accessOverride: !!f.access, language: f.language, timeZone: f.tz, fetch: io.fetch, retry: { sleep: io.sleep }, sleep: io.sleep, now: io.now, onOwnerHold };
   if (cmd !== "setup" && cmd !== "ledger") {
     if (["wait", "collect"].includes(cmd) && (f.dir === true || f.key === true)) {
-      io.err("Use --dir <visit folder> or --key <path>.");
+      io.err("Use --dir <visit folder> or --key <path or keyring:NAME>.");
       return 1;
     }
     if (!f.dir && !f.grant && !f.input && !f.leave && !f.host_card &&
@@ -1663,7 +1757,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
   if (cmd === "check") {
     const setup = await readSetup(common);
     let resultUrl = f.result ?? f.result_url;
-    const dir = common.dir ?? dirname(resolve(common.key ?? "./rep.key"));
+    const dir = visitDirectory(common);
     const offerPath = ownerResultPath(dir);
     const selectionPath = join(dir, "take-home", "selection.json");
     const state = await optionalJson(offerPath) ?? {};
@@ -1776,25 +1870,25 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
       tour = await openTour({ ...common, grant: f.grant });
       const out = (value) => io.out(tour.redact(value));
       const options = { out: f.out };
-      const outputReply = async (reply, pretty) => {
+      const outputReply = async (reply, pretty, jsonOnly = false) => {
         const link = ownerLink(reply);
         if (!link) {
           out(JSON.stringify(reply, null, pretty));
           return;
         }
-        const dir = common.dir ?? dirname(resolve(common.key ?? "./rep.key"));
+        const dir = visitDirectory(common);
         const grant = await optionalJson(f.grant ?? join(dir, "grant.json"));
         if (grant?.origin) await rememberOwnerResult(dir, reply, { origin: grant.origin, visit_id: grant.visit_id, now: io.now });
         const line = findDoorText(reply, ["say_to_owner"]);
-        if (line?.includes(link) && plainOwnerText(line.replace(link, "")) &&
+        if (!jsonOnly && line?.includes(link) && plainOwnerText(line.replace(link, "")) &&
             !/\b(?:tap|recorded|server|link expired|done|confirm)\b/i.test(line.replace(link, ""))) out(line);
-        const notice = ownerWaitNotice(out);
+        const notice = ownerWaitNotice(jsonOnly ? undefined : out);
         out(JSON.stringify(Array.isArray(reply) ? { result: reply, ...notice } : { ...reply, ...notice }, null, pretty));
       };
       const printTurns = async (result) => {
         const { turns, hint, closing_note } = result;
         if (f.json === true) {
-          await outputReply(result);
+          await outputReply(result, undefined, true);
           return;
         }
         for (const turn of turns) {
@@ -1871,6 +1965,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
       if (result.protocol.pending) io.out(KEEPSAKES_PENDING);
       for (const line of formatHomecomingScript({
         attachments: result.attachments, homecoming: result.homecoming,
+        includePostcard: Boolean(result.protocol.image_path),
         story: result.protocol.pending ? null : result.text,
       })) io.out(line);
       io.out(JSON.stringify({ ...result.protocol, attachments: result.attachments }, null, 2));
@@ -1910,16 +2005,16 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         const id = typeof result.visit_id === "string" && /^[\w-]{8}/.test(result.visit_id) ? result.visit_id : randomUUID();
         const folder = labeledFolder(place, id, common.timeZone, io.now?.() ?? Date.now());
         await mkdir(dirname(folder), { recursive: true });
-        const moved = (path) => resolve(dirname(path)) === resolve(staging) ? resolve(folder, basename(path)) : path;
+        const moved = (path) => !keyringName(path) && resolve(dirname(path)) === resolve(staging) ? resolve(folder, basename(path)) : path;
         await writeSecret(join(staging, "setup.json"), { ...setup, key_path: moved(result.key_path), place: { display_name: place, origin: setup.origin }, local_visit_id: id });
         await rename(staging, folder);
-        common.key = moved(common.key);
         result.key_path = moved(result.key_path);
         if (result.files) result.files = Object.fromEntries(Object.entries(result.files).map(([name, path]) => [name, moved(path)]));
         common.dir = folder;
         staging = null;
       }
-      await writeOwnerMessage(common.dir ?? dirname(resolve(common.key ?? "./rep.key")), result, io);
+      common.key = result.key_path;
+      await writeOwnerMessage(visitDirectory(common), result, io);
       if (!result.owner_url && result.say_to_owner_at_door) io.out(result.say_to_owner_at_door);
       if (result.next_step) ownerWaitNotice(io.out);
       if (!f.dir) io.out(`Visit folder: ${common.dir}`);

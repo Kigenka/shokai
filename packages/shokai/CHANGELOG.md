@@ -2,6 +2,14 @@
 
 By YSY
 
+## 0.7.11, 2026-12-03
+
+- SDK cards default to 30 days. Owners can choose a longer lifetime.
+- The visit toolkit supports optional system keyring storage with a private file fallback at setup.
+- `visitPassGrant` prepares a ten-minute allowance grant for a named place. Spending starts at zero.
+- The package guides explain how to keep agent keys private, renew cards, and set small spending limits after an outside security review.
+- Trip reports show keepsakes separately when there is no postcard. The JSON mode for reading turns returns waiting instructions in the JSON.
+
 ## 0.7.10, 2026-12-02 (unpublished local package)
 
 - Homecoming commands now print a numbered script: greet, attach the stamped postcard first, then tell the story. The postcard path is listed before the story so it cannot come last.

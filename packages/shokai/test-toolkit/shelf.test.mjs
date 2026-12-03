@@ -122,11 +122,14 @@ test("one tap covers selected files and a signed foreign URL can be collected on
   assert.equal(await f.run("take", "--all"), 1);
   assert.match(f.output.at(-1), /you already have this/i);
   assert.equal(f.calls.filter((url) => url === f.item.url).length, 1);
+  const reportStart = f.output.length;
   assert.equal(await f.run("report"), 0);
   assert.ok(!f.output.some((line) => /^(?:Tadaima|ただいま)/.test(line)));
-  assert.equal(JSON.parse(f.output.at(-2)).files[0].local_path, file);
-  assert.ok(JSON.parse(f.output.at(-2)).attachments.includes(file));
-  assert.doesNotMatch(f.output.at(-1), /signed|take-home files|guide.txt/);
+  const report = JSON.parse(f.output.at(-1));
+  assert.equal(report.files[0].local_path, file);
+  assert.ok(report.attachments.includes(file));
+  assert.ok(f.output.slice(reportStart).includes("Then attach: " + file));
+  assert.doesNotMatch(f.output.at(-3), /signed|take-home files|guide.txt/);
   assert.doesNotMatch(f.output.join("\n").replaceAll(f.dir, "<visit directory>"), /\bshelf\b/i);
   await writeFile(join(f.dir, "claim.json"), "{}");
   assert.equal(await f.run("report"), 0);

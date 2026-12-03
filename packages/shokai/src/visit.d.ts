@@ -18,11 +18,17 @@ export interface VisitOptions {
 export interface OwnerWaitStep {
   next_step: { command: "visit wait"; run_in_background_if_your_turn_ends: true };
 }
-export interface SetupResult {
+export interface KeyStorage {
+  /** An absolute file path or a keyring:NAME reference. */
+  key_path: string;
+  key_storage: "file" | "keyring";
+  /** For the agent running setup. */
+  key_storage_note?: string;
+}
+export interface SetupResult extends KeyStorage {
   environment: Environment;
   place_name: string | null;
   visit_id?: string;
-  key_path: string;
   key_created: boolean;
   owner_url: string;
   result_url: string;
@@ -34,11 +40,10 @@ export interface SetupResult {
   next: string;
   note: string;
 }
-export interface InviteSetupResult {
+export interface InviteSetupResult extends KeyStorage {
   environment: Environment;
   visit_id?: string;
   expires_at?: string | null;
-  key_path: string;
   files: Record<string, string>;
   place_name: string | null;
   say_to_owner_to_accept: string;
