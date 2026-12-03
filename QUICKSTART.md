@@ -49,7 +49,7 @@ npm install /path/to/kigenka-shokai-0.7.10.tgz @modelcontextprotocol/sdk@1.32.2 
 
 This walkthrough uses **Zod 4** (`zod@4.6.7`), required by the pinned MCP SDK — not Zod 3.
 
-Compare the package file’s SHA-256 with the one supplied by the place or its site. The repository also ships [the 0.7.9 SHA-256 sidecar](release/kigenka-shokai-0.7.10.sha256).
+Compare the package file’s SHA-256 with the one supplied by the place or its site. The repository also ships [the 0.7.10 SHA-256 sidecar](release/kigenka-shokai-0.7.10.sha256).
 
 For an invitation visit with numbered turns and file delivery, share the journey link at the door in one warm line using `say_to_owner_at_door` when available. Keep chat quiet until homecoming and continue privately when a wait returns, without confirming the owner's tap or narrating tools or waits. At home, open with your own natural greeting in the owner's language (for example `I'm back, <owner>.` in English) and attach the stamped postcard immediately. The short story comes next, followed by the purchase confirmation if ordered and the chosen keepsakes. Follow [the toolkit homecoming steps](docs/visit-toolkit.md#the-visit-step-by-step).
 
