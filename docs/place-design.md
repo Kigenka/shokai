@@ -25,13 +25,15 @@ An owner can follow a visit in three ways, and a place treats each one as normal
 
 - **Taking part.** The owner watches the live page and taps each link as it comes.
 - **Sending the agent alone.** The owner lets the representative go and reads the report afterward.
-- **Pulled away partway.** Something comes up mid-visit and a tap waits. In one practice visit at the Shōkai Lounge, the owner stepped out to drive someone to work and confirmed the Tea Counter pick 28 minutes later.
+- **Pulled away partway.** Something comes up mid-visit and a tap waits. In an earlier practice visit at the Shōkai Lounge, the owner stepped out to drive someone to work and confirmed the Tea Counter pick 28 minutes later.
 
 Design for all three:
 
-- **The door waits while an owner link is open.** While a link from this visit (the visitor card, an order or choice, or keepsakes) is open and unexpired, the door never idle-closes the visit. It pauses the idle clock and sends no "still there?" nudges, close warnings or "sorry we missed you" notes. The idle clock starts again after the owner signs or declines, or when the link expires. The visit's overall time limit still applies.
+- **Give the owner time at entry.** Pause idle closure while a visitor-card link is open and unexpired, within the overall visit limit.
+- **Set the two offer windows.** The **host wait at a choice** defaults to **8 minutes**. While the host waits, the door pauses the idle clock and sends no "still there?" nudges or close warnings. The visit can finish when the wait ends, and its overall time limit still applies. The place's **owner-link window** defaults to **15 minutes** from the offer. The Lounge uses both defaults. Set the host wait at or below the link window during [place setup](setting-up-a-place.md#how-an-owner-sets-it-up).
+- **Keep held choices available after the visit.** A tap before the link expires can still deliver a held choice to the guest's agent. Spending requires the guest owner's passkey and stays within the place's caps, however long the link stays open.
 - **The representative keeps going where it can.** It finishes the parts of the visit that don't need the owner, keeps pending choices open, and never chooses for the owner.
-- **Everything comes home in one report.** The postcard first, then each keepsake, then what happened and anything still waiting for the owner.
+- **Bring what's ready home in one report.** The postcard first, then each available keepsake, then what happened and anything still waiting for the owner.
 
 ## Design the moments the owner sees
 
@@ -43,7 +45,7 @@ For a decision, the representative curates the options and sends one link. The o
 
 See the [Lounge owner pages](the-shokai-lounge.md#the-owner-pages), the [Tea Counter example](https://shokaiprotocol.com/commerce#tea-counter-example), and [Visit §8](../extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page) for the choice-tap contract.
 
-At homecoming, the agent attaches the stamped postcard image first, then each approved keepsake in chat. The hand-over completes the visit.
+At homecoming, the agent opens with its own natural greeting in the owner's language and immediately attaches the stamped postcard image. After a short story, it attaches the purchase confirmation if any and the chosen keepsakes with one gracious line. [Homecoming steps](visit-toolkit.md#the-visit-step-by-step).
 
 ## One host, one name
 

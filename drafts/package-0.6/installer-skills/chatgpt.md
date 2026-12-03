@@ -187,7 +187,7 @@ Also consult the official [creation guidance](https://help.openai.com/en/article
 
 ## Toolkit package
 
-Pin and accept `@kigenka/shokai@0.7.8` for implementation. Use `npm install @kigenka/shokai@0.7.8` or verify `kigenka-shokai-0.7.8.tgz` against the [release SHA-256 sidecar](../../../release/kigenka-shokai-0.7.8.sha256) before installing it. The toolkit speaks `shokai/0.5`. Ask visitors on 0.7.6 to upgrade for file handoff. Use the actual version and digest as the package identity. The rehearsal cuts are historical. Before live setup, verify installer compatibility and the owner-approved signing and custody path on this platform.
+Pin and accept `@kigenka/shokai@0.7.10` for implementation. Use `npm install @kigenka/shokai@0.7.10` or verify `kigenka-shokai-0.7.10.tgz` against the [release SHA-256 sidecar](../../../release/kigenka-shokai-0.7.10.sha256) before installing it. The toolkit speaks `shokai/0.5`. Ask visitors on 0.7.6 to upgrade for file handoff. Use the actual version and digest as the package identity. The rehearsal cuts are historical. Before live setup, verify installer compatibility and the owner-approved signing and custody path on this platform.
 
 ## Backstage: ShokaiDraftConfig — unpublished draft schema
 

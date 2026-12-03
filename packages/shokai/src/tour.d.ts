@@ -11,6 +11,7 @@ export interface TourOptions {
   retry?: RetryOptions;
   sleep?: (ms: number) => Promise<void>;
   now?: () => number;
+  onOwnerHold?: () => void;
 }
 
 export interface OutputOptions { out?: string }
@@ -62,6 +63,7 @@ export interface VisitTurnFields {
   take_home_ready?: boolean;
   visit_complete?: boolean;
   owner_choice?: unknown;
+  held_choices?: unknown;
   deliverables?: VisitDeliverable[];
   deliverables_pending?: boolean;
 }
@@ -75,7 +77,8 @@ export interface Tour {
   turns(options?: { all?: boolean; wait?: number; hostOnly?: boolean; process?: ProcessTurns }): Promise<TurnBatch & { cursor: number }>;
   speaker(turn: Turn): string;
   say(text: string): Promise<VisitTurnFields & { ok?: boolean; status?: string; note?: string }>;
-  homecoming(options?: OutputOptions & { delivered?: boolean }): Promise<{ attachments: string[]; delivery?: string; reply?: unknown }>;
+  homecoming(options?: OutputOptions & { delivered?: boolean }): Promise<{ attachments: string[]; greeting?: string; delivery?: string; reply?: unknown }>;
+  collect(result: { deliverables?: VisitDeliverable[]; outcome?: { deliverables?: VisitDeliverable[] } }, options?: OutputOptions): Promise<string[]>;
   receiptImage(options?: { out?: string }): Promise<string>;
   link(name: string, method: "GET" | "POST", body?: unknown): Promise<unknown>;
   redact(text: string): string;

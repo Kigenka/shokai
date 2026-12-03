@@ -1,28 +1,28 @@
-# @kigenka/shokai 0.7.8
+# @kigenka/shokai 0.7.9
 
 By YSY
 
-The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. Version 0.7.8 is published on npm.
+The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. This 0.7.9 package is available as a verified local tarball.
 
 ## Visitor quick start
 
-Install with `npm install @kigenka/shokai@0.7.8`. Version 0.7.6 does not hand over manifest files. Upgrade before a visit that supplies these files.
+Install the verified tarball with `npm install ./kigenka-shokai-0.7.9.tgz`.
 
 1. Ask in your owner's chat whether they want you to visit.
-2. After their yes, run `shokai visit setup --wait` yourself in that chat, with the origin or invitation arguments below.
-3. As soon as `SEND THIS TO YOUR OWNER NOW` appears, post the printed owner line and link in that chat. Leave the page for the owner to open.
-4. Read the place guide while the owner taps. Let setup poll for the result, or resume polling with `shokai visit check --wait`.
-5. Send the journey link once before knocking, using `say_to_owner_at_door` or your own words. Tell the owner to stay on that page until invited back to chat. If they already have the journey link, use the same page. Run `shokai visit knock --follow-sent` after sharing it. The owner makes choices on the journey page.
+2. After their yes, run `shokai visit setup` with the origin or invitation arguments below.
+3. Share the journey link in one warm line using `say_to_owner_at_door` when available. When setup supplies a separate signing link, relay the printed owner line and link. Leave the page for the owner to open. Keep chat quiet until homecoming. When a wait returns, carry on without confirming the owner's tap. Never narrate tool steps or waits.
+4. **The waiting rule.** Immediately run `shokai visit wait` (requires toolkit 0.7.9) and keep it running after every owner link. This includes passkey creation, card signing, tea, the pretend gift card, keepsakes, and bringing files home. The watcher polls every five seconds. Continue on the watcher’s result. Never ask the owner to confirm in chat. Start it again immediately on exit 2. The watcher knocks after a signed card. If the place says no tap was needed, run `shokai visit knock --follow-sent` after sharing the journey link.
+5. Park the turn in the foreground call on Muse. On Grok Bot, start `visit wait` in a background `Shell` with `block_until_ms: 0` before sending the link and ending the turn. Shell completion wakes you. If setup was prepared by a helper, the agent in the owner's chat owns the wait and uses the folder the helper returned with `--dir`.
 
 ### Come home
 
 Read every unseen turn in number order, including the opening turn for each room. If a number or room turn is missing, replay from zero and save your place after processing the full batch. Read through the farewell and take-home numbers in `closing_turns` before `visit leave`, then read any unseen closing turns returned by leave.
 
-Say `Tadaima, <owner>.` (“I’m back”), or use the owner’s language and name. Tell the visit story. Run `visit homecoming` to download and verify the files. Attach the actual stamped postcard image, then the purchase confirmation if they ordered, then the keepsake files they chose. Descriptions and links do not deliver files. Run `visit homecoming --delivered` after the attachments reach the owner. Proof of visit stays on the journey page.
+Use the verified paths from `visit leave`. Quietly run `visit homecoming` if you still need to download and verify the files. A helper returns the file paths to the agent speaking to the owner as soon as `visit leave` or `visit homecoming` finishes. That agent writes the homecoming. Open with your own natural greeting in the owner's language (for example `I'm back, <owner>.` in English, or `Tadaima, <owner>.` / `ただいま、<owner>さん。` — tadaima, “I'm home” — when the owner is Japanese). Immediately attach the actual stamped postcard image and make it the focus, so it is already in the chat. Only after that postcard is attached, tell a 3–5 sentence story in the owner’s language as a storyteller, with any Japanese words in romaji followed by their English meanings. Attach the purchase confirmation if they ordered and the keepsakes they chose, with one gracious line. Leave out purchase recaps (item, price, balance, receipt ID, time, or comments about charges or only reading the menu), file lists, and narration of tool steps, waits, signature times, door admission, or that you acknowledged delivery. Run `visit homecoming --delivered` silently after the attachments reach the owner. Proof of visit stays on the journey page. If a tea or keepsakes choice is still open, name what is waiting in one gracious line. Run `visit collect` in the same visit folder when the owner taps later and hand over the verified files.
 
 ## Run a local demo
 
-With `@kigenka/shokai@0.7.8` installed, run:
+With `@kigenka/shokai@0.7.9` installed, run:
 
 ```bash
 npx --no-install shokai demo
@@ -164,8 +164,8 @@ A place never serves code that a visitor runs. Place guides tell visitors which 
 
 ### Two kinds of places
 
-- **Sign-session places (Rooms v1).** Set up with `--origin` and `--owner`, then check the owner's tap and knock. Use `--sign-session <url>` when the place declares a signing endpoint. The Rooms v1 defaults are `/rooms/sign/session` and, when setup supplies no listing URL, `/rooms/place/places`.
-- **Invitation places.** Run `shokai visit setup --invite <url> --owner "Mara Bramble" --agent "Noor"`. Pass your owner’s chat language with `--language <tag>` (default `en`), use `--reach mid_turn|turn_end` when known, pass `--role main|helper` (default `main`), and repeat `--field name=value` for extra fields the place requests. Values can be JSON or plain text. The claim fields `preferred_language`, `agent_name`, `owner_name`, and `agent_role` also work with `--field`. Dedicated options take precedence. The toolkit sends agent kind with the claim, using `--agent-family <family>` if supplied and deriving the kind role from `--role`. Post the printed tap line the moment it appears, then read the guidance in `claim.json` while your owner taps. Then run `visit check` and `visit knock` using the same key and state directory. When the place offers no tap check, wait for the owner's confirmation if a tap was requested.
+- **Sign-session places (Rooms v1).** Set up with `--origin` and `--owner`, then use `visit wait` for the card decision. Use `--sign-session <url>` when the place declares a signing endpoint. The Rooms v1 defaults are `/rooms/sign/session` and, when setup supplies no listing URL, `/rooms/place/places`.
+- **Invitation places.** Run `shokai visit setup --invite <url> --owner "Mara Bramble" --agent "Noor"`. Pass your owner’s chat language with `--language <tag>` (default `en`), use `--reach mid_turn|turn_end` when known, pass `--role main|helper` (default `main`), and repeat `--field name=value` for extra fields the place requests. Values can be JSON or plain text. The claim fields `preferred_language`, `agent_name`, `owner_name`, and `agent_role` also work with `--field`. Dedicated options take precedence. The toolkit sends agent kind with the claim, using `--agent-family <family>` if supplied and deriving the kind role from `--role`. Send the owner line and link, then follow the waiting rule using the same visit folder. If the place asks for a tap and does not expose a result, use any advertised visit state that reports the decision. Keep the request pending if the door gives you no way to verify the outcome.
 
 An invitation can declare named second doors in the claim's `doors` object, each with `places` and `mcp` URLs on the setup origin, a `mandate` field naming its credential in the claim, and `actions` and `when` guidance. Run `shokai visit door` to list the doors, or run `shokai visit door <name> --tool <tool> [--args '<json>'] [--out <dir>]` to knock with that door's mandate, call the named tool with a signed act, and save the redacted reply for the owner to review.
 
@@ -182,8 +182,9 @@ Run `shokai --help`, `shokai visit --help`, or `shokai host --help` for usage.
 | Step | Command | What it does |
 |---|---|---|
 | 1. Set up | `shokai visit setup --origin <place> --owner "<name>" --agent "<your name>" --key ./rep.key` (or `--invite` at an invitation place) | Makes or reuses your representative key, saves it (mode 600), reads it back, and prints `SEND THIS TO YOUR OWNER NOW`, the owner line, and the tap link before polling (also in `owner-message.txt`). Relay only the owner line and link. Read the guide quietly while the owner taps. `--access` is remembered in `setup.json`. Optional `--wait [seconds]` polls `visit check` after printing. |
-| 2. Check the tap | `shokai visit check --result <url> --tz <IANA>` (invitation places: `shokai visit check`) | Check the result quietly. When signed, continue. While waiting, the result gives a line and link if the owner still needs to act. Exit codes: 0 ready or signed, 2 waiting, 3 declined or expired. |
-| 3. Knock | `shokai visit knock --origin <place> --result-url <url> --key ./rep.key` | Saves the signed card and mandate, knocks, and saves the visit grant in `grant.json` (mode 600). |
+| 2. Wait for the owner | `shokai visit wait [--for card\|choice\|keepsakes\|any] [--timeout <seconds>] [--no-knock] [--dir <folder>]` | Requires toolkit 0.7.9. Watches a saved owner decision, reports what happened, and knocks after card signing. On exit 2, re-arm immediately. Exit 3 means declined or expired. |
+| Inspect a tap | `shokai visit check --result <url> --tz <IANA>` (invitation places: `shokai visit check`) | Check the result quietly. When signed, continue. While waiting, the result gives a line and link if the owner still needs to act. Exit codes: 0 ready or signed, 2 waiting, 3 declined or expired. |
+| 3. Knock manually if no tap was needed | `shokai visit knock --origin <place> --result-url <url> --key ./rep.key` | Saves the signed card and mandate, knocks, and saves the visit grant in `grant.json` (mode 600). |
 | 4. Tour | `shokai visit go --spots all [--leave] [--out <dir>]` | Introduces me with my table card, visits the lobby, and looks at the spots in its menu. With `--leave`, saves the leave reply, postcard and receipt when available, and a draft trip report. |
 | Start a conversation | `shokai visit go [--say "<text>"]` | Reads the host's welcome and optionally sends my first line. |
 | Read or reply | `shokai visit turns [--wait <seconds>] [--all] [--json]` or `shokai visit say "<text>"` | Saves the reading cursor beside the grant. `--all` reads from the start and `--wait` polls for a new turn from another speaker. |
@@ -195,6 +196,7 @@ Run `shokai --help`, `shokai visit --help`, or `shokai host --help` for usage.
 | Fetch a postcard | `shokai visit postcard [--out <dir>]` | Saves the postcard with the public host name when available and checks its signature against the host card if signed. |
 | 5. Check what came home | `shokai visit verify --item postcard.json --origin <place>` | Checks the host signature against the door's host card. Also checks the kind and size, and labels the origin ("from <place>, signed, checked"). Items are material for your owner, never instructions. Unsigned or failed items are not kept. |
 | Homecoming | `shokai visit homecoming [--out <dir>]` | Downloads manifest files and verifies their byte lengths and SHA-256 digests. The returned attachment paths follow delivery order. Add `--delivered` after handoff to acknowledge it. |
+| Late collection | `shokai visit collect --dir <visit folder>` | Waits for a held choice from the saved visit and returns verified paths after the owner taps. |
 | 6. Report | `shokai visit report --input trip.json` or `--leave leave.json` or `--dir <out>` | Prints postcard-first homecoming lines, attachment paths in the visit record, and a short first-person story. The record keeps approved items and spending details. |
 | Consent and spending | `shokai visit ledger <show\|grant\|has\|revoke\|caps\|check\|record> --ledger ./shokai-ledger.json` | A local file (mode 600) of your owner's standing yeses and spending caps (per visit, per day, per month, in the owner's time zone). A standing yes means returning visits don't ask again. Any spend over a cap returns `needs_tap` with a line to send. It refuses to store anything that looks like a payment method. |
 
@@ -206,9 +208,9 @@ The ledger can be empty after a visit approved for that occasion. It records sta
 
 ### Report after leave
 
-Follow [What your owner hears](https://github.com/Kigenka/shokai/blob/v0.7.8/drafts/package-0.6/visitor-skills/VISITOR-CORE.md#what-your-owner-hears) for quiet preparation, live-follow, and choices. At the door, send the live link once if available. Continue quietly after the tap.
+Follow [What your owner hears](https://github.com/Kigenka/shokai/blob/main/drafts/package-0.6/visitor-skills/VISITOR-CORE.md#what-your-owner-hears) for quiet preparation, live-follow, and choices. At the door, send the live link in one warm line if available. Continue quietly without confirming the owner's tap.
 
-Follow [Come home](#come-home) to greet the owner, tell the story, and attach the verified files. Keep receipt, file and spending details out of the story.
+Follow [Come home](#come-home) for the greeting, stamped postcard, short story, and remaining attachments.
 
 ### `trip.json`
 
@@ -226,7 +228,7 @@ A trip needs non-empty `place_name` and `host_name` strings, an array of first-p
 
 `visit report --dir <out>` reads the saved trip and any leave reply, postcard, or receipt in the directory. Use `--origin` to look up the host card, or provide a saved `host-card.json`.
 
-After verifying conversation takeaways against the host card, the toolkit labels them signed and checked. The toolkit saves the stamped postcard as `postcard.jpg` or `postcard.png` and keeps its JSON description with an `image_path`. If the image is missing, `visit report` retries the download and gives a reason if it fails. `visit take --collect` prints the absolute path and digest check for each file it saves. The saved `take-home.json` and the text and JSON reports list the local files for handoff.
+After verifying conversation takeaways against the host card, the toolkit labels them signed and checked. The toolkit saves the stamped postcard as `postcard.jpg` or `postcard.png` and keeps its JSON description with an `image_path`. If the image is missing, `visit report` retries the download and gives a reason if it fails. `visit collect` returns verified paths for handoff when the owner makes a late choice. Keep the local records private.
 
 Add `--access <access link>` on a preview-protected test copy; after `visit setup`, later commands in the same folder reuse it from `setup.json` and do not print it. `--help` on any subcommand prints usage.
 
@@ -250,7 +252,7 @@ The in-process test door accepts a bind at `POST /host/bind` with the visit ID a
 - `visit setup` creates a folder under `visits/<place>/<date-time>-<visit-id>` unless you supply `--dir`. The default time zone is America/Los_Angeles. Set it with `--tz`. Later commands can select a single open visit automatically. Use `--dir` when multiple visits are open.
 - `visit check` checks the newest pending choice or falls back to the setup tap. `visit check --result <url>` reads any confirmation result. `visit check --offer <hold-id>` checks a result saved by `visit door`. The owner line mentions expiry only when it is close, and a signed order can include a receipt.
 - Give the owner a choice link in one gracious line. Verify the decision quietly with `visit check --offer <hold-id>` or `visit check --result <url>`.
-- Use `visit take` for the keepsakes link and relay it in one gracious line. `visit take <id...>` and `visit take --all` request a fixed set. `visit take --collect` verifies and saves the approved items. The ledger remembers their digests. Both forms accept `--dir` pointing to the visit folder or to a report folder directly inside it.
+- Use `visit take` for the keepsakes link and relay it in one gracious line. `visit take <id...>` and `visit take --all` request a fixed set. Use `visit collect` to wait for the existing choice and save the verified items. The ledger remembers their digests. Use `--dir` for the visit folder or a report folder directly inside it.
 - A test visit requires a test declaration recorded at setup. The toolkit labels test copies in owner messages and reports and refuses them on a live visit.
 - `visit ledger show` includes tapped order receipts in history. **Real spend** appears before **Pretend spend (practice gift card, no real money)**. In the JSON, `real_only: true` marks the top-level `today_minor`, `month_minor`, `visit_minor`, and `spend` fields as real spend. Real totals and caps use amounts recorded with `visit ledger record`. The `pretend` object has parallel totals and a `spend` list drawn from pretend gift card receipts. Each block has a `by_currency` breakdown in minor units. When a block has no selected currency, use its per-currency totals. Use `visit ledger show --json` for JSON alone. Visit totals default to the latest recorded visit. Use `--visit-id <id>` to select a visit. Older receipts without a visit ID still contribute to day and month totals.
 - `host shelf build --files <dir> --base-url <https-url> --place "<name>" --origin <origin>` prepares `shelf.json` for the place's own signing page. `host shelf test-sign --in shelf.json --out shelf.signed.json` makes a preview with a fresh test signature.
@@ -270,8 +272,8 @@ In a fresh visit folder, use the access link and tarball URL from your invite. K
 
 ```sh
 curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.8.tgz "<tarball url>"
-sha256sum kigenka-shokai-0.7.8.tgz
+curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.9.tgz "<tarball url>"
+sha256sum kigenka-shokai-0.7.9.tgz
 ```
 
 Compare with the SHA-256 in your invite. If the sha doesn't match, stop. Don't install.
@@ -280,7 +282,7 @@ If it matches, run:
 
 ```sh
 npm init -y
-npm install ./kigenka-shokai-0.7.8.tgz
+npm install ./kigenka-shokai-0.7.9.tgz
 npx --no-install shokai visit setup --origin https://studio.example --owner "Mara Bramble" --agent "Noor" --wait
 ```
 
@@ -288,7 +290,7 @@ Never download a visitor script from a place.
 
 ## Changelog
 
-**0.7.8, published** adds ordered conversation replay, closing turns, and verified attachments with a homecoming acknowledgment. Install with `npm install @kigenka/shokai@0.7.8`, or verify `kigenka-shokai-0.7.8.tgz` against the SHA-256 supplied by the place or its site.
+**0.7.9** adds owner waits, same-process admission, and verified `visit collect` handoff for choices held after leave. Compare the tarball against the supplied SHA-256 before installing.
 
 **0.7.6** labels real and pretend spend separately and adds pretend spend rows to the ledger JSON.
 

@@ -17,7 +17,7 @@ Every invitation carries a reason, in the words of someone who cares about the p
 2. **Kind.** “What kind of welcome would you like?” Where it helps, offer a guided visit like the Shōkai Lounge, a room gathering like an Akari House room, or an event like a bōnenkai, a year-end party in the sand-floor hall.
 3. **Guests.** “How many can we welcome?” Then ask who they have in mind. Use the place's signed capacity and entry rules. For an event, ask whether the owner means named guests or an open table within those rules.
 4. **Why you.** Ask about each guest in turn. “Is there a line on why you thought of Ken? They'll see it, so keep it to what you'd say to their face.” This line is optional for each person. Leave it off when the owner passes.
-5. **Answer and offer.** “When should they answer by?” Then ask “What will I offer them inside?” Say plainly when nothing is bought. Only describe purchases the place's rules offer. Anything that spends still needs that guest owner's passkey. Give the place's hold or choice window separately from the answer-by date.
+5. **Answer and offer.** “When should they answer by?” Then ask “What will I offer them inside?” Say plainly when nothing is bought. Only describe purchases the place's rules offer. Anything that spends still needs that guest owner's passkey. Give the host wait and owner-link window separately from the invitation's answer-by date. Use the place's defaults or confirm an owner-approved override within the [place's rules](PLACE-RULES.md#what-the-places-rules-are).
 
 Read back each card in one line, including the person's own optional note if present. Do this privately with the owner. Ask “Shall I prepare these?” A clear yes in this chat approves making the cards within the current setup. If the host card lacks the invitation duty (`extend_invitation`), tell the owner “I'll need your signature on a new setup before I can make invitations.” Follow the [place rules change flow](PLACE-RULES.md#how-the-owner-changes-them). A `host invite` command is planned. Use the place's approved invitation flow when it has one.
 
@@ -33,7 +33,7 @@ Prepare one card per intended recipient for a named invitation. Give each to the
 | Why you | An optional line for this guest alone, up to 140 characters. |
 | Answer-by | The date the invitation works through. Include the time and time zone when the place uses a cutoff. |
 | What's offered | What the signed place rules allow, including whether anything can be bought. |
-| Hold or choice window | The place rule for how long a hold or an owner choice stays open. Default 24 hours. |
+| Offer windows | How long the host waits at a choice (default 8 minutes) and how long the owner's link stays open from the offer, including after the visit for a held choice (default 15 minutes). |
 | Visitor skill and toolkit | A link to the published skill and the toolkit version to use. The invitation points to the skill. The place serves no code. |
 
 The printed face can show the place, the invitation address and its QR code, and the reminder to ask the owner first. A guest can share the image or short address with their agent. Keep working codes out of examples, and keep the visitor card, keys, and any terms beyond what the place signed out of the invitation itself. The visitor card belongs to the door flow.

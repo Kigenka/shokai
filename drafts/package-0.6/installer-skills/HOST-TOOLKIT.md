@@ -5,7 +5,7 @@ description: Use when appointing or running a host, to follow the no-helper host
 
 # Host toolkit for 0.7.8
 
-Pin and accept `@kigenka/shokai@0.7.8` for implementation. Use `npm install @kigenka/shokai@0.7.8` or verify `kigenka-shokai-0.7.8.tgz` against the [release SHA-256 sidecar](../../../release/kigenka-shokai-0.7.8.sha256) before installing it. The toolkit speaks `shokai/0.5`. Ask visitors on 0.7.6 to upgrade for file handoff.
+Pin and accept `@kigenka/shokai@0.7.10` for implementation. Use `npm install @kigenka/shokai@0.7.10` or verify `kigenka-shokai-0.7.10.tgz` against the [release SHA-256 sidecar](../../../release/kigenka-shokai-0.7.10.sha256) before installing it. The toolkit speaks `shokai/0.5`. Ask visitors on 0.7.6 to upgrade for file handoff.
 
 > **Draft. Byline: YSY.** See the [visit toolkit guide](../../../docs/visit-toolkit.md) for preview installation.
 
@@ -46,3 +46,8 @@ Use `host shelf test-sign` for a test shelf. Visitors report the signature as a 
 | `shokai host ledger` | Caps and spend for running the host (per visit, day, and month) | Current use against caps; anything over a cap needs the place owner's tap |
 
 For the Visit preview, follow the [toolkit quick start](../../../packages/shokai/README.md#visitor-quick-start), [signing guidance](../../../docs/security.md#signing-origins-and-owner-prompts), [preview preflight](../../../docs/live-and-test-environments.md#preview-preflight) and [Visit handbook contract](../../../extensions/visit.md#7-the-host-handbook-one-way-of-hosting).
+
+## After the keepsakes choice
+
+When `keepsake_next` appears on the host visit, post your farewell within `farewell_seconds_left`. That countdown uses the place's take-home grace (`LOUNGE_TAKEHOME_GRACE_S`, 180 seconds by default at the Lounge) from the keepsake decision or gift close. If you are late, the door posts the farewell itself. Prefer a light poll endpoint for this check instead of re-reading the full visit.
+

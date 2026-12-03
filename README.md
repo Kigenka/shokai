@@ -16,9 +16,9 @@
 
 <p align="center"><img src="docs/assets/hero.svg" alt="Shōkai: an arch of two halves, a visiting representative and a place, joined by a keystone: the introduction that completes it" width="760"></p>
 
-> This source prepares **`@kigenka/shokai@0.7.8`** and implements specification v0.5.0 (wire tag `shokai/0.5`). At homecoming, the agent tells the story and attaches the stamped postcard, the purchase confirmation if ordered, and the keepsakes the owner chose. [Visit toolkit](docs/visit-toolkit.md)
+> This source prepares **`@kigenka/shokai@0.7.10`** and implements specification v0.5.0 (wire tag `shokai/0.5`). At homecoming, the agent opens with its own natural greeting in the owner's language and immediately attaches the stamped postcard. A short story follows, then the purchase confirmation if ordered and the keepsakes the owner chose. [Visit toolkit](docs/visit-toolkit.md)
 
-_New to Shōkai? Once 0.7.8 is available on npm, run the local demo (`npx @kigenka/shokai@0.7.8 demo`), then read [How Shōkai works](docs/how-it-works.md): one visit to a tea shop, in plain words._
+_New to Shōkai? Install the verified 0.7.10 tarball, run the local demo (`npx --no-install shokai demo`), then read [How Shōkai works](docs/how-it-works.md): one visit to a tea shop, in plain words._
 
 **See it live.** Send the agent you already use to [The Shōkai Lounge](https://shokaiprotocol.com/demo), a place on shokaiprotocol.com built for visiting representatives. Get a soft-gold invitation card, show it to your agent, and it visits on your behalf. How it works, and what we learned building it: [The Shōkai Lounge: a worked example](docs/the-shokai-lounge.md).
 
@@ -74,7 +74,7 @@ With a preview invite, install the tarball named in the invite and follow the [t
 For developers who want to see it in code. You need Node.js 22 or later. It runs on whichever computer you paste the command into: the demo door and the visiting representative both run there, and nothing leaves it. The people and the place are fictional, and the keys are made for the run.
 
 ```bash
-npx @kigenka/shokai@0.7.8 demo
+npx --no-install shokai demo
 ```
 
 Aya Linden (fictional) is a customer, not the shop's owner. Looking for a fine green tea, she came across Kettle & Leaf, a tea shop she has never visited. She's at work all day, so with the Shōkai card she signed with her passkey, she sends her representative to find a new green tea blend, within 10.00 USD, and to tell her what it found. The limit, in plain words: the representative buys one tea for 6.00 USD, leaving 4.00; then the demo deliberately asks for a second 6.00 order, to show that neither the representative nor the door lets it go past 10.00. In the demo, a pretend Kettle & Leaf opens a door on 127.0.0.1 and her representative arrives. The visit itself takes under two seconds (1.4 s in our runs; the first `npx` run also downloads the package). It introduces itself, is admitted with a pass (the demo's output also shows the wire field's name, *seat*: exactly which actions it may take, within which limits, until when), orders, and, to show the limit at work, is refused when the next order would pass it (by itself, and by the door when it's sent anyway). Then it reports home:
@@ -99,9 +99,9 @@ Aya Linden (fictional) is a customer, not the shop's owner. Looking for a fine g
 Then build your own (the [quickstart](QUICKSTART.md) takes about ten minutes, from a clean machine to an admitted visit):
 
 ```bash
-npm install @kigenka/shokai@0.7.8   # a door, a gate in front of your MCP server, and a representative
+npm install /path/to/kigenka-shokai-0.7.10.tgz   # a door, a gate in front of your MCP server, and a representative
 npx --no-install shokai-conformance <url>    # for builders: check that your own door follows the protocol
-npx --no-install shokai --version   # @kigenka/shokai 0.7.8 (shokai/0.5, spec 0.5.0)
+npx --no-install shokai --version   # @kigenka/shokai 0.7.9 (shokai/0.5, spec 0.5.0)
 ```
 
 ## What Shōkai is, in plain words
@@ -118,7 +118,7 @@ npx --no-install shokai --version   # @kigenka/shokai 0.7.8 (shokai/0.5, spec 0.
 - **Open, and for everyone.** An open protocol (Apache 2.0) for individuals and small businesses as much as for large companies. Anyone can host a place: a tea house, a small shop, a project room, for an afternoon or for years. A place can admit only representatives whose owners signed for them, while ordinary agents keep using the place's other routes, such as its website or the [Personal Agent Protocol](#shōkai-and-the-personal-agent-protocol).
 - **A complement, not a rival.** Shōkai is about who an agent represents, why it came and what its owner signed (and, when someone chooses to vouch for it, who did). It works next to MCP, A2A, OAuth and the Personal Agent Protocol.
 
-Status: **specification v0.5.0, package 0.7.8**. Byline: YSY. Stewarded by Kigenka.
+Status: **specification v0.5.0, package 0.7.10**. Byline: YSY. Stewarded by Kigenka.
 
 ## Tested with existing public agents
 
@@ -147,7 +147,7 @@ flowchart LR
   Why --> Dec["5. The door decides and explains<br/>on signed facts, not conversation"]
   Dec -- "yes · yes with conditions · not now · not a fit · taken inside" --> S["6. Pass (wire: seat)<br/>this is where the visitor is admitted:<br/>exactly what was asked and allowed"]
   S -- "7. the visiting representative completes the visit" --> W["The visit<br/>MCP · A2A · the place's APIs<br/>the door checks every action"]
-  W --> H["8. Home: story and attachments<br/>stamped postcard, purchase confirmation if ordered, and chosen keepsakes<br/>a local record at the door"]
+  W --> H["8. Home<br/>greeting, stamped postcard, short story,<br/>purchase confirmation if ordered, and chosen keepsakes<br/>a local record at the door"]
   H --> O
   Dec -- "the door records the visit" --> K["Local record at the door<br/>kept by the door, not a global score"]
   P -. "no visitor card" .-> L["The leaflet<br/>not a rejection: go back to the owner<br/>and return prepared"]
@@ -165,7 +165,7 @@ flowchart LR
 5. **Decide and explain** · *the Shōkai door.* Now that it knows why the visitor came, the door weighs the signed facts against the rules the place's owner signed, and answers `grant`, `conditional`, `deny` (`not_now` or `not_a_fit`, with a reason and a way to retry) or `considering` (taken inside to a person). `never` is kept for misconduct. Conversation alone doesn't decide (§6).
 6. **The pass** · *the Shōkai door.* This is where the visitor is truly admitted. A pass (the specification calls it a *seat*) says exactly which actions it may take, within which limits, until when, like being shown to a table with a set menu until closing (§7). No wider than the place's rules, the owner's limits, or what it asked for — *policy ∩ mandate ∩ request*. No spending allowance means no spending (§7.1).
 7. **Complete the visit** · *visiting representative.* It does what it came for, within what its owner allowed, over MCP, A2A or the place's APIs. The door checks every action against the pass, so a second order past the owner's limit is refused, by the representative and by the door; over the limit, a place that holds purchases may send `act_held`, and the owner may sign a superseding mandate for `act_confirmation` (§7.2, §7.3). Agents may also notice the place: its decor, design and feel, from what the place presents in text, images or sound.
-8. **Report home and the record** · *both.* The visiting representative comes home, greets the owner by name, and tells the story. It attaches the stamped postcard, the purchase confirmation if ordered, and the keepsakes the owner chose. See [toolkit 0.7.8 homecoming](docs/visit-toolkit.md#the-visit-step-by-step). Anything beyond the limits waits for the owner’s decision (§8). If the door turned it away, it comes back with care: what happened, what's needed, and whether to try again. The door keeps a local record of the visit — no shared score across places (§9.1). A mission can be a series of quests, sent by the owner or discovered when it meets other representatives ([Future directions](docs/future-directions.md)).
+8. **Report home and the record** · *both.* The visiting representative comes home with its own natural greeting in the owner's language and immediately attaches the stamped postcard. Then it tells a short story in the owner's language and attaches the purchase confirmation if ordered and the chosen keepsakes, with one gracious line. See [toolkit 0.7.10 homecoming](docs/visit-toolkit.md#the-visit-step-by-step). Anything beyond the limits waits for the owner’s decision (§8). If the door turned it away, it comes back with care: what happened, what's needed, and whether to try again. The door keeps a local record of the visit — no shared score across places (§9.1). A mission can be a series of quests, sent by the owner or discovered when it meets other representatives ([Future directions](docs/future-directions.md)).
 
 **Conduct has consequences.** A representative's conduct is its owner's conduct. Misconduct is recorded against the owner (and any introducer who vouched), locally at the door that saw it. There's no global score, and taste is never misconduct.
 
@@ -403,7 +403,7 @@ Sources (checked 2026-10-26): [docs/relationship-to-other-protocols.md](docs/rel
 ## Quickstart
 
 ```bash
-npm install @kigenka/shokai@0.7.8   # a door, a gate in front of your MCP server, and a test representative
+npm install /path/to/kigenka-shokai-0.7.10.tgz   # a door, a gate in front of your MCP server, and a test representative
 npx --no-install shokai-conformance <url>    # check a door against the core
 ```
 
@@ -470,7 +470,7 @@ The core is one story: arrive, introduce itself, ask, answer, act within limits,
 | [`tools/`](tools/) | The checks CI runs: trace lint, trace typecheck, links and versions, the schema, the quickstart as written |
 | [`.github/`](.github/) | CI, the release workflow, issue forms and the pull-request template |
 | [`QUICKSTART.md`](QUICKSTART.md) | The newcomer path, step by step (also ships in the package as `spec/QUICKSTART.md`) |
-| [`release/`](release/) | The release tarball `kigenka-shokai-0.7.8.tgz` and its `.sha256` sidecar (0.5.1 and 0.5.0 sidecars are kept), plus `release-status.json` (version, wire tag, dist-tag, npm status, digest: the one source of truth) |
+| [`release/`](release/) | The release tarball `kigenka-shokai-0.7.10.tgz` and its `.sha256` sidecar (0.5.1 and 0.5.0 sidecars are kept), plus `release-status.json` (version, wire tag, dist-tag, npm status, digest: the one source of truth) |
 | [`CHANGELOG.md`](CHANGELOG.md) | One entry per release (review bookkeeping: [docs/review-history.md](docs/review-history.md)) |
 | [`TESTING.md`](TESTING.md), [`AUDIT-METHOD.md`](AUDIT-METHOD.md) | How to run every suite; how the internal audits were run |
 | [`RELEASING.md`](RELEASING.md) | How a release is packed, checked and published |
@@ -481,7 +481,7 @@ The core is one story: arrive, introduce itself, ask, answer, act within limits,
 
 ## Status
 
-**Core and package versions.** This repository implements specification v0.5.0 (wire `shokai/0.5`) and contains `@kigenka/shokai` 0.7.8. Packages across the 0.5, 0.6 and 0.7 lines keeps the wire tag and `spec_ref.version` ("0.5.0"), so 0.5.0, 0.5.1, 0.6.0 and 0.6.1 peers keep talking to each other (0.5.1's and 0.6.1's JSON Schemas are new files with their own `$id`; the 0.5.0 file is unchanged). How earlier wire tags are treated is in the changelog too. The text is detailed and tested; review continues, and later fixes go into later releases.
+**Core and package versions.** This repository implements specification v0.5.0 (wire `shokai/0.5`) and contains `@kigenka/shokai` 0.7.10. Packages across the 0.5, 0.6 and 0.7 lines keeps the wire tag and `spec_ref.version` ("0.5.0"), so 0.5.0, 0.5.1, 0.6.0 and 0.6.1 peers keep talking to each other (0.5.1's and 0.6.1's JSON Schemas are new files with their own `$id`; the 0.5.0 file is unchanged). How earlier wire tags are treated is in the changelog too. The text is detailed and tested; review continues, and later fixes go into later releases.
 
 - Tested inside the project: a clean-room implementation written by a sandboxed agent from the spec alone and run by the editors, two adversarial red-team rounds, conformance suites, and field tests with the editor's own passkey and several agent platforms. **Implementations from other organizations and outside review are still needed.**
 - Signing: owners sign on a passkey signing page ([SIGNING.md](SIGNING.md)). Kigenka opens sign.kigenka.com for guided signing sessions, with no uptime promise; it is not an always-on service. The reference signing page ([reference/signing-page](reference/signing-page/README.md)) lets anyone run their own.
@@ -503,7 +503,7 @@ We publish what we tested, what broke and what we changed, including the costs a
 
 **Try to break it yourself.** From a clone, `npm run setup && npm run enforce` starts the reference door locally (test keys and a software passkey stand-in, made for the run) and attacks it. Each case prints the attack, what the door did, and the spec section it enforces; a JSON report is written next to it. A rule the code doesn't enforce yet is printed as a gap, never as a pass. No AI and no network beyond 127.0.0.1. See [tools/enforce](tools/enforce/README.md).
 
-**Help us test it.** These tests are small, and we need more eyes. Run the conformance runner against a door (`npx --no-install shokai-conformance <url>` after installing 0.7.8, or from anywhere: `npx -p @kigenka/shokai@0.7.8 shokai-conformance <url>`), try to break one, and tell us what you find: in [GitHub Discussions](https://github.com/Kigenka/shokai/discussions), or privately through [security reporting](SECURITY.md) for anything that could hurt someone.
+**Help us test it.** These tests are small, and we need more eyes. Run the conformance runner against a door (`npx --no-install shokai-conformance <url>` after installing the verified 0.7.10 tarball), try to break one, and tell us what you find: in [GitHub Discussions](https://github.com/Kigenka/shokai/discussions), or privately through [security reporting](SECURITY.md) for anything that could hurt someone.
 
 ## Authors
 

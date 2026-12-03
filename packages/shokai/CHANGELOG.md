@@ -2,6 +2,21 @@
 
 By YSY
 
+## 0.7.10, 2026-12-02 (unpublished local package)
+
+- Homecoming commands now print a numbered script: greet, attach the stamped postcard first, then tell the story. The postcard path is listed before the story so it cannot come last.
+- After a successful entry signature or `visit homecoming --delivered`, the toolkit prints an agent-only reminder to stay quiet. It does not tell the owner that a signature came through, name the time, say the door let them in, or that delivery was acknowledged.
+
+## 0.7.9, 2026-12-02
+
+- Your agent notices as soon as you finish getting ready or make a choice. You can stay on the journey page while it goes in, follows your choices and brings the story and keepsakes home.
+- `visit wait` follows the next owner decision from saved visit state or the door's journey state. It polls every five seconds by default, shows that it is still running, and reports decisions and their next steps. Exit 2 tells the agent to start it again.
+- `visit wait` and `visit check --wait` seat the visitor in the same process after the entry signature arrives, with a guard against duplicate knocks. `visit wait --no-knock` leaves admission to the visitor.
+- Setup and commands that hand out owner links print a waiting instruction for the agent. The visitor guides explain how to keep a foreground or background watcher running. P41 proposes polling and keeping open owner decisions available at the door.
+
+- Setup emits the journey link before optional listing reads and leaves the invitation image on the journey page. Visitor commands honor the door’s owner pacing and resume when it lifts.
+- `visit collect` uses the original visit to wait for late choices and verify the returned files. Homecoming opens with the agent's own natural greeting in the owner's language, then the stamped postcard, a short story, and a gracious handoff.
+
 ## 0.7.8, 2026-12-02
 
 - The agent reads the conversation in order, including each room it visited. Each turn has a visit-wide number, and `room_turns` records the opening number for each room. On a sequence or room gap, the agent replays from zero and saves its cursor after processing the batch. An incomplete replay leaves the previous cursor in place.

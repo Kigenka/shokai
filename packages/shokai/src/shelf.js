@@ -4,8 +4,9 @@ import { dirname, extname, join, resolve } from "node:path";
 import { digestOf, generateRepresentativeKey, sign, verifySigned } from "./index.js";
 import { openLedger } from "./ledger.js";
 import { retryingFetch } from "./retry.js";
+import { withOwnerPacing } from "./owner-pacing.js";
 import { checkTap, tapExpiryLine } from "./toolkit.js";
-import { cookieHeader, openAccess, protectionHint, readBoundedBody, requestJson, visitOwnerName, visitUrl, writeSecret } from "./visit.js";
+import { cookieHeader, openAccess, ownerWaitNotice, protectionHint, readBoundedBody, requestJson, visitOwnerName, visitUrl, writeSecret } from "./visit.js";
 import { loadHostCard } from "./tour.js";
 
 const maxTakeHomeBytes = 100_000_000;
@@ -124,13 +125,21 @@ export async function visitShelf(command, flags, options, out) {
     return url.href;
   };
   async function request(link, method, body, field) {
-    const result = await requestJson(method === "POST" ? options.fetch ?? globalThis.fetch : fetch, jar, localUrl(link, field),
-      { method, body, token: grant.token });
+    const url = localUrl(link, field);
+    const send = method === "POST" ? options.fetch ?? globalThis.fetch : fetch;
+    const result = await withOwnerPacing(() => requestJson(send, jar, url, { method, body, token: grant.token }),
+      { sleep: options.sleep, now: options.now, onHold: options.onOwnerHold });
     if (result.status < 200 || result.status >= 300 || !result.data) throw new Error(`I couldn't get a response from ${name} (HTTP ${result.status}).${protectionHint(result.status, !!options.access || jar.size > 0)}`);
     return result.data;
   }
   const pendingPath = join(dir, "take-home", "selection.json");
-  const pending = command === "take" && flags.collect ? await optional(pendingPath) : null;
+  const savedSelection = command === "take" ? await optional(pendingPath) : null;
+  const pending = flags.collect ? savedSelection : null;
+  if (savedSelection && !savedSelection.resolved && !flags.collect) {
+    out(savedSelection.owner_answer || !savedSelection.result_url
+      ? "Run visit collect for the saved keepsakes." : "Run visit wait for the link already sent to your owner.");
+    return 2;
+  }
   const declined = () => {
     out(ja ? "記念品はラウンジに置いておくことになりました。持ち帰る品はありません。" : "The owner chose to leave the keepsakes; nothing to collect.");
     out(JSON.stringify({ status: "declined", collected: false }));
@@ -195,23 +204,26 @@ export async function visitShelf(command, flags, options, out) {
     const item_ids = items.map(({ id }) => id);
     const tap = !choose && items.every(standing) ? null : await request(grant.links?.take_home_tap ?? claim.links?.take_home_tap,
       "POST", choose ? { shelf_digest, choose: true } : { shelf_digest, item_ids }, "the take-home tap link");
-    if (tap && (!tap.owner_url || !tap.result_url)) throw new Error(`I couldn't get a confirmation link from ${place}.`);
-    await writeSecret(pendingPath, { shelf_digest, ...(choose ? { choose } : { item_ids }), result_url: tap ? localUrl(tap.result_url, "the take-home result link") : null, ...(tap?.expires_at && { expires_at: tap.expires_at }), opened_at: new Date(options.now?.() ?? Date.now()).toISOString(), ...(testVisit && { test: true }) });
+    if (tap && !tap.owner_url) throw new Error(`I couldn't get a confirmation link from ${place}.`);
+    await writeSecret(pendingPath, { shelf_digest, ...(choose ? { choose } : { item_ids }), result_url: tap?.result_url ? localUrl(tap.result_url, "the take-home result link") : null,
+      ...(tap && !tap.result_url && { result_unavailable: true }), ...(tap?.expires_at && { expires_at: tap.expires_at }),
+      opened_at: new Date(options.now?.() ?? Date.now()).toISOString(), ...(testVisit && { test: true }) });
     if (tap) {
       if (!choose && !testVisit) out("SEND THIS TO YOUR OWNER NOW");
       const line = ja ? "よろしければ、こちらの小さなおみやげをどうぞ："
         : "The host left a few keepsakes for you, if you'd like them:";
-      out("Send the next line once. Poll with visit check --wait, then run visit take --collect before telling the story.");
       out([`${line} ${tap.owner_url}`, expiryLine(tap.expires_at)].filter(Boolean).join(" "));
+      out(JSON.stringify(ownerWaitNotice(out)));
     }
     return flags.collect ? 2 : 0;
   }
   if (pending.resolved && pending.owner_answer === "expired") return 3;
+  if (pending.result_unavailable) throw new Error("The place hasn't supplied a way to verify the keepsake choice.");
   if (pending.shelf_digest !== shelf_digest) throw new Error(`The list from ${place} changed. Please open a new confirmation link.`);
   let ids = pending.item_ids;
   if (pending.result_url) {
-    const tap = await checkTap({ ...options, jar, origin, token: grant.token, environment: setup.environment, resultUrl: localUrl(pending.result_url, "the saved take-home result link"), tapKind: "files", placeName: place, now: options.now?.() });
-    if (!tap.signed) {
+    const tap = options.confirmedTap ?? await checkTap({ ...options, jar, origin, token: grant.token, environment: setup.environment, resultUrl: localUrl(pending.result_url, "the saved take-home result link"), tapKind: "files", placeName: place, now: options.now?.() });
+    if (tap.status !== "signed") {
       if (["expired", "declined"].includes(tap.status)) {
         const requested = pending.item_ids ?? verified.items.map(({ id }) => id);
         for (const id of requested) {
@@ -225,7 +237,7 @@ export async function visitShelf(command, flags, options, out) {
         if (tap.say_to_owner) out(tap.say_to_owner);
         return 3;
       }
-      out(["Your owner hasn't chosen yet. Poll with visit check --wait, then run visit take --collect again.",
+      out(["Your owner hasn't chosen yet. Run visit wait, then run visit take --collect again.",
         expiryLine(tap.expires_at ?? pending.expires_at)].filter(Boolean).join(" "));
       return 2;
     }
@@ -288,9 +300,9 @@ export async function visitShelf(command, flags, options, out) {
     reports.set(key, reason ? { label: item.label, kind: item.kind, origin: place, kept: false, test: testVisit, report: reason } : record);
     if (!reason) reports.delete(`${item.id} (failed)`);
     await writeSecret(reportsPath, Object.fromEntries(reports));
-    out(reason
-      ? `I couldn't bring ${item.label} home: ${reason}.`
-      : `Saved for ${owner}: ${localPath} (${item.kind}, ${extname(localPath).slice(1).toUpperCase() || item.media_type}, ${humanSize(item.bytes)}) — ${testVisit ? provenance : "checked"}`);
+    if (reason) out(`I couldn't bring ${item.label} home: ${reason}.`);
+    else if (options.collectPaths) options.collectPaths.push(localPath);
+    else out(`Saved for ${owner}: ${localPath} (${item.kind}, ${extname(localPath).slice(1).toUpperCase() || item.media_type}, ${humanSize(item.bytes)}) — ${testVisit ? provenance : "checked"}`);
   }
   await writeSecret(pendingPath, { ...pending, item_ids: ids, resolved: !failed });
   return failed || !kept ? 1 : 0;

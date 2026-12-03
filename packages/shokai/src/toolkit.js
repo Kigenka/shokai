@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { digestOf, verifySigned } from "./index.js";
 import { retryingFetch } from "./retry.js";
 import { openAccess, protectionHint, requestJson, visitUrl } from "./visit.js";
+import { withOwnerPacing } from "./owner-pacing.js";
 
 export function formatRecordedTime(iso, { timeZone, locale = "en-US", now = new Date() } = {}) {
   const time = new Intl.DateTimeFormat(locale, {
@@ -43,8 +44,10 @@ export function tapRecord(result, fallbackPlace) {
   };
 }
 
-export async function readTapResult(fetch, jar, resultUrl, token, protectedSite = jar.size > 0) {
-  const response = await requestJson(fetch, jar, resultUrl, { token });
+export async function readTapResult(fetch, jar, resultUrl, token, protectedSite = jar.size > 0, pacing) {
+  const request = () => requestJson(fetch, jar, resultUrl, { token });
+  const response = pacing ? await withOwnerPacing(request, pacing) : await request();
+  if (response.ownerHold != null) return { status: "waiting_for_owner", retry_after_ms: response.ownerHold, expires_at: response.data?.expires_at };
   if (response.status !== 200 || !response.data?.status) throw new Error(`GET result_url failed (${response.status}).${protectionHint(response.status, protectedSite)}`);
   const result = response.data;
   if (!["signed", "declined", "expired"].includes(result.status) && !isPendingTap(result.status)) {
@@ -53,7 +56,7 @@ export async function readTapResult(fetch, jar, resultUrl, token, protectedSite 
   return result;
 }
 
-export async function checkTap({ resultUrl, token, origin, places, placeName, fetch = globalThis.fetch, access, dir, accessOverride, jar, timeZone, language = "en", retry, tapKind = "card", environment, ownerJourneyUrl, now = new Date() }) {
+export async function checkTap({ resultUrl, token, origin, places, placeName, fetch = globalThis.fetch, access, dir, accessOverride, jar, timeZone, language = "en", retry, tapKind = "card", environment, ownerJourneyUrl, pacing, now = new Date() }) {
   timeZone ??= "America/Los_Angeles";
   if (!resultUrl) throw new Error("visit check needs --result or a saved result link.");
   const base = origin == null ? undefined : visitUrl(origin, "the visit origin");
@@ -65,7 +68,7 @@ export async function checkTap({ resultUrl, token, origin, places, placeName, fe
   resultUrl = url.href;
   fetch = retryingFetch(fetch, retry);
   jar ??= await openAccess(access, fetch, { dir, accessOverride });
-  const result = await readTapResult(fetch, jar, resultUrl, token, !!access || jar.size > 0);
+  const result = await readTapResult(fetch, jar, resultUrl, token, !!access || jar.size > 0, pacing);
   const { status } = result;
   const test = environment === "test";
   if (result.test === true && !test) throw new Error("I couldn't use that test confirmation on a live visit.");
@@ -92,7 +95,7 @@ export async function checkTap({ resultUrl, token, origin, places, placeName, fe
   if (token) secrets.add(token);
   findSecrets(result);
   const clean = (line) => [...secrets].reduce((text, secret) => text.replaceAll(secret, "[redacted]").replaceAll(encodeURIComponent(secret), "[redacted]"), line);
-  const say_to_owner = signed || (ownerJourneyUrl === null && isPendingTap(status)) ? "" : tapOwnerLine(status, place_name, resend_url, language, { expires_at, timeZone, now, kind: tapKind });
+  const say_to_owner = signed || result.retry_after_ms != null || (ownerJourneyUrl === null && isPendingTap(status)) ? "" : tapOwnerLine(status, place_name, resend_url, language, { expires_at, timeZone, now, kind: tapKind });
   return {
     status, signed, place_name, recorded_at, recorded_at_local, checked_at: new Date(now).toISOString(),
     place: result.place ?? (place_name ? { display_name: place_name, origin } : null), expires_at, outcome,
@@ -265,7 +268,7 @@ export function tripReport({ place_name, host_name, origin = null, visit_id = nu
   const welcome = ja ? `${named ? host_name : "ホスト"}が迎えてくれました。`
     : named ? `${host_name}, the host, welcomed me.` : "The host welcomed me.";
   const story = (happened ?? []).filter((fact) => plainOwnerText(fact) &&
-    !/\b(?:receipts?|charged|passkeys?|purchases?|bought|ordered|orders?|paid|spent|cost|remaining credit|gift card|take[- ]home (?:files?|list|shelf)|bring them all)\b|[$€£¥]\s*\d|\b\d[\d,.]*\s*(?:USD|EUR|JPY|GBP|dollars?|euros?|pounds?|yen|bytes?|KB|MB|GB|B)\b|パスキー|領収書|請求|^I (?:left|visited|started my visit|was welcomed|brought home)\b|^My owner (?:picked|skipped|chose|approved|tapped)\b|^(?:You|Your owner) (?:approved|tapped|confirmed)\b|^(?:At the tea counter, )?we (?:picked|chose|skipped)\b|^We left the keepsakes with the host\b|確認しました|注文|購入/i.test(fact));
+    !/\b(?:I['’]m back|back from|(?:only|just) read (?:the )?menu|receipts?|charged|passkeys?|purchases?|bought|ordered|orders?|paid|spent|cost|remaining (?:credit|balance)|gift card|take[- ]home (?:files?|list|shelf)|bring them all)\b|[$€£¥]\s*\d|\b\d[\d,.]*\s*(?:USD|EUR|JPY|GBP|dollars?|euros?|pounds?|yen|bytes?|KB|MB|GB|B)\b|パスキー|領収書|請求|^I (?:left|visited|started my visit|was welcomed|brought home)\b|^My owner (?:picked|skipped|chose|approved|tapped)\b|^(?:You|Your owner) (?:approved|tapped|confirmed)\b|^(?:At the tea counter, )?we (?:picked|chose|skipped)\b|^We left the keepsakes with the host\b|確認しました|注文|購入/i.test(fact));
   return { protocol, text: [welcome, ...story].join(" ") };
 }
 

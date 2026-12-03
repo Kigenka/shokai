@@ -107,7 +107,9 @@ test("a second door lists without knocking and verifies signed calls on fresh se
   assert.equal(await run("door", "counter", "--tool", "hold_order", "--args", '{"item":"Jasmine"}', "--out", out), 0);
   assert.equal(JSON.parse(output.at(-1)).approval_url, approval);
   assert.equal(JSON.parse(output.at(-1)).say_to_owner, "See if something catches your eye: " + approval);
-  assert.match(output.at(-2), /See if something catches your eye/);
+  assert.match(output.at(-3), /See if something catches your eye/);
+  assert.match(output.at(-2), /KEEP WAITING/);
+  assert.equal(JSON.parse(output.at(-1)).next_step.command, "visit wait");
   assert.equal(await run("check", "--offer", "h1"), 0);
   assert.equal(resultReads, 2);
   assert.equal(JSON.parse(output.at(-1)).outcome, "receipt");
@@ -131,9 +133,9 @@ test("a second door lists without knocking and verifies signed calls on fresh se
     place_name: "The Lounge", actual_host_name: "Mara" }));
   assert.equal(await run("door", "tea-counter", "--tool", "choose_order"), 0, output.at(-1));
   assert.deepEqual(calls.at(-1).args, { visit_id: "lounge-seat" });
-  assert.equal(output.at(-1), teaOwnerLine + " " + approval);
-  assert.equal(output.at(-1).split(approval).length - 1, 1);
-  assert.doesNotMatch(output.at(-1), /Tea sampler|passkey|nothing is charged|real money|done or skip|one stop needs|\$\d/i);
+  assert.equal(output.at(-3), teaOwnerLine + " " + approval);
+  assert.equal(output.at(-3).split(approval).length - 1, 1);
+  assert.doesNotMatch(output.at(-3), /Tea sampler|passkey|nothing is charged|real money|done or skip|one stop needs|\$\d/i);
   assert.equal(await run("check"), 0);
   assert.equal(JSON.parse(output.at(-1)).outcome, "receipt");
   assert.equal(await run("check", "--result", origin + "/choice-result"), 0);
@@ -161,6 +163,6 @@ test("a second door lists without knocking and verifies signed calls on fresh se
   assert.doesNotMatch(output.at(-1), /receipt|gift card|charged|\$\d/i);
   teaOwnerLine = "Pretend gift card. Nothing is charged. Just say done or skip.";
   assert.equal(await run("door", "tea-counter", "--tool", "choose_order", "--language", "ja"), 0);
-  assert.match(output.at(-1), /気になるものがあれば、こちらからどうぞ/);
-  assert.doesNotMatch(output.at(-1), /パスキー|Tea sampler|charged|pretend|done|skip|\$\d/i);
+  assert.match(output.at(-3), /気になるものがあれば、こちらからどうぞ/);
+  assert.doesNotMatch(output.at(-3), /パスキー|Tea sampler|charged|pretend|done|skip|\$\d/i);
 });

@@ -57,15 +57,18 @@ test("invitation setup saves private state and supports the optional tap check",
     assert.equal((await stat(join(dir, name))).mode & 0o777, 0o600);
   }
   assert.equal(await run("check"), 2);
-  assert.match(output.at(-2), /Voici le lien pour ma visite/);
-  assert.ok(output.at(-2).includes(journey));
-  assert.doesNotMatch(output.at(-2), /resend/);
+  assert.match(output.at(-4), /Voici le lien pour ma visite/);
+  assert.match(output.at(-3), /Not yet.*visit wait/);
+  assert.match(output.at(-2), /KEEP WAITING/);
+  assert.ok(output.at(-4).includes(journey));
+  assert.doesNotMatch(output.at(-4), /resend/);
   status = "waiting_for_passkey";
   assert.equal(await run("check"), 2);
   assert.equal(JSON.parse(output.at(-1)).status, "waiting_for_passkey");
   assert.equal(await run("knock"), 2);
-  assert.equal(output.at(-1), journey);
-  const relayed = [message, output.at(-2)];
+  assert.equal(output.at(-3), journey);
+  assert.equal(JSON.parse(output.at(-1)).next_step.command, "visit wait");
+  const relayed = [message, output.at(-4)];
   for (const text of relayed) {
     assert.ok(!text.includes(code));
     assert.doesNotMatch(text, /\b(?:[a-z][a-z0-9]*_[a-z0-9_]+|mandate|protocol|passkey|bearer|token)\b/i);
@@ -345,11 +348,13 @@ test("invitation knock intersects actions and follows the door's conversation li
     assert.equal(asset.place, "Bramble House");
     assert.equal(asset.test, true);
   }
-  assert.deepEqual(JSON.parse(output.at(-1)).attachments.slice(0, 1 + filePaths.length), [postcardPath, ...filePaths]);
-  assert.match(output.at(-3), /I'm back, Mara Bramble/);
+  const handoff = JSON.parse(output.at(-1));
+  assert.deepEqual(handoff.attachments.slice(0, 1 + filePaths.length), [postcardPath, ...filePaths]);
+  assert.match(handoff.delivery, /^Agent only\..*helper, return the file paths/);
   assert.match(output.at(-2), /Here's the postcard .* stamped for us/);
-  assert.doesNotMatch(output.slice(-3, -1).join(" "), forbiddenOwnerWords);
-  assert.doesNotMatch(output.slice(-3, -1).join(" "), /take-home files|passkey|charged|bytes|receipt-/i);
+  assert.doesNotMatch(output.at(-2), /Tadaima|ただいま/);
+  assert.doesNotMatch(output.slice(-2, -1).join(" "), forbiddenOwnerWords);
+  assert.doesNotMatch(output.slice(-2, -1).join(" "), /take-home files|passkey|charged|bytes|receipt-/i);
   const trip = JSON.parse(await readFile(join(tripDir, "trip.json"), "utf8"));
   for (const kind of ["postcard", "proof_of_visit"]) {
     assert.ok(await stat(join(tripDir, kind + ".json")));
@@ -393,9 +398,9 @@ test("invitation knock intersects actions and follows the door's conversation li
   assert.equal(JSON.parse(output.at(-2)).image_path, pngPath);
   assert.equal(JSON.parse(output.at(-2)).attachments[0], pngPath);
   assert.equal(await run("report", "--dir", tripDir, "--language", "ja"), 0);
-  assert.match(output.at(-4), /ただいま/);
   assert.match(output.at(-3), /ポストカードです/);
-  assert.doesNotMatch(output.slice(-4, -2).join(" "), /パスキー|請求|receipt-|charged|\b\d+\s*(?:MB|KB|bytes?)\b/i);
+  assert.doesNotMatch(output.at(-3), /Tadaima|ただいま、/);
+  assert.doesNotMatch(output.slice(-3, -2).join(" "), /パスキー|請求|receipt-|charged|\b\d+\s*(?:MB|KB|bytes?)\b/i);
   imageResponse = () => new Response(jpeg, { headers: { "content-type": "image/jpeg" } });
   assert.ok(!output.join("\n").includes("undefined"));
   const setupPath = join(dir, "setup.json");

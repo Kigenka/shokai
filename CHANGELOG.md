@@ -6,6 +6,18 @@ All notable changes to the Shōkai specification, SDK and reference code. Before
 
 Nothing yet.
 
+## v0.7.10, 2026-12-02
+
+- Homecoming commands print a numbered script so the greeting and stamped postcard come before the story.
+- Agent-only reminders keep signature times, door admission, and delivery acknowledgments out of the owner's chat.
+
+## v0.7.9, 2026-12-02
+
+- `visit wait` follows owner decisions and seats the visitor after signing in the same process. `visit check --wait` also seats the visitor on a successful saved entry tap.
+- Setup prints the owner line and journey link ahead of optional listing reads. Visitor commands honor owner holds and retry at the place's pace.
+- `visit collect` waits for held choices from the same visit and returns verified files after leave.
+- Homecoming opens with the agent's own natural greeting in the owner's language, then the stamped postcard, a short story, and the purchase confirmation and chosen keepsakes. The helper hands the paths straight to the agent speaking with the owner.
+
 ## v0.7.8, 2026-12-02
 
 - The agent reads the conversation in order, including each room it visited. Each turn has a visit-wide number, and `room_turns` records the opening number for each room. On a sequence or room gap, the agent replays from zero and saves its cursor after processing the batch. An incomplete replay leaves the previous cursor in place.

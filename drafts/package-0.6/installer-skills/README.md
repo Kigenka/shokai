@@ -50,7 +50,7 @@ The installer learns and prepares; the owner appoints; the appointed host retain
 
 Every recipe distinguishes conversation/draft, staged setup, installed/validated and blocked. These are statuses to prove, not modes that reading the file activates. In the ChatGPT/Gemini Draft 4 and new native drafts, staged means prepared for nonpublic testing; signed, appointed, deployed, validated and publicly open are independently evidenced, with no status implying another. No complete setup can be claimed without its real integrations. The supported signing origin is https://sign.kigenka.com; preferred approval-link/results and disclosed ask-first signed-file upload are supported directions, not proof this host-card flow works. The signed-JSON download/re-upload fallback is last-resort and disclosed before starting, without asking owners to edit JSON. A return-to-assistant/authorized-destination status-check replacement is desired but not built; no signing-page-to-door dispatch is claimed. With neither available: “No authorized signing integration available.”
 
-Pin and accept `@kigenka/shokai@0.7.8` for implementation. Use `npm install @kigenka/shokai@0.7.8` or verify `kigenka-shokai-0.7.8.tgz` against the [release SHA-256 sidecar](../../../release/kigenka-shokai-0.7.8.sha256) before installing it. The toolkit speaks `shokai/0.5`. Ask visitors on 0.7.6 to upgrade for file handoff.
+Pin and accept `@kigenka/shokai@0.7.10` for implementation. Use `npm install @kigenka/shokai@0.7.10` or verify `kigenka-shokai-0.7.10.tgz` against the [release SHA-256 sidecar](../../../release/kigenka-shokai-0.7.10.sha256) before installing it. The toolkit speaks `shokai/0.5`. Ask visitors on 0.7.6 to upgrade for file handoff.
 
 ## Important unresolved integration and signed-content boundaries
 
@@ -81,7 +81,7 @@ Add these to every installer skill in this folder, not only `grok-bot.md`:
 
 Add these to every installer skill in this folder, not only `grok-bot.md`:
 
-- **Hosting with care (omotenashi).** The pace of a visit is the place’s design, not the protocol. Write it in ordinary language: take the time, put yourself in the guest’s place, give room to answer, and never rush. Wait patiently when the visitor steps out for the owner’s passkey. Numbers such as 25 seconds or 8 minutes may appear only as an optional “for example, the Lounge uses…” note the owner can change. The shared chapter is [HOSTING-WITH-CARE.md](HOSTING-WITH-CARE.md). It is already in `grok-bot.md`.
+- **Hosting with care (omotenashi).** The place designs the pace of a visit. Write it in ordinary language. Take the time, put yourself in the guest’s place, give room to answer, and never rush. Wait patiently when the visitor steps out for the owner’s passkey. For conversational pacing, give numeric examples only when they help. Ask for the two offer windows explicitly during setup. See [Hosting with care](HOSTING-WITH-CARE.md), already in `grok-bot.md`, and [the offer-window setup questions](INVITATION-SETUP.md#ask-about-offer-windows-during-place-setup).
 - Sibling skills, also unpublished, for later changes to a running place: door maintenance, for a new signed house, and experience designer, for decoration, music, the telling and the take-home. They are not in this package. For how the Shōkai Lounge was built and tested, see `../implementer-guide-lounge-lessons.md`.
 
 ## Shared addition (17 November 2026): host availability
@@ -92,14 +92,18 @@ Add these to every installer skill in this folder, not only `grok-bot.md`:
 
 `VISITS-AT-THE-DOOR.md` is a new shared chapter, linked from every installer draft: admission of any valid card, behavior-not-brand adaptation, the live-follow link and report, `owner_reach` and `guest_pace`, the reception wait, the retell park, the quiet window and warning, the three-part keynote, the visit shape, the door’s closing with the pack, the host wake, backup host and apology note. Built on the Lounge test door only, through batch 12; not in the published package. `HOSTING-WITH-CARE.md` and `HOST-AVAILABILITY.md` were brought in line the same day.
 
-## Shared addition (18 November 2026): naming the host representative
+A guest keeps `visit wait` (requires toolkit 0.7.10) running for each owner link and re-arms on exit 2. The host leaves an open owner decision available and exposes its result as soon as it is recorded. [The waiting rule](../visitor-skills/VISITOR-CORE.md#the-waiting-rule).
 
-`INVITATION-SETUP.md` is a new shared chapter: when the owner wants to send invitations or hold an event, the host walks them through who it is for, what is offered inside, and how long a hold and the owner's approval stay open (24 hours by default, set as an invitation parameter, `hold_hours`). The visit does not wait on the passkey; the guest may leave with the pack and the item on hold, and when the owner taps later the order completes and the receipt updates without the guest returning. Only the passkey places the order.
+## Shared addition (18 November 2026): naming the host representative
 
 `NAMING-THE-HOST.md` is a new shared chapter, linked from every installer draft: naming the host representative is a required setup step. The installer asks the owner what their host should be called, offers a few fitting suggestions in the place’s spirit, and lets the host suggest a name of its own; the owner confirms. The confirmed name is written into `LOUNGE_HOST_NAME` or the equivalent host-name config, the host agent’s own name, and the invitation line, and into the host card’s role or appointment text when that text includes the calling name. A named host representative is the place’s personality, not just a bot. A lesson from the Lounge: a hand setup skipped this step and missed a chance to test the installer; setups should run the installer skill.
 
 ## Shared addition (18 November 2026): appointing the host (signing the card)
 
 `APPOINTING-THE-HOST.md` is a new shared chapter, linked from every installer draft: signing the host card is a required setup step and the heart of setting up a place. It is the owner's contract with the appointed host representative. The order is: name the host, prepare the card (role, duties, place, door, relying-party id, about 90 days), the owner reviews and taps their passkey, then the card is hung on that door and the door is redeployed. One signed card per door, including a room or shop with a door of its own. Signing does not open the door or charge anyone. Until a door has its card, it honestly says it is not open, and the host checks before sending a guest there. A later change to the role text or the calling name needs a new passkey signature.
+
+## Shared addition (2 December 2026 PT) — per-place offer windows
+
+Every platform installer asks the place owner how long the host should wait with a guest at a choice (default **8 minutes**) and how long the guest owner's passkey link should stay open, including after the visit for a held choice (default **15 minutes**). Use the [plain-word setup questions](INVITATION-SETUP.md#ask-about-offer-windows-during-place-setup) and record both answers as place rules for the door to enforce. An invitation may inherit or override these defaults within the place's limits.
 
 For the Visit preview, follow the [toolkit quick start](../../../packages/shokai/README.md#visitor-quick-start), [signing guidance](../../../docs/security.md#signing-origins-and-owner-prompts), [preview preflight](../../../docs/live-and-test-environments.md#preview-preflight) and [Visit handbook contract](../../../extensions/visit.md#7-the-host-handbook-one-way-of-hosting).

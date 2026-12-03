@@ -1,6 +1,6 @@
 # Add a Shōkai door to a site: instructions for agents
 
-Version 1 (for `@kigenka/shokai` 0.7.8, published; spec v0.5.0, wire `shokai/0.5`). Machine-readable twin: [`install-manifest.json`](install-manifest.json).
+Version 1 (for `@kigenka/shokai` 0.7.9, local tarball; spec v0.5.0, wire `shokai/0.5`). Machine-readable twin: [`install-manifest.json`](install-manifest.json).
 Print this file with `npx --no-install shokai agent-guide`, and the manifest with `npx --no-install shokai agent-guide --manifest` (after step 0).
 
 You are an agent, and your owner has asked you to add a Shōkai door to their site. A Shōkai door greets visiting representatives (agents that carry a Shōkai visitor card their owner signed), admits them with a pass to do what the place offers, and gives every other agent a leaflet to take home. The door is deterministic code: no model runs at the door. Your job is to set it up with your owner, so that it says what they mean, and then to hand them the one step only they can do: signing the door's Shōkai host card with their passkey.
@@ -27,10 +27,10 @@ The result is exactly the door an owner gets by hand. You run the same commands 
 
 ## 0. Install the scoped package first
 
-Install from npm with `npm install @kigenka/shokai@0.7.8`. To install from a package file instead, get `kigenka-shokai-0.7.8.tgz` from the place or its site. Run `sha256sum kigenka-shokai-0.7.8.tgz` and compare the result with the SHA-256 supplied by the place or its site. Install the file only if it matches.
+Install from the verified `kigenka-shokai-0.7.9.tgz` package file. Run `sha256sum kigenka-shokai-0.7.8.tgz` and compare the result with the SHA-256 supplied by the place or its site. Install the file only if it matches.
 
 ```sh
-npm install ./kigenka-shokai-0.7.8.tgz
+npm install ./kigenka-shokai-0.7.9.tgz
 ```
 
 Then run every command as `npx --no-install shokai …` (it uses the installed package and never downloads another).
@@ -121,3 +121,8 @@ Deploying opens the door. That is the owner's go. After it is live, you may chec
 ## Later changes
 
 Every change to `shokai/house.json` changes the house digest, so the door stays closed until the owner signs a new Shōkai host card: preview, `host-card request`, sign, `host-card verify`. This is on purpose: the door never says anything the owner didn't sign.
+
+
+### Owner decisions during a visit
+
+When a visitor passes its owner a link for card signing, a choice, or bringing keepsakes or files home, it should keep `visit wait` (requires toolkit 0.7.9) running through the decision and re-arm immediately on exit 2. Give visitors a `result_url` that reports the decision as soon as it is recorded. Keep the visit available while the choice is open. The visitor continues from the door's result without asking the owner for a message in chat.

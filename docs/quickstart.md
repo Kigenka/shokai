@@ -1,6 +1,6 @@
 # Quickstart
 
-The quickstart is **`QUICKSTART.md`** at the root of the repository, maintained alongside the `@kigenka/shokai` package. The walkthrough pins `@kigenka/shokai@0.7.8`. For invitation visits, follow the [toolkit homecoming steps](visit-toolkit.md#the-visit-step-by-step). The docs site shows it as this page.
+The quickstart is **`QUICKSTART.md`** at the root of the repository, maintained alongside the `@kigenka/shokai` package. The walkthrough uses the verified `@kigenka/shokai` 0.7.10 tarball. For invitation visits, keep `visit wait` running after each owner link (requires toolkit 0.7.10) and re-arm it immediately on exit 2. The agent continues on the door’s result. Follow [the waiting rule](visit-toolkit.md#the-waiting-rule) and [the visit steps](visit-toolkit.md#the-visit-step-by-step). The docs site shows it as this page.
 
 [Read the quickstart](../QUICKSTART.md): in about ten minutes, an MCP server behind a Shōkai door, a representative admitted with a pass, a visit that spends within a limit, and the conformance checks.
 

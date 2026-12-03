@@ -3274,5 +3274,41 @@
       "language": "en",
       "say_to_owner_at_door": "I'm going in. Watch me here: https://place.example/journey"
     }
+  },
+  "owner-link-wait": {
+    "status": "P41 proposal, exercised by the 0.7.9 toolkit tests",
+    "interval_seconds": {
+      "min": 2,
+      "recommended": 5,
+      "max": 15
+    },
+    "statuses_through_signing": [
+      "waiting_for_passkey",
+      "waiting_for_tap",
+      "signed"
+    ],
+    "continue_on_signed": {
+      "event": "card_signed",
+      "knocked": true
+    },
+    "timeout_while_open": {
+      "exit": 2,
+      "status": "still_waiting",
+      "next": "run visit wait again now"
+    },
+    "owner_chat_confirmation_required": false
+  },
+  "toolkit-homecoming": {
+    "status": "0.7.9 toolkit delivery guidance",
+    "greetings": {
+      "named": "Tadaima, Mara Bramble.",
+      "unnamed": "Tadaima.",
+      "ja": "ただいま、Mara Brambleさん。"
+    },
+    "order": ["greeting", "stamped_postcard", "story", "purchase_confirmation_if_any", "chosen_keepsakes"],
+    "story_sentences": { "min": 3, "max": 5 },
+    "purchase_recap": false,
+    "late_delivery_command": "visit collect",
+    "late_delivery_opens_new_visit": false
   }
 }

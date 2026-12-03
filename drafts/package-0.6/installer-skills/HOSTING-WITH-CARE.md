@@ -5,7 +5,7 @@ description: Use when installing a place, appointing a host, or hosting a visit,
 
 # Hosting with care (omotenashi)
 
-For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.8`.
+For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.10`.
 
 > **DRAFT — UNPUBLISHED. Written 2026-11-15 (Pacific Time).** A shared hosting-pace chapter for installer and host-representative drafts. It is not part of the Shōkai protocol. Writing or reading this file authorizes no install, deploy, publication, host appointment, live visit, spending, or door opening/change. Examples of other places are fictional; the Shōkai Lounge is a real case study.
 
@@ -82,7 +82,7 @@ For example, the Shōkai Lounge waits up to 8 minutes at this step. Auto-confirm
 
 ## Write it down where the host will see it
 
-The installer puts this posture in the host’s letter and in the host’s notes, in ordinary words, together with any starting points the owner chose. The experience designer keeps those notes in step when rooms or the take-home change. The host follows them on every visit, and may suggest a change of pace to the owner after seeing how visitors respond. Changing the pace is a decoration and notes change; it does not need a new signed house, because the door’s rules have not changed.
+The installer puts this posture in the host’s letter and in the host’s notes, in ordinary words, together with any starting points the owner chose. The experience designer keeps those notes in step when rooms or the take-home change. The host follows them on every visit, and may suggest a change of pace to the owner after seeing how visitors respond. Record changes to the storytelling pace in the host's notes. If the owner wants to change the door's host wait or owner-link window, follow the [place rules change flow](../host-skills/PLACE-RULES.md#how-the-owner-changes-them).
 
 
 ## Host availability (shared topic — mostly roadmap, not built)

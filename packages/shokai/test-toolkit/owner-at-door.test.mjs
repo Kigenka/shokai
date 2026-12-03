@@ -7,6 +7,37 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runVisitCli } from "../dist/src/visit.js";
 
+test("setup emits the owner link before optional listing enrichment and skips the invitation image", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "early-link-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const origin = "https://early.test";
+  let listingStarted, releaseListing;
+  const started = new Promise((resolve) => { listingStarted = resolve; });
+  const listing = new Promise((resolve) => { releaseListing = resolve; });
+  const output = [];
+  const calls = [];
+  const run = runVisitCli(["setup", "--invite", origin + "/invite", "--dir", dir], {
+    out: (line) => output.push(line), err: (line) => assert.fail(line),
+    fetch: async (url) => {
+      const { pathname } = new URL(url);
+      calls.push(pathname);
+      if (pathname === "/invite.json") return Response.json({ claim: "/claim", places: "/places",
+        claim_body: { code: "private" }, image_url: origin + "/large-card.png" });
+      if (pathname === "/claim") return Response.json({ card: {}, mandate: {}, owner_follow: { url: "/journey" },
+        owner_tap: { needed: true, result_url: "/result" } });
+      assert.equal(pathname, "/places");
+      listingStarted();
+      return listing;
+    },
+  });
+  await started;
+  const early = output.slice();
+  releaseListing(Response.json({ environment: "test" }));
+  assert.equal(await run, 0);
+  assert.deepEqual(early[0]?.split("\n"), ["SEND THIS TO YOUR OWNER NOW", "Here's the link for my visit:", origin + "/journey"]);
+  assert.deepEqual(calls, ["/invite.json", "/claim", "/places"]);
+});
+
 const { v078: { at_door } } = JSON.parse(await readFile(new URL("../conformance-data/test-vectors.json", import.meta.url)));
 const link = at_door.owner_follow.url;
 const origin = new URL(link).origin;
@@ -56,6 +87,9 @@ for (const [language, url, expected] of [
       assert.doesNotMatch(line.replace(link, ""), /\b(?:[a-z][a-z0-9]*_[a-z0-9_]+|mandate|protocol|passkey|bearer|token)\b/i);
     }
     assert.doesNotMatch(output.join("\n"), /place-written sentence/);
-    if (expected) assert.match(setup.note, /send say_to_owner_at_door.*own words.*once before you knock/);
+    if (expected) {
+      assert.match(setup.note, /send say_to_owner_at_door.*one warm line in your own words.*once before you knock/);
+      assert.match(setup.note, /Keep the chat quiet until you come home\. Do not confirm the owner's tap or narrate tool steps or waits\./);
+    }
   });
 }

@@ -13,6 +13,10 @@ export interface VisitOptions {
   key?: string;
   language?: string;
   dir?: string;
+  onOwnerHold?: () => void;
+}
+export interface OwnerWaitStep {
+  next_step: { command: "visit wait"; run_in_background_if_your_turn_ends: true };
 }
 export interface SetupResult {
   environment: Environment;
@@ -23,9 +27,12 @@ export interface SetupResult {
   owner_url: string;
   result_url: string;
   say_to_owner: string;
+  say_to_owner_after_link: string;
+  next_step: OwnerWaitStep["next_step"];
   say_to_owner_if_not_signed?: string;
   expires_at: string;
   next: string;
+  note: string;
 }
 export interface InviteSetupResult {
   environment: Environment;
@@ -36,6 +43,8 @@ export interface InviteSetupResult {
   place_name: string | null;
   say_to_owner_to_accept: string;
   say_to_owner_at_door: string | null;
+  say_to_owner_after_link: string | null;
+  next_step?: OwnerWaitStep["next_step"];
   /** Link introduction when the owner needs to get ready on the journey page. */
   say_to_owner: string | null;
   owner_url: string | null;
@@ -68,6 +77,7 @@ export type KnockResult = {
   note: string;
 });
 export function visitOwnerName<F = string>(setup: unknown, claim: unknown, fallback?: F): string | F;
+export function ownerWaitNotice(out?: (message: string) => void): OwnerWaitStep;
 export function readBoundedBody(response: Response, limit: number, tooLarge: string): Promise<Buffer>;
 export function cookieHeader(jar: CookieJar, url: string): { cookie?: string };
 export function visitUrl(value: unknown, field: string, base?: string | URL): URL;
@@ -75,15 +85,19 @@ export function openAccess(url: string | undefined, fetchFn?: typeof fetch, opti
 export function protectionHint(status: number, protectedSite?: boolean): string;
 export function saveRepresentativeKey(key: unknown, path: string): Promise<unknown>;
 export function loadOrCreateKey(path: string): Promise<{ key: unknown; created: boolean }>;
-export function visitSetup(opts: VisitOptions & { origin: string; owner: string; agent?: string; reach?: "mid_turn" | "turn_end"; signSession?: string }): Promise<SetupResult>;
+export interface OwnerSetupMessage { owner_url: string; say_to_owner: string; expires_at?: string | null }
+export function visitSetup(opts: VisitOptions & { origin: string; owner: string; agent?: string; reach?: "mid_turn" | "turn_end"; signSession?: string;
+  onOwnerMessage?: (message: OwnerSetupMessage) => void }): Promise<SetupResult>;
 export function visitSetup(opts: VisitOptions & { invite: string; owner?: string; agent?: string;
-  role?: "main" | "helper"; reach?: "mid_turn" | "turn_end"; agentFamily?: string; fields?: readonly string[] }): Promise<InviteSetupResult>;
+  role?: "main" | "helper"; reach?: "mid_turn" | "turn_end"; agentFamily?: string; fields?: readonly string[];
+  onOwnerMessage?: (message: OwnerSetupMessage) => void }): Promise<InviteSetupResult>;
 export function knockFromResult(opts: VisitOptions & { resultUrl?: string; result_url?: string; followSent?: boolean }): Promise<KnockResult>;
 export function requestJson(fetchFn: typeof fetch, jar: CookieJar, url: string, opts?: { method?: string; body?: unknown; token?: string; idempotencyKey?: string }):
   Promise<{ status: number; headers: Headers; text: string; data: unknown }>;
 export function cookieTransport(jar: CookieJar, fetchFn?: typeof fetch): ((url: string, body: unknown) => Promise<unknown>) &
   { getJson(url: string): Promise<unknown> };
 export function writeSecret(path: string, value: unknown): Promise<string>;
+/** Includes visit collect for verified late handoffs from a saved visit. */
 export function runVisitCli(argv: string[], io?: { out: (message: string) => void; err: (message: string) => void; fetch?: typeof fetch; sleep?: (ms: number) => Promise<void>; now?: () => number }): Promise<number>;
 
 export interface CliFlags { _: string[]; fields: string[]; [flag: string]: string | boolean | string[] | undefined }

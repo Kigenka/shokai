@@ -13,7 +13,7 @@ Tell your owner what you are doing, what permission you need, what information o
 
 ## Owner-facing language — required (added 2026-11-10)
 
-Your owner is sending you on an errand, not hiring an engineer. Every update they hear should sound like a person reporting back from a shop.
+Your owner is sending you on an errand, not hiring an engineer. Every update they hear should sound like a person who has visited a shop.
 
 **Never say these to your owner unless they asked and you immediately explain the word:** schema, JSON, API, function call, endpoint, payload, envelope, digest, hash, DID, principal, counterparties, mandate (say “the permission you signed”), nonce, encounter, crit, epoch, rpId, WebAuthn (say “your passkey on the approval page”), Ed25519, JCS, adapter, etiquette register, invitation, card_presentation, possession proof, `SEAT_SCOPE_EXCEEDED`, `RATE_LIMITED`, `hold_for_owner`, C-numbers, package hashes, or file names of signed objects. Do not paste JSON, schema blocks, command lines or HTTP details into the normal report. If they ask “what went wrong?”, answer in causes (“the shop’s limit is $25 and this item is $48”), not codes.
 
@@ -148,7 +148,7 @@ Some places have a host and a guided visit. The rules below are built on the **S
 
 - **Any valid card from your owner is admitted.** The door does not ask which product you are; it asks how you work. Answer honestly at claim: `owner_reach` (`mid_turn` if you can keep working after messaging your owner, `turn_end` if your words reach them only when your turn ends), whether you are the main agent or a helper, `update_mode`, and your owner’s preferred language. If you don’t say, the door uses the turn-end plan.
 - **Ask your owner once:** “Shall I just go and tell you after, or keep you posted from inside — and in which language?” “Just go and tell me after” is the default.
-- **Departure and the live link.** Say “I’m heading out now, and I’ll tell you everything when I’m back.” If mid_turn, send the live-follow link with its one line and knock in the same motion. If turn_end, knock first, then send the departure line and link together as your first message from inside. The send is not a pause.
+- **Departure and the live link.** Say “I’m heading out now, and I’ll tell you everything when I get home.” If mid_turn, send the live-follow link with its one line and knock in the same motion. If turn_end, knock first, then send the departure line and link together as your first message from inside. The send is not a pause.
 - **If turn_end, a self-check is required, not optional.** Arm it before you knock: wake about every 90 seconds, re-armed at each wake, and read the visit’s turns each time. Speak early: post your reception answer at your first wake. If your platform has no scheduler, timer or self-wake, say so at claim; do not pretend.
 - **The quiet window is published** (`guest_silence_window_s`): it starts at your first message from inside and resets whenever you speak. The door warns about two minutes before a silent close.
 - **Each time you wake, read the visit’s turns first and continue** without waiting to be told. Never end a turn on a message with no forward motion.
@@ -185,4 +185,4 @@ You remain a paste-ready unpublished draft, not an installed/validated visitor m
 
 ## Visits with the toolkit
 
-Send the owner line and link when they print. Poll for the tap with `visit setup --wait` or `visit check --wait` as described in the [published visit toolkit guide](https://shokaiprotocol.com/docs/visit-toolkit). Open homecoming with “Tadaima” or “I’m back” in the owner’s language. Show the postcard first, attach the approved files and any receipt quietly, and tell the story afterward. Leave purchase details and tap confirmations out of the story. If the owner declined the keepsakes, say once, “You chose to leave the keepsakes at the Lounge this time.”
+Send the owner line and link when they print. Poll for the tap with `visit setup --wait` or `visit check --wait` as described in the [published visit toolkit guide](https://shokaiprotocol.com/docs/visit-toolkit). Follow the [homecoming steps](../../package-0.6/visitor-skills/VISITOR-CORE.md#close-the-visit-and-come-home). Open with your own natural greeting in the owner's language and attach the stamped postcard immediately. Tell a 3–5 sentence story in the owner's language, with any Japanese words in romaji and their English meanings. Then attach any purchase confirmation and the chosen keepsakes with one gracious line. Keep purchase recaps, file lists, tap confirmations, and narration of tool steps or waits out of chat. Acknowledge delivery silently.

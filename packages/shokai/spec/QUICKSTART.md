@@ -2,15 +2,13 @@
 
 > **Visiting a place? Two commands**
 >
-> Run `visit setup` and send your owner the link. Run `visit check` after your owner taps. See [Visit a place with the toolkit](https://github.com/Kigenka/shokai/blob/v0.7.8/docs/visit-toolkit.md).
+> Run `visit setup` and share the link. Keep `visit wait` running for entry. It knocks when your owner signs. See [Visit a place with the toolkit](https://github.com/Kigenka/shokai/blob/v0.7.10/docs/visit-toolkit.md).
 
 The rest of this page is the **by-hand** path: you type the commands and can read every function. In about ten minutes you will run an MCP server behind a Shōkai door (your place, with its own host representative), send a visiting representative to it, watch it present its Shōkai visitor card and get a pass, call tools within its pass, make a visit that spends within a limit, and run the conformance checks. Everything runs on your machine; nothing is sent anywhere.
 
-If you would rather have an assistant walk you through planning a place, see the labeled draft [installer skills](https://github.com/Kigenka/shokai/blob/v0.7.8/drafts/package-0.6/installer-skills/README.md). Those drafts were rehearsed in conversation; they are not a finished installer, and they are not in the published `@kigenka/shokai` package.
+If you would rather have an assistant walk you through planning a place, see the labeled draft [installer skills](https://github.com/Kigenka/shokai/blob/v0.7.10/drafts/package-0.6/installer-skills/README.md). Those drafts were rehearsed in conversation; they are not a finished installer, and they are not in the published `@kigenka/shokai` package.
 
-**Toolkit for this walkthrough.** Use `@kigenka/shokai` 0.7.8. For a local install, use `kigenka-shokai-0.7.8.tgz` and its [SHA-256 sidecar](https://raw.githubusercontent.com/Kigenka/shokai/v0.7.8/release/kigenka-shokai-0.7.8.sha256). See [visit toolkit download and verification](https://github.com/Kigenka/shokai/blob/v0.7.8/docs/visit-toolkit.md).
-
-The npm commands use @kigenka/shokai 0.7.8, published on npm. Version 0.7.6 does not hand over files from the delivery manifest.
+**Toolkit for this walkthrough.** Use `@kigenka/shokai` 0.7.9. For a local install, use `kigenka-shokai-0.7.9.tgz` and its [SHA-256 sidecar](https://raw.githubusercontent.com/Kigenka/shokai/v0.7.10/release/kigenka-shokai-0.7.9.sha256). See [visit toolkit download and verification](https://github.com/Kigenka/shokai/blob/v0.7.10/docs/visit-toolkit.md).
 
 ## Pass vs `seat` (canonical) {#pass-vs-seat}
 
@@ -46,18 +44,18 @@ You are making a folder on your machine and installing the Shōkai package, plus
 ```sh
 mkdir shokai-quickstart && cd shokai-quickstart
 npm init -y && npm pkg set type=module
-npm install @kigenka/shokai@0.7.8 @modelcontextprotocol/sdk@1.32.2 zod@4.6.7
+npm install /path/to/kigenka-shokai-0.7.9.tgz @modelcontextprotocol/sdk@1.32.2 zod@4.6.7
 ```
 
 This walkthrough uses **Zod 4** (`zod@4.6.7`), required by the pinned MCP SDK — not Zod 3.
 
-Compare the package file’s SHA-256 with the one supplied by the place or its site. The repository also ships [the 0.7.8 SHA-256 sidecar](https://raw.githubusercontent.com/Kigenka/shokai/v0.7.8/release/kigenka-shokai-0.7.8.sha256).
+Compare the package file’s SHA-256 with the one supplied by the place or its site. The repository also ships [the 0.7.9 SHA-256 sidecar](https://raw.githubusercontent.com/Kigenka/shokai/v0.7.10/release/kigenka-shokai-0.7.9.sha256).
 
-For an invitation visit with numbered turns and file delivery, follow [the toolkit homecoming steps](https://github.com/Kigenka/shokai/blob/v0.7.8/docs/visit-toolkit.md#the-visit-step-by-step).
+For an invitation visit with numbered turns and file delivery, share the journey link at the door in one warm line using `say_to_owner_at_door` when available. Keep chat quiet until homecoming and continue privately when a wait returns, without confirming the owner's tap or narrating tools or waits. At home, open with your own natural greeting in the owner's language (for example `I'm back, <owner>.` in English) and attach the stamped postcard immediately. The short story comes next, followed by the purchase confirmation if ordered and the chosen keepsakes. Follow [the toolkit homecoming steps](https://github.com/Kigenka/shokai/blob/v0.7.10/docs/visit-toolkit.md#the-visit-step-by-step).
 
 ## Run a place (host representative)
 
-For a hosted place using the [Visit extension](extensions/visit.md), ask the owner to name the host and the backup host. Save the names in two required settings. Ask which official files can come home with visitors. Run `host shelf build` and have the owner sign the shelf once before publishing it. See [Setting up a place](https://github.com/Kigenka/shokai/blob/v0.7.8/docs/setting-up-a-place.md).
+For a hosted place using the [Visit extension](extensions/visit.md), ask the owner to name the host and the backup host. Save the names in two required settings. Ask which official files can come home with visitors. Run `host shelf build` and have the owner sign the shelf once before publishing it. See [Setting up a place](https://github.com/Kigenka/shokai/blob/v0.7.10/docs/setting-up-a-place.md).
 
 Steps 2 to 5 walk through a local door, a visit, and a check.
 
@@ -317,7 +315,7 @@ Step 6: the visiting representative side, at a place someone else runs.
 
 ### 6. Visiting a place someone else runs (the visiting representative path)
 
-For the short visitor path, see [Visit a place with the toolkit](https://github.com/Kigenka/shokai/blob/v0.7.8/docs/visit-toolkit.md). The script below shows what happens underneath.
+For the short visitor path, see [Visit a place with the toolkit](https://github.com/Kigenka/shokai/blob/v0.7.10/docs/visit-toolkit.md). The script below shows what happens underneath.
 
 You don't need a server of your own to visit a place. This script is a visiting representative only: it reads the listing, asks for a pass for the actions that spend nothing, and lists the tools in that pass. You need the door's base URL (ending in `/shokai`) and, if the door lists more than one place, the place's `name`.
 
@@ -325,7 +323,7 @@ You don't need a server of your own to visit a place. This script is a visiting 
 - **Its actions are its own.** A place lists its own actions (`menu.view`, `tea.ask`, `order.place`, ...), what each spends and what it will ask for. Read them from the listing; don't assume the names in this quickstart.
 - **Shōkai card scope vs mandate.** `createRepresentative({ purposes, actions })` sets the scope of the representative's **Shōkai card**: everything it may ever ask for on its owner's behalf, signed once. Each `visit()` carries a **mandate**: one purpose, the actions for this errand (within the Shōkai card's scope) and its limits, signed for this errand. A visit can ask for less than the Shōkai card allows, never more; a mandate beyond its Shōkai card is refused (`MANDATE_INVALID`). The script below builds both from the listing only to stay short.
 
-- **Test owner: local or test doors only.** `createRepresentative({ ownerName })` with no `owner` or `card` signs with `developmentPasskey()`, a software stand-in whose `rp_id` is the reserved `owners.example`. A door on loopback (like step 2's) or in the test profile admits it. A correctly configured public door (https, not loopback) refuses it before any pass: the visit ends `not_now` and the door's log says `rp_id owners.example is an RFC 2606 reserved name (a development passkey)`. To visit a public door, the owner signs the Shōkai card with a real passkey (the signing page, [SIGNING.md](SIGNING.md)) and you pass it in: `createRepresentative({ card, ... })`, or `createRepresentative({ owner, ... })` with the owner's passkey signer ([docs/build-a-visitor.md](https://github.com/Kigenka/shokai/blob/v0.7.8/docs/build-a-visitor.md)). `shokai visit <url>` uses the test owner too, so it is for demo and test doors only.
+- **Test owner: local or test doors only.** `createRepresentative({ ownerName })` with no `owner` or `card` signs with `developmentPasskey()`, a software stand-in whose `rp_id` is the reserved `owners.example`. A door on loopback (like step 2's) or in the test profile admits it. A correctly configured public door (https, not loopback) refuses it before any pass: the visit ends `not_now` and the door's log says `rp_id owners.example is an RFC 2606 reserved name (a development passkey)`. To visit a public door, the owner signs the Shōkai card with a real passkey (the signing page, [SIGNING.md](SIGNING.md)) and you pass it in: `createRepresentative({ card, ... })`, or `createRepresentative({ owner, ... })` with the owner's passkey signer ([docs/build-a-visitor.md](https://github.com/Kigenka/shokai/blob/v0.7.10/docs/build-a-visitor.md)). `shokai visit <url>` uses the test owner too, so it is for demo and test doors only.
 
 Save this as `visitor.mjs`; it reads any door's listing, asks for a pass for the actions that spend nothing, and lists the tools in its pass:
 
@@ -416,4 +414,4 @@ Section numbers (§3.1, §7.2, Appendix A.1) and check ids (C104, C174) refer to
 - The SDK and the MCP gate: the package's `README.md` (`node_modules/@kigenka/shokai/README.md`). A runnable example ships with it: `node node_modules/@kigenka/shokai/dist/examples/toy-mcp/run.js`.
 - The threat model: `THREAT-MODEL.md`, next to `SPEC.md`.
 - Host it for real: `deploy/HOST-A-PLACE.md` in the source repository takes this server to a public host (stable keys, durable state, limits, a kill switch).
-- To invite a guest, see the [Shōkai invitation card](https://github.com/Kigenka/shokai/blob/v0.7.8/docs/concepts/cards.md#the-invitation-card) and [invitation setup](https://github.com/Kigenka/shokai/blob/v0.7.8/drafts/package-0.6/installer-skills/INVITATION-SETUP.md).
+- To invite a guest, see the [Shōkai invitation card](https://github.com/Kigenka/shokai/blob/v0.7.10/docs/concepts/cards.md#the-invitation-card) and [invitation setup](https://github.com/Kigenka/shokai/blob/v0.7.10/drafts/package-0.6/installer-skills/INVITATION-SETUP.md).

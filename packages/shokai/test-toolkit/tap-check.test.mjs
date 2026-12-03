@@ -174,3 +174,18 @@ test("check --wait polls a chosen result until terminal status or timeout", asyn
     assert.equal(JSON.parse(output.at(-1)).status, terminal ?? "pending");
   }
 });
+
+test("check resumes an offer after the door asks to wait for the owner", async () => {
+  const { runVisitCli } = await import("../dist/src/visit.js");
+  const output = [], delays = [];
+  const exit = await runVisitCli(["check", "--origin", origin, "--result", resultUrl], {
+    fetch: async () => delays.length ? Response.json({ status: "signed", place: "Birch Hall" })
+      : Response.json({ owner_pace: "hold_while_watched", retry_after_s: 1.25 }, { status: 409 }),
+    sleep: async (ms) => { delays.push(ms); }, now: () => Date.parse(at),
+    out: (line) => output.push(line), err: (line) => assert.fail(line),
+  });
+  assert.equal(exit, 0);
+  assert.deepEqual(delays, [1250]);
+  assert.match(output[0], /^Agent only.*holding for the owner/i);
+  assert.equal(JSON.parse(output.at(-1)).status, "signed");
+});

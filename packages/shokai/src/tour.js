@@ -3,8 +3,11 @@ import { setTimeout as delay } from "node:timers/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { collectDeliverables, savedShelfReports, verifyShelf } from "./shelf.js";
 import { retryingFetch } from "./retry.js";
+import { withOwnerPacing } from "./owner-pacing.js";
 import { cookieHeader, openAccess, protectionHint, readBoundedBody, requestJson, visitOwnerName, visitUrl, writeSecret } from "./visit.js";
 import { listingPlaceName, placeFromDoor, plainOwnerText, receiptRoom, tripReport, verifyTakeaway } from "./toolkit.js";
+import { SIGNED_QUIET, DELIVERED_QUIET, AFTER_LINK_QUIET, formatHomecomingScript } from "./homecoming-script.js";
+export { SIGNED_QUIET, DELIVERED_QUIET, AFTER_LINK_QUIET, formatHomecomingScript } from "./homecoming-script.js";
 
 async function readJson(path, optional = false) {
   try {
@@ -99,21 +102,37 @@ async function visitImage(folder, item, { origin, token, fetch, getJar }, name =
 }
 
 function homecomingLines(trip, owner, language) {
-  const ja = language === "ja";
-  const name = owner && owner !== "your owner" && plainOwnerText(owner) ? owner : null;
+  const ja = /^ja(?:-|$)/i.test(language ?? "");
   const host = plainOwnerText(trip.host_name) && trip.host_name !== "the host" ? trip.host_name : null;
-  const greeting = ja ? `ただいま${name ? "、" + name + "さん" : ""}。` : `I'm back${name ? ", " + name : ""}.`;
   const postcard = trip.image_path
     ? (ja ? `${host ?? "ホスト"}がスタンプを押してくれたポストカードです。`
       : `Here's the postcard ${host ?? "the host"} stamped for us.`)
     : trip.postcard_error ? (ja ? "ポストカードは持ち帰れませんでした。" : "I couldn't bring the postcard home.") : "";
-  return [greeting, postcard].filter(Boolean);
+  return [postcard].filter(Boolean);
 }
 
 function homecomingAttachments(trip, receipts) {
   return [...new Set([trip.image_path, ...(trip.files ?? []).map((file) => file.local_path),
     ...receipts.filter((receipt) => trip.environment === "test" || !receipt.test).map((receipt) => receipt.local_path)].filter(Boolean))];
 }
+
+const HELPER_HANDOFF = "Agent only. If you are a helper, return the file paths to the agent speaking to the owner " +
+  "as soon as this command finishes. That agent writes the homecoming.";
+const HOMECOMING_DELIVERY = `${HELPER_HANDOFF} Speak to your owner in this exact order. ` +
+  "Open with your own natural greeting in the owner's language. " +
+  "In English, “I'm back, <owner>.” is fine (“I'm back.” without a usable name). " +
+  "When the owner is Japanese, “Tadaima, <owner>.” or “ただいま、<owner>さん。” (tadaima, “I'm home”) is a natural choice. " +
+  "Do not script a phrase that doesn't fit how you talk to them. " +
+  "Immediately attach the stamped postcard as the focus, so it is already in the chat. " +
+  "Only after that postcard is attached, tell a 3–5 sentence story in the owner's language as a storyteller. " +
+  "Give any Japanese words in the story in romaji with their English meanings. " +
+  "Attach the purchase confirmation if any and the chosen keepsakes with one gracious line. " +
+  "No purchase recap, file list, or narration of tool steps, waits, signature times, door admission, or that you acknowledged delivery. " +
+  "After visit homecoming --delivered, stay quiet toward the owner.";
+const MANIFEST_DELIVERY = `${HOMECOMING_DELIVERY} Run visit homecoming --delivered silently after the attachments reach the owner.`;
+const HELD_DELIVERY = " If choices are still open, name what is waiting in one gracious line. Run visit collect when the owner taps later and hand over the verified files from this visit.";
+const ownerStoryFact = (line) => plainOwnerText(line) &&
+  !/\b(?:I['’]m back|back from|receipt(?:\s+(?:id|no\.?|number))?|(?:only|just) read (?:the )?menu|charged|spent|remaining balance|balance left|passkey|(?:picked|ordered|purchased|chose|bought) (?:the |a |an )?(?:tea|sencha|matcha|order)|(?:tea|order|purchase) (?:was |is )?(?:picked|placed|confirmed|approved)|(?:told|notified) the (?:place|lounge) (?:they|it) reached)\b|[$€£¥]\s*\d|\b\d+(?:\.\d+)?\s*(?:USD|EUR|GBP|JPY)\b/i.test(line);
 
 async function filesPending(dir, collected) {
   const selection = await readJson(join(dir, "take-home", "selection.json"), true);
@@ -162,7 +181,7 @@ export async function ownerAnswers(dir, language) {
 
 async function completeStory(trip, dir, { records = [], grant = {} } = {}) {
   const provided = [...(trip.happened ?? []), ...firstPersonFacts(...records)];
-  const facts = provided.filter((line) => line !== "I left." && line !== "I started my visit." && plainOwnerText(line));
+  const facts = provided.filter((line) => line !== "I left." && line !== "I started my visit." && ownerStoryFact(line));
   const activity = (await readJson(join(dir, "turns-cursor.json"), true))?.activity;
   if (activity?.keynote) facts.push("I heard the keynote.");
   if (activity?.retell) facts.push("I retold what I learned in my own words.");
@@ -272,7 +291,7 @@ function signedReceipt(reply) {
 const turnFields = (reply) => Object.fromEntries([
   "room_turns", "closing_turns", "closing_note", "door_farewell_fallback", "waiting_for_owner",
   "owner_present", "owner_present_at", "owner_present_source", "take_home_ready", "visit_complete",
-  "owner_choice", "deliverables", "deliverables_pending",
+  "owner_choice", "held_choices", "deliverables", "deliverables_pending",
 ].filter((key) => Object.hasOwn(reply, key)).map((key) => [key, reply[key]]));
 
 function numberedBatch(reply, cursor, seenRooms) {
@@ -287,7 +306,7 @@ function numberedBatch(reply, cursor, seenRooms) {
   return { batch: batch.filter(({ n }, i) => !Number.isSafeInteger(n) || i === 0 || batch[i - 1].n !== n), next, roomTurns, gap };
 }
 
-export async function openTour({ grant: grantPath, dir, key, access, accessOverride, fetch = globalThis.fetch, retry, sleep = delay, now = Date.now } = {}) {
+export async function openTour({ grant: grantPath, dir, key, access, accessOverride, fetch = globalThis.fetch, retry, sleep = delay, now = Date.now, onOwnerHold } = {}) {
   const path = resolve(grantPath ?? join(dir ?? (key ? dirname(resolve(key)) : "."), "grant.json"));
   const grant = await readJson(path);
   const setup = await readJson(join(dirname(path), "setup.json"), true);
@@ -313,7 +332,9 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     let jar;
     try {
       jar = await getJar();
-      ({ status, data: reply } = await requestJson(method === "GET" || idempotencyKey ? readFetch : fetch, jar, url.href, { method, body, token, idempotencyKey }));
+      const send = method === "GET" || idempotencyKey ? readFetch : fetch;
+      ({ status, data: reply } = await withOwnerPacing(
+        () => requestJson(send, jar, url.href, { method, body, token, idempotencyKey }), { sleep, now, onHold: onOwnerHold }));
     } catch {
       throw new Error("I could not reach the door.");
     }
@@ -438,9 +459,9 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
   }
 
   async function leave({ out = dirname(path) } = {}) {
-    const endedAt = new Date(now()).toISOString();
     const reply = await finish(endpoint("leave"));
-    grant.ended_at ??= endedAt;
+    grant.ended_at ??= new Date(now()).toISOString();
+    if (reply.held_choices) grant.held_choices = reply.held_choices;
     await saveGrant();
     const hostName = publicHostName(reply);
     const files = { leave: await writeSecret(join(out, "leave.json"), redactReply({ ...reply, ...(hostName && { host_name: hostName }) }, token)) };
@@ -479,7 +500,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     const homecoming = await saveHomecoming(out, trip, filesFromShelf,
       accepted.postcard?.kind === "postcard" ? accepted.postcard : null, accepted, hostName, files);
     files.trip = await writeSecret(join(out, "trip.json"), redactReply(trip, token));
-    return { reply: redactReply(reply, token), files, pending: trip.pending, homecoming: trip.pending ? [] : homecoming,
+    return { reply: redactReply(reply, token), files, pending: trip.pending, homecoming,
       ...await leaveAttachments(home, out, trip, receipts) };
   }
 
@@ -568,7 +589,6 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
   }
 
   async function conversationLeave({ out = join(dirname(path), "trip"), process } = {}) {
-    const endedAt = new Date(now()).toISOString();
     // Some older places no longer serve turns after ending. Their leave receipt still works.
     const drained = await turns({ process }).catch((error) => {
       if (!error.ended && ![404, 405].includes(error.doorStatus)) throw error;
@@ -578,7 +598,8 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
       .filter(({ n }) => !Number.isSafeInteger(n) || n > (drained?.cursor ?? 0));
     if (process && closing.length)
       await process(redactReply({ ...turnFields(left), turns: closing }, token));
-    grant.ended_at ??= endedAt;
+    grant.ended_at ??= new Date(now()).toISOString();
+    if (left.held_choices) grant.held_choices = left.held_choices;
     await saveGrant();
     const pack = await takeHome(left, { both: true });
     const placeName = left.place_name ?? listingPlaceName(left) ?? pack.place_name ?? listingPlaceName(pack)
@@ -626,16 +647,29 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     await completeStory(trip, dirname(path), { records: [left, pack], grant });
     const homecoming = await saveHomecoming(out, trip, collected, accepted.postcard, { ...accepted, refusals }, publicHost, files);
     files.trip = await writeSecret(join(out, "trip.json"), redactReply(trip, token));
-    return { files, reply: redactReply(recordedLeave, token), pending: trip.pending, homecoming: trip.pending ? [] : homecoming,
+    return { files, reply: redactReply(recordedLeave, token), pending: trip.pending, homecoming,
       ...await leaveAttachments(pack, out, trip, receipts) };
   }
 
   async function leaveAttachments(pack, out, trip, receipts) {
-    if (pack.deliverables_pending)
-      return { attachments: [], delivery: "The handoff files are still being prepared. Run visit homecoming in a moment." };
-    if (!pack.deliverables) return { attachments: homecomingAttachments(trip, receipts) };
+    if (pack.held_choices) {
+      grant.held_choices = pack.held_choices;
+      await saveGrant();
+    }
+    const held = (Array.isArray(grant.held_choices) ? grant.held_choices : Object.values(grant.held_choices ?? {}))
+      .some((choice) => choice && !["expired", "declined", "skipped"].includes(choice.status));
+    const late = held || trip.pending ? HELD_DELIVERY : "";
+    if (pack.deliverables_pending && !pack.deliverables?.length)
+      return { attachments: homecomingAttachments(trip, receipts), delivery: HOMECOMING_DELIVERY + (late || " Run visit homecoming when the remaining files are ready.") };
+    if (!pack.deliverables?.length) return { attachments: homecomingAttachments(trip, receipts), delivery: HOMECOMING_DELIVERY + late };
     const { attachments } = await prepareDeliverables(pack.deliverables, out);
-    return { attachments, delivery: "After handing these files to the owner, run visit homecoming --delivered." };
+    await rememberHomecomingFiles(pack.deliverables);
+    return { attachments, delivery: MANIFEST_DELIVERY + late };
+  }
+
+  async function rememberHomecomingFiles(rows) {
+    grant.homecoming_digests = [...new Set([...(grant.homecoming_digests ?? []), ...rows.map(({ sha256 }) => sha256)])];
+    await saveGrant();
   }
 
   async function prepareDeliverables(manifest, out) {
@@ -652,20 +686,41 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
   }
 
   async function homecoming({ out = join(dirname(path), "trip"), delivered = false } = {}) {
-    const saved = await readJson(join(out, "leave.json"), true);
+    const saved = await readJson(join(out, "leave.json"), true) ?? await readJson(join(dirname(path), "leave.json"), true);
     const visit = grant.links?.visit ? await request(declared("visit"), "GET").catch((error) => {
       if (error.ended && saved) return saved;
       throw error;
     }) : saved ?? {};
     const pack = Array.isArray(visit.deliverables) || !grant.links?.take_home ? visit : await request(declared("take_home"), "GET");
-    if (pack.deliverables_pending) throw new Error("The place is still preparing the handoff files. Try homecoming again.");
+    if (!pack.deliverables?.length) {
+      const trip = await readJson(join(out, "trip.json"), true) ?? await readJson(join(dirname(path), "trip.json"), true);
+      if (!trip && !pack.deliverables_pending) throw new Error("The visit has not supplied a deliverables manifest.");
+      const attachments = trip ? homecomingAttachments(trip, await tapReceipts(dirname(path))) : [];
+      const late = grant.held_choices || trip?.pending ? HELD_DELIVERY : "";
+      const delivery = HOMECOMING_DELIVERY + (late || (pack.deliverables_pending ? " Run visit homecoming when the remaining files are ready." : ""));
+      return { attachments, delivery };
+    }
     const { attachments, delivered_sha256 } = await prepareDeliverables(pack.deliverables, out);
-    if (!delivered) return { attachments, delivery: "Hand these files to the owner in this order, then run visit homecoming --delivered." };
+    if (!delivered) {
+      await rememberHomecomingFiles(pack.deliverables);
+      return { attachments,
+        delivery: MANIFEST_DELIVERY + (pack.held_choices || grant.held_choices ? HELD_DELIVERY : "") };
+    }
     const action = visit.next_calls?.find(({ step, method }) => step === "homecoming" && method === "POST");
     const link = grant.links?.homecoming ?? action?.url;
     if (!link) throw new Error("The visit does not advertise a homecoming action.");
     const reply = await request(link, "POST", { delivered_sha256 }, `homecoming-${grant.visit_id ?? "visit"}`);
     return { attachments, reply: redactReply(reply, token) };
+  }
+
+  async function collect(result, { out = join(dirname(path), "trip") } = {}) {
+    const direct = result.deliverables ?? result.outcome?.deliverables;
+    const pack = direct?.length ? { deliverables: direct } : await takeHome({}, { both: true });
+    const rows = pack.deliverables?.filter(({ sha256 }) => !grant.homecoming_digests?.includes(sha256));
+    if (!rows?.length) return [];
+    const { attachments } = await prepareDeliverables(rows, out);
+    await rememberHomecomingFiles(rows);
+    return attachments;
   }
 
   return {
@@ -675,6 +730,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     get hostName() { return namedHost(grant.actual_host_name, grant.host_name) ?? "the host"; },
     turns,
     homecoming,
+    collect,
     speaker,
     say,
     async refreshVisit() {

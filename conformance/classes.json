@@ -2071,7 +2071,6 @@
     ]
   },
   "vectors": {
-    "v078": "informative",
     "jcs_digest": "core-door",
     "ed25519": "core-door",
     "possession_proof": "core-door",
@@ -2112,7 +2111,10 @@
     "possession_proof_v05": "core-door",
     "must_understand": "core-door",
     "representative_key_encoding": "core-door",
-    "ijson_c284": "core-door"
+    "ijson_c284": "core-door",
+    "v078": "informative",
+    "owner-link-wait": "informative",
+    "toolkit-homecoming": "informative"
   },
   "presets": {
     "browse": {

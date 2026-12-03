@@ -4,15 +4,17 @@ import { readFile } from "node:fs/promises";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { Worker } from "node:worker_threads";
 
 globalThis.fetch = async () => { throw new Error("Network disabled"); };
 const noNetwork = 'globalThis.fetch = async () => { throw new Error("Network disabled"); };';
+const cliPath = fileURLToPath(new URL("../dist/src/cli.js", import.meta.url));
 const cli = (...args) => runCli("visit", ...args);
 async function runCli(group, ...args) {
   const result = spawnSync(process.execPath, [
-    "--import", "data:text/javascript," + encodeURIComponent(noNetwork), "dist/src/cli.js", ...(group ? [group] : []), ...args,
+    "--import", "data:text/javascript," + encodeURIComponent(noNetwork), cliPath, ...(group ? [group] : []), ...args,
   ], { encoding: "utf8" });
   if (result.error?.code !== "EPERM") {
     if (result.error) throw result.error;
@@ -35,15 +37,18 @@ test("dispatches visit help and ledger commands without contacting a door", asyn
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const help = await cli("help");
   assert.equal(help.status, 0);
-  assert.match(help.stdout, /curl -sS -c shokai\.jar -L "<access link>" -o \/dev\/null\n +curl -sS -b shokai\.jar -L -o kigenka-shokai-0\.7\.8\.tgz "<tarball url>"/);
-  assert.match(help.stdout, /sha256sum kigenka-shokai-0\.7\.8\.tgz[\s\S]*If the sha doesn't match, stop\. Don't install\.[\s\S]*npm init -y\n +npm install \.\/kigenka-shokai-0\.7\.8\.tgz/);
-  for (const command of ["setup", "knock", "check", "door", "go", "turns", "say", "spot", "pick", "leave", "postcard", "homecoming", "report", "verify", "ledger"]) {
+  assert.match(help.stdout, /curl -sS -c shokai\.jar -L "<access link>" -o \/dev\/null\n +curl -sS -b shokai\.jar -L -o kigenka-shokai-0\.7\.9\.tgz "<tarball url>"/);
+  assert.match(help.stdout, /sha256sum kigenka-shokai-0\.7\.9\.tgz[\s\S]*If the sha doesn't match, stop\. Don't install\.[\s\S]*npm init -y\n +npm install \.\/kigenka-shokai-0\.7\.9\.tgz/);
+  for (const command of ["setup", "knock", "check", "door", "go", "turns", "say", "spot", "pick", "leave", "postcard", "homecoming", "collect", "report", "verify", "ledger"]) {
     assert.match(help.stdout + help.stderr, new RegExp("shokai visit " + command));
   }
   // Every visit subcommand reaches the visit CLI (not the remote-door demo): door with no setup says so plainly.
   const door = await cli("door", "--dir", dir);
   assert.equal(door.status, 1);
   assert.match(door.stderr, /set up an invitation/);
+  const collect = await cli("collect", "--dir", dir);
+  assert.equal(collect.status, 0);
+  assert.match(collect.stdout, /nothing to collect/i);
   const show = await cli("ledger", "show", "--json", "--ledger", join(dir, "ledger.json"));
   assert.equal(show.status, 0);
   const data = JSON.parse(show.stdout);
@@ -83,7 +88,7 @@ test("every visit subcommand --help prints usage and does not touch the network 
   const before = new Set(await (await import("node:fs/promises")).readdir(dir));
   for (const args of [
     ["--help"], ["help"], ["-h"],
-    ["setup", "--help"], ["check", "--help"], ["knock", "--help"],
+    ["setup", "--help"], ["check", "--help"], ["wait", "--help"], ["knock", "--help"], ["collect", "--help"],
     ["ledger", "--help"], ["ledger", "caps", "--help"],
     ["door", "--help"], ["go", "--help"], ["report", "--help"], ["verify", "--help"],
   ]) {

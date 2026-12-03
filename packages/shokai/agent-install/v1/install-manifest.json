@@ -5,12 +5,12 @@
   "guide": "AGENT-INSTALL.md",
   "package": {
     "name": "@kigenka/shokai",
-    "min_version": "0.7.8",
-    "status": "published",
+    "min_version": "0.7.10",
+    "status": "unpublished",
     "published_npm_version": "0.7.8",
-    "verify": "Compare sha256sum kigenka-shokai-0.7.8.tgz with the SHA-256 supplied by the place or its site before installing.",
-    "install": "npm install @kigenka/shokai@0.7.8",
-    "install_from_file": "npm install ./kigenka-shokai-0.7.8.tgz",
+    "verify": "Compare sha256sum kigenka-shokai-0.7.10.tgz with the SHA-256 supplied by the place or its site before installing.",
+    "install": "npm install ./kigenka-shokai-0.7.10.tgz",
+    "install_from_file": "npm install ./kigenka-shokai-0.7.10.tgz",
     "run_prefix": "npx --no-install",
     "bin": "shokai"
   },
@@ -32,9 +32,9 @@
   "steps": [
     {
       "id": "install",
-      "run": "npm install @kigenka/shokai@0.7.8",
+      "run": "npm install ./kigenka-shokai-0.7.10.tgz",
       "by": "agent",
-      "when": "before any shokai command; or install ./kigenka-shokai-0.7.8.tgz after the package file matches the SHA-256 supplied by the place or its site"
+      "when": "Before any shokai command, verify the local tarball against the supplied SHA-256."
     },
     {
       "id": "detect",
@@ -79,7 +79,7 @@
     {
       "id": "sign",
       "by": "owner_only",
-      "what": "sign the Sh\u014dkai host card with their own passkey on the signing page",
+      "what": "sign the Shōkai host card with their own passkey on the signing page",
       "agent_stops_here": true
     },
     {
@@ -175,7 +175,7 @@
     },
     {
       "field": "owner",
-      "ask": "Person or organization, the name on the Sh\u014dkai host card, and for an organization who approves it",
+      "ask": "Person or organization, the name on the Shōkai host card, and for an organization who approves it",
       "required": true
     },
     {
@@ -187,9 +187,9 @@
   "never": [
     "sign for the owner, or use a development passkey for a real door",
     "print, log or commit the door's private key",
-    "put unapproved words in the leaflet, or claim Sh\u014dkai grades or approves anyone",
+    "put unapproved words in the leaflet, or claim Shōkai grades or approves anyone",
     "ask for passwords or payment details, or set up a door that does",
-    "deploy before the owner signed the Sh\u014dkai host card and host-card verify passes"
+    "deploy before the owner signed the Shōkai host card and host-card verify passes"
   ],
   "files": {
     "shokai/house.json": "commit",

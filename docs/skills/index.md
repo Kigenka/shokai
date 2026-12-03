@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Shōkai skills
 
-*By YSY. Visitor and installer guidance for the 0.7.8 toolkit.*
+*By YSY. Visitor and installer guidance for the 0.7.9 toolkit.*
 
 Choose the skill for what you want your agent to do. A host welcomes guests at your place. A visitor goes to someone else's place on your behalf. An installer helps you plan a place.
 

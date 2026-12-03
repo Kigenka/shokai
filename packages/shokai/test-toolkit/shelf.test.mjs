@@ -123,11 +123,14 @@ test("one tap covers selected files and a signed foreign URL can be collected on
   assert.match(f.output.at(-1), /you already have this/i);
   assert.equal(f.calls.filter((url) => url === f.item.url).length, 1);
   assert.equal(await f.run("report"), 0);
-  assert.match(f.output.at(-3), /I'm back/);
+  assert.ok(!f.output.some((line) => /^(?:Tadaima|ただいま)/.test(line)));
   assert.equal(JSON.parse(f.output.at(-2)).files[0].local_path, file);
   assert.ok(JSON.parse(f.output.at(-2)).attachments.includes(file));
   assert.doesNotMatch(f.output.at(-1), /signed|take-home files|guide.txt/);
   assert.doesNotMatch(f.output.join("\n").replaceAll(f.dir, "<visit directory>"), /\bshelf\b/i);
+  await writeFile(join(f.dir, "claim.json"), "{}");
+  assert.equal(await f.run("report"), 0);
+  assert.ok(!f.output.some((line) => /^(?:Tadaima|ただいま)/.test(line)));
 });
 
 test("host builds an unsigned shelf and test-signs it with a fresh key", async (t) => {
@@ -164,8 +167,8 @@ for (const data of ["abc", "xyz"]) {
     const f = await fixture(t, { data, choice: true, testShelf: true, environment: "test" });
     assert.equal(await f.run("shelf"), 0);
     assert.equal(await f.run("take"), 0);
-    assert.match(f.output.at(-1), /keepsakes.*approve-files/);
-    assert.doesNotMatch(f.output.at(-1), /take-home files|bring them all|passkey|charged|bought|guide.txt|[0-9]+\s*(?:bytes|KB|MB)/i);
+    assert.match(f.output.at(-3), /keepsakes.*approve-files/);
+    assert.doesNotMatch(f.output.at(-3), /take-home files|bring them all|passkey|charged|bought|guide.txt|[0-9]+\s*(?:bytes|KB|MB)/i);
     f.approve();
     assert.equal(await f.run("take", "--collect"), data === "abc" ? 0 : 1);
     assert.ok(f.calls.includes(f.item.url));
@@ -206,10 +209,26 @@ test("collect opens a choice tap if needed and rejects an ID absent from the sig
   const f = await fixture(t, { choice: true, selection: ["unknown"] });
   assert.equal(await f.run("shelf"), 0);
   assert.equal(await f.run("take", "--collect"), 2);
-  assert.match(f.output.at(-1), /keepsakes/);
+  assert.match(f.output.at(-3), /keepsakes/);
   f.approve();
   assert.equal(await f.run("take", "--collect"), 1);
   assert.deepEqual(f.calls, [origin + "/shelf", origin + "/take", origin + "/result"]);
+});
+
+test("visit collect leaves a missing selection alone and hands back a verified saved choice", async (t) => {
+  const f = await fixture(t, { choice: true });
+  assert.equal(await f.run("collect"), 0);
+  assert.match(f.output.at(-1), /nothing to collect/i);
+  assert.deepEqual(f.calls, []);
+  assert.equal(await f.run("take"), 0);
+  f.approve();
+  assert.equal(await f.run("collect"), 0, f.output.join("\n"));
+  const { attachments } = JSON.parse(f.output.at(-1));
+  assert.equal(attachments.length, 1);
+  assert.equal(await readFile(attachments[0], "utf8"), "abc");
+  assert.equal(f.calls.filter((url) => url.endsWith("/take")).length, 1);
+  assert.equal(await f.run("collect"), 0);
+  assert.match(f.output.at(-1), /nothing to collect/i);
 });
 
 test("listing take-home files ends with the command that gets the owner link", async (t) => {
@@ -269,7 +288,7 @@ test("collect uses the soundtrack extension and verify labels test visit records
 test("Japanese keepsakes relay offers only the link in one line", async (t) => {
   const f = await fixture(t, { choice: true });
   assert.equal(await f.run("take", "--language", "ja"), 0);
-  const line = f.output.at(-1);
+  const line = f.output.at(-3);
   assert.match(line, /おみやげ.*approve-files/);
   assert.doesNotMatch(line, /[\r\n]|パスキー|guide\.txt|bring them all|charged|[0-9]+\s*(?:bytes|KB|MB)/i);
 });
@@ -329,7 +348,7 @@ test("protected visit commands replace a revoked access link and honor a visit c
   assert.equal(await f.run("take"), 0);
   assert.equal(await f.run("check"), 2);
   assert.equal(await f.run("take", "--collect"), 2);
-  assert.match(f.output.at(-1), /Poll with visit check --wait.*This link works until 10:40 PM PT/);
+  assert.match(f.output.at(-1), /Run visit wait.*This link works until 10:40 PM PT/);
   await rm(join(f.dir, "shokai.jar"));
   f.approve();
   assert.equal(await f.run("take", "--collect", "--access", f.fresh), 0, f.output.at(-1));
@@ -344,7 +363,9 @@ test("protected visit commands replace a revoked access link and honor a visit c
 test("take shows a long expiry in the owner's timezone and collects a decline cleanly", async (t) => {
   const f = await fixture(t, { choice: true });
   assert.equal(await f.run("take", "--tz", "America/New_York"), 0);
-  assert.match(f.output.at(-1), /This link works until Dec 1, 1:40 AM ET/);
+  assert.match(f.output.at(-3), /This link works until Dec 1, 1:40 AM ET/);
+  assert.match(f.output.at(-2), /KEEP WAITING/);
+  assert.equal(JSON.parse(f.output.at(-1)).next_step.command, "visit wait");
   f.decline();
   for (let i = 0; i < 2; i++) {
     assert.equal(await f.run("take", "--collect"), 0);

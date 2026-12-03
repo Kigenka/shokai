@@ -15,11 +15,15 @@ The owner decides how the place welcomes people and what it offers them. Start w
 - **House rules.** Decide how guests are expected to behave, which questions are optional, and what the host can answer without asking the owner. Give people room to decline optional questions.
 - **Invitations.** Give each gathering a one-line purpose. The owner can add an optional “why you” line for each guest. See [INVITATIONS.md](INVITATIONS.md).
 - **Events and rooms.** Choose what happens at a gathering and what can be booked separately. An Akari House-style place might host a tasting in the evening and rent a room for a private workshop during the day.
-- **Hours and hold windows.** Set when the place receives guests and how long it holds a room, an offer, or a choice open. Use the times the place can actually honor. Also decide how long a question waits for the owner while they're away, and what the host tells the guest meanwhile (for example, “The owner will answer by tomorrow; I'll pass it on”).
+- **Hours and hold windows.** Set when the place receives guests and how long it can hold a room. For offers that need the guest owner's passkey, [agree on two durations during setup](../installer-skills/INVITATION-SETUP.md#ask-about-offer-windows-during-place-setup).
+  - **Host wait at a choice (default 8 minutes).** The host stays with the guest while the choice is pending. When the wait ends, the visit can finish. The door applies the overall visit limit throughout.
+  - **Owner-link window (default 15 minutes).** The guest owner's passkey link stays open for this long from the offer. A tap before expiry can deliver a held choice after the visit. Spending requires the guest owner's tap and stays within the place's caps, including when the tap comes later.
+
+  The door enforces both durations. Each can be from one minute to seven days, with the host wait at most as long as the owner-link window. Separately, decide how long a question waits for the place owner while they're away and what the host tells the guest meanwhile, such as “The owner will answer by tomorrow. I'll pass it on.”
 
 ## How the owner changes them
 
-1. **Listen for the change.** The owner can say “Let's add a winter tea,” “Raise the daily cap,” or “Start inviting people to rooms.” If a detail affects the offer or limit, ask for just that detail. For a tea, that might be its price. For a room, it might be when the room can be booked.
+1. **Listen for the change.** The owner can say “Let's add a winter tea,” “Raise the daily cap,” or “Keep the owner link open for a day.” If a detail affects the offer or limit, ask for just that detail. For a tea, that might be its price. For an offer-window change, check the two effective times together.
 2. **Say it back in one line.** “I'll add roasted pear tea to the winter menu.” Show the before and after together, for example, **Ginger tea → ginger tea and roasted pear tea ($6)**. Say whether the change needs a passkey, a yes in chat, or a check first.
 3. **Wait for the owner's yes.** A yes in chat lets you apply an unsigned change. For a signed change, show the exact update for the owner to sign. Their passkey is the approval that lets the signed change take effect.
 4. **Apply and record it.** Put the approved setup in force for the next visit. Tell the owner when it will start. If approval or installation is still pending, say what is pending and keep the current setup.
@@ -34,7 +38,7 @@ The owner decides how the place welcomes people and what it offers them. Start w
 
 **Yes in chat.** Record a yes for place-local wording or settings outside the signatures, such as rewording an internal staff reminder or changing a private label in the host's notes. Use that approval only for the change you described.
 
-**Check.** A menu item, hold time, or welcome line may live in a signed record, in several records, or in local notes. Check where the actual value is stored and what the door serves. For example, check whether new room hours are only a private planning note or are enforced by the door. Keep the old setting until you know which approval the change needs. See [SPEC-DETAIL.md](../../../packages/shokai/spec/docs/SPEC-DETAIL.md) and [Visit §6–9](../../../packages/shokai/spec/extensions/visit.md#6-one-host-identity-main-and-backup-hosts).
+**Check.** A menu item, hold time, or welcome line may live in a signed record, in several records, or in local notes. For either offer window, check the live value used by the door. If the signed house or hold policy covers it, ask for a new passkey signature on the affected record. If it is a local setting outside the signatures, record the owner's yes in chat. Keep the old setting until you know which approval the change needs. See [SPEC-DETAIL.md](../../../packages/shokai/spec/docs/SPEC-DETAIL.md) and [Visit §6–9](../../../packages/shokai/spec/extensions/visit.md#6-one-host-identity-main-and-backup-hosts).
 
 ## Keep a short record
 
@@ -53,7 +57,7 @@ An open visit keeps the version it started under. Apply the new version from the
 | Bring new things to the owner | Which questions the host may answer alone |
 | A signed handbook changes with a new signature | How the host greets guests and walks them through rooms |
 | A signed shelf changes with a new signature | Which files visitors can take home |
-| Hold against idle closure while an owner link is open and unexpired | How long a hold or choice can stay open |
+| The door enforces both offer windows and the overall visit limit | How long the host waits at a choice and how long the owner link stays open |
 | Hold anything new for the owner while they're away; never decide for them | How long a pending question stays open, and what guests are told |
 
 ## Fern Kettle Tea changes its winter menu

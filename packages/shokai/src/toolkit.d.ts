@@ -1,5 +1,6 @@
 import type { RetryOptions } from "./retry.js";
 import type { CookieJar } from "./visit.js";
+import type { OwnerPacingOptions } from "./owner-pacing.js";
 
 export type Environment = "live" | "test";
 export type Language = "en" | "ja";
@@ -18,6 +19,7 @@ export interface TapOptions extends Omit<DoorOptions, "jar" | "fetch" | "origin"
   invitation?: boolean;
   fetch?: typeof fetch;
   retry?: RetryOptions;
+  pacing?: OwnerPacingOptions;
   access?: string;
   dir?: string;
   timeZone?: string;
@@ -48,7 +50,7 @@ export function placeNameFromDoor(options: DoorOptions): Promise<string | null>;
 export function tapRecord(result: unknown, fallbackPlace?: string | null): TapRecord;
 export function tapExpiryLine(expiresAt: string | null | undefined, options?: { language?: string; timeZone?: string; now?: DateInput; always?: boolean }): string;
 export function tapOwnerLine(status: string, place: string | null, link?: string | null, language?: string, options?: { expires_at?: string; timeZone?: string; now?: DateInput; kind?: string; recorded_at_local?: string }): string;
-export function readTapResult(fetchFn: typeof fetch, jar: CookieJar, resultUrl: string, token?: string, protectedSite?: boolean): Promise<Record<string, unknown>>;
+export function readTapResult(fetchFn: typeof fetch, jar: CookieJar, resultUrl: string, token?: string, protectedSite?: boolean, pacing?: OwnerPacingOptions): Promise<Record<string, unknown>>;
 export function checkTap(options: TapOptions): Promise<TapResult>;
 
 export function receiptRoom(item: unknown, door?: string): { room?: string; room_label?: string };

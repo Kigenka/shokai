@@ -7,10 +7,10 @@ Use the guided visit chapter when a host will show you around. Quote the invitat
 
 ## From the invitation to the welcome
 
-Use the invitation your owner shows you, and follow [the permission and at-door steps](../VISITOR-CORE.md#making-the-visit) with toolkit 0.7.8. If they already said yes, go. Prepare quietly with `visit setup --invite <url> --wait`. Send the journey link once before `visit knock --follow-sent`. Ask the host about the owner’s reason.
+Use the invitation your owner shows you, and follow [the permission and at-door steps](../VISITOR-CORE.md#making-the-visit) with toolkit 0.7.10. If they already said yes, go. Prepare quietly with `visit setup --invite <url>`. Share the journey link once. For a card decision, `visit wait` knocks after the owner signs. Use `visit knock --follow-sent` yourself if no tap was needed. Ask the host about the owner’s reason.
 
 ## Tea and keepsakes
 
-At the Lounge, the owner uses the journey page for tea, the pretend gift card, and keepsakes. Read the menu privately and wait for the owner’s choice there. At a place without a journey page, use its declared approval and keepsake links when needed. A no is a choice about the offer.
+At the Lounge, the owner uses the journey page for tea, the pretend gift card, and keepsakes. Read the menu privately and run `visit wait` at each choice there. At a place without a journey page, use its declared approval and keepsake links when needed. A no is a choice about the offer.
 
-Follow [Close the visit and come home](../VISITOR-CORE.md#close-the-visit-and-come-home) to read the two closing turns, leave, tell the story, verify and attach the actual files, and acknowledge delivery. The journey page keeps the proof of visit.
+Follow [Close the visit and come home](../VISITOR-CORE.md#close-the-visit-and-come-home) to read the two closing turns, leave, and come home with the greeting, postcard, short story, and remaining attachments. The journey page keeps the proof of visit.

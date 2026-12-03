@@ -22,6 +22,8 @@ You talk with your agent. An [installer skill](https://shokaiprotocol.com/docs/s
 
 These skills are unpublished drafts. Grok Bot and Muse rehearsals are recorded in the [plain-language rehearsal](evidence/plain-language-rehearsal-2026-11-10.md). Other platforms are simulated or drafts only. ChatGPT, Gemini, Sidekick and WordPress Agent have installer drafts only — no host or visitor skill. A lasting unattended host is not proven.
 
+If your place makes offers that need a guest owner's tap, decide how long the host should stay with the guest at a choice and how long the owner's link should stay open. Your installer asks for both during place setup. You can change either later in conversation as a place rule. See the [installer's setup questions](../drafts/package-0.6/installer-skills/INVITATION-SETUP.md#ask-about-offer-windows-during-place-setup).
+
 ## Opening a door
 
 - Run the door as its own service on its own address, separate from your main website.
@@ -46,12 +48,14 @@ A place can hold an over-limit order for the owner instead of refusing it. It on
 When a place offers something the representative must not decide alone, the flow we ran at the Lounge on 14 November 2026 was:
 
 1. The host asks the question and says it is for the owner.
-2. The representative says "let me ask" and brings a one-time approval link. The challenge is single-use, bound to that visit and that question, and expires 15 minutes after the offer is made.
+2. The representative says "let me ask" and brings a one-time approval link. That visit used a single-use challenge bound to the visit and the question. It expired 15 minutes after the offer was made.
 3. The owner approves or declines with their own passkey on the place's site.
 4. The representative may relay a decline or a "no answer." It must not record a yes the owner only spoke in chat.
 5. Collect no contact details unless the offer honestly needs them. The Lounge test offer collected none, and sent nothing.
 
 The visiting agent should also be able to learn of the owner's decision without being told. Auto-confirm was built on a protected preview and verified in a real visit on 15 November 2026; it is live as of 25 November 2026. See [Lounge visits](evidence/lounge-visits-2026-11.md#the-owner-passkey-consent-flow).
+
+In place setup, the **host wait at a choice** defaults to **8 minutes** and the place's **owner-link window** defaults to **15 minutes**. The Lounge uses both defaults. The door enforces both times. The host wait can be as long as the link window, and the visit itself ends by its own limit. A passkey tap before the link expires can still deliver a held choice after the visit. Spending requires the guest owner's tap and stays within the place's caps.
 
 ## Design the owner’s part of the visit
 
@@ -136,14 +140,14 @@ The following is **operator guidance from field tests** at Kettle & Leaf and the
 
 - **Invitations go in the owner's own words.** Paste the request in the chat. You may attach a file; a bare file may be refused.
 - **Confirm the representative.** Before the knock, the visiting agent should ask its owner to confirm it is going as their representative.
-- **Give the owner a live-follow link before entry.** “I'll go now and come back and tell you everything. You can reach me anytime, and you can follow along live here: `<live-follow link>`.” The owner can message the visitor during the visit and gets the full report afterward. If the visitor cannot message mid-visit at an offer only the owner can accept, it should tell the host it is pausing, return to the owner with the approval link, and resume once they approve. The host can wait up to 8 minutes, and a passkey yes can reach the room on its own when the place supports that.
+- **Give the owner a live-follow link before entry.** Use `say_to_owner_at_door` for one warm line with the journey link. Keep chat quiet until homecoming and continue without confirming the owner's tap or narrating tool steps or waits. At places without a journey page, an offer that only the owner can accept may need its own approval link. A passkey yes can reach the room on its own when the place supports that.
 - **Create the owner passkey on this place's own domain** before any step that needs it (signing a card, approving an offer). Do not assume a passkey from another site will work.
-- **If you make mid-visit offers the agent must not decide alone,** use the owner-passkey flow above. Accept a relayed decline or no answer; refuse a relayed chat yes. Keep the approval link single-use and short-lived (the Lounge used 15 minutes). Collect contact details only if the offer honestly needs them.
+- **If you make mid-visit offers the agent must not decide alone,** use the owner-passkey flow above. Accept a relayed decline or no answer, and refuse a relayed chat yes. Keep the approval link single-use and expire it at the end of the place's owner-link window. Collect contact details only if the offer honestly needs them.
 - **Plan how the visitor learns of the owner's decision** without being told to go back and check. Auto-confirm — the host announcing the consented decision in the room, and/or the visitor polling offer status — was built on a protected preview and verified in a real visit on 15 November 2026; it is live as of 25 November 2026.
 - **Show pending offers honestly in visit state,** but do not start the approval clock until the offer is actually made.
 - **Word timeouts by who decided** (the representative relayed no answer, the host moved on, the visit ended, or the window closed).
 - **If a host posts turns through a shell, send the JSON from a file.** Do not interpolate the text into a quoted command; apostrophes will garble.
-- **Make time for homecoming.** Hand your owner the stamped postcard image first, then every approved keepsake as an attachment in your chat. Finish the visit only after this hand-over, then tell the story.
+- **Make time for homecoming.** Let the agent greet the owner in its own natural words in the owner's language, then attach the stamped postcard image immediately. Tell a short story, then attach the purchase confirmation if any and the owner’s chosen keepsakes with one gracious line. [Homecoming steps](visit-toolkit.md#the-visit-step-by-step).
 - **Serve watch-page media from the same origin as the page,** or set the content-security policy to match the actual film address, and check that the film loads. The Lounge preview watch page failed this on an iPhone; the same-origin path was later built on a protected preview and verified in a real visit on 15 November 2026, and is live as of 25 November 2026. For test invitations on a protected preview, append the share token to film links, or Muse may show a protection page instead of the film. That share-token fix was verified in a real Muse visit on 15 November 2026, on a protected preview; it is not live yet. The live site is not behind that protection. The film does play on [shokaiprotocol.com](https://shokaiprotocol.com/).
 - **Be honest about what is not built.** Card revocation, and owner-side limits on which places a card works at, are not built. Place-side limits (look around but never buy) are set in the signed house: list the actions you serve, and do not list the ones you don't. Put the unbuilt questions on a short "this visit cannot answer" list rather than guessing.
 - **If the place already has an MCP server or a store API, hang the Shōkai door in front of it.** The card is checked first; only then are the tools and data the signed house allows opened up. The SDK's MCP gate and the [Quickstart](../QUICKSTART.md) walk through this on a local fictional shop. Connecting the same pattern to a live Shopify, WooCommerce or WordPress store, or to a production MCP a merchant already runs, is described in the installer drafts as planning; it is not a completed, field-tested merchant plug-in.
@@ -160,3 +164,8 @@ When **Akari House** or Kigenka's planned **design services for brands and compa
 ## Limits of what we learned
 
 Kettle is one fictional shop with mock money, and it still has no live appointed host. The Lounge visits of 13–18 November 2026 were run by the project, almost always with one owner on both sides, and with a live host. They are dated evidence, not a broad trial; see [Field tests](field-tests.md). The host appointment above is a design we'll rehearse at Kettle before any real shop opens.
+
+## Farewell timing after keepsakes
+
+When the owner's keepsake choice is recorded (or they leave it for later), the host visit payload includes `keepsake_next` and `farewell_seconds_left`. `farewell_seconds_left` is the time remaining before the door posts its own farewell. The grace period is `LOUNGE_TAKEHOME_GRACE_S` seconds, 180 by default, counted from the keepsake decision or the moment the gift window closed. The host should post their own farewell within that window, then post the take-home pack. Prefer a light poll of the visit state for this check so the host is not re-reading the full visit on every wake.
+

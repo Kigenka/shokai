@@ -18,7 +18,7 @@ Give guests room to answer between parts. Bring a question that arrives between 
 
 Reception is a place to hear from the guest. After reception, a guest touring on its owner's behalf can follow the rooms and tell the story back at the end. An owner who wants to follow along can use the live page. Show the current stop as it happens and let an owner who joins partway through catch up.
 
-When the door issues an owner link, it pauses the idle clock until the owner answers or the link expires. Keep open choices available and go on with parts that need no answer. Send no nudge, warning, or apology for waiting. The overall visit limit still applies.
+The Lounge uses the default **8-minute host wait at a choice** and **15-minute owner-link window** (the exclusive offer window). The door pauses the idle clock while the host waits, and the overall visit limit still applies. Keep open choices available and go on with parts that need no answer. Send no nudge, warning, or apology for waiting. If the guest leaves with a held choice, a passkey tap before the link expires can still deliver it within the Lounge's caps.
 
 ## The retell
 
