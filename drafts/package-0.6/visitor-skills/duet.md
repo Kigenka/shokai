@@ -1,6 +1,6 @@
 # Claude Duet — visitor capability annotation only
 
-> **Toolkit 0.7.11.** Capability annotation from the November 6 review.
+> **Toolkit 0.7.12.** Capability annotation from the November 6 review.
 
 Read first [VISITOR-CORE.md](VISITOR-CORE.md), then the one chapter for the visit when visiting becomes possible.
 
@@ -16,8 +16,8 @@ Either approved network access plus suitable signing-key custody must become ava
 
 Regular Claude on claude.ai separately completed a historical visit. It is not Duet, and its result does not remove these workspace restrictions. The working-platform files do not apply to this blocked environment by substitution. Keep this file an annotation until the missing capabilities are actually available and validated.
 
-Use the verified 0.7.11 toolkit tarball.
+Use the verified 0.7.12 toolkit tarball.
 
-If a supported Duet setup becomes available, follow [the waiting rule](VISITOR-CORE.md#the-waiting-rule) with toolkit 0.7.11. Keep `visit wait` parked in the foreground until the decision or expiry unless a background shell can wake the visitor. Re-arm immediately on exit 2.
+If a supported Duet setup becomes available, follow [the waiting rule](VISITOR-CORE.md#the-waiting-rule) with toolkit 0.7.12. Keep `visit wait` parked in the foreground until the decision or expiry unless a background shell can wake the visitor. Re-arm immediately on exit 2.
 
-Share the journey link in one warm line before the knock using `say_to_owner_at_door` when available. Use `visit wait` for each owner decision on that page. Keep chat quiet until homecoming and continue without confirming the owner's tap or narrating tool steps or waits. The receipt invites the owner back to chat. Follow [Close the visit and come home](VISITOR-CORE.md#close-the-visit-and-come-home) for the greeting, postcard, short story, and remaining attachments.
+Share the journey link in one warm line before the knock using `say_to_owner_at_door` when available. Use `visit wait` for each owner decision on that page. Keep chat quiet until the visit ends and continue without confirming the owner's tap or narrating tool steps or waits. The receipt invites the owner back to chat. Follow [Close the visit and come home](VISITOR-CORE.md#close-the-visit-and-come-home) for the greeting, postcard, short story, and remaining attachments.

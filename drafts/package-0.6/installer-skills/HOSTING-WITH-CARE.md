@@ -5,7 +5,7 @@ description: Use when installing a place, appointing a host, or hosting a visit,
 
 # Hosting with care (omotenashi)
 
-For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.11`.
+For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.12`.
 
 > **DRAFT — UNPUBLISHED. Written 2026-11-15 (Pacific Time).** A shared hosting-pace chapter for installer and host-representative drafts. It is not part of the Shōkai protocol. Writing or reading this file authorizes no install, deploy, publication, host appointment, live visit, spending, or door opening/change. Examples of other places are fictional; the Shōkai Lounge is a real case study.
 

@@ -5,7 +5,7 @@ description: Use when appointing or running a host, to follow the no-helper host
 
 # Host toolkit for 0.7.8
 
-Pin and accept `@kigenka/shokai@0.7.11` for implementation. Verify `kigenka-shokai-0.7.11.tgz` against the [release SHA-256 sidecar](../../../release/kigenka-shokai-0.7.11.sha256) before installing it. Once 0.7.11 is on npm, you can also run `npm install @kigenka/shokai@0.7.11`. The toolkit speaks `shokai/0.5`. Ask visitors on 0.7.6 to upgrade for file handoff.
+Pin and accept `@kigenka/shokai@0.7.12` for implementation. Verify `kigenka-shokai-0.7.12.tgz` against the [release SHA-256 sidecar](../../../release/kigenka-shokai-0.7.12.sha256) before installing it. Once 0.7.12 is on npm, you can also run `npm install @kigenka/shokai@0.7.12`. The toolkit speaks `shokai/0.5`. Ask visitors on 0.7.6 to upgrade for file handoff.
 
 > **Draft. Byline: YSY.** See the [visit toolkit guide](../../../docs/visit-toolkit.md) for preview installation.
 

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { openTour } from "../dist/src/tour.js";
 import { runVisitCli } from "../dist/src/visit.js";
 import { tripReport } from "../dist/src/toolkit.js";
 
@@ -24,6 +26,183 @@ async function fixture(t, fields = {}) {
   };
   return { dir, path, output, run: (args, fetch) => runVisitCli([...args, "--dir", dir], { out: capture, err: capture, fetch }) };
 }
+
+test("closing turns tell the agent to head home before leaving, including a closed door", async (t) => {
+  const f = await fixture(t, { next: null, links: { turns: origin + "/turns", say: origin + "/say" } });
+  for (const response of [json({ hosting_finished: true, turns: [] }), json({ stop_reason: "hosting_finished", turns: [] }),
+    json({ visit_complete: true }), json({ error: "visit_ended" }, 410)]) {
+    let reads = 0;
+    assert.equal(await f.run(["turns", "--json", "--wait", "30"], async () => {
+      assert.equal(++reads, 1, "do not wait for another turn after the visit finishes");
+      return response;
+    }), 0);
+    const { heading_home } = JSON.parse(f.output.at(-1));
+    assert.match(heading_home, /Heading home from Juniper Court/);
+    assert.match(heading_home, /one short line in your own words in your owner's language/);
+    assert.match(heading_home, /before gathering files/i);
+  }
+});
+
+test("a repeated prefetch declaration does not end a wait for a host turn", async (t) => {
+  const f = await fixture(t, { next: null, links: { turns: origin + "/turns" } });
+  let now = 0;
+  let reads = 0;
+  let downloads = 0;
+  const row = { name: "postcard.jpg", label: "Postcard", url: origin + "/postcard", media_type: "image/jpeg",
+    bytes: 1, sha256: "sha-256:" + "a".repeat(43), hand_to: "owner", required: true };
+  const tour = await openTour({ grant: f.path, now: () => now, sleep: (ms) => { now += ms; }, fetch: async (url) => {
+    if (new URL(url).pathname === "/turns") return json({ prefetch_deliverables: [row],
+      turns: ++reads === 3 ? [{ n: 1, from: "host", room: "take-home", text: "Here is your pack." }] : [] });
+    downloads++;
+    return new Response(null, { status: 404 });
+  } });
+  const result = await tour.turns({ wait: 10 });
+  assert.equal(reads, 3);
+  assert.equal(downloads, 1);
+  assert.equal(result.turns[0].text, "Here is your pack.");
+});
+
+test("exit-room prefetch reuses verified local files at leave and homecoming", async (t) => {
+  const f = await fixture(t, { next: null, links: {
+    turns: origin + "/turns", say: origin + "/say", leave: origin + "/leave", visit: origin + "/visit",
+  } });
+  const files = {
+    "postcard.jpg": ["image/jpeg", Buffer.from("ffd8ff01", "hex")],
+    "purchase-confirmation.jpg": ["image/jpeg", Buffer.from("ffd8ff02", "hex")],
+    "deck.pdf": ["application/pdf", Buffer.from("%PDF-1.7")],
+  };
+  const rows = Object.entries(files).map(([name, [media_type, bytes]]) => ({
+    name, label: name, url: `${origin}/files/${name}`, media_type, bytes: bytes.length,
+    sha256: "sha-256:" + createHash("sha256").update(bytes).digest("base64url"), hand_to: "owner", required: true,
+  }));
+  let left = false;
+  const downloads = [];
+  const fetch = async (url, init) => {
+    const { pathname } = new URL(url);
+    assert.equal(init.headers.authorization, "Bearer " + token);
+    if (pathname === "/turns") return json({ turns: [{ n: 1, room: "farewell", text: "Safe travels." }], prefetch_deliverables: rows });
+    if (pathname === "/leave") {
+      left = true;
+      assert.deepEqual(downloads, Object.keys(files));
+      return json({ ended: true, deliverables: rows });
+    }
+    assert.ok(!left, "homecoming should use the verified files already on disk");
+    const name = pathname.split("/").at(-1);
+    downloads.push(name);
+    return new Response(files[name][1], { headers: { "content-type": files[name][0] } });
+  };
+  assert.equal(await f.run(["turns", "--json"], fetch), 0);
+  assert.deepEqual(downloads, Object.keys(files));
+  assert.equal(JSON.parse(await readFile(f.path, "utf8")).homecoming_digests, undefined);
+  const out = join(f.dir, "bring-home");
+  assert.equal(await f.run(["leave", "--out", out], fetch), 0);
+  assert.match(f.output.find((line) => line.includes("Heading home")), /before gathering files/i);
+  assert.ok(!f.output.includes("I couldn't bring the postcard home."));
+  assert.equal(await f.run(["homecoming", "--out", out], fetch), 0);
+  const { attachments } = JSON.parse(f.output.at(-1));
+  assert.deepEqual(attachments.map((path) => path.split("/").at(-1)), Object.keys(files));
+  for (const [name, path] of Object.keys(files).map((name, index) => [name, attachments[index]])) {
+    assert.deepEqual(await readFile(path), files[name][1]);
+  }
+  const reportStart = f.output.length;
+  assert.equal(await f.run(["report", "--input", join(out, "trip.json")], fetch), 0);
+  const report = f.output.slice(reportStart, -1);
+  assert.deepEqual(JSON.parse(f.output.at(-1)).attachments, attachments);
+  assert.ok(report.findIndex((line) => line.startsWith("3. Once the postcard")) <
+    report.findIndex((line) => line.includes("purchase-confirmation.jpg")));
+  assert.ok(!report.includes("I couldn't bring the postcard home."));
+  // A missing manifest postcard must not get replaced by a legacy image path.
+  await rm(attachments[0]);
+  const tripPath = join(out, "trip.json");
+  const trip = JSON.parse(await readFile(tripPath, "utf8"));
+  const legacyPath = join(out, "postcard.jpg");
+  await writeFile(legacyPath, files["postcard.jpg"][1]);
+  await writeFile(tripPath, JSON.stringify({ ...trip, image_path: legacyPath }));
+  const missingStart = f.output.length;
+  assert.equal(await f.run(["report", "--input", tripPath], fetch), 0);
+  const missing = JSON.parse(f.output.at(-1));
+  assert.equal(missing.image_path, undefined);
+  assert.deepEqual(missing.attachments, attachments.slice(1));
+  assert.ok(!f.output.slice(missingStart).some((line) => line.startsWith("Here's the postcard ")));
+});
+
+test("report cannot use a matching file from an unverified final manifest", async (t) => {
+  const f = await fixture(t, { next: null, host_card: {}, links: {
+    turns: origin + "/turns", say: origin + "/say", leave: origin + "/leave", shelf: origin + "/shelf",
+  } });
+  const bytes = Buffer.from("%PDF-1.7");
+  const row = { name: "deck.pdf", label: "Deck", url: "https://files.example.test/deck.pdf", media_type: "application/pdf",
+    bytes: bytes.length, sha256: "sha-256:" + createHash("sha256").update(bytes).digest("base64url"), hand_to: "owner", required: true };
+  const sameOriginRow = { ...row, name: "notes.pdf", url: origin + "/notes.pdf" };
+  const out = join(f.dir, "trip");
+  await mkdir(join(out, "deliverables"), { recursive: true });
+  await writeFile(join(out, "deliverables", row.name), bytes);
+  await writeFile(join(out, "deliverables", sameOriginRow.name), bytes);
+  const fetch = async (url) => {
+    switch (new URL(url).pathname) {
+      case "/turns": return json({ turns: [] });
+      case "/leave": return json({ ended: true, deliverables: [sameOriginRow, row] });
+      case "/shelf": return json({});
+      default: throw new Error("Unexpected fixture request");
+    }
+  };
+  assert.equal(await f.run(["leave"], fetch), 1);
+  assert.equal(await f.run(["report", "--input", join(out, "trip.json")], fetch), 0);
+  assert.deepEqual(JSON.parse(f.output.at(-1)).attachments, []);
+});
+
+test("report restores verified same-origin files saved by an older toolkit", async (t) => {
+  const f = await fixture(t);
+  const bytes = Buffer.from("ffd8ff01", "hex");
+  const row = { name: "postcard.jpg", label: "Stamped postcard", url: origin + "/postcard.jpg",
+    media_type: "image/jpeg", bytes: bytes.length,
+    sha256: "sha-256:" + createHash("sha256").update(bytes).digest("base64url"), hand_to: "owner", required: true };
+  const receipt = { ...row, name: "purchase-confirmation.jpg", url: origin + "/purchase-confirmation.jpg" };
+  const external = { ...row, name: "other.jpg", url: "https://files.example.test/other.jpg" };
+  const out = join(f.dir, "trip");
+  await mkdir(join(out, "deliverables"), { recursive: true });
+  await writeFile(join(out, row.name), bytes);
+  await writeFile(join(out, "deliverables", receipt.name), bytes);
+  await writeFile(join(out, "deliverables", external.name), bytes);
+  await writeFile(join(out, "leave.json"), JSON.stringify({ ended: true, deliverables: [row, receipt, external] }));
+  await writeFile(join(out, "trip.json"), JSON.stringify({ place_name: "Juniper Court", host_name: "Lina", takeaways: [],
+    origin, image_path: join(out, row.name) }));
+  for (const args of [["--input", join(out, "trip.json")], []]) {
+    assert.equal(await f.run(["report", ...args], async () => { throw new Error("Network disabled"); }), 0, f.output.at(-1));
+    const report = JSON.parse(f.output.at(-1));
+    assert.equal(report.image_path, join(out, row.name));
+    assert.deepEqual(report.attachments, [join(out, row.name), join(out, "deliverables", receipt.name)]);
+  }
+});
+
+test("an older door and an unavailable early file both use normal leave collection", async (t) => {
+  for (const early of [false, true]) {
+    const f = await fixture(t, { next: null, links: { turns: origin + "/turns", say: origin + "/say", leave: origin + "/leave" } });
+    const bytes = Buffer.from("ffd8ff01", "hex");
+    const row = { name: "postcard.jpg", label: "Postcard", url: origin + "/postcard", media_type: "image/jpeg",
+      bytes: bytes.length, sha256: "sha-256:" + createHash("sha256").update(bytes).digest("base64url"), hand_to: "owner", required: true };
+    let left = false;
+    let reads = 0;
+    const fetch = async (url) => {
+      const { pathname } = new URL(url);
+      if (pathname === "/turns") return json({ turns: [{ n: 1, room: "farewell", text: "Safe travels." }],
+        ...(early && { prefetch_deliverables: [row] }) });
+      if (pathname === "/leave") {
+        left = true;
+        return json({ ended: true, deliverables: [row] });
+      }
+      assert.equal(pathname, "/postcard");
+      reads++;
+      if (!left) return new Response(null, { status: 404 });
+      assert.ok(f.output.some((line) => line.includes("Heading home from Juniper Court")));
+      return new Response(bytes, { headers: { "content-type": row.media_type } });
+    };
+    assert.equal(await f.run(["turns", "--json"], fetch), 0);
+    assert.equal(reads, Number(early));
+    assert.equal(await f.run(["leave"], fetch), 0);
+    assert.equal(reads, Number(early) * 2 + 1);
+  }
+});
 
 test("go prefers advertised links, browses the lobby and saves private trip files", async (t) => {
   const f = await fixture(t, { links: { intro: origin + "/start" } });

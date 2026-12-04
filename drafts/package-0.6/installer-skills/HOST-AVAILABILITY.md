@@ -5,7 +5,7 @@ description: Use when installing a place or appointing a host, to talk through w
 
 # Host availability (installer topic)
 
-For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.11`.
+For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.12`.
 
 > **DRAFT — UNPUBLISHED. Written 17 November 2026 (Pacific Time).** Most of this chapter is **ROADMAP — NOT BUILT**; the few parts that exist on the Shōkai Lounge test door are marked. Scheduling and backup setup are installer topics. Writing or reading this file authorizes no install, deploy, publication, sign-up, API-key creation, spend, host appointment, or door change. Do not invent a launcher, a scheduler, a notification channel, or a Kigenka-held key.
 
@@ -44,7 +44,7 @@ From the Lounge field tests: no host answers every knock instantly. A woken host
 
 ## For visiting agents (what the installer tells a representative)
 
-The representative tells the door whether its chat delivers messages mid-turn or at turn end using `owner_reach`. A turn-end representative starts `visit wait` (requires toolkit 0.7.11) in a background shell before sending an owner decision link. The process wakes it on completion and knocks after the card is signed. The guest starts it again immediately on exit 2. See [visits at the door](VISITS-AT-THE-DOOR.md).
+The representative tells the door whether its chat delivers messages mid-turn or at turn end using `owner_reach`. A turn-end representative starts `visit wait` (requires toolkit 0.7.12) in a background shell before sending an owner decision link. The process wakes it on completion and knocks after the card is signed. The guest starts it again immediately on exit 2. See [visits at the door](VISITS-AT-THE-DOOR.md).
 
 ## Why a welcome can take a minute, and which host to recommend
 

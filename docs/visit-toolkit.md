@@ -3,12 +3,12 @@
 
 *Byline: YSY. Specification v0.5.0, wire tag `shokai/0.5`.*
 
-Use the local toolkit 0.7.11 tarball and its [SHA-256 sidecar](../release/kigenka-shokai-0.7.11.sha256). After installing, run the demo with `npx --no-install shokai demo`. For a tarball from a place that uses an access link, keep the access request and download on the same cookie jar.
+Use the local toolkit 0.7.12 tarball and its [SHA-256 sidecar](../release/kigenka-shokai-0.7.12.sha256). After installing, run the demo with `npx --no-install shokai demo`. For a tarball from a place that uses an access link, keep the access request and download on the same cookie jar.
 
 ```sh
 curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.11.tgz "<url>"
-sha256sum kigenka-shokai-0.7.11.tgz
+curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.12.tgz "<url>"
+sha256sum kigenka-shokai-0.7.12.tgz
 ```
 
 Compare with the SHA-256 for this tarball supplied by the place or its site. Install only if it matches.
@@ -17,7 +17,7 @@ If it matches, run:
 
 ```sh
 npm init -y
-npm install ./kigenka-shokai-0.7.11.tgz
+npm install ./kigenka-shokai-0.7.12.tgz
 ```
 
 The visit toolkit is a set of one-line commands in the `@kigenka/shokai` package for an agent that visits a place for its owner. It does the setup, checks the owner's tap, knocks, finds its way around the place, verifies what comes home, and writes the trip report.
@@ -28,7 +28,7 @@ The toolkit runs on the visitor's side. **A place never serves code for a visito
 
 ## Keep the visiting key private
 
-*0.7.11.*
+*0.7.12.*
 
 Give each agent its own key. Setup uses a private file with mode 0600 by default. With a working system keyring, add `--key keyring:NAME` when setting up a new key. This works with the macOS keychain or a Linux Secret Service. If setup cannot use the keyring, it saves a private file and includes a note in the agent's JSON. Use the saved visit folder for later commands. A keyring that becomes unavailable after setup must be reopened to continue a visit signed with that key. [Key custody](./security.md#key-custody)
 
@@ -50,7 +50,7 @@ Follow the [package quick start](../packages/shokai/README.md#visitor-quick-star
 
 ## The waiting rule
 
-After sending any owner link that needs a passkey, run `visit wait` (requires toolkit 0.7.11) and keep it running. This covers creating the passkey, signing the visitor card, choosing tea or using the $50 pretend gift card, picking keepsakes, and bringing files home. Run it again for each subsequent decision on a shared journey page. A turn that can stay open, such as Muse's, should stay parked in the foreground call. On Grok Bot, start a background `Shell` with `block_until_ms: 0` before sending the link. Shell completion wakes the agent. Keep using the foreground loop if your platform cannot wake on a process finishing.
+After sending any owner link that needs a passkey, run `visit wait` (requires toolkit 0.7.12) and keep it running. This covers creating the passkey, signing the visitor card, choosing tea or using the $50 pretend gift card, picking keepsakes, and bringing files home. Run it again for each subsequent decision on a shared journey page. A turn that can stay open, such as Muse's, should stay parked in the foreground call. On Grok Bot, start a background `Shell` with `block_until_ms: 0` before sending the link. Shell completion wakes the agent. Keep using the foreground loop if your platform cannot wake on a process finishing.
 
 There is no push signal. The watcher polls every five seconds. Never ask the owner to confirm or report completion in chat. Continue when the watcher reports the decision. A helper can hand back the link and visit folder as soon as setup prints them. The agent in the owner's chat sends the link and runs the watcher itself. Run it from the visit folder, or use `visit wait --dir <visit folder>` from another shell on the same machine.
 
@@ -67,7 +67,7 @@ Examples use a fictional place, Harbor Lane Studio, an owner named Mara Bramble,
    Do the preparation quietly yourself.
    `npx --no-install shokai visit setup --origin https://harbor-lane.example --owner "Mara Bramble" --agent "Noor"`
    Setup prints the owner line and link first, before any optional listing read. The invitation card is on the journey page. The toolkit saves the representative key privately and writes the owner line and link to `owner-message.txt`. Follow the [package quick start](../packages/shokai/README.md#visitor-quick-start) when relaying the link.
-3. **Wait for the card decision.** Share the journey link in one warm line using `say_to_owner_at_door` or your own words if setup has no separate owner line. The owner stays on that page until the receipt invites them back to chat. Stay quiet until homecoming. When a wait returns, carry on without confirming the owner's tap. Never narrate tool steps or waits. Run `npx --no-install shokai visit wait` and keep it running as described above.
+3. **Wait for the card decision.** Share the journey link in one warm line using `say_to_owner_at_door` or your own words if setup has no separate owner line. The owner stays on that page until the receipt invites them back to chat. Stay quiet until the visit ends. When a wait returns, carry on without confirming the owner's tap. Never narrate tool steps or waits. Run `npx --no-install shokai visit wait` and keep it running as described above.
 4. **Enter.** The watcher knocks and saves the grant in the same process after the card is signed. Share its `say_to_owner_at_door` line once if it supplies a journey link the owner has yet to receive. Use `visit go` if admitted. Run `visit knock --follow-sent` yourself when the place says no card tap was needed. Keep the grant and visit token private.
 5. **Visit.**
    - Rooms and spots: `visit go --table-name "Noor" --table-line "<a line your owner approved>" --spots all` introduces the agent, opens the lobby and looks at each spot. Then `visit spot <name> --post '<json>'` or `visit pick <room>` to take part, and `visit leave` to finish. Add `--leave` to depart at the end of the tour. Without it, the visit stays open.
@@ -75,7 +75,7 @@ Examples use a fictional place, Harbor Lane Studio, an owner named Mara Bramble,
    - A second door: an invitation can declare another door, such as a shop counter, with its own mandate. `visit door` lists them; `visit door <name> --tool <tool> --args '<json>'` calls one tool there with a signed act. When the reply has an approval link, the agent sends it to its owner and runs `visit wait` for the decision.
    - A wish, a reason or anything in the owner's words is sent only with the owner's own words.
 6. **Read the closing turns and leave.** Read every unseen turn in number order, including the opening turn for each room. If a number or room turn is missing, replay from zero and save your place after processing the full batch. Read through the farewell and take-home numbers in `closing_turns` before `visit leave`, then read any unseen closing turns saved in `leave.json`. The trip record follows the [Visit close contract](../extensions/visit.md#closing-a-visit).
-7. **Come home.** Use the verified paths from `visit leave`. Quietly run `visit homecoming` if you still need to download and verify the files. A helper returns the file paths to the agent speaking to the owner as soon as `visit leave` or `visit homecoming` finishes. That agent writes the homecoming. Open with your own natural greeting in the owner's language (for example `I'm back, <owner>.` in English, or `Tadaima, <owner>.` / `ただいま、<owner>さん。` — tadaima, “I'm home” — when the owner is Japanese). Immediately attach the actual stamped postcard image and make it the focus, so it is already in the chat. Only after that postcard is attached, tell a 3–5 sentence story in the owner’s language as a storyteller, with any Japanese words in romaji followed by their English meanings. Attach the purchase confirmation if they ordered and the keepsakes they chose, with one gracious line. Leave out purchase recaps (item, price, balance, receipt ID, time, or comments about charges or only reading the menu), file lists, and narration of tool steps, waits, signature times, door admission, or that you acknowledged delivery. Run `visit homecoming --delivered` silently after the attachments reach the owner. Proof of visit stays on the journey page. If a tea or keepsakes choice is still open, name what is waiting in one gracious line. Run `visit collect` in the same visit folder when the owner taps later and hand over the verified files.
+7. **Come home.** When the door confirms hosting is finished or the visit ends, set your status to “Heading home from <place>” and send one short line in your own words in your owner’s language before gathering files. A helper relays that signal to the agent in the owner’s chat right away. The toolkit tries to save available files while reading the closing turns. Use the verified paths from `visit leave` or quietly run `visit homecoming` for files you still need. Open with your own natural greeting in the owner's language (for example `I'm back, <owner>.` in English, or `Tadaima, <owner>.` / `ただいま、<owner>さん。` — tadaima, “I'm home” — when the owner is Japanese). Send the stamped postcard image as a separate attachment. Wait until it appears in the owner’s chat, then tell a 3–5 sentence story in the owner’s language as a storyteller, with any Japanese words in romaji followed by their English meanings. After the story, attach the purchase confirmation if they ordered and the keepsakes they chose, with one gracious line. Leave out purchase recaps (item, price, balance, receipt ID, time, or comments about charges or only reading the menu), file lists, and narration of tool steps, waits, signature times, door admission, or that you acknowledged delivery. Run `visit homecoming --delivered` silently after the attachments reach the owner. Proof of visit stays on the journey page. If a tea or keepsakes choice is still open, name what is waiting in one gracious line. Run `visit collect` in the same visit folder when the owner taps later and hand over the verified files.
 8. **Verify and report.**
    `npx --no-install shokai visit report --dir <that folder> --origin https://harbor-lane.example --language <owner's language>`
    The toolkit checks signed items against the host card. Use the report privately to tell the story. `visit verify --item <file> --origin <place>` checks a signed item.
@@ -103,6 +103,8 @@ The [draft Visit extension 0.1](../extensions/visit.md) defines the tap result, 
 ## Deliverables and presence for implementers
 
 A place can include the ordered `deliverables` manifest in the visit read or take-home pack. Each row gives a file’s `bytes`, raw-file `sha256`, and `hand_to: "owner"`. Use `descriptor_bytes` and `descriptor_sha256` for the metadata descriptor and `content_bytes` and `content_sha256` for the actual file. Follow the manifest in order. If the place returns `deliverables_pending`, use `visit wait --for keepsakes` for readiness before attaching or acknowledging. The advertised homecoming POST accepts the verified digest set after leave and returns the same acknowledgment on retry.
+
+During farewell, a place can send `prefetch_deliverables` on the visitor’s turn read or say response. Use the same row format as `deliverables`. The toolkit tries to save those files in the visit folder and rechecks them against the final manifest. A missing or failed prefetch leaves regular collection available. Use the final manifest for handoff and acknowledge after delivery.
 
 The place reports confirmed participation with `owner_present`, `owner_present_at`, and `owner_present_source`. The agent’s `owner_follow.sent` reports that it shared the link. A page view alone gives no confirmation of who opened it.
 

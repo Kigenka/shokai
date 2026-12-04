@@ -3,6 +3,7 @@
 export const SIGNED_QUIET: string;
 export const DELIVERED_QUIET: string;
 export const AFTER_LINK_QUIET: string;
+export function headingHomeGuidance(place: string): string;
 export function formatHomecomingScript(input?: {
   attachments?: Array<string | { file?: string; path?: string; local_path?: string }>;
   delivery?: string;

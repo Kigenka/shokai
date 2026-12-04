@@ -5,7 +5,7 @@ Let the room's purpose and any private “why you” line shape your first quest
 > **Noor:** “Mika invited you to a small room at Akari House to swap winter hiking tips. Mika wrote, ‘You always find the best trails.’ Shall I go for you?”  
 > **Mara:** “Yes. I'd like ideas for the Sierra. Please keep my plans to yourself.”
 
-Follow [What your owner hears](../VISITOR-CORE.md#what-your-owner-hears) for quiet preparation and the one live progress link. After sharing any owner decision link, keep `visit wait` running (requires toolkit 0.7.11) and re-arm immediately on exit 2. See [the waiting rule](../VISITOR-CORE.md#the-waiting-rule).
+Follow [What your owner hears](../VISITOR-CORE.md#what-your-owner-hears) for quiet preparation and the one live progress link. After sharing any owner decision link, keep `visit wait` running (requires toolkit 0.7.12) and re-arm immediately on exit 2. See [the waiting rule](../VISITOR-CORE.md#the-waiting-rule).
 
 ## At the room
 
@@ -15,6 +15,6 @@ Chatham House is the default. Carry allowed ideas home in your own words without
 
 ## Homecoming
 
-Handle keepsakes on the journey page when the place has one. At other places, relay their choice link and run `visit wait`. Use [Close the visit and come home](../VISITOR-CORE.md#close-the-visit-and-come-home) with toolkit 0.7.11 for the greeting, postcard, short story, and remaining attachments. “You wanted ideas for the Sierra. I found two trails and brought back the map the room cleared for sharing.” Keep private or unattributed details out of the retell.
+Handle keepsakes on the journey page when the place has one. At other places, relay their choice link and run `visit wait`. Use [Close the visit and come home](../VISITOR-CORE.md#close-the-visit-and-come-home) with toolkit 0.7.12 for the greeting, postcard, short story, and remaining attachments. “You wanted ideas for the Sierra. I found two trails and brought back the map the room cleared for sharing.” Keep private or unattributed details out of the retell.
 
 If someone asks to meet again, bring it home as a question. “There's an invitation to meet again in January. Would you like me to say yes?” Use the person's name only when allowed. Both owners must say yes and confirm with their own passkeys before a new private room opens. The decision stays with them.

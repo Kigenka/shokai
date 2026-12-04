@@ -72,7 +72,7 @@ Not on its own, and no protocol can. A model that reads hostile text can still b
 
 ## Key custody
 
-*Visitor guidance by YSY. 0.7.11.*
+*Visitor guidance by YSY. 0.7.12.*
 
 - The visiting agent's **operator** runs the machine where its key lives. That might be an agent platform, a cloud VM, or a home server. Give each agent its own key and separate access. In the visit toolkit, use `--key keyring:NAME` when the machine has a working system keyring. The file option uses mode 0600. A privileged operator or an intruder in the running agent can still use its key.
 

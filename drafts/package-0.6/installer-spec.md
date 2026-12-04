@@ -2,7 +2,7 @@
 
 > **DRAFT.** Labeled draft on this preview: not inside the published npm package, and not a lasting host. Written 2026-11-06 (America/Los_Angeles). Prepared from the editor's November 6 conversation with the project steward. This is a design spec, not running code, an installation claim, or permission to open a door.
 
-For a test visit, pin `@kigenka/shokai@0.7.11` and use the [visit toolkit guide](../../docs/visit-toolkit.md). Walk the owner through the journey page and verified attachment handoff.
+For a test visit, pin `@kigenka/shokai@0.7.12` and use the [visit toolkit guide](../../docs/visit-toolkit.md). Walk the owner through the journey page and verified attachment handoff.
 
 ## 1. The installer is part of the product
 

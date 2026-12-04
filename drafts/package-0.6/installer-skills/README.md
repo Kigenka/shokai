@@ -52,7 +52,7 @@ The installer learns and prepares; the owner appoints; the appointed host retain
 
 Every recipe distinguishes conversation/draft, staged setup, installed/validated and blocked. These are statuses to prove, not modes that reading the file activates. In the ChatGPT/Gemini Draft 4 and new native drafts, staged means prepared for nonpublic testing; signed, appointed, deployed, validated and publicly open are independently evidenced, with no status implying another. No complete setup can be claimed without its real integrations. The supported signing origin is https://sign.kigenka.com; preferred approval-link/results and disclosed ask-first signed-file upload are supported directions, not proof this host-card flow works. The signed-JSON download/re-upload fallback is last-resort and disclosed before starting, without asking owners to edit JSON. A return-to-assistant/authorized-destination status-check replacement is desired but not built; no signing-page-to-door dispatch is claimed. With neither available: “No authorized signing integration available.”
 
-Pin and accept `@kigenka/shokai@0.7.11` for implementation. Verify `kigenka-shokai-0.7.11.tgz` against the [release SHA-256 sidecar](../../../release/kigenka-shokai-0.7.11.sha256) before installing it. Once 0.7.11 is on npm, you can also run `npm install @kigenka/shokai@0.7.11`. The toolkit speaks `shokai/0.5`. Ask visitors on 0.7.6 to upgrade for file handoff.
+Pin and accept `@kigenka/shokai@0.7.12` for implementation. Verify `kigenka-shokai-0.7.12.tgz` against the [release SHA-256 sidecar](../../../release/kigenka-shokai-0.7.12.sha256) before installing it. Once 0.7.12 is on npm, you can also run `npm install @kigenka/shokai@0.7.12`. The toolkit speaks `shokai/0.5`. Ask visitors on 0.7.6 to upgrade for file handoff.
 
 ## Important unresolved integration and signed-content boundaries
 
@@ -94,7 +94,7 @@ Add these to every installer skill in this folder, not only `grok-bot.md`:
 
 `VISITS-AT-THE-DOOR.md` is a new shared chapter, linked from every installer draft: admission of any valid card, behavior-not-brand adaptation, the live-follow link and report, `owner_reach` and `guest_pace`, the reception wait, the retell park, the quiet window and warning, the three-part keynote, the visit shape, the door’s closing with the pack, the host wake, backup host and apology note. Built on the Lounge test door only, through batch 12; not in the published package. `HOSTING-WITH-CARE.md` and `HOST-AVAILABILITY.md` were brought in line the same day.
 
-A guest keeps `visit wait` (requires toolkit 0.7.11) running for each owner link and re-arms on exit 2. The host leaves an open owner decision available and exposes its result as soon as it is recorded. [The waiting rule](../visitor-skills/VISITOR-CORE.md#the-waiting-rule).
+A guest keeps `visit wait` (requires toolkit 0.7.12) running for each owner link and re-arms on exit 2. The host leaves an open owner decision available and exposes its result as soon as it is recorded. [The waiting rule](../visitor-skills/VISITOR-CORE.md#the-waiting-rule).
 
 ## Shared addition (18 November 2026): naming the host representative
 

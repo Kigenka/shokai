@@ -20,9 +20,11 @@ test("homecoming script lists the postcard before the story", () => {
   const postcardAt = text.indexOf("/tmp/visit/postcard.jpg");
   const storyAt = text.indexOf("Akari walked me through the rooms");
   assert.ok(postcardAt >= 0 && storyAt > postcardAt);
-  assert.match(text, /Attach this postcard first, before any story/);
-  assert.match(text, /Only after the postcard is attached, tell this story/);
-  assert.match(text, /Then attach: \/tmp\/visit\/sencha-receipt.jpg/);
+  assert.match(text, /Send the postcard image as a separate attachment/);
+  assert.match(text, /Wait until it appears in your owner's chat/);
+  assert.match(text, /3\. Once the postcard has landed, tell this story/);
+  assert.match(text, /4\. After the story, attach/);
+  assert.ok(text.indexOf("/tmp/visit/sencha-receipt.jpg") > storyAt);
 });
 
 test("quiet reminders stay off the owner's chat and ban the live narration", () => {

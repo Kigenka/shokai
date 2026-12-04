@@ -196,7 +196,7 @@ Sources: [WordPress Agent support, reviewed October 22, 2026](https://wordpress.
 
 ## Toolkit package
 
-Pin and accept `@kigenka/shokai@0.7.11` for implementation. Verify `kigenka-shokai-0.7.11.tgz` against the [release SHA-256 sidecar](../../../release/kigenka-shokai-0.7.11.sha256) before installing it. Once 0.7.11 is on npm, you can also run `npm install @kigenka/shokai@0.7.11`. The toolkit speaks `shokai/0.5`. Ask visitors on 0.7.6 to upgrade for file handoff. Use the actual version and digest as the package identity. The rehearsal cuts are historical. Before live setup, verify installer compatibility and the owner-approved signing and custody path on this platform.
+Pin and accept `@kigenka/shokai@0.7.12` for implementation. Verify `kigenka-shokai-0.7.12.tgz` against the [release SHA-256 sidecar](../../../release/kigenka-shokai-0.7.12.sha256) before installing it. Once 0.7.12 is on npm, you can also run `npm install @kigenka/shokai@0.7.12`. The toolkit speaks `shokai/0.5`. Ask visitors on 0.7.6 to upgrade for file handoff. Use the actual version and digest as the package identity. The rehearsal cuts are historical. Before live setup, verify installer compatibility and the owner-approved signing and custody path on this platform.
 
 ## Backstage: ShokaiDraftConfig — unpublished draft schema
 

@@ -1,6 +1,6 @@
 # Shōkai installer — Claude Duet
 
-For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.11`.
+For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.12`.
 
 > **DRAFT — UNPUBLISHED. Written 2026-11-06 (Pacific Time).** Paste-ready instructions, not an installed or end-to-end validated integration. Written by YSY. The walkthroughs use a fictional signing owner, Mara Bramble. Writing or reading this file authorizes no install, deploy, publication, host appointment, live visit, spending, or door opening/change.
 

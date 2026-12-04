@@ -358,7 +358,7 @@ test("invitation knock intersects actions and follows the door's conversation li
   assert.deepEqual(handoff.attachments.slice(0, 1 + filePaths.length), [postcardPath, ...filePaths]);
   assert.match(handoff.delivery, /^Agent only\..*helper, return the file paths/);
   const leaveOutput = output.slice(leaveStart, -1);
-  assert.ok(leaveOutput.includes("2. Attach this postcard first, before any story: " + postcardPath));
+  assert.ok(leaveOutput.some((line) => line.startsWith("2. Send the postcard image as a separate attachment: " + postcardPath)));
   const postcardLine = leaveOutput.find((line) => line.startsWith("Here's the postcard "));
   assert.match(postcardLine, /Here's the postcard .* stamped for us/);
   assert.doesNotMatch(postcardLine, /Tadaima|ただいま/);
@@ -380,7 +380,7 @@ test("invitation knock intersects actions and follows the door's conversation li
   assert.equal(trip.spend, null);
   const reportStart = output.length;
   assert.equal(await run("report", "--dir", tripDir), 0);
-  assert.match(output.at(-2), /I heard the keynote.*I retold/);
+  assert.ok(output.slice(reportStart, -1).some((line) => /I heard the keynote.*I retold/.test(line)));
   const report = JSON.parse(output.at(-1));
   assert.equal(report.image_path, postcardPath);
   assert.deepEqual(report.files, home.files);

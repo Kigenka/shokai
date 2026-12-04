@@ -25,7 +25,7 @@ test("shipped visit guidance keeps the old greeting out and puts the postcard be
     "packages/shokai/agent-install", "packages/shokai/spec"];
   const oldGreeting = /I['’]m back(?:\s+from\b|\s+again\b)/i;
   const tellStory = /\b(?:tell(?:s|ing)?|hear(?:s)?|write(?:s)?)\b[^.!?]{0,45}\bstory\b/i;
-  const attachPostcard = /\b(?:attach(?:es|ing)?|hand(?:s|ing)?|show(?:s|ing)?|receive(?:s)?)\b[^.!?]{0,90}\b(?:postcard|verified (?:files|attachments))\b/i;
+  const attachPostcard = /\b(?:attach(?:es|ing)?|send(?:s|ing)?|hand(?:s|ing)?|show(?:s|ing)?|receive(?:s)?)\b[^.!?]{0,90}\b(?:postcard|verified (?:files|attachments))\b/i;
   const explicitStoryFirst = /\b(?:postcard\b[^.!?]{0,55}\bafter\b[^.!?]{0,45}\bstory|before\b[^.!?]{0,70}\bpostcard\b[^.!?]{0,45}\btell\b[^.!?]{0,45}\bstory)\b/i;
   const failures = [];
   for (const file of [...docs, ...dirs.flatMap((dir) => markdownFiles(join(root, dir)))]) {
@@ -51,5 +51,6 @@ test("the repeated homecoming instructions match the toolkit guide", () => {
   }
   const canonical = instructions("docs/visit-toolkit.md");
   assert.ok(canonical);
+  assert.match(canonical, /postcard image as a separate attachment.*(?:appears|landed).*tell a 3–5 sentence story.*After the story.*purchase confirmation/i);
   for (const guide of guides) assert.equal(instructions(guide), canonical, guide);
 });

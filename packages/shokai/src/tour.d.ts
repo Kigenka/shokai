@@ -12,6 +12,7 @@ export interface TourOptions {
   sleep?: (ms: number) => Promise<void>;
   now?: () => number;
   onOwnerHold?: () => void;
+  onHeadingHome?: (guidance: string) => void | Promise<void>;
 }
 
 export interface OutputOptions { out?: string }
@@ -27,6 +28,7 @@ export interface LeaveResult {
   homecoming: string[];
   pending: boolean;
   attachments: string[];
+  includePostcard?: boolean;
   delivery?: string;
   files: { leave: string; trip: string; postcard?: string; receipt?: string; take_home?: string };
 }
@@ -38,6 +40,7 @@ export interface GoResult {
   homecoming?: string[];
   pending?: boolean;
   attachments?: string[];
+  includePostcard?: boolean;
   files?: LeaveResult["files"];
 }
 export interface Turn {
@@ -66,18 +69,22 @@ export interface VisitTurnFields {
   held_choices?: unknown;
   deliverables?: VisitDeliverable[];
   deliverables_pending?: boolean;
+  prefetch_deliverables?: VisitDeliverable[];
+  hosting_finished?: boolean;
+  heading_home?: string;
 }
 export interface TurnBatch extends VisitTurnFields { turns: Turn[]; cursor?: number; hint?: unknown }
 export type ProcessTurns = (batch: TurnBatch) => void | Promise<void>;
 export interface Tour {
   readonly placeName: string;
   readonly hostName: string;
+  headingHome(): string;
   conversation: boolean;
   refreshVisit(): Promise<void>;
   turns(options?: { all?: boolean; wait?: number; hostOnly?: boolean; process?: ProcessTurns }): Promise<TurnBatch & { cursor: number }>;
   speaker(turn: Turn): string;
   say(text: string): Promise<VisitTurnFields & { ok?: boolean; status?: string; note?: string }>;
-  homecoming(options?: OutputOptions & { delivered?: boolean }): Promise<{ attachments: string[]; greeting?: string; delivery?: string; reply?: unknown }>;
+  homecoming(options?: OutputOptions & { delivered?: boolean }): Promise<{ attachments: string[]; includePostcard?: boolean; greeting?: string; delivery?: string; reply?: unknown }>;
   collect(result: { deliverables?: VisitDeliverable[]; outcome?: { deliverables?: VisitDeliverable[] } }, options?: OutputOptions): Promise<string[]>;
   receiptImage(options?: { out?: string }): Promise<string>;
   link(name: string, method: "GET" | "POST", body?: unknown): Promise<unknown>;

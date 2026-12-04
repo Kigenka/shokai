@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Visit pass
 
-*By YSY. 0.7.11.*
+*By YSY. 0.7.12.*
 
 For ordinary visits, sign a standing allowance with small caps once. Your agent can then visit within those limits with zero taps per visit. If it needs more, it brings the question home for later.
 

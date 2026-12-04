@@ -2,6 +2,12 @@
 
 By YSY
 
+## 0.7.12, 2026-12-03
+
+- Your agent marks the trip home as soon as the visit ends and tells you in a short line in your language.
+- When a place makes the files available during the farewell, your agent can collect them while the visit is still open.
+- At home, your agent greets you, waits for the stamped postcard to arrive, and tells you the story. The tea confirmation and chosen keepsakes follow the story.
+
 ## 0.7.11, 2026-12-03
 
 - SDK cards default to 30 days. Owners can choose a longer lifetime.

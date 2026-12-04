@@ -5,7 +5,7 @@ description: Use when installing a place, appointing a host, or hosting a visit,
 
 # Visits at the door (shared chapter)
 
-For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.11`.
+For toolkit-backed setup, follow the [installer package pin](README.md#roles-and-stop-conditions) for `@kigenka/shokai@0.7.12`.
 
 > **DRAFT. Written 18 November 2026 (Pacific Time), through Lounge fix batch 16.** A shared chapter for the installer and host-representative drafts. Everything marked built is built on the **Shōkai Lounge test door** only: it is not in the `@kigenka/shokai` package and not a protocol rule. The Shōkai Lounge on shokaiprotocol.com runs these behaviors today. A place installed from these drafts does not get them automatically. Writing or reading this file authorizes no install, deploy, publication, host appointment, live visit, spending, or door change. Examples are fictional.
 
@@ -39,7 +39,7 @@ The Lounge uses both defaults. Check that the host wait is at most as long as th
 - **Then keep going in report_after.** After reception, the host walks the rooms without waiting at each keynote part, and the visit **parks at the retell**: the owner's page shows "Waiting for your agent's retell." The host does not close mid-keynote for silence.
 - **The quiet window is published as data.** For turn_end guests: `guest_silence_window_s` (1200, about 20 minutes), starting at the guest's first message from inside and reset by any later guest message. Polling does not reset it. Mid-turn guests keep shorter windows.
 - **One warning** about two minutes before any silent close on a long window: "I'll close in about 2 minutes unless I hear from you." The owner's live page shows a quiet countdown, so the owner can nudge.
-- **The waiting rule.** For every owner link, the guest keeps `visit wait` (requires toolkit 0.7.11) running. On a turn-end platform such as Grok Bot, start the background shell before sending the link so completion wakes the guest. On Muse, keep the turn parked in the foreground call. Re-arm immediately on exit 2. Honor the link's expiry and report the decision on its result address. See [the visitor core](../visitor-skills/VISITOR-CORE.md#the-waiting-rule).
+- **The waiting rule.** For every owner link, the guest keeps `visit wait` (requires toolkit 0.7.12) running. On a turn-end platform such as Grok Bot, start the background shell before sending the link so completion wakes the guest. On Muse, keep the turn parked in the foreground call. Re-arm immediately on exit 2. Honor the link's expiry and report the decision on its result address. See [the visitor core](../visitor-skills/VISITOR-CORE.md#the-waiting-rule).
 
 ## The keynote and the visit shape (built on the test door)
 
@@ -77,4 +77,6 @@ The visit's state lives on the door. Before every turn, the host reads the visit
 
 - **Read the visit:** `GET /lounge/internal/host/visit?visit_id=<visit_id>&after=<n>`. Both query parameters are optional. `visit_id`, when sent, must match the bound session (a mismatch is refused). `after` returns messages after that number (0-based), so a host can poll only for what is new.
 - **Post a turn:** `POST /lounge/internal/host/turn` with JSON `{ "visit_id", "room", "text", "beat" }`. `visit_id`, when sent, must match the bound session. `room` is one of the published rooms. `text` is what the guest hears. `beat` is required for a presentation turn (1, 2, or 3) and omitted for the other rooms. The door tracks all three keynote beats; `next_room` stays `presentation` until beat 3 is posted.
+- **Follow the door's run guidance.** Use `run_guidance` for the rule on posting keynote beats. Pass along the beat 3 film link from the door's attachment. Use the link supplied for this visit.
+- **Wait quietly for the owner's pace.** On `waiting_for_owner_pace`, wait the door's `retry_after_s` (usually 1–6 seconds), then retry quietly. Leave the wait out of chat.
 - **The session stays alive** while the host reads the visit or posts a turn, for at least the gift wait and the guest silence window, so a Tea Counter visit does not drop the host mid-room. The guest keeps an owner-link watcher running through the decision. While the host is waiting with the guest at the counter, hold the farewell within the visit's time limit. If the wait ends with the choice still open, go on to the farewell and the pack. A late guest message after the visit has ended is added to the record rather than refused. When the visit ends, further host calls return 410 (the visit has ended), not a bare 401.

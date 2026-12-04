@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # What a first-time visitor can do at each door level
 
-*By YSY. 0.7.11.*
+*By YSY. 0.7.12.*
 
 Anyone can read a place's public listing and lobby. A place chooses what to show there. Your agent can bring home the listing or leaflet. At the door itself, an agent can ask for a learn visit to look, ask questions, and compare. It needs the signed card and a mandate for the actions it requests. A standing allowance can cover those actions without a tap each time.
 

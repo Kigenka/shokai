@@ -1010,13 +1010,13 @@ export function ownerWaitNotice(out) {
 }
 const VISIT_USAGE = `In a fresh visit folder, download the protected preview tarball named in your invite:
   curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-  curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.11.tgz "<tarball url>"
-  sha256sum kigenka-shokai-0.7.11.tgz
+  curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.12.tgz "<tarball url>"
+  sha256sum kigenka-shokai-0.7.12.tgz
 
 Compare with the SHA-256 in your invite. If the sha doesn't match, stop. Don't install.
 If it matches, run:
   npm init -y
-  npm install ./kigenka-shokai-0.7.11.tgz
+  npm install ./kigenka-shokai-0.7.12.tgz
 
 Usage:
   shokai visit setup --invite <url> [--owner "<name>"] [--agent "<name>"] [--language <tag>] [--role main|helper] [--reach mid_turn|turn_end] [--agent-family <family>] [--field name=value]... [--access <url>] [--wait [seconds]]
@@ -1065,7 +1065,7 @@ After sending an owner link, run visit wait (toolkit 0.7.9) and keep it running.
 setup --wait [seconds] and check --wait [seconds] retain their 300-second default. check --wait also knocks when the saved entry tap succeeds.
 --help on any visit subcommand only prints this usage; it never talks to a door or writes files.
 knock saves the grant once the door seats me. Run visit go to enter.
-Use the verified @kigenka/shokai 0.7.11 tarball for this visit toolkit.`;
+Use the verified @kigenka/shokai 0.7.12 tarball for this visit toolkit.`;
 
 function wantsHelp(cmd, argv, f) {
   if (["help", "--help", "-h"].includes(cmd)) return true;
@@ -1867,7 +1867,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
   if (["turns", "say", "get", "post", "go", "spot", "pick", "leave", "postcard", "homecoming"].includes(cmd)) {
     let tour;
     try {
-      tour = await openTour({ ...common, grant: f.grant });
+      tour = await openTour({ ...common, grant: f.grant, onHeadingHome: (line) => io.out(tour.redact(line)) });
       const out = (value) => io.out(tour.redact(value));
       const options = { out: f.out };
       const outputReply = async (reply, pretty, jsonOnly = false) => {
@@ -1886,11 +1886,12 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         out(JSON.stringify(Array.isArray(reply) ? { result: reply, ...notice } : { ...reply, ...notice }, null, pretty));
       };
       const printTurns = async (result) => {
-        const { turns, hint, closing_note } = result;
+        const { turns, hint, closing_note, heading_home } = result;
         if (f.json === true) {
           await outputReply(result, undefined, true);
           return;
         }
+        if (heading_home) out(heading_home);
         for (const turn of turns) {
           const text = turn.text ?? turn.message;
           if (typeof text === "string") out(`${turn.n == null || !result.room_turns ? "" : `#${turn.n} `}${tour.speaker(turn)}: ${text}`);
@@ -1955,6 +1956,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
       }
       return 0;
     } catch (error) {
+      if (tour && error.ended && !f.delivered) io.out(tour.redact(tour.headingHome()));
       io.err(tour ? tour.redact(error.message) : error.message);
       return error.exitCode ?? 1;
     }

@@ -8,7 +8,7 @@ The rest of this page is the **by-hand** path: you type the commands and can rea
 
 If you would rather have an assistant walk you through planning a place, see the labeled draft [installer skills](drafts/package-0.6/installer-skills/README.md). Those drafts were rehearsed in conversation; they are not a finished installer, and they are not in the published `@kigenka/shokai` package.
 
-**Toolkit for this walkthrough.** Use `@kigenka/shokai` 0.7.11. For a local install, use `kigenka-shokai-0.7.11.tgz` and its [SHA-256 sidecar](release/kigenka-shokai-0.7.11.sha256). See [visit toolkit download and verification](docs/visit-toolkit.md).
+**Toolkit for this walkthrough.** Use `@kigenka/shokai` 0.7.12. For a local install, use `kigenka-shokai-0.7.12.tgz` and its [SHA-256 sidecar](release/kigenka-shokai-0.7.12.sha256). See [visit toolkit download and verification](docs/visit-toolkit.md).
 
 ## Pass vs `seat` (canonical) {#pass-vs-seat}
 
@@ -44,12 +44,12 @@ You are making a folder on your machine and installing the Shōkai package, plus
 ```sh
 mkdir shokai-quickstart && cd shokai-quickstart
 npm init -y && npm pkg set type=module
-npm install /path/to/kigenka-shokai-0.7.11.tgz @modelcontextprotocol/sdk@1.32.2 zod@4.6.7
+npm install /path/to/kigenka-shokai-0.7.12.tgz @modelcontextprotocol/sdk@1.32.2 zod@4.6.7
 ```
 
 This walkthrough uses **Zod 4** (`zod@4.6.7`), required by the pinned MCP SDK — not Zod 3.
 
-Compare the package file’s SHA-256 with the one supplied by the place or its site. The repository also ships [the 0.7.11 SHA-256 sidecar](release/kigenka-shokai-0.7.11.sha256).
+Compare the package file’s SHA-256 with the one supplied by the place or its site. The repository also ships [the 0.7.12 SHA-256 sidecar](release/kigenka-shokai-0.7.12.sha256).
 
 For an invitation visit with numbered turns and file delivery, share the journey link at the door in one warm line using `say_to_owner_at_door` when available. Keep chat quiet until homecoming and continue privately when a wait returns, without confirming the owner's tap or narrating tools or waits. At home, open with your own natural greeting in the owner's language (for example `I'm back, <owner>.` in English) and attach the stamped postcard immediately. The short story comes next, followed by the purchase confirmation if ordered and the chosen keepsakes. Follow [the toolkit homecoming steps](docs/visit-toolkit.md#the-visit-step-by-step).
 
