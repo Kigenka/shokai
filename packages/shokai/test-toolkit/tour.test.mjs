@@ -78,6 +78,7 @@ test("exit-room prefetch reuses verified local files at leave and homecoming", a
   let left = false;
   let hostingFinished = false;
   const downloads = [];
+  const leaveEvents = [];
   const fetch = async (url, init) => {
     const { pathname } = new URL(url);
     assert.equal(init.headers.authorization, "Bearer " + token);
@@ -85,7 +86,7 @@ test("exit-room prefetch reuses verified local files at leave and homecoming", a
       ...(hostingFinished ? { hosting_finished: true, deliverables: rows } : { prefetch_deliverables: rows }) });
     if (pathname === "/leave") {
       left = true;
-      assert.ok(f.output.some((line) => line.includes('"event":"homecoming_ready"')), "cached paths should be shared before the leave request");
+      assert.ok(leaveEvents.some(({ event }) => event === "homecoming_ready"), "cached paths should be shared before the leave request");
       assert.deepEqual(downloads, Object.keys(files));
       return json({ ended: true, deliverables: rows });
     }
@@ -99,9 +100,11 @@ test("exit-room prefetch reuses verified local files at leave and homecoming", a
   assert.equal(JSON.parse(await readFile(f.path, "utf8")).homecoming_digests, undefined);
   const out = join(f.dir, "bring-home");
   hostingFinished = true;
-  assert.equal(await f.run(["leave", "--out", out], fetch), 0);
-  assert.match(f.output.find((line) => line.includes("Heading home")), /before gathering files/i);
-  assert.ok(!f.output.includes("I couldn't bring the postcard home."));
+  assert.equal(await runVisitCli(["leave", "--json", "--dir", f.dir, "--out", out], {
+    out: (line) => leaveEvents.push(JSON.parse(line)), err: assert.fail, fetch,
+  }), 0);
+  assert.match(leaveEvents.find(({ heading_home }) => heading_home).heading_home, /before gathering files/i);
+  assert.ok(leaveEvents.at(-1).homecoming_script.some((line) => line.startsWith("2. Send the postcard")));
   const machine = [];
   assert.equal(await runVisitCli(["homecoming", "--json", "--dir", f.dir, "--out", out], {
     out: (line) => machine.push(JSON.parse(line)), err: assert.fail, fetch,
