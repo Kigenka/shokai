@@ -330,10 +330,11 @@ test("invitation knock intersects actions and follows the door's conversation li
   assert.equal(knock.first_message, grant.first_message);
   assert.deepEqual(knock.owner_progress, grant.owner_progress);
   assert.equal(knock.next, roomLinks.turns);
+  const goStart = output.length;
   assert.equal(await runJson("go"), 0);
+  assert.ok(output.slice(goStart).map((line) => JSON.parse(line)).some(({ turns }) => turns?.some(({ text }) => text === "Welcome, Noor.")));
   assert.equal(JSON.parse(output.at(-1)).agent_only, 'Say hello first: visit say "…". Then visit turns --wait 30 for Finch Reed’s replies.');
   assert.equal(await runJson("say", "Hello."), 0);
-  assert.ok(output.includes("host: Welcome, Noor."));
   latest = 2;
   const turnsStart = output.length;
   assert.equal(await run("turns", "--wait", "3", "--json"), 0);
