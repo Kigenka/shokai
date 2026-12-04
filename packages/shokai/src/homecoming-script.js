@@ -9,7 +9,7 @@ export const AFTER_LINK_QUIET = "Agent only. Send only the departure line and th
 export function headingHomeGuidance(place) {
   return `Agent only. If you haven't done this for this visit, set your status to “Heading home from ${place}” ` +
     "and send one short line in your own words in your owner's language before gathering files. " +
-    "For example, “On my way home.” If you're a helper, tell the agent in the owner's chat right away.";
+    "For example, “On my way home.” If you are a tour helper, hand control back to the agent in the owner's chat now, before gathering files.";
 }
 
 /** The postcard is the first path when one is available. */

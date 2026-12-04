@@ -13,6 +13,12 @@ export interface TourOptions {
   now?: () => number;
   onOwnerHold?: () => void;
   onHeadingHome?: (guidance: string) => void | Promise<void>;
+  onHomecomingReady?: (event: {
+    event: "homecoming_ready";
+    attachments: string[];
+    includePostcard: boolean;
+    delivery: string;
+  }) => void | Promise<void>;
 }
 
 export interface OutputOptions { out?: string }

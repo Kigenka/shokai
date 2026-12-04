@@ -292,9 +292,23 @@ test("invitation knock intersects actions and follows the door's conversation li
     output.push(line);
   };
   const run = (...args) => runVisitCli([args[0], "--dir", dir, ...args.slice(1), "--key", join(dir, "rep.key")], { fetch, out: capture, err: capture, sleep: async (ms) => { retryDelays.push(ms); } });
-  assert.equal(await run("setup", "--invite", origin + "/invitation.json", "--agent", "Noor", "--access", origin + "/preview-access"), 0);
+  const runJson = async (...args) => {
+    const stdout = [];
+    const status = await runVisitCli([...args, "--json", "--dir", dir, "--key", join(dir, "rep.key")], {
+      fetch, out: (line) => stdout.push(line), err: capture, sleep: async (ms) => { retryDelays.push(ms); },
+    });
+    assert.ok(stdout.length, args[0]);
+    for (const line of stdout) {
+      assert.doesNotMatch(line, /[\r\n]/, args[0]);
+      const value = JSON.parse(line);
+      assert.equal(typeof value, "object", args[0]);
+      capture(line);
+    }
+    return status;
+  };
+  assert.equal(await runJson("setup", "--invite", origin + "/invitation.json", "--agent", "Noor", "--access", origin + "/preview-access"), 0);
   assert.equal(JSON.parse(await readFile(join(dir, "setup.json"), "utf8")).environment, "test");
-  assert.equal(await run("knock", "--follow-sent"), 0, JSON.parse(output.at(-1)).place_check?.why ?? output.at(-2));
+  assert.equal(await runJson("knock", "--follow-sent"), 0, JSON.parse(output.at(-1)).place_check?.why ?? output.at(-2));
   assert.equal(followSent, true);
   assert.equal(JSON.parse(output.at(-1)).say_to_owner_at_door, "I'm going in. Watch me here: " + liveUrl);
   assert.equal(knockAttempts, 2);
@@ -316,9 +330,9 @@ test("invitation knock intersects actions and follows the door's conversation li
   assert.equal(knock.first_message, grant.first_message);
   assert.deepEqual(knock.owner_progress, grant.owner_progress);
   assert.equal(knock.next, roomLinks.turns);
-  assert.equal(await run("go"), 0);
-  assert.ok(output.includes('Say hello first: visit say "…". Then visit turns --wait 30 for Finch Reed’s replies.'));
-  assert.equal(await run("say", "Hello."), 0);
+  assert.equal(await runJson("go"), 0);
+  assert.equal(JSON.parse(output.at(-1)).agent_only, 'Say hello first: visit say "…". Then visit turns --wait 30 for Finch Reed’s replies.');
+  assert.equal(await runJson("say", "Hello."), 0);
   assert.ok(output.includes("host: Welcome, Noor."));
   latest = 2;
   const turnsStart = output.length;
@@ -335,11 +349,11 @@ test("invitation knock intersects actions and follows the door's conversation li
   assert.deepEqual(said, ["Hello.", "Thanks."]);
   assert.equal(await run("say", "  "), 1);
   assert.equal(await run("get", "names"), 0);
-  assert.equal(await run("get", "receipt"), 0);
+  assert.equal(await runJson("get", "receipt"), 0);
   assert.deepEqual(await readFile(join(dir, "receipt.jpg")), jpeg);
   assert.equal(await run("get", "missing"), 2);
   assert.match(output.at(-1), /Available links.*checkpoint/);
-  assert.equal(await run("post", "checkpoint", "--post", '{"ok":true}'), 0);
+  assert.equal(await runJson("post", "checkpoint", "--post", '{"ok":true}'), 0);
   assert.deepEqual(JSON.parse(output.at(-1)).body, { ok: true });
   const savedFolder = join(dir, "take-home", "files");
   await mkdir(savedFolder, { recursive: true });

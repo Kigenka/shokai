@@ -211,7 +211,8 @@ test("timeout re-arms, terminal states stop, and no-knock leaves the door alone"
     const result = jsonLines(ended.out).at(-1);
     assert.equal(result.event, event);
     assert.ok(result.say_to_owner);
-    assert.ok(ended.out.split("\n").includes(result.say_to_owner));
+    assert.ok(ended.err.split("\n").includes(result.say_to_owner));
+    for (const line of ended.out.trim().split("\n")) assert.doesNotThrow(() => JSON.parse(line));
     assert.doesNotMatch(result.say_to_owner, /passkey|tap|recorded|link expired|server/i);
   }
   assert.equal(f.knocks, 0);
@@ -263,8 +264,10 @@ test("visit wait honors a hold from the journey and resumes the original decisio
   });
   assert.equal(exit, 0);
   assert.deepEqual(delays, [750]);
-  assert.equal(output.filter((line) => /Agent only.*holding for the owner/i.test(line)).length, 1);
-  assert.equal(JSON.parse(output.at(-1)).event, "choice_made");
+  const events = output.map((line) => JSON.parse(line));
+  assert.equal(events.filter(({ agent_only }) => /holding for the owner/i.test(agent_only ?? "")).length, 1);
+  assert.equal(events.at(-1).event, "choice_made");
+  assert.match(events.at(-1).agent_only, /your owner has finished/i);
 });
 
 test("journey page choices and manifest readiness wake the visitor without resending the journey link", async (t) => {

@@ -1046,7 +1046,7 @@ Usage:
   shokai visit spot <name> [--post '<json>' | --post-file <file>]
   shokai visit pick <room>
   shokai visit leave [--out <dir>]
-  shokai visit homecoming [--out <dir>] [--delivered]   collect verified attachments, then acknowledge after handing them to your owner
+  shokai visit homecoming [--out <dir>] [--delivered] [--json]   collect verified attachments, then acknowledge after handing them to your owner
   shokai visit postcard [--out <dir>]
     Visit commands read ./grant.json, --grant <path>, or grant.json beside --key or in --dir <dir>.
   shokai visit report (--input <trip.json> | --leave <leave.json> | --dir <out>) [--origin <place>] [--language en|ja] [--tz <IANA>]
@@ -1065,7 +1065,9 @@ Usage:
 
 --sign-session <url> overrides the Rooms v1 signing URL. After setup, check and knock can use saved state.
 Invitation --field aliases: preferred_language, agent_name, owner_name, and agent_role. Dedicated flags take precedence.
+Use --json after the subcommand for one JSON value per stdout line. Human guidance goes to stderr.
 A sub-agent or background helper should use --role helper and immediately return the handoff to the agent speaking to the owner.
+The agent speaking to the owner runs the visit turns. A tour helper hands back control at hosting_finished, before gathering files.
 For the main agent, setup prints "SEND THIS TO YOUR OWNER NOW", the owner line, and the tap link as its first lines, and writes owner-message.txt. Relay just the owner line and link. The page shows the invitation card. Read the place guide quietly while your owner taps.
 --access <preview access url> is remembered in setup.json (mode 600) so later visit commands in the same folder do not need it again. It is never printed. Pass a fresh --access URL to replace it. A shokai.jar in the visit or working folder is used when present.
 If you need to ask again after a failure, send one calm line, for example "Your keepsake didn’t reach me. Would you choose it once more? <link>". Use plain words and wait quietly without follow-up messages.
@@ -1617,8 +1619,7 @@ async function runOwnerWait(f, common, io, collect) {
       if (candidate) await saveOwnerAnswer(dir, candidate, { status: result.status, recorded_at });
       if (result.status === "signed") event.agent_only = SIGNED_QUIET;
       const output = cleanDoorReply(event, secrets);
-      if (output.say_to_owner) io.out(output.say_to_owner);
-      if (result.status === "signed") io.out(SIGNED_QUIET);
+      if (output.say_to_owner) io.err(output.say_to_owner);
       io.out(JSON.stringify(output));
       return result.status === "signed" ? 0 : 3;
     }
@@ -1690,15 +1691,28 @@ function labeledFolder(place, id, timeZone, now) {
 export async function runVisitCli(argv, io = { out: console.log, err: console.error }) {
   const cmd = argv[0];
   const f = flags(argv.slice(1));
-  if (wantsHelp(cmd, argv, f)) {
-    io.out(VISIT_USAGE);
+  const help = wantsHelp(cmd, argv, f);
+  const machine = f.json === true || (cmd === "wait" && !help);
+  if (machine) {
+    const output = io;
+    io = { ...io, out(line) {
+      let value;
+      try { value = JSON.parse(line); }
+      catch { output.err(line); return; }
+      output.out(JSON.stringify(value));
+    } };
+  }
+  if (help) {
+    if (f.json === true) io.out(JSON.stringify({ help: VISIT_USAGE }));
+    else (machine ? io.err : io.out)(VISIT_USAGE);
     return 0;
   }
   let holdNoted = false;
   const onOwnerHold = () => {
     if (holdNoted) return;
     holdNoted = true;
-    io.out("Agent only. The place is holding for the owner.");
+    const agent_only = "The place is holding for the owner.";
+    io.out(machine ? JSON.stringify({ agent_only }) : "Agent only. " + agent_only);
   };
   const common = { origin: f.origin, key: f.key, access: f.access, accessUrl: f.access, dir: f.dir, accessOverride: !!f.access, language: f.language, timeZone: f.tz, fetch: io.fetch, retry: { sleep: io.sleep }, sleep: io.sleep, now: io.now, onOwnerHold };
   if (cmd !== "setup" && cmd !== "ledger") {
@@ -1891,8 +1905,15 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
   if (["turns", "say", "get", "post", "go", "spot", "pick", "leave", "postcard", "homecoming"].includes(cmd)) {
     let tour;
     try {
-      tour = await openTour({ ...common, grant: f.grant, onHeadingHome: (line) => io.out(tour.redact(line)) });
       const out = (value) => io.out(tour.redact(value));
+      const headingHome = (line) => out(f.json === true ? JSON.stringify({ heading_home: line }) : line);
+      const readyHomecoming = (result) => {
+        const homecoming_script = formatHomecomingScript(result);
+        if (f.json !== true) for (const line of homecoming_script) out(line);
+        out(JSON.stringify({ ...result, homecoming_script }));
+      };
+      tour = await openTour({ ...common, grant: f.grant, onHeadingHome: headingHome,
+        onHomecomingReady: cmd === "leave" || (cmd === "homecoming" && !f.delivered) ? readyHomecoming : undefined });
       const options = { out: f.out };
       const outputReply = async (reply, pretty, jsonOnly = false) => {
         const link = ownerLink(reply);
@@ -1938,15 +1959,17 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
       } else if (cmd === "homecoming") {
         const result = await tour.homecoming({ ...options, delivered: f.delivered === true });
         if (f.delivered) {
-          out(DELIVERED_QUIET);
+          out(f.json === true ? JSON.stringify({ ...result, agent_only: DELIVERED_QUIET }) : DELIVERED_QUIET);
         } else {
-          for (const line of formatHomecomingScript(result)) out(line);
-          await outputReply(result);
+          const homecoming_script = formatHomecomingScript(result);
+          if (f.json !== true) for (const line of homecoming_script) out(line);
+          await outputReply({ ...result, ...(f.json === true && { homecoming_script }) });
         }
       } else if (cmd === "say") {
         await outputReply(await tour.say(f.text ?? f._.join(" ")));
       } else if (cmd === "get" && f._[0] === "receipt") {
-        out(await tour.receiptImage(options));
+        const file = await tour.receiptImage(options);
+        out(f.json === true ? JSON.stringify({ file }) : file);
       } else if (cmd === "get" || cmd === "post") {
         const reply = await tour.link(f._[0], cmd.toUpperCase(), cmd === "post" ? (f.post === undefined && f.post_file === undefined ? {} : await postBody()) : undefined);
         await outputReply(reply, 2);
@@ -1954,17 +1977,22 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         await tour.refreshVisit();
         await showTurns({ all: true, hostOnly: true });
         if (f.say !== undefined) await outputReply(await tour.say(f.say));
-        out((f.say === undefined ? 'Say hello first: visit say "…". Then ' : "Run ") +
-          `visit turns --wait 30 for ${tour.hostName}’s replies.`);
+        const next = (f.say === undefined ? 'Say hello first: visit say "…". Then ' : "Run ") +
+          `visit turns --wait 30 for ${tour.hostName}’s replies.`;
+        out(f.json === true ? JSON.stringify({ agent_only: next }) : next);
       } else if (cmd === "go" || cmd === "leave") {
         const result = cmd === "go"
           ? await tour.go({ ...options, tableName: f.table_name, tableLine: f.table_line,
             language: f.language, spots: f.spots, leave: f.leave === true })
           : await tour.leave(options);
         if (result.files) {
-          if (result.pending) out(KEEPSAKES_PENDING);
-          for (const line of formatHomecomingScript(result)) out(line);
-          out(JSON.stringify({ files: result.files, attachments: result.attachments, delivery: result.delivery }));
+          const homecoming_script = formatHomecomingScript(result);
+          if (f.json !== true) {
+            if (result.pending) out(KEEPSAKES_PENDING);
+            for (const line of homecoming_script) out(line);
+          }
+          out(JSON.stringify({ files: result.files, attachments: result.attachments, delivery: result.delivery,
+            ...(f.json === true && { homecoming_script, ...(result.pending && { agent_only: KEEPSAKES_PENDING }) }) }));
         } else {
           await outputReply(result, 2);
         }
@@ -1980,7 +2008,10 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
       }
       return 0;
     } catch (error) {
-      if (tour && error.ended && !f.delivered) io.out(tour.redact(tour.headingHome()));
+      if (tour && error.ended && !f.delivered) {
+        const line = tour.redact(tour.headingHome());
+        io.out(f.json === true ? JSON.stringify({ heading_home: line }) : line);
+      }
       io.err(tour ? tour.redact(error.message) : error.message);
       return error.exitCode ?? 1;
     }
@@ -1988,13 +2019,17 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
   if (cmd === "report") {
     try {
       const result = await reportFromFiles({ ...common, input: f.input, leave: f.leave, timeZone: f.tz });
-      if (result.protocol.pending) io.out(KEEPSAKES_PENDING);
-      for (const line of formatHomecomingScript({
+      const homecoming_script = formatHomecomingScript({
         attachments: result.attachments, homecoming: result.homecoming,
         includePostcard: Boolean(result.protocol.image_path),
         story: result.protocol.pending ? null : result.text,
-      })) io.out(line);
-      io.out(JSON.stringify({ ...result.protocol, attachments: result.attachments }, null, 2));
+      });
+      if (f.json !== true) {
+        if (result.protocol.pending) io.out(KEEPSAKES_PENDING);
+        for (const line of homecoming_script) io.out(line);
+      }
+      io.out(JSON.stringify({ ...result.protocol, attachments: result.attachments,
+        ...(f.json === true && { homecoming_script, ...(result.protocol.pending && { agent_only: KEEPSAKES_PENDING }) }) }, null, 2));
       return 0;
     } catch (error) {
       io.err(error.message);

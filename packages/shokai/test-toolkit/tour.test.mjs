@@ -76,13 +76,16 @@ test("exit-room prefetch reuses verified local files at leave and homecoming", a
     sha256: "sha-256:" + createHash("sha256").update(bytes).digest("base64url"), hand_to: "owner", required: true,
   }));
   let left = false;
+  let hostingFinished = false;
   const downloads = [];
   const fetch = async (url, init) => {
     const { pathname } = new URL(url);
     assert.equal(init.headers.authorization, "Bearer " + token);
-    if (pathname === "/turns") return json({ turns: [{ n: 1, room: "farewell", text: "Safe travels." }], prefetch_deliverables: rows });
+    if (pathname === "/turns") return json({ turns: [{ n: 1, room: "farewell", text: "Safe travels." }],
+      ...(hostingFinished ? { hosting_finished: true, deliverables: rows } : { prefetch_deliverables: rows }) });
     if (pathname === "/leave") {
       left = true;
+      assert.ok(f.output.some((line) => line.includes('"event":"homecoming_ready"')), "cached paths should be shared before the leave request");
       assert.deepEqual(downloads, Object.keys(files));
       return json({ ended: true, deliverables: rows });
     }
@@ -95,11 +98,18 @@ test("exit-room prefetch reuses verified local files at leave and homecoming", a
   assert.deepEqual(downloads, Object.keys(files));
   assert.equal(JSON.parse(await readFile(f.path, "utf8")).homecoming_digests, undefined);
   const out = join(f.dir, "bring-home");
+  hostingFinished = true;
   assert.equal(await f.run(["leave", "--out", out], fetch), 0);
   assert.match(f.output.find((line) => line.includes("Heading home")), /before gathering files/i);
   assert.ok(!f.output.includes("I couldn't bring the postcard home."));
-  assert.equal(await f.run(["homecoming", "--out", out], fetch), 0);
-  const { attachments } = JSON.parse(f.output.at(-1));
+  const machine = [];
+  assert.equal(await runVisitCli(["homecoming", "--json", "--dir", f.dir, "--out", out], {
+    out: (line) => machine.push(JSON.parse(line)), err: assert.fail, fetch,
+  }), 0);
+  assert.ok(machine.some(({ heading_home }) => heading_home?.includes("before gathering files")));
+  const ready = machine.find(({ event }) => event === "homecoming_ready");
+  assert.match(ready.homecoming_script[2], /2\. Send the postcard image/);
+  const { attachments } = machine.at(-1);
   assert.deepEqual(attachments.map((path) => path.split("/").at(-1)), Object.keys(files));
   for (const [name, path] of Object.keys(files).map((name, index) => [name, attachments[index]])) {
     assert.deepEqual(await readFile(path), files[name][1]);

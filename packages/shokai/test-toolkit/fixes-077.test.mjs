@@ -112,7 +112,7 @@ test("tour operations pause for the owner and resume with the original say idemp
   assert.equal(keys.length, 2);
   assert.ok(keys[0]);
   assert.equal(keys[0], keys[1]);
-  assert.equal(output.filter((line) => /Agent only.*holding for the owner/i.test(line)).length, 3);
+  assert.equal(output.filter((line) => /holding for the owner/i.test(line)).length, 3);
 });
 
 test("a gap causes replay and the cursor advances only after processing all ordered turns", async (t) => {

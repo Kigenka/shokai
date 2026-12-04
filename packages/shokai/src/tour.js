@@ -369,7 +369,7 @@ function numberedBatch(reply, cursor, seenRooms) {
   return { batch: batch.filter(({ n }, i) => !Number.isSafeInteger(n) || i === 0 || batch[i - 1].n !== n), next, roomTurns, gap };
 }
 
-export async function openTour({ grant: grantPath, dir, key, access, accessOverride, fetch = globalThis.fetch, retry, sleep = delay, now = Date.now, onOwnerHold, onHeadingHome } = {}) {
+export async function openTour({ grant: grantPath, dir, key, access, accessOverride, fetch = globalThis.fetch, retry, sleep = delay, now = Date.now, onOwnerHold, onHeadingHome, onHomecomingReady } = {}) {
   const path = resolve(grantPath ?? join(dir ?? (key ? dirname(resolve(key)) : "."), "grant.json"));
   const grant = await readJson(path);
   const setup = await readJson(join(dirname(path), "setup.json"), true);
@@ -677,12 +677,28 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     return redactReply({ ok: reply.ok, status: reply.status, note: reply.note, ...fields }, token);
   }
 
+  let readyEmitted = false;
+  async function announceReadyHomecoming(pack, out = tripFolder) {
+    if (!onHomecomingReady || readyEmitted || !hasManifest(pack.deliverables)) return;
+    // Use the normal manifest and shelf checks, but leave missing downloads to the final collection.
+    const localOnly = () => { throw new Error("This file is not ready locally."); };
+    const ready = await prepareDeliverables(pack.deliverables, out, localOnly).catch(() => null);
+    if (!ready) return;
+    readyEmitted = true;
+    await onHomecomingReady({ event: "homecoming_ready", attachments: ready.attachments,
+      includePostcard: manifestPostcard(pack.deliverables[0]),
+      delivery: "Agent only. Begin the homecoming now. The final result records these files. Deliver each attachment once." });
+  }
+
   async function conversationLeave({ out = join(dirname(path), "trip"), process } = {}) {
     // Some older places no longer serve turns after ending. Their leave receipt still works.
     const drained = await turns({ process }).catch((error) => {
       if (!error.ended && ![404, 405].includes(error.doorStatus)) throw error;
     });
-    if (drained?.heading_home) await onHeadingHome?.(drained.heading_home);
+    if (drained?.heading_home) {
+      await onHeadingHome?.(drained.heading_home);
+      await announceReadyHomecoming(drained);
+    }
     const left = await finish(declared("leave"));
     if (!drained?.heading_home) await onHeadingHome?.(headingHome());
     const closing = (left.messages ?? left.turns ?? [])
@@ -693,6 +709,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     if (left.held_choices) grant.held_choices = left.held_choices;
     await saveGrant();
     const pack = await takeHome(left, { both: true });
+    await announceReadyHomecoming(pack, out);
     const placeName = left.place_name ?? listingPlaceName(left) ?? pack.place_name ?? listingPlaceName(pack)
       ?? grant.place_name ?? (typeof pack.place === "string" ? pack.place : "the place");
     const publicHost = publicHostName(left, pack);
@@ -850,6 +867,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
       const delivery = homecomingDelivery(includePostcard) + (late || (pack.deliverables_pending ? " Run visit homecoming when the remaining files are ready." : ""));
       return { attachments, includePostcard, delivery };
     }
+    if (!delivered && (grant.ended_at || visitFinished(visit))) await announceReadyHomecoming(pack, out);
     const { attachments, delivered_sha256 } = await prepareDeliverables(pack.deliverables, out);
     if (!delivered) {
       await recordVerifiedDeliverables(pack.deliverables, out);

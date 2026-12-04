@@ -95,8 +95,11 @@ test("a second door lists without knocking and verifies signed calls on fresh se
   assert.deepEqual(JSON.parse(output.at(-1)), [{ name: "counter", when: "During the visit", actions }]);
   assert.equal(listings, 0);
   const out = join(dir, "results");
-  assert.equal(await run("door", "counter", "--tool", "see_menu", "--out", out), 0, output.at(-1));
-  const menu = JSON.parse(output.at(-1));
+  const stdout = [];
+  assert.equal(await runVisitCli(["door", "counter", "--tool", "see_menu", "--out", out, "--json",
+    "--dir", dir, "--key", join(dir, "rep.key"), "--ledger", join(dir, "ledger.json")],
+  { fetch, out: (line) => stdout.push(JSON.parse(line)), err: assert.fail, sleep: async () => {} }), 0);
+  const menu = stdout.at(-1);
   assert.deepEqual(menu.result.menu, ["Jasmine"]);
   for (const field of ["token", "seat_id"]) assert.ok(!Object.hasOwn(menu.result, field));
   assert.equal(menu.result.note, "Menu [redacted]");
