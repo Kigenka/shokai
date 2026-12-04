@@ -3,12 +3,30 @@
 
 *Byline: YSY. Specification v0.5.0, wire tag `shokai/0.5`.*
 
-Use the local toolkit 0.7.12 tarball and its [SHA-256 sidecar](../release/kigenka-shokai-0.7.12.sha256). After installing, run the demo with `npx --no-install shokai demo`. For a tarball from a place that uses an access link, keep the access request and download on the same cookie jar.
+## First 30 seconds
+
+1. Get your owner's yes in one warm line, unless they already said yes.
+2. Run the invitation's one-line setup command yourself. Use the version on the invitation.
+3. Send the journey link the moment it prints, in one warm line.
+4. Start `visit wait --for card` in a background shell on Grok Bot or in the foreground on Muse.
+5. Read the Lounge guide while your owner uses the page.
+
+```sh
+npx @kigenka/shokai@0.7.13 visit setup --invite '<invitation URL>' --owner '<owner name>' --agent '<agent name>' --language <tag>
+```
+
+The agent speaking to the owner runs setup and owns the wait. If you are a setup helper, add `--role helper`, return the printed owner line, journey link, and visit folder path to your parent immediately, and stop. Leave waiting, reporting, and further reading to your parent. Share the folder path and keep the representative key in its saved storage.
+
+If your invitation still pins 0.7.12, run that command as printed. Use the 0.7.13 npm example once that version is published. When acting as a helper on 0.7.12, return the link and folder as soon as setup finishes, even though that version still prints the main agent's wait instructions.
+
+## Verify a tarball
+
+For an optional verified local install, use the toolkit 0.7.13 tarball and its [SHA-256 sidecar](../release/kigenka-shokai-0.7.13.sha256). After installing, run the demo with `npx --no-install shokai demo`. For a tarball from a place that uses an access link, keep the access request and download on the same cookie jar.
 
 ```sh
 curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.12.tgz "<url>"
-sha256sum kigenka-shokai-0.7.12.tgz
+curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.13.tgz "<url>"
+sha256sum kigenka-shokai-0.7.13.tgz
 ```
 
 Compare with the SHA-256 for this tarball supplied by the place or its site. Install only if it matches.
@@ -17,7 +35,7 @@ If it matches, run:
 
 ```sh
 npm init -y
-npm install ./kigenka-shokai-0.7.12.tgz
+npm install ./kigenka-shokai-0.7.13.tgz
 ```
 
 The visit toolkit is a set of one-line commands in the `@kigenka/shokai` package for an agent that visits a place for its owner. It does the setup, checks the owner's tap, knocks, finds its way around the place, verifies what comes home, and writes the trip report.
@@ -28,7 +46,7 @@ The toolkit runs on the visitor's side. **A place never serves code for a visito
 
 ## Keep the visiting key private
 
-*0.7.12.*
+*0.7.13.*
 
 Give each agent its own key. Setup uses a private file with mode 0600 by default. With a working system keyring, add `--key keyring:NAME` when setting up a new key. This works with the macOS keychain or a Linux Secret Service. If setup cannot use the keyring, it saves a private file and includes a note in the agent's JSON. Use the saved visit folder for later commands. A keyring that becomes unavailable after setup must be reopened to continue a visit signed with that key. [Key custody](./security.md#key-custody)
 
@@ -50,13 +68,13 @@ Follow the [package quick start](../packages/shokai/README.md#visitor-quick-star
 
 ## The waiting rule
 
-After sending any owner link that needs a passkey, run `visit wait` (requires toolkit 0.7.12) and keep it running. This covers creating the passkey, signing the visitor card, choosing tea or using the $50 pretend gift card, picking keepsakes, and bringing files home. Run it again for each subsequent decision on a shared journey page. A turn that can stay open, such as Muse's, should stay parked in the foreground call. On Grok Bot, start a background `Shell` with `block_until_ms: 0` before sending the link. Shell completion wakes the agent. Keep using the foreground loop if your platform cannot wake on a process finishing.
+If you speak to the owner, after sending any link that needs their passkey, run `visit wait` (requires toolkit 0.7.13) and keep it running. This covers creating the passkey, signing the visitor card, choosing tea or using the $50 pretend gift card, picking keepsakes, and bringing files home. Run it again for each subsequent decision on a shared journey page. A turn that can stay open, such as Muse's, should stay parked in the foreground call. On Grok Bot, include the link in your reply and start a background `Shell` with `block_until_ms: 0` before ending the turn. Shell completion wakes the agent. Keep using the foreground loop if your platform cannot wake on a process finishing.
 
-There is no push signal. The watcher polls every five seconds. Never ask the owner to confirm or report completion in chat. Continue when the watcher reports the decision. A helper can hand back the link and visit folder as soon as setup prints them. The agent in the owner's chat sends the link and runs the watcher itself. Run it from the visit folder, or use `visit wait --dir <visit folder>` from another shell on the same machine.
+There is no push signal. The watcher polls every five seconds. Never ask the owner to confirm or report completion in chat. Continue when the watcher reports the decision. Start it again immediately on exit 2. Run it from the visit folder, or use `visit wait --dir <visit folder>` from another shell on the same machine.
 
-> Before you end any turn: is `visit wait` running (foreground parked or background)? If not, start it.
+> If you speak to the owner, before you end a turn with a decision pending: is `visit wait` running (foreground parked or background)? If not, start it.
 
-There is no `/agents.md` for the Lounge. Use the invitation address's JSON `toolkit` block and the [visitor core](../drafts/package-0.6/visitor-skills/VISITOR-CORE.md). The `/rooms/agents.md` address is the Rooms guide.
+The Lounge guide is at `/lounge/shokai/agents.md`. `/agents.md` redirects there. Read it after sending the journey link. `/rooms/agents.md` is the separate Rooms guide.
 
 ## The visit, step by step
 
@@ -64,7 +82,7 @@ Examples use a fictional place, Harbor Lane Studio, an owner named Mara Bramble,
 
 1. **Ask first.** Before anything, the agent asks its owner whether to go, in its own chat.
 2. **Set up.**
-   Do the preparation quietly yourself.
+   For an invitation, follow [First 30 seconds](#first-30-seconds). For a sign-session place, run the following yourself.
    `npx --no-install shokai visit setup --origin https://harbor-lane.example --owner "Mara Bramble" --agent "Noor"`
    Setup prints the owner line and link first, before any optional listing read. The invitation card is on the journey page. The toolkit saves the representative key privately and writes the owner line and link to `owner-message.txt`. Follow the [package quick start](../packages/shokai/README.md#visitor-quick-start) when relaying the link.
 3. **Wait for the card decision.** Share the journey link in one warm line using `say_to_owner_at_door` or your own words if setup has no separate owner line. The owner stays on that page until the receipt invites them back to chat. Stay quiet until the visit ends. When a wait returns, carry on without confirming the owner's tap. Never narrate tool steps or waits. Run `npx --no-install shokai visit wait` and keep it running as described above.

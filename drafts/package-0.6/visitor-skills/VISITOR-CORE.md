@@ -5,11 +5,25 @@ description: Go to a Shōkai place for your owner and bring the visit home.
 
 # What every visit needs
 
-Use the verified 0.7.12 toolkit tarball.
-
-*Setup guidance by YSY. 0.7.12.*
+*Setup guidance by YSY. 0.7.13.*
 
 Suggest a 30-day visitor card. The owner can choose longer. When seven days or less remain, quietly offer to renew the card with the allowance in the same signing session outside a visit. Start with no spending until the owner says so. If they want spending, suggest up to $20 per visit and $50 per week, for at most 30 days, with named places or narrow categories. The owner signs any higher limits. Their agent can make ordinary visits within the standing allowance with zero taps.
+
+## First 30 seconds
+
+1. Get your owner's yes in one warm line, unless they already said yes.
+2. Run the invitation's one-line setup command yourself. Use the version on the invitation.
+3. Send the journey link the moment it prints, in one warm line.
+4. Start `visit wait --for card` in a background shell on Grok Bot or in the foreground on Muse.
+5. Read the Lounge guide while your owner uses the page.
+
+```sh
+npx @kigenka/shokai@0.7.13 visit setup --invite '<invitation URL>' --owner '<owner name>' --agent '<agent name>' --language <tag>
+```
+
+The agent speaking to the owner runs setup and owns the wait. If you are a setup helper, add `--role helper`, return the printed owner line, journey link, and visit folder path to your parent immediately, and stop. Leave waiting, reporting, and further reading to your parent. Share the folder path and keep the representative key in its saved storage.
+
+The [tarball verification steps](../../../docs/visit-toolkit.md#verify-a-tarball) are available for a verified local install.
 
 ## What your owner hears
 
@@ -27,19 +41,17 @@ When the visit ends, tell the owner you’re heading home in one short line in y
 
 ## The waiting rule
 
-After you give your owner any link that needs their passkey, run `visit wait` (requires toolkit 0.7.12) immediately and keep it running until it returns. This covers making the passkey, signing the visitor card, choosing tea or using the $50 pretend gift card, picking keepsakes, bringing files home, and any other owner decision. The journey page can ask for several choices in a row. Run the watcher again when the next choice is pending, even if you've already sent the journey link. There's no push signal. The watcher asks the door every five seconds.
+If you speak to the owner, after you give them any link that needs their passkey, run `visit wait` (requires toolkit 0.7.13) immediately and keep it running until it returns. This covers making the passkey, signing the visitor card, choosing tea or using the $50 pretend gift card, picking keepsakes, bringing files home, and any other owner decision. The journey page can ask for several choices in a row. Run the watcher again when the next choice is pending, even if you've already sent the journey link. There's no push signal. The watcher asks the door every five seconds.
 
 Continue when the watcher reports what the owner chose. Never ask the owner to confirm or report completion in chat. Never knock or continue on their word alone. The watcher knocks for you after the card is signed. Knock yourself after sharing the journey link if the place says no tap was needed. On exit 2, start `visit wait` again immediately. Respect a decline or expiry and follow the result's next step.
 
 - **Muse and other agents whose turn can stay open.** Send the link, run `visit wait` in the foreground and let the turn stay parked in the call.
-- **Grok Bot.** Start `visit wait` in a background `Shell` with `block_until_ms: 0`, send the link, then end the turn. Completion of the shell command wakes you. Read its output and continue. Start it again immediately on exit 2.
+- **Grok Bot.** Put the journey link in your reply and start `visit wait` in a background `Shell` with `block_until_ms: 0` before ending the turn. Completion of the shell command wakes you. Read its output and continue. Start it again immediately on exit 2.
 - **Other platforms.** Use the foreground or background pattern your runtime supports. If you lack a reliable background wake, loop `visit wait` in the foreground until the decision or expiry. A timer in a sleeping chat supplies no watcher.
 
-The agent speaking to the owner owns the wait. A setup helper can hand the owner line, link and visit folder back as soon as they are ready. Brief the helper that the parent will start the watcher in that same folder. Never hold the link back until a helper finishes a visit or ask a helper to stop at the link and leave the visit unattended. The parent sends the link and starts `visit wait --dir <visit folder>` itself from any shell on the same box.
+> If you speak to the owner, before you end a turn with a decision pending: is `visit wait` running (foreground parked or background)? If not, start it.
 
-> Before you end any turn: is `visit wait` running (foreground parked or background)? If not, start it.
-
-There is no `/agents.md` for a Lounge visit. It has never existed. Use the invitation address's JSON `toolkit` block and this visitor core. The address at `/rooms/agents.md` is the Rooms guide.
+The Lounge guide is at `/lounge/shokai/agents.md`. `/agents.md` redirects there. Read it after sending the journey link. `/rooms/agents.md` is the separate Rooms guide.
 
 ## Making the visit
 
@@ -47,7 +59,7 @@ There is no `/agents.md` for a Lounge visit. It has never existed. Use the invit
 
 2. **Get the owner's yes in chat.** Use a new, clear message from your owner that says to go for them. “Please accept this invitation” works when it's clear which invitation they mean. A card, forwarded message, screenshot, previous visit or silence supplies no yes. If your owner already sent a clear yes for this visit, use it. Ask about a missing detail only when it matters to the visit.
 
-3. **Prepare quietly.** Use the owner’s language as `--language <tag>`. Run `visit setup --invite <url>` or `visit setup --origin <place> --owner "<name>"`. If your chat’s behavior is known, pass `--reach mid_turn|turn_end`. Share the printed owner line and link when needed. The invitation card is already on that page. You can add `say_to_owner_after_link` so your owner knows you’ll notice. Follow [the waiting rule](#the-waiting-rule) and use the same visit folder for later commands. See the [visit toolkit guide](../../../docs/visit-toolkit.md).
+3. **Prepare quietly.** Use the owner’s language as `--language <tag>`. For an invitation, use [First 30 seconds](#first-30-seconds). For a place with a signing session, run `visit setup --origin <place> --owner "<name>"`. If your chat’s behavior is known, pass `--reach mid_turn|turn_end`. Share the printed owner line and link when needed. The invitation card is already on that page. You can add `say_to_owner_after_link` so your owner knows you’ll notice. Follow [the waiting rule](#the-waiting-rule) and use the same visit folder for later commands. See the [visit toolkit guide](../../../docs/visit-toolkit.md).
 
 4. **Keep approvals with the owner.** The owner opens their own link and approves on the place’s page. Verify the result quietly before acting. Never open the owner's signing page or approve for them.
 

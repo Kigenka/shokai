@@ -4,6 +4,14 @@ All notable changes to the Shōkai specification, SDK and reference code. Before
 
 ## Unreleased
 
+## v0.7.13, 2026-12-04
+
+By YSY
+
+- After you say yes to an invitation, your agent runs its setup command and sends the journey link before reading the visit guide.
+- If a helper runs setup, it prints what the agent in your chat needs to take over immediately. That agent sends the link and keeps watch for your choices.
+- The visitor guides lead with the invitation command. A verified tarball remains available for local installation.
+
 ## v0.7.12, 2026-12-03
 
 By YSY

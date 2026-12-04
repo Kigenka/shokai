@@ -6,6 +6,7 @@
 import { chmod, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { createHash, randomUUID } from "node:crypto";
 import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   createRepresentative,
   exportRepresentativeKey,
@@ -365,9 +366,10 @@ async function inviteSetup(opts) {
   const expiry = tap?.expires_at ?? passkey?.expires_at;
   const expires_at = needed && typeof expiry === "string" ? redact(expiry) : null;
   const message = setupMessage(ownerUrl, expires_at, { ...opts, language });
-  if (ownerUrl) opts.onOwnerMessage?.(message);
+  if (ownerUrl && role === "main") opts.onOwnerMessage?.(message);
   const environment = await setupEnvironment(claim, { origin, places: claim.places ?? info.places, fetch: fetchFn, jar });
   const files = {};
+  const ownerName = visitOwnerName(null, claim, owner ?? null);
   const documents = {
     "visitor-card.json": claim.card,
     "visit-mandate.json": claim.mandate,
@@ -375,7 +377,7 @@ async function inviteSetup(opts) {
       .map(([name, value]) => [name + ".json", value])),
     "claim.json": durableClaim,
     "setup.json": { flow: "invite", origin, environment, places: claim.places ?? info.places ?? null, door: info.door ?? null,
-      owner_name: visitOwnerName(null, claim, owner ?? null), agent_name: agent ?? null, time_zone: opts.timeZone, language, key_path: storage.key_path, links: claim.links ?? {}, owner_journey_url: journey, owner_tap: entryTap, place: claim.place ?? null,
+      owner_name: ownerName, agent_role: role, owner_reach: reach, agent_name: agent ?? null, time_zone: opts.timeZone, language, key_path: storage.key_path, links: claim.links ?? {}, owner_journey_url: journey, owner_tap: entryTap, place: claim.place ?? null,
       ...(keyringName(reference) && { key_reference: reference }),
       ...(opts.access || opts.accessUrl ? { access: opts.access || opts.accessUrl } : {}) },
   };
@@ -391,16 +393,19 @@ async function inviteSetup(opts) {
     say_to_owner_to_accept: invitationConsentLine(language),
     ...message,
     result_url: needed ? publicText(entryTap.result_url) : null,
-    read_this: readThis,
-    say_to_owner_at_door: departureLine,
-    say_to_owner_after_link: ownerUrl || departureLine ? ownerAfterLinkLine(language) : null,
-    agent_only_after_link: ownerUrl || departureLine ? AFTER_LINK_QUIET : null,
-    ...((ownerUrl || departureLine) && ownerWaitNotice()),
-    note: INVITATION_AGENT_ONLY + (departureLine
-      ? " At the door, send say_to_owner_at_door (or one warm line in your own words with that link) once before you knock. If you already sent the journey link, use the same page. Keep the chat quiet until you come home. Do not confirm the owner's tap or narrate tool steps or waits."
-      : " Read the place's guidance in claim.json.") + " " + setupWaitNote,
-    ...(ownerWords.length && {
-      owner_invitation_quote: (language === "ja" ? "招待状に添えられていた言葉です。" : "A note from the invitation:") + " " + ownerWords.map((line) => JSON.stringify(line)).join(" "),
+    ...(owner && ownerName !== owner && { owner_name_note: "Agent only. Use the display name already on the invitation card for the visit and stamp." }),
+    ...(role === "helper" ? { hand_back: helperHandoff(dir, message, journey, departureLine) } : {
+      read_this: readThis,
+      say_to_owner_at_door: departureLine,
+      say_to_owner_after_link: ownerUrl || departureLine ? ownerAfterLinkLine(language) : null,
+      agent_only_after_link: ownerUrl || departureLine ? AFTER_LINK_QUIET : null,
+      ...((ownerUrl || departureLine) && ownerWaitNotice()),
+      note: INVITATION_AGENT_ONLY + (departureLine
+        ? " At the door, send say_to_owner_at_door (or one warm line in your own words with that link) once before you knock. If you already sent the journey link, use the same page. Keep the chat quiet until you come home. Do not confirm the owner's tap or narrate tool steps or waits."
+        : " Read the place's guidance in claim.json.") + " " + setupWaitNote,
+      ...(ownerWords.length && {
+        owner_invitation_quote: (language === "ja" ? "招待状に添えられていた言葉です。" : "A note from the invitation:") + " " + ownerWords.map((line) => JSON.stringify(line)).join(" "),
+      }),
     }),
   };
 }
@@ -1008,15 +1013,17 @@ export function ownerWaitNotice(out) {
   out?.("KEEP WAITING. Right after you send this, run `visit wait` (toolkit 0.7.9) and leave it running. On a turn-end platform, start it in the background before you send. Never ask your owner to tell you they are done. Never end your turn with nothing waiting.");
   return { next_step: { command: "visit wait", run_in_background_if_your_turn_ends: true } };
 }
-const VISIT_USAGE = `In a fresh visit folder, download the protected preview tarball named in your invite:
+const VISIT_USAGE = `After your owner says yes, run the invitation’s one-line setup command yourself and send the link the moment it prints.
+
+For a verified local install from a protected preview, follow the tarball steps in your invitation:
   curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-  curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.12.tgz "<tarball url>"
-  sha256sum kigenka-shokai-0.7.12.tgz
+  curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.13.tgz "<tarball url>"
+  sha256sum kigenka-shokai-0.7.13.tgz
 
 Compare with the SHA-256 in your invite. If the sha doesn't match, stop. Don't install.
 If it matches, run:
   npm init -y
-  npm install ./kigenka-shokai-0.7.12.tgz
+  npm install ./kigenka-shokai-0.7.13.tgz
 
 Usage:
   shokai visit setup --invite <url> [--owner "<name>"] [--agent "<name>"] [--language <tag>] [--role main|helper] [--reach mid_turn|turn_end] [--agent-family <family>] [--field name=value]... [--access <url>] [--wait [seconds]]
@@ -1058,14 +1065,15 @@ Usage:
 
 --sign-session <url> overrides the Rooms v1 signing URL. After setup, check and knock can use saved state.
 Invitation --field aliases: preferred_language, agent_name, owner_name, and agent_role. Dedicated flags take precedence.
-setup prints "SEND THIS TO YOUR OWNER NOW", the owner line, and the tap link as its first lines, and writes owner-message.txt. Relay just the owner line and link. The page shows the invitation card. Read the place guide quietly while your owner taps.
+A sub-agent or background helper should use --role helper and immediately return the handoff to the agent speaking to the owner.
+For the main agent, setup prints "SEND THIS TO YOUR OWNER NOW", the owner line, and the tap link as its first lines, and writes owner-message.txt. Relay just the owner line and link. The page shows the invitation card. Read the place guide quietly while your owner taps.
 --access <preview access url> is remembered in setup.json (mode 600) so later visit commands in the same folder do not need it again. It is never printed. Pass a fresh --access URL to replace it. A shokai.jar in the visit or working folder is used when present.
 If you need to ask again after a failure, send one calm line, for example "Your keepsake didn’t reach me. Would you choose it once more? <link>". Use plain words and wait quietly without follow-up messages.
 After sending an owner link, run visit wait (toolkit 0.7.9) and keep it running. It polls every 5 seconds for up to 30 minutes or until the link expires. Use --timeout 0 to wait until expiry. Exit 2 means run it again immediately.
 setup --wait [seconds] and check --wait [seconds] retain their 300-second default. check --wait also knocks when the saved entry tap succeeds.
 --help on any visit subcommand only prints this usage; it never talks to a door or writes files.
 knock saves the grant once the door seats me. Run visit go to enter.
-Use the verified @kigenka/shokai 0.7.12 tarball for this visit toolkit.`;
+Use the verified @kigenka/shokai 0.7.13 tarball for this visit toolkit.`;
 
 function wantsHelp(cmd, argv, f) {
   if (["help", "--help", "-h"].includes(cmd)) return true;
@@ -1088,13 +1096,24 @@ function ownerMessageText({ say_to_owner, owner_url }) {
   return lines.join("\n");
 }
 
+function helperHandoff(dir, { say_to_owner, owner_url }, journey, departureLine) {
+  const quote = (value) => "'" + value.replaceAll("'", "'\\''") + "'";
+  const cli = quote(fileURLToPath(new URL("./cli.js", import.meta.url)));
+  return {
+    say_to_owner: say_to_owner ?? (journey ? departureLine?.replace(journey, "").trimEnd() : null),
+    owner_url: owner_url ?? journey,
+    visit_dir: dir,
+    wait_command: `${quote(process.execPath)} ${cli} visit wait --dir ${quote(dir)} --for card`,
+  };
+}
+
 async function writeOwnerMessage(dir, message, io) {
   const text = ownerMessageText(message);
   if (!text) return;
   const path = join(resolve(dir ?? "."), "owner-message.txt");
   await writeFile(path, text + "\n", { mode: KEY_MODE });
   await chmod(path, KEY_MODE);
-  io.out(`Wrote ${path}`);
+  io?.out(`Wrote ${path}`);
   return path;
 }
 
@@ -1716,7 +1735,12 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
     catch (error) { io.err(cmd === "wait" ? "I couldn't open the visit folder or its saved access." : error.message); return 1; }
   }
   if (cmd === "wait") {
-    try { return await runOwnerWait(f, common, io); }
+    try {
+      if ((await readSetup(common))?.agent_role === "helper") {
+        io.err("Agent only. The agent who speaks to the owner owns the wait for this visit.");
+      }
+      return await runOwnerWait(f, common, io);
+    }
     catch (error) {
       io.err(error instanceof DoorCliError || error.message === "A knock was already attempted. Check the visit before continuing."
         ? error.message : "I couldn't check this owner decision. Check the visit folder and its saved access, then run visit wait again.");
@@ -2016,10 +2040,23 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         staging = null;
       }
       common.key = result.key_path;
+      if (result.hand_back) {
+        const dir = visitDirectory(common);
+        const handoff = helperHandoff(dir, result, result.hand_back.owner_url,
+          result.hand_back.say_to_owner);
+        result.hand_back = handoff;
+        await writeOwnerMessage(dir, result);
+        io.out(["HAND BACK NOW", handoff.say_to_owner, handoff.owner_url, `Visit folder: ${dir}`,
+          result.owner_url ? `Parent runs: ${handoff.wait_command}` : "No card decision is pending. Parent continues with visit knock after sending any journey link."].filter(Boolean).join("\n"));
+        if (result.owner_name_note) io.out(result.owner_name_note);
+        io.out(JSON.stringify(result));
+        return 0;
+      }
       await writeOwnerMessage(visitDirectory(common), result, io);
       if (!result.owner_url && result.say_to_owner_at_door) io.out(result.say_to_owner_at_door);
       if (result.next_step) ownerWaitNotice(io.out);
       if (!f.dir) io.out(`Visit folder: ${common.dir}`);
+      if (result.owner_name_note) io.out(result.owner_name_note);
       io.out(JSON.stringify(result));
       if (f.wait !== undefined && f.wait !== false) {
         const seconds = f.wait === true ? 300 : Number(f.wait);

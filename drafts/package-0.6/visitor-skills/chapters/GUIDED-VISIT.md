@@ -7,7 +7,7 @@ Use the guided visit chapter when a host will show you around. Quote the invitat
 
 ## From the invitation to the welcome
 
-Use the invitation your owner shows you, and follow [the permission and at-door steps](../VISITOR-CORE.md#making-the-visit) with toolkit 0.7.12. If they already said yes, go. Prepare quietly with `visit setup --invite <url>`. Share the journey link once. For a card decision, `visit wait` knocks after the owner signs. Use `visit knock --follow-sent` yourself if no tap was needed. Ask the host about the owner’s reason.
+Follow [First 30 seconds](../VISITOR-CORE.md#first-30-seconds). Once you have the owner’s yes, run the invitation’s setup command yourself and share the journey link as soon as it prints. For a card decision, `visit wait` knocks after the owner signs. Use `visit knock --follow-sent` yourself if the place needs no tap. Ask the host about the owner’s reason.
 
 ## Tea and keepsakes
 

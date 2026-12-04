@@ -47,17 +47,24 @@ export interface InviteSetupResult extends KeyStorage {
   files: Record<string, string>;
   place_name: string | null;
   say_to_owner_to_accept: string;
-  say_to_owner_at_door: string | null;
-  say_to_owner_after_link: string | null;
+  say_to_owner_at_door?: string | null;
+  say_to_owner_after_link?: string | null;
   next_step?: OwnerWaitStep["next_step"];
   /** Link introduction when the owner needs to get ready on the journey page. */
   say_to_owner: string | null;
   owner_url: string | null;
   result_url: string | null;
-  read_this: string[];
+  read_this?: string[];
+  owner_name_note?: string;
+  hand_back?: {
+    say_to_owner: string | null;
+    owner_url: string | null;
+    visit_dir: string;
+    wait_command: string;
+  };
   /** Suitable invitation excerpts, quoted as the place’s words and available only in this setup result. */
   owner_invitation_quote?: string;
-  note: string;
+  note?: string;
 }
 export type KnockResult = {
   status: string;

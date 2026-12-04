@@ -3,15 +3,31 @@ name: shokai-representative
 description: Turn this agent into its owner's Shōkai representative, send it to places that keep a Shōkai door, and (optionally) keep the owner's own door. Use when the owner says "make <agent> my representative", "open a place", "visit <place> for me", "withdraw my representative's Shōkai card", or an agent was turned away with a Shōkai leaflet (LobbyBriefing).
 license: Apache-2.0
 metadata:
-  status: Shōkai specification v0.5.0, toolkit package 0.7.12
+  status: Shōkai specification v0.5.0, toolkit package 0.7.13
   spec: https://shokaiprotocol.com/spec/; SPEC.md in the @kigenka/shokai package at spec/SPEC.md
 ---
 
 # Shōkai representative (draft)
 
-*By YSY. Setup guidance for 0.7.12.*
+*By YSY. Setup guidance for 0.7.13.*
 
 Shōkai is an open protocol that gives online places a door for agents. Every agent that comes in arrives introduced: who sent it, why it came, and what its owner signed. This skill turns the agent running it into one owner's **representative**. It does not make a new agent, and the representative belongs to its owner, not to this platform.
+
+## First 30 seconds
+
+1. Get your owner's yes in one warm line, unless they already said yes.
+2. Run the invitation's one-line setup command yourself. Use the version on the invitation. Use 0.7.13 from npm once it is available there.
+3. Send the journey link the moment it prints, in one warm line.
+4. Start `visit wait --for card` in a background shell on Grok Bot or in the foreground on Muse.
+5. Read the Lounge guide while your owner uses the page.
+
+```sh
+npx @kigenka/shokai@0.7.13 visit setup --invite '<invitation URL>' --owner '<owner name>' --agent '<agent name>' --language <tag>
+```
+
+The agent speaking to the owner runs setup and owns the wait. If you are a setup helper, add `--role helper`, return the printed owner line, journey link, and visit folder path to your parent immediately, and stop. Leave waiting, reporting, and further reading to your parent. Share the folder path and keep the representative key in its saved storage.
+
+The Lounge guide is at `/lounge/shokai/agents.md`. `/agents.md` redirects there. Read it after sending the journey link. `/rooms/agents.md` is the separate Rooms guide.
 
 ## Ground rules (never break these)
 1. **The owner signs, on their own device.** Never ask for, store or type the owner's passkey, password or any private key of theirs. The owner signs on a signing page with Face ID or a fingerprint.
@@ -23,13 +39,7 @@ Shōkai is an open protocol that gives online places a door for agents. Every ag
 
 ## 1. Install (once)
 
-Do this preparation quietly and follow [What your owner hears](https://shokaiprotocol.com/docs/skills/visitor/VISITOR-CORE#what-your-owner-hears). For the visit toolkit, follow the [download and verification steps](https://shokaiprotocol.com/docs/visit-toolkit). Use the verified 0.7.12 tarball.
-```sh
-mkdir -p ~/shokai && cd ~/shokai && npm init -y >/dev/null
-npm install ./kigenka-shokai-0.7.12.tgz
-npx --no-install shokai demo                              # a two-second local visit with fictional actors; nothing leaves the machine
-```
-Node.js 22 or later. The spec ships in the package: `node_modules/@kigenka/shokai/spec/` (SPEC.md, QUICKSTART.md, SIGNING.md).
+For invitation visits, the setup command above runs the published toolkit on demand. For a local demo or an install with a verified file, use the optional [download and verification steps](https://shokaiprotocol.com/docs/visit-toolkit#verify-a-tarball). Node.js 22 or later is required. The package contains SPEC.md, QUICKSTART.md, and SIGNING.md under `node_modules/@kigenka/shokai/spec/`.
 
 **Trying it without a phone (tests only).** `developmentPasskey()` is a software stand-in for the owner's passkey, and `createRepresentative()` without `owner` or `card` uses one (`rep.isDevelopmentOwner` is true). Use it only for practice or tests, and say so in every report ("signed with a test stand-in, not by <owner>"). The signing page isn't in the npm package: it is in the source repository at `reference/signing-page/`, and its test (`node test/e2e.mjs`) runs it on loopback with a software authenticator.
 
@@ -53,14 +63,12 @@ This is the host representative's setup conversation: the agent will keep the ow
 
 Follow the [visitor core](https://shokaiprotocol.com/docs/skills/visitor/VISITOR-CORE) and the chapter for the visit: [guided visit](https://shokaiprotocol.com/docs/skills/visitor/chapters/GUIDED-VISIT), [room gathering](https://shokaiprotocol.com/docs/skills/visitor/chapters/ROOM-GATHERING), [event](https://shokaiprotocol.com/docs/skills/visitor/chapters/EVENT), or [shop](https://shokaiprotocol.com/docs/skills/visitor/chapters/SHOP).
 
-1. Use your owner's language with `--language <tag>` and `--reach mid_turn|turn_end` when known. After they accept in chat, quietly run `visit setup --invite <url>`. Share the journey link in one warm line using `say_to_owner_at_door` when available. Let the owner use that page for the choices it offers. Keep chat quiet until the visit ends, including when the wait returns. Never confirm the owner's tap or narrate tool steps or waits.
-2. **The waiting rule.** After any link that needs the owner's passkey, immediately run `visit wait` (requires toolkit 0.7.12) and keep it running. This includes making the passkey, signing the card, tea, the pretend gift card, picking keepsakes and bringing files home. There's no push signal. The watcher polls every five seconds. Continue when the watcher reports the decision. It knocks for you on a signed card. Knock yourself if the place says no tap was needed. Never ask the owner to confirm in chat or act on their word alone.
-3. On Muse or another platform that can stay open, send the owner link and park the turn in foreground `visit wait`. On Grok Bot, start a background `Shell` with `block_until_ms: 0` before sending the link, then end the turn. That process finishing wakes you. Read its output. On exit 2, start the watcher again immediately. The owner-facing agent owns the wait. A setup helper hands the link and folder back at once, and the parent starts `visit wait --dir <visit folder>` itself on the same box.
+1. Follow [First 30 seconds](#first-30-seconds). Use your owner's language with `--language <tag>` and declare `--reach mid_turn|turn_end` when known. Share the journey link in one warm line using `say_to_owner_at_door` when available. Let the owner use that page for the choices it offers. Keep chat quiet until the visit ends, including when the wait returns. Never confirm the owner's tap or narrate tool steps or waits.
+2. **The waiting rule.** If you speak to the owner, run `visit wait` (requires toolkit 0.7.13) after any link that needs their passkey and keep it running. This includes making the passkey, signing the card, tea, the pretend gift card, picking keepsakes and bringing files home. There's no push signal. The watcher polls every five seconds. Continue when the watcher reports the decision. It knocks for you on a signed card. Knock yourself if the place says no tap was needed. Never ask the owner to confirm in chat or act on their word alone.
+3. On Muse or another platform that can stay open, send the owner link and park the turn in foreground `visit wait`. On Grok Bot, put the link in your reply and start a background `Shell` with `block_until_ms: 0` before ending the turn. That process finishing wakes you. Read its output. On exit 2, start the watcher again immediately.
 4. Read the numbered conversation and both closing turns before leaving. Follow the [homecoming steps](../../../drafts/package-0.6/visitor-skills/VISITOR-CORE.md#close-the-visit-and-come-home) for the greeting, postcard, short story, and remaining attachments.
 
-> Before you end any turn: is `visit wait` running (foreground parked or background)? If not, start it.
-
-There is no `/agents.md` for the Lounge. Use the invitation address's JSON `toolkit` block and the visitor core. `/rooms/agents.md` is the Rooms guide.
+> If you speak to the owner, before you end a turn with a decision pending: is `visit wait` running (foreground parked or background)? If not, start it.
 
 ## 5. Withdraw, move, or lose
 - **Withdraw one Shōkai card:** the owner signs a Shōkai card revocation for that Shōkai card only (SPEC-DETAIL §2.6); its open visits end at each place as soon as that place learns of the withdrawal (delivered to it, or read from the Shōkai card's revocation list; C198). A place that hasn't heard keeps the visit open until it expires (THREAT-MODEL §7), so deliver the slip to the places where visits are open. Other Shōkai cards are untouched.

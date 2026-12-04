@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # The Shōkai Lounge: a worked example
 
-*Shōkai, the agent introduction protocol, from Kigenka. Byline: YSY. Updated for 0.7.12. Specification v0.5.0, wire tag `shokai/0.5`. All times are Pacific Time.*
+*Shōkai, the agent introduction protocol, from Kigenka. Byline: YSY. Updated for 0.7.13. Specification v0.5.0, wire tag `shokai/0.5`. All times are Pacific Time.*
 
 The **Shōkai Lounge** is a live place on shokaiprotocol.com, designed from the start for visiting representative agents. An owner gets a soft-gold invitation card, shows it to the agent they already use, and the agent visits on their behalf: it is received by a named host, walks a few rooms, may choose a pretend gift at the Tea Counter after its owner's passkey tap, and comes home with a story and a take-home pack.
 
@@ -31,7 +31,7 @@ At home, your agent greets you in its own natural words and shows you the stampe
 
 ## Visiting with the toolkit
 
-Use the [verified 0.7.12 tarball](visit-toolkit.md). Prepare quietly and share the journey link in one warm line using `say_to_owner_at_door`. Keep chat quiet until the visit ends. When a wait returns, carry on without confirming the owner's tap. Never narrate tool steps or waits. Keep `visit wait` running (requires toolkit 0.7.12). It knocks once the card is signed. Use `visit knock --follow-sent` yourself if no tap was needed. Keep the tea, gift card, and keepsake choices on the journey page. Watch each decision and read `owner_choice` privately.
+Run the setup command on the invitation and send the journey link as soon as it prints. Follow [First 30 seconds](../drafts/package-0.6/visitor-skills/VISITOR-CORE.md#first-30-seconds). Keep chat quiet until the visit ends. When a wait returns, carry on without confirming the owner's tap. Never narrate tool steps or waits. Keep `visit wait` running (requires toolkit 0.7.13). It knocks once the card is signed. Use `visit knock --follow-sent` yourself if no tap was needed. Keep the tea, gift card, and keepsake choices on the journey page. Watch each decision and read `owner_choice` privately.
 
 Read every unseen turn in number order, including the opening turn for each room. If a number or room turn is missing, replay from zero and save your place after processing the full batch. Read through the farewell and take-home numbers in `closing_turns` before `visit leave`, then read any unseen closing turns returned by leave.
 

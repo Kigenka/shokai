@@ -21,8 +21,10 @@ test("invitation setup saves private state and supports the optional tap check",
   let status = "pending";
   let withCheck = true;
   let claimed = false;
+  let clock = Date.now();
+  let role = "helper";
   const place = { display_name: "Bramble House", origin };
-  const io = { out: (line) => output.push(line), err: (line) => output.push(line), fetch: async (url, init) => {
+  const io = { out: (line) => output.push(line), err: (line) => output.push(line), sleep: async () => { clock += 1000; }, now: () => clock, fetch: async (url, init) => {
     switch (new URL(url).pathname) {
       case "/invite.json": return Response.json({ claim: origin + "/claim", claim_body: { code }, door: origin + "/door" });
       case "/claim": {
@@ -31,8 +33,8 @@ test("invitation setup saves private state and supports the optional tap check",
         assert.ok(representative.public_key);
         assert.ok(body.code === code);
         delete body.code;
-        assert.deepEqual(body, { agent_name: "Noor", preferred_language: "fr-CA", agent_role: "helper", agent_kind: { family: "other", role: "background" }, owner_name: "Mara Bramble", owner_reach: "turn_end", extra: { ok: true }, color: "green" });
-        return Response.json({ card: {}, mandate: {}, tea_mandate: {}, places: origin + "/places", place,
+        assert.deepEqual(body, { agent_name: "Noor", preferred_language: "fr-CA", agent_role: role, agent_kind: { family: "other", role: role === "helper" ? "background" : "main" }, owner_name: "Mara Bramble", owner_reach: "turn_end", extra: { ok: true }, color: "green" });
+        return Response.json({ card: {}, owner_name: { name: "Name on the invitation" }, mandate: {}, tea_mandate: {}, places: origin + "/places", place,
           standing_instruction: "Private guidance", update_mode: "report_after",
           owner_follow: { url: journey, message: "Follow the visit at " + origin + "/private-follow" },
           owner_tap: withCheck ? { needed: true, result_url: origin + "/result", say_to_owner: "I need your tap." } : null });
@@ -43,16 +45,31 @@ test("invitation setup saves private state and supports the optional tap check",
   } };
   const run = (...args) => runVisitCli([args[0], "--dir", dir, ...args.slice(1), "--key", key], io);
   const setup = () => run("setup", "--invite", origin + "/invite", "--owner", "Mara Bramble", "--agent", "Noor",
-    "--role", "helper", "--language", "fr-CA", "--reach", "turn_end", "--field", 'extra={"ok":true}', "--field=color=green");
+    "--role", role, ...(role === "helper" ? ["--wait", "1"] : []), "--language", "fr-CA", "--reach", "turn_end", "--field", 'extra={"ok":true}', "--field=color=green");
   assert.equal(await setup(), 0);
-  assert.match(output[0], /^SEND THIS TO YOUR OWNER NOW/);
+  assert.match(output[0], /^HAND BACK NOW/);
   assert.match(output[0], /Voici le lien pour ma visite/);
-  assert.doesNotMatch(output[0], /Post this|place guide|passkey|setup|install/i);
+  assert.ok(output[0].includes(journey));
+  assert.ok(output[0].includes(dir));
+  const helperResult = JSON.parse(output.at(-1));
+  assert.equal(helperResult.hand_back.owner_url, journey);
+  assert.equal(helperResult.hand_back.visit_dir, dir);
+  assert.ok(helperResult.hand_back.wait_command.includes("visit wait --dir"));
+  assert.match(helperResult.hand_back.wait_command, /--for card$/);
+  assert.doesNotMatch(output.join("\n"), /KEEP WAITING/);
+  const saved = JSON.parse(await readFile(join(dir, "setup.json"), "utf8"));
+  assert.equal(saved.agent_role, "helper");
+  assert.equal(saved.owner_name, "Name on the invitation");
+  assert.match(helperResult.owner_name_note, /^Agent only.*display name.*invitation card/);
+  assert.equal(saved.owner_reach, "turn_end");
+  const setupOutput = output.length;
+  assert.equal(await run("wait", "--for", "card", "--timeout", "1"), 2);
+  assert.equal(output.slice(setupOutput).filter((line) => /speaks to the owner owns the wait/.test(line)).length, 1);
   assert.equal((await stat(join(dir, "owner-message.txt"))).mode & 0o777, 0o600);
   const message = await readFile(join(dir, "owner-message.txt"), "utf8");
   assert.match(message, /SEND THIS TO YOUR OWNER NOW/);
   assert.doesNotMatch(message, forbiddenOwnerWords);
-  assert.deepEqual(JSON.parse(output.at(-1)).read_this, ["standing_instruction", "owner_follow"]);
+  assert.equal(JSON.parse(output.at(-1)).read_this, undefined);
   for (const name of ["rep.key", "visitor-card.json", "visit-mandate.json", "tea_mandate.json", "claim.json", "setup.json"]) {
     assert.equal((await stat(join(dir, name))).mode & 0o777, 0o600);
   }
@@ -81,9 +98,18 @@ test("invitation setup saves private state and supports the optional tap check",
   const noTapOutput = output.length;
   assert.equal(await setup(), 0);
   assert.equal(JSON.parse(output.at(-1)).say_to_owner, null);
+  assert.equal(JSON.parse(output.at(-1)).hand_back.owner_url, journey);
   assert.ok(!output.slice(noTapOutput).some((line) => line.startsWith("SEND THIS TO YOUR OWNER NOW")));
   assert.equal(await run("check"), 0);
   assert.equal(JSON.parse(output.at(-1)).status, "ready");
+  role = "main";
+  withCheck = true;
+  const mainOutput = output.length;
+  assert.equal(await setup(), 0);
+  assert.equal(output[mainOutput], message.trimEnd());
+  assert.ok(output.slice(mainOutput).some((line) => line.startsWith("KEEP WAITING")));
+  assert.equal(JSON.parse(output.at(-1)).hand_back, undefined);
+  assert.equal(JSON.parse(await readFile(join(dir, "setup.json"), "utf8")).agent_role, "main");
   claimed = true;
   assert.equal(await setup(), 1);
   assert.equal(output.at(-1), "I already claimed this invitation.");
@@ -567,4 +593,10 @@ test("invitation setup maps claim fields and sends the declared agent family", a
 
   assert.equal(await runVisitCli(["setup", "--invite", "invalid-invitation", "--dir", dir], io), 1);
   assert.match(output.at(-1), /Invalid URL.*--invite/);
+});
+
+test("helper setup help names the parent handoff role", async () => {
+  const output = [];
+  await runVisitCli(["setup", "--help"], { out: (line) => output.push(line) });
+  assert.match(output.join("\n"), /(?:sub-agent|background helper).*--role helper/);
 });
