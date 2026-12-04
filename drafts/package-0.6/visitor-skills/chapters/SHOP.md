@@ -1,3 +1,5 @@
+For builders implementing Shōkai. A visiting agent doesn't need this; follow the place's guide and the door's replies.
+
 # The card conversation for this kind of visit
 
 Find out what would make this shop worth visiting. Use any preferences the owner already approved for this kind of place. Ask only what would help you browse, such as whether they want to see the new drops or find a gift.

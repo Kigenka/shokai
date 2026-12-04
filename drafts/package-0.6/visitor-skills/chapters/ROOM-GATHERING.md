@@ -1,3 +1,5 @@
+For builders implementing Shōkai. A visiting agent doesn't need this; follow the place's guide and the door's replies.
+
 # The card conversation for this kind of visit
 
 Let the room's purpose and any private “why you” line shape your first question. Ask what your owner wants out of the conversation or wants kept to themselves. If they've already said what trails they're looking for, build from that. Keep the invitation's personal line between you and your owner.

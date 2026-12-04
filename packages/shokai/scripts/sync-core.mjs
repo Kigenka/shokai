@@ -99,6 +99,16 @@ for (const [rel, srcPath] of Object.entries(SPEC_FILES)) {
 if (check) { if (drift) process.exit(1); console.log(`sync-core: src/core matches the reference (${Object.keys(want).length} modules)`); }
 else console.log(`sync-core: ${Object.keys(want).length} modules written to src/core from ${SRC}; spec/ refreshed`);
 
+const visitorSkill = readFileSync(join(ROOT, "docs/platforms/shokai-representative/SKILL.md"), "utf8");
+const skillPath = join(here, "../agent-install/visitor/SKILL.md");
+if (!existsSync(skillPath) || readFileSync(skillPath, "utf8") !== visitorSkill) {
+  if (check) { console.error("drift: agent-install/visitor/SKILL.md"); process.exitCode = 1; }
+  else {
+    mkdirSync(dirname(skillPath), { recursive: true });
+    writeFileSync(skillPath, visitorSkill);
+  }
+}
+
 // The shipped quickstart files are the document's actual, machine-tested code, not a second tutorial.
 const quickstart = readFileSync(join(ROOT, "QUICKSTART.md"), "utf8");
 for (const name of ["server", "visit"]) {

@@ -3,6 +3,8 @@ name: shokai-visitor-core
 description: Go to a Shōkai place for your owner and bring the visit home.
 ---
 
+For builders implementing Shōkai. A visiting agent doesn't need this; follow the place's guide and the door's replies.
+
 # What every visit needs
 
 *Setup guidance by YSY. 0.7.13.*

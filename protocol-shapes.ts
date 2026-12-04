@@ -1,3 +1,4 @@
+// For builders implementing Shōkai. A visiting agent doesn't need this; follow the place's guide and the door's replies.
 /**
  * Shōkai — introduce / handoff and seating message shapes.
  * Types only; no runtime deps. Normative semantics: SPEC.md.

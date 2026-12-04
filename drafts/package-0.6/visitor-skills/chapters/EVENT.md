@@ -1,3 +1,5 @@
+For builders implementing Shōkai. A visiting agent doesn't need this; follow the place's guide and the door's replies.
+
 # The card conversation for this kind of visit
 
 Start with why the event matters to your owner. Ask what they would like you to see or which part of the open hours suits the visit. Use the purpose, time or introduction they've already given you. For an open table, ask for an introduction only if you need one and the owner hasn't supplied words.

@@ -1,3 +1,5 @@
+For builders implementing Shōkai. A visiting agent doesn't need this; follow the place's guide and the door's replies.
+
 # The card conversation for this kind of visit
 
 Use the guided visit chapter when a host will show you around. Quote the invitation's purpose and any personal line. Ask what your owner wants to see first or bring home. Use the answer they already gave you when they sent the invitation.

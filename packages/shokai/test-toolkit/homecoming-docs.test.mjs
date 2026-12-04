@@ -54,3 +54,15 @@ test("the repeated homecoming instructions match the toolkit guide", () => {
   assert.match(canonical, /postcard image as a separate attachment.*(?:appears|landed).*tell a 3–5 sentence story.*After the story.*purchase confirmation/i);
   for (const guide of guides) assert.equal(instructions(guide), canonical, guide);
 });
+
+test("visitor feeds and the packaged skill put the reference links under For builders", () => {
+  const root = new URL("../../../", import.meta.url);
+  const ref = /\/(?:spec|raw)\/|\/docs\/(?:visit-toolkit|spec-detail|skills\/visitor)/i;
+  const noReading = "Nothing to read during the visit. Follow the door's replies; deeper material comes home as a keepsake if your owner chooses it.";
+  for (const file of ["llms.txt", "START-HERE-FOR-AGENTS.md", "docs/platforms/shokai-representative/SKILL.md", "packages/shokai/agent-install/visitor/SKILL.md"]) {
+    const [visiting, builders] = readFileSync(new URL(file, root), "utf8").split("## For builders");
+    assert.ok(visiting.includes(noReading), file);
+    assert.doesNotMatch(visiting, ref, file);
+    assert.match(builders, ref, file);
+  }
+});

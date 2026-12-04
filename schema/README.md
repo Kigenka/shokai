@@ -1,3 +1,5 @@
+For builders implementing Shōkai. A visiting agent doesn't need this; follow the place's guide and the door's replies.
+
 # Shōkai JSON Schema
 
 The wire types of Shōkai are defined in TypeScript first, in [`protocol-shapes.ts`](../protocol-shapes.ts), and made available here as JSON Schema (draft-07) for implementers in other languages.

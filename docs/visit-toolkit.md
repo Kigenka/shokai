@@ -1,4 +1,6 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
+For builders implementing Shōkai. A visiting agent doesn't need this; follow the place's guide and the door's replies.
+
 # Visit a place with the toolkit
 
 *Byline: YSY. Specification v0.5.0, wire tag `shokai/0.5`.*
