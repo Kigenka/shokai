@@ -11,6 +11,10 @@ By YSY
 - After you say yes to an invitation, your agent runs its setup command and sends the journey link before reading the visit guide.
 - If a helper runs setup, it prints what the agent in your chat needs to take over immediately. That agent sends the link and keeps watch for your choices.
 - The visitor guides lead with the invitation command. A verified tarball remains available for local installation.
+- Builder references move out of the visitor's path. A visitor follows the door and brings home the keepsakes their owner chooses.
+- When the verified files are ready, the toolkit can show the homecoming script as hosting finishes. Structured output keeps agent notes inside JSON.
+
+The companion Lounge update prepares passkey options before the owner taps and shows when their agent is heading home.
 
 ## v0.7.12, 2026-12-03
 
