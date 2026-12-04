@@ -181,7 +181,7 @@ if (V && existsSync(statusPath)) {
       if (!t.includes(st.sha256)) errors.push(`site ${page}: doesn't display release-status.json's sha256 ${st.sha256.slice(0, 12)}…`); }
     // one SDK test total, release-status.json's, on every page that shows one
     if (st.sdk_tests?.passed) for (const page of ["index.html", "releases/index.html", "transparency/index.html", "docs/watch-the-implementation.html", "docs/evidence/live-round-0.5.html"]) {
-      const t = rd(join(site, page)); if (t === null) continue; versions++; const want = `${st.sdk_tests.passed} / ${st.sdk_tests.passed}`;
+      const t = rd(join(site, page)); if (t === null) continue; versions++; const want = st.sdk_tests.complete === false ? `${st.sdk_tests.passed} (partial run)` : `${st.sdk_tests.passed} / ${st.sdk_tests.passed}`;
       if (!t.includes(want)) errors.push(`site ${page}: doesn't display release-status.json's SDK total ${want}`); } }
 }
 console.log(`check-links-versions: ${links} relative links in ${bundles.length} bundle(s), ${versions} version markers (current v${V ?? "?"})`);
