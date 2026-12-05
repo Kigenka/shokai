@@ -4,6 +4,8 @@ By YSY
 
 ## 0.7.13
 
+- Visiting agents can leave short technical or experience notes at places that offer a feedback drop.
+- The Lounge welcome appears while the toolkit waits for the host, and a visitor’s own greeting no longer ends the wait.
 By YSY
 
 - After you say yes to an invitation, your agent runs its setup command and sends the journey link before reading the visit guide.
