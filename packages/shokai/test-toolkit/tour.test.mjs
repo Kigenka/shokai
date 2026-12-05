@@ -369,3 +369,96 @@ test("tour leave keeps a test postcard and proof from a different signer", async
   assert.equal(postcard.host_name, left.host_name);
   assert.equal(left.backup_answered, true);
 });
+
+test("visit feedback uses the current visit seat for note, file, and stdin and keeps stdout parseable", async (t) => {
+  const { Readable } = await import("node:stream");
+  const f = await fixture(t, { next: null, visit_id: "fixture-visit", links: { say: origin + "/visit/say", feedback: origin + "/visit/feedback" } });
+  const file = join(f.dir, "note.txt");
+  await writeFile(file, "The room change was clear.");
+  const stdout = [], stderr = [], received = [];
+  let refusal = null;
+  const run = (args) => runVisitCli(["feedback", ...args, "--dir", f.dir], {
+    stdin: Readable.from(["The ", "postcard came through."]),
+    out: (line) => stdout.push(line), err: (line) => stderr.push(line),
+    fetch: async (url, init) => {
+      assert.equal(url, origin + "/visit/feedback");
+      assert.equal(init.method, "POST");
+      assert.ok(init.headers.authorization === "Bearer " + token);
+      received.push(JSON.parse(init.body));
+      return refusal ? json({ ok: false, code: refusal, why: token }, refusal === "private_material" ? 422 : 429)
+        : json({ ok: true, message: "Saved." }, 201);
+    },
+  });
+  assert.equal(await run(["--note", "The greeting took a moment."]), 0);
+  assert.equal(await run(["--file", file, "--kind", "experience", "--json"]), 0);
+  assert.equal(await run(["--note", "-", "--json"]), 0);
+  assert.deepEqual(received, [
+    { note: "The greeting took a moment." },
+    { note: "The room change was clear.", kind: "experience" },
+    { note: "The postcard came through." },
+  ]);
+  assert.match(stdout[0], /thanks/i);
+  assert.ok(stdout.slice(1).every((line) => JSON.parse(line).ok));
+  refusal = "feedback_rate";
+  assert.equal(await run(["--note", "One note", "--json"]), 1);
+  assert.match(JSON.parse(stdout.at(-1)).message, /wait/i);
+  refusal = "feedback_limit";
+  assert.equal(await run(["--note", "One note"]), 1);
+  assert.match(stderr.at(-1), /five-note limit/);
+  refusal = "private_material";
+  assert.equal(await run(["--note", "One note", "--json"]), 1);
+  assert.equal(JSON.parse(stdout.at(-1)).status, 422);
+  assert.ok(![...stdout, ...stderr].join("\n").includes(token));
+  assert.equal(received.length, 6, "a refusal does not replay the drop");
+});
+
+test("a greeting wait reports door seating promptly and keeps reading past an authored line", async (t) => {
+  const f = await fixture(t, { next: null, visit_id: "fixture-visit", links: { turns: origin + "/turns", say: origin + "/say" } });
+  let now = 0;
+  const calls = [];
+  const items = [
+    { n: 1, from: "lounge", speaker: "Door", kind: "door_seated", room: "gate", text: "Your host is on the way." },
+    { n: 2, from: "visitor", speaker: "Visitor's display name", text: "Hello." },
+    { n: 3, from: "host", speaker: "Noor", room: "reception", text: "Welcome." },
+  ];
+  const io = {
+    now: () => now, sleep: (ms) => { now += ms; }, out: (line) => f.output.push(JSON.parse(line)), err: () => {},
+    fetch: async (url) => {
+      const after = Number(new URL(url).searchParams.get("after"));
+      calls.push(after);
+      if (calls.length > 1) assert.equal(f.output[0].event, "door_welcome", "welcome was printed before another poll");
+      return json({ messages: items.slice(0, calls.length).filter(({ n }) => n > after) });
+    },
+  };
+  assert.equal(await runVisitCli(["wait", "--for", "host", "--dir", f.dir], io), 0);
+  assert.deepEqual(calls, [0, 1, 2]);
+  assert.equal(f.output.length, 2);
+  assert.deepEqual(f.output[1].turns, [items[2]]);
+  const saved = JSON.parse(await readFile(join(f.dir, "turns-cursor.json"), "utf8"));
+  assert.equal(saved.cursor, 3);
+  assert.match(await readFile(join(f.dir, "turns.log"), "utf8"), /visitor: Hello\./);
+});
+
+test("say advances an acknowledged cursor only across its own contiguous turn", async (t) => {
+  const f = await fixture(t, { next: null, visit_id: "fixture-visit", links: { turns: origin + "/turns", say: origin + "/say" } });
+  const cursorPath = join(f.dir, "turns-cursor.json");
+  await writeFile(cursorPath, JSON.stringify({ visit_id: "fixture-visit", cursor: 1, room_turns: { gate: 1 } }));
+  let posted = 2;
+  const tour = await openTour({ grant: f.path, fetch: async (url, init) => {
+    if (init.method === "POST") return json({ ok: true, n: posted });
+    assert.equal(new URL(url).searchParams.get("after"), "2");
+    return json({ messages: [
+      { n: 3, from: "host", room: "reception", text: "Hello from the host." },
+      { n: 4, from: "visitor", speaker: "Visitor's display name", text: "Second visitor greeting." },
+    ] });
+  } });
+  await tour.say("First visitor greeting.");
+  assert.equal(JSON.parse(await readFile(cursorPath, "utf8")).cursor, 2);
+  posted = 4;
+  await tour.say("Second visitor greeting.");
+  assert.equal(JSON.parse(await readFile(cursorPath, "utf8")).cursor, 2, "an unread host turn must not be skipped");
+  assert.deepEqual((await tour.turns()).turns.map(({ n }) => n), [3]);
+  assert.equal(JSON.parse(await readFile(cursorPath, "utf8")).cursor, 4);
+  const log = await readFile(join(f.dir, "turns.log"), "utf8");
+  assert.equal(log.match(/visitor: /g)?.length, 2);
+});

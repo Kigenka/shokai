@@ -409,7 +409,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
       const message = reply?.message ?? reply?.error?.message ?? reply?.why ?? reply?.note;
       const details = [code, message].filter((part) => typeof part === "string").join(" — ");
       throw Object.assign(new Error(redact(`Door HTTP ${status}${details ? " " + details : ""}${protectionHint(status, !!access || jar.size > 0)}`)),
-        { doorStatus: status, ended: status === 410 || visitFinished(reply) || ["ended", "visit_ended", "hosting_finished"].includes(code) });
+        { doorStatus: status, doorCode: typeof code === "string" ? code : undefined, ended: status === 410 || visitFinished(reply) || ["ended", "visit_ended", "hosting_finished"].includes(code) });
     }
     if (reply.payload?.kind === "shokai.host_handbook" && reply.test === true && environment !== "test") {
       throw new Error("I couldn't use the handbook on a live visit because it has a test signature.");
@@ -591,14 +591,24 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
   const conversation = Boolean(grant.links?.turns && grant.links?.say && !grant.links?.intro && !grant.links?.lobby && !grant.next && !grant.lobby);
   const speaker = (turn) => turn.speaker?.display_name ?? turn.speaker?.name ?? turn.speaker_name ?? turn.host_name ??
     turn.name ?? (typeof turn.speaker === "string" ? turn.speaker : null) ?? turn.who ?? turn.role ?? turn.from ?? "Unknown speaker";
+  const rolesFor = (turn) => [turn.from, turn.who, turn.role, turn.speaker?.role];
+  const mine = /^(?:me|self|visitor|guest|agent)$/i;
+  const doorRole = /^(?:door|system|lounge)$/i;
   function isMine(turn) {
-    const mine = [grant.agent_name, "me", "self", "visitor", "guest", "agent"].filter(Boolean);
-    return [turn.who, turn.role, turn.speaker?.role, speaker(turn)].some((value) => mine.some((name) => name.toLowerCase() === String(value).toLowerCase()));
+    const roles = rolesFor(turn);
+    if (roles.some((role) => mine.test(role))) return true;
+    if (roles.some((role) => doorRole.test(role) || /^host$/i.test(role))) return false;
+    const name = speaker(turn).toLowerCase();
+    return mine.test(name) || name === grant.agent_name?.toLowerCase();
   }
 
-  async function turns({ all = false, wait = 0, hostOnly = false, process } = {}) {
+  const cursorPath = join(dirname(path), "turns-cursor.json");
+  const welcome = (turn) => turn.kind === "door_seated";
+  const replyTurn = (turn) => !isMine(turn) && !welcome(turn) && turn.kind !== "retell_hint_resolved";
+  const hostReply = (turn) => replyTurn(turn) && !turn.added_by && !rolesFor(turn).some((role) => doorRole.test(role));
+
+  async function turns({ all = false, wait = 0, hostOnly = false, waitForHost = false, process, onWelcome } = {}) {
     if (!Number.isFinite(wait) || wait < 0) throw new Error("Use --wait with a nonnegative number of seconds.");
-    const cursorPath = join(dirname(path), "turns-cursor.json");
     const saved = await readJson(cursorPath, true);
     const previous = saved && saved.visit_id === grant.visit_id && Number.isSafeInteger(saved.cursor) && saved.cursor >= 0
       ? saved.cursor : 0;
@@ -609,6 +619,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     let hint, fields = {};
     let replayed = false;
     const prefetches = new Set();
+    const announced = new Set();
     const until = now() + wait * 1000;
     for (;;) {
       const url = sameOrigin(declared("turns"), origin, "the turns link");
@@ -642,13 +653,21 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
       fields = { ...fields, ...turnFields(reply) };
       if (visitFinished(reply)) fields.heading_home = headingHome();
       collected.push(...batch);
-      if (fields.heading_home || !wait || batch.some((turn) => !isMine(turn)) || now() >= until) break;
+      if (wait && onWelcome) {
+        for (const turn of batch.filter(welcome)) {
+          if (announced.has(turn.n)) continue;
+          announced.add(turn.n);
+          await onWelcome(redactReply(turn, token));
+        }
+      }
+      if (fields.heading_home || !wait || batch.some(waitForHost ? hostReply : replyTurn) || now() >= until) break;
       await prefetch(reply, prefetches, until - now());
       const remaining = until - now();
       if (remaining <= 0) break;
       await sleep(Math.min(2000, remaining));
     }
-    const result = redactReply({ ...fields, turns: hostOnly ? collected.filter((turn) => !isMine(turn)) : collected, cursor, hint }, token);
+    const result = redactReply({ ...fields, turns: all && !hostOnly ? collected : collected.filter((turn) => !isMine(turn)), cursor, hint,
+      ...(wait && { host_reply: collected.some(hostReply) }) }, token);
     if (process) await process(result);
     // Keep a local transcript for the trip report. Persist the cursor last.
     const fresh = collected.filter(({ n }) => Number.isSafeInteger(n) && n > previous);
@@ -671,6 +690,13 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     grant.say_number = n;
     await saveGrant();
     const reply = await request(url, "POST", { text }, idempotencyKey);
+    // Advance only over a contiguous acknowledgement. A host may have posted since the last read.
+    const saved = await readJson(cursorPath, true);
+    if (saved?.visit_id != null && saved.visit_id === grant.visit_id && Number.isSafeInteger(saved.cursor) &&
+        saved.cursor >= 0 && reply.n === saved.cursor + 1) {
+      await appendFile(join(dirname(path), "turns.log"), redactReply("visitor: " + text.replace(/\s+/g, " ").trim(), token) + "\n", { mode: 0o600 });
+      await writeSecret(cursorPath, { ...saved, cursor: reply.n });
+    }
     const fields = turnFields(reply);
     if (visitFinished(reply)) fields.heading_home = headingHome();
     else await prefetch(fields);
@@ -904,6 +930,20 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     collect,
     speaker,
     say,
+    async feedback(note, kind) {
+      let url = grant.links?.feedback;
+      if (!url && grant.links?.say) {
+        const sibling = sameOrigin(grant.links.say, origin, "the say link");
+        if (/\/say$/.test(sibling.pathname)) {
+          sibling.pathname = sibling.pathname.replace(/\/say$/, "/feedback");
+          sibling.search = "";
+          sibling.hash = "";
+          url = sibling.href;
+        }
+      }
+      if (!url) throw new Error("This place hasn't offered a feedback drop.");
+      return request(url, "POST", { note, ...(kind !== undefined && { kind }) });
+    },
     async refreshVisit() {
       if (!grant.links?.visit) return;
       const page = await request(declared("visit"), "GET");

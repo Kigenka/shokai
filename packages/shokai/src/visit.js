@@ -3,6 +3,7 @@
 // One-command setup: make/save/read-back the representative key, open a sign session (preview cookie if needed), print say_to_owner.
 // Knock-from-result: given result_url, save the signed card and mandate, knock, report rooms.next.
 
+import { createReadStream } from "node:fs";
 import { chmod, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { createHash, randomUUID } from "node:crypto";
 import { basename, dirname, join, resolve } from "node:path";
@@ -698,7 +699,7 @@ export function flags(argv) {
     } else if (a.startsWith("--")) {
       const k = a.slice(2).replace(/-/g, "_");
       const nxt = argv[i + 1];
-      if (nxt !== undefined && !nxt.startsWith("-")) { set(k, nxt); i++; }
+      if (nxt !== undefined && (!nxt.startsWith("-") || (k === "note" && nxt === "-"))) { set(k, nxt); i++; }
       else set(k, true);
     } else out._.push(a);
   }
@@ -1029,6 +1030,7 @@ Usage:
   shokai visit setup --invite <url> [--owner "<name>"] [--agent "<name>"] [--language <tag>] [--role main|helper] [--reach mid_turn|turn_end] [--agent-family <family>] [--field name=value]... [--access <url>] [--wait [seconds]]
   shokai visit turns [--wait <seconds>] [--all] [--json]
   shokai visit say "<text>" (or --text "<text>")
+  shokai visit feedback (--note "<text>"|--note -|--file <file>) [--kind technical|experience] [--json]
   shokai visit get <link-name>
   shokai visit post <link-name> [--post '<json>'|--post-file <file>]
   shokai visit door <name> [--tool <tool>] [--args '<json>'] [--out <dir>] [--language en|ja]
@@ -1040,7 +1042,7 @@ Usage:
     waits for held choices from this visit and prints verified paths for handoff.
     --dir can point to the visit folder or to a report folder directly inside it.
   shokai visit check [--wait [seconds]] [--result <url> | --offer <hold-id>] [--tz <IANA>] [--language en|ja] [--access <url>]
-  shokai visit wait [--for card|choice|keepsakes|any] [--timeout <seconds>] [--interval <seconds>] [--no-knock] [--dir <visit folder>] [--key <path>]
+  shokai visit wait [--for card|choice|keepsakes|any|host] [--timeout <seconds>] [--interval <seconds>] [--no-knock] [--dir <visit folder>] [--key <path>]
   shokai visit verify --item <file.json> (--host-card <file.json> | --origin <place>)
   shokai visit go [--say "<text>"] [--table-name <name>] [--table-line <line>] [--language en|ja] [--spots all|none|a,b] [--leave] [--out <dir>]   read a conversation welcome or tour a sign-session place
   shokai visit spot <name> [--post '<json>' | --post-file <file>]
@@ -1688,6 +1690,33 @@ function labeledFolder(place, id, timeZone, now) {
   return join("visits", slug, `${year}-${month}-${day}-${hour}${minute}-${id.replace(/[^\w-]/g, "").slice(0, 8)}`);
 }
 
+async function feedbackInput(f, input) {
+  if ((f.note !== undefined && f.file !== undefined) || (typeof f.note !== "string" && typeof f.file !== "string")) {
+    throw new Error('Use visit feedback with --note "<text>", --note -, or --file <file>.');
+  }
+  const limit = 8000; // 2,000 UTF-8 characters fit within 8,000 bytes.
+  let note = f.note;
+  if (f.note === "-" || f.file !== undefined) {
+    const source = f.file === undefined ? input : createReadStream(f.file);
+    const parts = [];
+    let size = 0;
+    try {
+      for await (const part of source) {
+        const bytes = Buffer.from(part);
+        size += bytes.length;
+        if (size > limit) break;
+        parts.push(bytes);
+      }
+    } catch {
+      throw new Error("I couldn't read the feedback note.");
+    }
+    if (size > limit) throw new Error("Keep feedback to 2,000 characters.");
+    note = Buffer.concat(parts).toString("utf8");
+  }
+  if (!note.trim() || [...note].length > 2000) throw new Error("Leave a note of 1–2,000 characters.");
+  return note;
+}
+
 export async function runVisitCli(argv, io = { out: console.log, err: console.error }) {
   const cmd = argv[0];
   const f = flags(argv.slice(1));
@@ -1748,8 +1777,41 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
     try { await applySavedAccess(common); }
     catch (error) { io.err(cmd === "wait" ? "I couldn't open the visit folder or its saved access." : error.message); return 1; }
   }
+  if (cmd === "feedback") {
+    try {
+      const note = await feedbackInput(f, io.stdin ?? process.stdin);
+      if (f.kind !== undefined && !["technical", "experience"].includes(f.kind)) throw new Error("Choose --kind technical or experience.");
+      const tour = await openTour({ ...common, grant: f.grant }).catch(() => {
+        throw new Error("I couldn’t open the saved visit for feedback.");
+      });
+      await tour.feedback(note, f.kind);
+      const message = "Thanks. Your feedback reached the place.";
+      io.out(machine ? JSON.stringify({ ok: true, message }) : message);
+      return 0;
+    } catch (error) {
+      const message = error.doorCode === "feedback_limit" ? "This visit has reached its five-note limit."
+        : error.doorStatus === 429 ? "Please wait a few seconds before leaving another note."
+        : error.doorStatus === 422 ? "The place declined the note. Remove anything private and check the note length and kind."
+        : error.doorStatus === 410 ? "The feedback window for this visit has closed."
+        : error.doorStatus === 401 || error.doorStatus === 403 ? "The place refused this visit's access."
+        : error.doorStatus === 404 ? "This place hasn't offered a feedback drop."
+        : error.doorStatus ? "The place couldn't save the feedback. Try again shortly."
+        : error.message;
+      if (machine) io.out(JSON.stringify({ ok: false, message, ...(error.doorStatus && { status: error.doorStatus }) }));
+      else io.err(message);
+      return 1;
+    }
+  }
   if (cmd === "wait") {
     try {
+      if (f.for === "host") {
+        const tour = await openTour({ ...common, grant: f.grant });
+        const wait = Number(f.timeout ?? 30);
+        if (!Number.isFinite(wait) || wait <= 0) throw new Error("Use --timeout with a positive number of seconds.");
+        const result = await tour.turns({ wait, waitForHost: true, onWelcome: (turn) => io.out(JSON.stringify({ event: "door_welcome", turn })) });
+        io.out(JSON.stringify({ ...result, turns: result.turns.filter(({ kind }) => kind !== "door_seated") }));
+        return result.host_reply || result.heading_home ? 0 : 2;
+      }
       if ((await readSetup(common))?.agent_role === "helper") {
         io.err("Agent only. The agent who speaks to the owner owns the wait for this visit.");
       }
@@ -1944,7 +2006,17 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         if (closing_note) out(closing_note);
         if (hint != null) out(`Next: ${(typeof hint === "string" ? hint : JSON.stringify(hint)).slice(0, 240)}`);
       };
-      const showTurns = (options) => tour.turns({ ...options, process: printTurns });
+      const showTurns = (options) => {
+        const announced = new Set();
+        return tour.turns({ ...options,
+          onWelcome: (turn) => {
+            announced.add(turn.n);
+            if (f.json === true) out(JSON.stringify({ event: "door_welcome", turn }));
+            else out(`Door — ${turn.text}`);
+          },
+          process: (result) => printTurns({ ...result, turns: result.turns.filter((turn) => !(turn.kind === "door_seated" && announced.has(turn.n))) }),
+        });
+      };
       const postBody = async () => {
         if (f.post !== undefined && f.post_file !== undefined) throw new Error("Use one of --post or --post-file.");
         try {

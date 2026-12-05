@@ -79,7 +79,7 @@ export interface VisitTurnFields {
   hosting_finished?: boolean;
   heading_home?: string;
 }
-export interface TurnBatch extends VisitTurnFields { turns: Turn[]; cursor?: number; hint?: unknown }
+export interface TurnBatch extends VisitTurnFields { turns: Turn[]; cursor?: number; hint?: unknown; host_reply?: boolean }
 export type ProcessTurns = (batch: TurnBatch) => void | Promise<void>;
 export interface Tour {
   readonly placeName: string;
@@ -87,9 +87,10 @@ export interface Tour {
   headingHome(): string;
   conversation: boolean;
   refreshVisit(): Promise<void>;
-  turns(options?: { all?: boolean; wait?: number; hostOnly?: boolean; process?: ProcessTurns }): Promise<TurnBatch & { cursor: number }>;
+  turns(options?: { all?: boolean; wait?: number; hostOnly?: boolean; waitForHost?: boolean; process?: ProcessTurns; onWelcome?: (turn: Turn) => void | Promise<void> }): Promise<TurnBatch & { cursor: number }>;
   speaker(turn: Turn): string;
   say(text: string): Promise<VisitTurnFields & { ok?: boolean; status?: string; note?: string }>;
+  feedback(note: string, kind?: "technical" | "experience"): Promise<unknown>;
   homecoming(options?: OutputOptions & { delivered?: boolean }): Promise<{ attachments: string[]; includePostcard?: boolean; greeting?: string; delivery?: string; reply?: unknown }>;
   collect(result: { deliverables?: VisitDeliverable[]; outcome?: { deliverables?: VisitDeliverable[] } }, options?: OutputOptions): Promise<string[]>;
   receiptImage(options?: { out?: string }): Promise<string>;
