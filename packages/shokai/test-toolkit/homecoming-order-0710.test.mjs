@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Yu Sung Yeh
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatHomecomingScript, SIGNED_QUIET, DELIVERED_QUIET, AFTER_LINK_QUIET } from "../src/homecoming-script.js";
+import { formatHomecomingScript, homecomingSendOrder, SIGNED_QUIET, DELIVERED_QUIET, AFTER_LINK_QUIET } from "../src/homecoming-script.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -20,11 +20,16 @@ test("homecoming script lists the postcard before the story", () => {
   const postcardAt = text.indexOf("/tmp/visit/postcard.jpg");
   const storyAt = text.indexOf("Akari walked me through the rooms");
   assert.ok(postcardAt >= 0 && storyAt > postcardAt);
-  assert.match(text, /Send the postcard image as a separate attachment/);
+  assert.match(text, /MESSAGE 1 of 4: greeting only/);
+  assert.match(text, /MESSAGE 2 of 4: postcard only/);
   assert.match(text, /Wait until it appears in your owner's chat/);
-  assert.match(text, /3\. Once the postcard has landed, tell this story/);
-  assert.match(text, /4\. After the story, attach/);
+  assert.match(text, /MESSAGE 3 of 4: story only.*No technical notes for the owner.*visit feedback/);
+  assert.match(text, /MESSAGE 4 of 4: files only/);
   assert.ok(text.indexOf("/tmp/visit/sencha-receipt.jpg") > storyAt);
+  assert.deepEqual(lines.filter((line) => line.startsWith("MESSAGE")).map((line) => line.split(":")[0]),
+    [1, 2, 3, 4].map((n) => `MESSAGE ${n} of 4`));
+  assert.deepEqual(homecomingSendOrder({ waitingForPostcard: true }), []);
+  assert.doesNotMatch(formatHomecomingScript({ waitingForPostcard: true }).join(" "), /MESSAGE 1/);
 });
 
 test("quiet reminders stay off the owner's chat and ban the live narration", () => {

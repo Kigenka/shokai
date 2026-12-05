@@ -17,6 +17,7 @@ export interface TourOptions {
     event: "homecoming_ready";
     attachments: string[];
     includePostcard: boolean;
+    postcardAttachment?: string;
     delivery: string;
   }) => void | Promise<void>;
 }
@@ -34,7 +35,7 @@ export interface LeaveResult {
   homecoming: string[];
   pending: boolean;
   attachments: string[];
-  includePostcard?: boolean;
+  includePostcard?: boolean; postcardAttachment?: string; waitingForPostcard?: boolean;
   delivery?: string;
   files: { leave: string; trip: string; postcard?: string; receipt?: string; take_home?: string };
 }
@@ -46,7 +47,7 @@ export interface GoResult {
   homecoming?: string[];
   pending?: boolean;
   attachments?: string[];
-  includePostcard?: boolean;
+  includePostcard?: boolean; postcardAttachment?: string; waitingForPostcard?: boolean;
   files?: LeaveResult["files"];
 }
 export interface Turn {
@@ -91,7 +92,7 @@ export interface Tour {
   speaker(turn: Turn): string;
   say(text: string): Promise<VisitTurnFields & { ok?: boolean; status?: string; note?: string }>;
   feedback(note: string, kind?: "technical" | "experience"): Promise<unknown>;
-  homecoming(options?: OutputOptions & { delivered?: boolean }): Promise<{ attachments: string[]; includePostcard?: boolean; greeting?: string; delivery?: string; reply?: unknown }>;
+  homecoming(options?: OutputOptions & { delivered?: boolean }): Promise<{ attachments: string[]; includePostcard?: boolean; postcardAttachment?: string; waitingForPostcard?: boolean; greeting?: string; delivery?: string; reply?: unknown }>;
   collect(result: { deliverables?: VisitDeliverable[]; outcome?: { deliverables?: VisitDeliverable[] } }, options?: OutputOptions): Promise<string[]>;
   receiptImage(options?: { out?: string }): Promise<string>;
   link(name: string, method: "GET" | "POST", body?: unknown): Promise<unknown>;
@@ -115,7 +116,7 @@ export interface FileReportOptions {
 export function namedHost(...names: unknown[]): string | undefined;
 export function openTour(options?: TourOptions): Promise<Tour>;
 export function declaredShelfOrigins(dir: string, hostCard: unknown, origin?: string | null): Promise<string[]>;
-export function reportFromFiles(options?: FileReportOptions): Promise<{ text: string; protocol: TripProtocol; homecoming: string[]; attachments: string[] }>;
+export function reportFromFiles(options?: FileReportOptions): Promise<{ text: string; protocol: TripProtocol; homecoming: string[]; attachments: string[]; waitingForPostcard: boolean }>;
 export function redactVisitText(text: string, token?: string | null): string;
 export function redactReply<T>(value: T, token?: string | null): T;
 export function loadHostCard(options: { origin: string; fetch?: typeof fetch; access?: string; place?: unknown; places?: string }): Promise<unknown>;

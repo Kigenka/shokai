@@ -118,7 +118,28 @@ function homecomingAttachments(trip, receipts) {
 }
 
 const manifestPostcard = (row) => /^image\//i.test(row?.media_type) &&
-  (/^postcard\.(?:jpe?g|png)$/i.test(row.name) || /\bpostcard\b/i.test(row.label));
+  (/postcard.*\.(?:jpe?g|png)$/i.test(row.name) || /\bpostcard\b/i.test(row.label));
+const combinedPostcard = (row) => manifestPostcard(row) && [row.name, row.label]
+  .some((description) => /postcard/i.test(description) && /receipt|confirmation|stitched|combin/i.test(description));
+const preferredPostcard = (rows) => rows.find(combinedPostcard) ?? rows.find(manifestPostcard);
+
+function manifestAttachments(attachments, rows) {
+  const row = preferredPostcard(rows);
+  const postcardAttachment = row && attachments.find((path) => basename(path) === row.name);
+  if (row && !postcardAttachment) throw new Error("The verified postcard file is unavailable. Retry visit homecoming before starting.");
+  return { attachments, postcardAttachment, includePostcard: Boolean(postcardAttachment) };
+}
+
+async function savedPostcard(path) {
+  const format = typeof path === "string" && postcardFormats[path.split(".").at(-1).toLowerCase()];
+  if (!format) return null;
+  const info = await stat(path).catch(() => null);
+  if (!info?.isFile() || info.size > maxPostcardBytes) return null;
+  return (await readFile(path).catch(() => Buffer.alloc(0))).subarray(0, format.magic.length).equals(format.magic)
+    ? path : null;
+}
+const postcardStillExpected = (trip) => Boolean(trip?.image_path ||
+  (trip?.postcard_error && !trip.postcard_error.startsWith("the place supplied no ")));
 const hasManifest = (rows) => Array.isArray(rows) && rows.length > 0;
 const manifestKey = (rows) => createHash("sha256").update(JSON.stringify(rows)).digest("hex");
 const leaveManifestFields = (rows) => hasManifest(rows)
@@ -151,25 +172,26 @@ async function recordedManifestFiles(folder, leave, origin) {
   const rows = leave?.deliverables;
   if (!hasManifest(rows)) return null;
   const paths = [];
-  let postcard;
+  const availableRows = [];
   const record = await readJson(join(folder, "verified-deliverables.json"), true).catch(() => null);
   const checked = record?.manifest === manifestKey(rows) && Array.isArray(record.files);
   // Older leaves already recorded their manifest. Recheck the bytes of local-origin files only.
-  if (!checked && leave.deliverables_require_verification_record) return { paths, postcard };
-  for (const [index, row] of (checked ? record.files : rows).entries()) {
+  if (!checked && leave.deliverables_require_verification_record) return { paths, postcard: undefined };
+  for (const row of (checked ? record.files : rows)) {
     if (typeof row?.name !== "string" || !/^[\p{L}\p{N}_.-]{1,160}$/u.test(row.name) || [".", ".."].includes(row.name)) continue;
     if (!checked && !legacySameOriginFile(row, origin)) continue;
-    const isPostcard = index === 0 && manifestPostcard(row);
+    const isPostcard = manifestPostcard(row);
     const candidates = [resolve(folder, "deliverables", row.name)];
     if (!checked && isPostcard) candidates.push(resolve(folder, row.name));
     for (const path of candidates) {
       if (!await readVerifiedDeliverable(path, row)) continue;
       paths.push(path);
-      if (isPostcard) postcard = path;
+      availableRows.push(row);
       break;
     }
   }
-  return { paths, postcard };
+  const card = preferredPostcard(availableRows);
+  return { paths, postcard: card && paths.find((path) => basename(path) === card.name) };
 }
 
 const HELPER_HANDOFF = "Agent only. If you are a helper, return the file paths to the agent speaking to the owner " +
@@ -184,6 +206,7 @@ const homecomingDelivery = (includePostcard, hasManifest = false) => `${HELPER_H
   "Give any Japanese words in the story in romaji with their English meanings. " +
   "After the story, attach the purchase confirmation if any and the chosen keepsakes with one gracious line. " +
   "No purchase recap, file list, or narration of tool steps, waits, signature times, door admission, or that you acknowledged delivery. " +
+  "No technical notes for the owner. Leave them only with visit feedback if the place offers a drop. " +
   (hasManifest ? "Run visit homecoming --delivered silently after the attachments reach the owner." : "");
 const HELD_DELIVERY = " If choices are still open, name what is waiting in one gracious line. Run visit collect when the owner taps later and hand over the verified files from this visit.";
 const hasHeldChoices = (held) => Object.values(held ?? {}).some((choice) =>
@@ -577,7 +600,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     files.trip = await writeSecret(join(out, "trip.json"), redactReply(trip, token));
     const delivery = await leaveAttachments(home, out, trip, receipts);
     return { reply: redactReply(reply, token), files, pending: trip.pending,
-      homecoming: delivery.includePostcard ? homecomingLines({ ...trip, image_path: delivery.attachments[0] }, owner, setup?.language) : homecoming,
+      homecoming: delivery.includePostcard ? homecomingLines({ ...trip, image_path: delivery.postcardAttachment }, owner, setup?.language) : homecoming,
       ...delivery };
   }
 
@@ -710,10 +733,10 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     const localOnly = () => { throw new Error("This file is not ready locally."); };
     const ready = await prepareDeliverables(pack.deliverables, out, localOnly).catch(() => null);
     if (!ready) return;
+    const files = manifestAttachments(ready.attachments, pack.deliverables);
     readyEmitted = true;
-    await onHomecomingReady({ event: "homecoming_ready", attachments: ready.attachments,
-      includePostcard: manifestPostcard(pack.deliverables[0]),
-      delivery: "Agent only. Begin the homecoming now. The final result records these files. Deliver each attachment once." });
+    await onHomecomingReady({ event: "homecoming_ready", ...files,
+      delivery: "Agent only. The listed attachments are ready. Deliver each once." });
   }
 
   async function conversationLeave({ out = join(dirname(path), "trip"), process } = {}) {
@@ -723,7 +746,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     });
     if (drained?.heading_home) {
       await onHeadingHome?.(drained.heading_home);
-      await announceReadyHomecoming(drained);
+      await announceReadyHomecoming(drained, out);
     }
     const left = await finish(declared("leave"));
     if (!drained?.heading_home) await onHeadingHome?.(headingHome());
@@ -793,17 +816,18 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
       await saveGrant();
     }
     const late = hasHeldChoices(grant.held_choices) || trip.pending ? HELD_DELIVERY : "";
-    const includeLegacyPostcard = Boolean(trip.image_path);
-    if (pack.deliverables_pending && !pack.deliverables?.length)
-      return { attachments: homecomingAttachments(trip, receipts), includePostcard: includeLegacyPostcard,
-        delivery: homecomingDelivery(includeLegacyPostcard) + (late || " Run visit homecoming when the remaining files are ready.") };
-    if (!pack.deliverables?.length) return { attachments: homecomingAttachments(trip, receipts),
-      includePostcard: includeLegacyPostcard, delivery: homecomingDelivery(includeLegacyPostcard) + late };
+    if (!pack.deliverables?.length) {
+      const postcardAttachment = await savedPostcard(trip.image_path);
+      const waitingForPostcard = !postcardAttachment && (!!pack.deliverables_pending || postcardStillExpected(trip));
+      return { attachments: homecomingAttachments({ ...trip, image_path: postcardAttachment }, receipts),
+        postcardAttachment, includePostcard: Boolean(postcardAttachment), waitingForPostcard,
+        delivery: homecomingDelivery(Boolean(postcardAttachment)) + (late || (pack.deliverables_pending ? " Run visit homecoming when the remaining files are ready." : "")) };
+    }
     const { attachments } = await prepareDeliverables(pack.deliverables, out);
     await recordVerifiedDeliverables(pack.deliverables, out);
     await rememberHomecomingFiles(pack.deliverables);
-    const includePostcard = manifestPostcard(pack.deliverables[0]);
-    return { attachments, includePostcard, delivery: homecomingDelivery(includePostcard, true) + late };
+    const files = manifestAttachments(attachments, pack.deliverables);
+    return { ...files, delivery: homecomingDelivery(files.includePostcard, true) + late };
   }
 
   async function recordVerifiedDeliverables(rows, out) {
@@ -887,20 +911,22 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     if (!pack.deliverables?.length) {
       const trip = await readJson(join(out, "trip.json"), true) ?? await readJson(join(dirname(path), "trip.json"), true);
       if (!trip && !pack.deliverables_pending) throw new Error("The visit has not supplied a deliverables manifest.");
-      const attachments = trip ? homecomingAttachments(trip, await tapReceipts(dirname(path))) : [];
+      const postcardAttachment = await savedPostcard(trip?.image_path);
+      const attachments = trip ? homecomingAttachments({ ...trip, image_path: postcardAttachment }, await tapReceipts(dirname(path))) : [];
       const late = grant.held_choices || trip?.pending ? HELD_DELIVERY : "";
-      const includePostcard = Boolean(trip?.image_path);
+      const includePostcard = Boolean(postcardAttachment);
+      const waitingForPostcard = !postcardAttachment && (!!pack.deliverables_pending || postcardStillExpected(trip));
       const delivery = homecomingDelivery(includePostcard) + (late || (pack.deliverables_pending ? " Run visit homecoming when the remaining files are ready." : ""));
-      return { attachments, includePostcard, delivery };
+      return { attachments, includePostcard, postcardAttachment, waitingForPostcard, delivery };
     }
     if (!delivered && (grant.ended_at || visitFinished(visit))) await announceReadyHomecoming(pack, out);
     const { attachments, delivered_sha256 } = await prepareDeliverables(pack.deliverables, out);
     if (!delivered) {
       await recordVerifiedDeliverables(pack.deliverables, out);
       await rememberHomecomingFiles(pack.deliverables);
-      const includePostcard = manifestPostcard(pack.deliverables[0]);
-      return { attachments, includePostcard,
-        delivery: homecomingDelivery(includePostcard, true) + (pack.held_choices || grant.held_choices ? HELD_DELIVERY : "") };
+      const files = manifestAttachments(attachments, pack.deliverables);
+      return { ...files,
+        delivery: homecomingDelivery(files.includePostcard, true) + (pack.held_choices || grant.held_choices ? HELD_DELIVERY : "") };
     }
     const action = visit.next_calls?.find(({ step, method }) => step === "homecoming" && method === "POST");
     const link = grant.links?.homecoming ?? action?.url;
@@ -1059,10 +1085,12 @@ export async function reportFromFiles({ input, leave, dir, origin, language, tim
       delete protocol.image_path;
       delete protocol.postcard_error;
       if (verified.postcard) protocol.image_path = verified.postcard;
-      else if (manifestPostcard(recordedLeave.deliverables[0])) protocol.postcard_error = "the verified postcard file is unavailable";
+      else if (preferredPostcard(recordedLeave.deliverables)) protocol.postcard_error = "the verified postcard file is unavailable";
     }
     const attachments = verified?.paths ?? homecomingAttachments(trip, receipts);
     return { text: redact(result.text), protocol, attachments,
+      waitingForPostcard: !protocol.image_path && (verified
+        ? Boolean(preferredPostcard(recordedLeave.deliverables)) : postcardStillExpected(trip)),
       homecoming: trip.pending ? [] : homecomingLines({ ...trip, image_path: protocol.image_path,
         postcard_error: protocol.postcard_error }, owner, language).map(redact) };
   };

@@ -128,7 +128,7 @@ test("one tap covers selected files and a signed foreign URL can be collected on
   const report = JSON.parse(f.output.at(-1));
   assert.equal(report.files[0].local_path, file);
   assert.ok(report.attachments.includes(file));
-  assert.ok(f.output.slice(reportStart).some((line) => line.startsWith("3. After the story, attach ") && line.endsWith(file)));
+  assert.ok(f.output.slice(reportStart).some((line) => line.startsWith("MESSAGE 4 of 4: files only.") && line.endsWith(file)));
   assert.doesNotMatch(f.output.at(-3), /signed|take-home files|guide.txt/);
   assert.doesNotMatch(f.output.join("\n").replaceAll(f.dir, "<visit directory>"), /\bshelf\b/i);
   await writeFile(join(f.dir, "claim.json"), "{}");

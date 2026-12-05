@@ -18,7 +18,7 @@ import {
 } from "./index.js";
 import { checkTap, formatRecordedTime, listingPlaceName, placeNameFromDoor, readTapResult, receiptRoom, plainOwnerText, tapExpiryLine, tapOwnerLine, tapRecord, verifyTakeaway } from "./toolkit.js";
 import { declaredShelfOrigins, loadHostCard, namedHost, openTour, reportFromFiles, redactVisitText, redactReply } from "./tour.js";
-import { formatHomecomingScript, SIGNED_QUIET, DELIVERED_QUIET, AFTER_LINK_QUIET } from "./homecoming-script.js";
+import { formatHomecomingScript, homecomingSendOrder, SIGNED_QUIET, DELIVERED_QUIET, AFTER_LINK_QUIET } from "./homecoming-script.js";
 import { shokaiFetch } from "./mcp.js";
 import { retryingFetch } from "./retry.js";
 import { visitShelf } from "./shelf.js";
@@ -1969,11 +1969,16 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
     try {
       const out = (value) => io.out(tour.redact(value));
       const headingHome = (line) => out(f.json === true ? JSON.stringify({ heading_home: line }) : line);
-      const readyHomecoming = (result) => {
+      let homecomingAnnounced = false;
+      const homecomingDetails = (result) => {
+        const send_order = homecomingSendOrder(result);
+        if (homecomingAnnounced) return { send_order, homecoming_already_announced: true };
         const homecoming_script = formatHomecomingScript(result);
         if (f.json !== true) for (const line of homecoming_script) out(line);
-        out(JSON.stringify({ ...result, homecoming_script }));
+        if (send_order.length) homecomingAnnounced = true;
+        return { send_order, ...(f.json === true && { homecoming_script }) };
       };
+      const readyHomecoming = (result) => out(JSON.stringify({ ...result, ...homecomingDetails(result) }));
       tour = await openTour({ ...common, grant: f.grant, onHeadingHome: headingHome,
         onHomecomingReady: cmd === "leave" || (cmd === "homecoming" && !f.delivered) ? readyHomecoming : undefined });
       const options = { out: f.out };
@@ -2033,9 +2038,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         if (f.delivered) {
           out(f.json === true ? JSON.stringify({ ...result, agent_only: DELIVERED_QUIET }) : DELIVERED_QUIET);
         } else {
-          const homecoming_script = formatHomecomingScript(result);
-          if (f.json !== true) for (const line of homecoming_script) out(line);
-          await outputReply({ ...result, ...(f.json === true && { homecoming_script }) });
+          await outputReply({ ...result, ...homecomingDetails(result) });
         }
       } else if (cmd === "say") {
         await outputReply(await tour.say(f.text ?? f._.join(" ")));
@@ -2058,13 +2061,10 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
             language: f.language, spots: f.spots, leave: f.leave === true })
           : await tour.leave(options);
         if (result.files) {
-          const homecoming_script = formatHomecomingScript(result);
-          if (f.json !== true) {
-            if (result.pending) out(KEEPSAKES_PENDING);
-            for (const line of homecoming_script) out(line);
-          }
+          if (f.json !== true && result.pending) out(KEEPSAKES_PENDING);
           out(JSON.stringify({ files: result.files, attachments: result.attachments, delivery: result.delivery,
-            ...(f.json === true && { homecoming_script, ...(result.pending && { agent_only: KEEPSAKES_PENDING }) }) }));
+            ...homecomingDetails(result),
+            ...(f.json === true && result.pending && { agent_only: KEEPSAKES_PENDING }) }));
         } else {
           await outputReply(result, 2);
         }
@@ -2091,16 +2091,19 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
   if (cmd === "report") {
     try {
       const result = await reportFromFiles({ ...common, input: f.input, leave: f.leave, timeZone: f.tz });
-      const homecoming_script = formatHomecomingScript({
-        attachments: result.attachments, homecoming: result.homecoming,
+      const script = {
+        attachments: result.attachments, postcardAttachment: result.protocol.image_path,
         includePostcard: Boolean(result.protocol.image_path),
+        waitingForPostcard: result.waitingForPostcard,
         story: result.protocol.pending ? null : result.text,
-      });
+      };
+      const homecoming_script = formatHomecomingScript(script);
+      const send_order = homecomingSendOrder(script);
       if (f.json !== true) {
         if (result.protocol.pending) io.out(KEEPSAKES_PENDING);
         for (const line of homecoming_script) io.out(line);
       }
-      io.out(JSON.stringify({ ...result.protocol, attachments: result.attachments,
+      io.out(JSON.stringify({ ...result.protocol, attachments: result.attachments, send_order,
         ...(f.json === true && { homecoming_script, ...(result.protocol.pending && { agent_only: KEEPSAKES_PENDING }) }) }, null, 2));
       return 0;
     } catch (error) {

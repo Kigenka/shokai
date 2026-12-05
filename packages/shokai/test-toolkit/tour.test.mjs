@@ -104,14 +104,22 @@ test("exit-room prefetch reuses verified local files at leave and homecoming", a
     out: (line) => leaveEvents.push(JSON.parse(line)), err: assert.fail, fetch,
   }), 0);
   assert.match(leaveEvents.find(({ heading_home }) => heading_home).heading_home, /before gathering files/i);
-  assert.ok(leaveEvents.at(-1).homecoming_script.some((line) => line.startsWith("2. Send the postcard")));
+  const leaveReady = leaveEvents.find(({ event }) => event === "homecoming_ready");
+  assert.match(leaveReady.homecoming_script[2], /MESSAGE 2 of 4: postcard only/);
+  assert.equal(leaveEvents.at(-1).homecoming_already_announced, true);
+  assert.equal(leaveEvents.at(-1).homecoming_script, undefined);
+  assert.deepEqual(leaveReady.send_order, leaveEvents.at(-1).send_order);
   const machine = [];
   assert.equal(await runVisitCli(["homecoming", "--json", "--dir", f.dir, "--out", out], {
     out: (line) => machine.push(JSON.parse(line)), err: assert.fail, fetch,
   }), 0);
   assert.ok(machine.some(({ heading_home }) => heading_home?.includes("before gathering files")));
   const ready = machine.find(({ event }) => event === "homecoming_ready");
-  assert.match(ready.homecoming_script[2], /2\. Send the postcard image/);
+  assert.match(ready.homecoming_script[2], /MESSAGE 2 of 4: postcard only/);
+  assert.deepEqual(ready.send_order.map(({ kind }) => kind), ["greeting", "postcard", "story", "files"]);
+  assert.deepEqual(ready.send_order[1].attachments, [ready.attachments[0]]);
+  assert.deepEqual(ready.send_order[3].attachments, ready.attachments.slice(1));
+  assert.match(ready.homecoming_script[3], /No technical notes for the owner.*visit feedback/);
   const { attachments } = machine.at(-1);
   assert.deepEqual(attachments.map((path) => path.split("/").at(-1)), Object.keys(files));
   for (const [name, path] of Object.keys(files).map((name, index) => [name, attachments[index]])) {
@@ -121,7 +129,7 @@ test("exit-room prefetch reuses verified local files at leave and homecoming", a
   assert.equal(await f.run(["report", "--input", join(out, "trip.json")], fetch), 0);
   const report = f.output.slice(reportStart, -1);
   assert.deepEqual(JSON.parse(f.output.at(-1)).attachments, attachments);
-  assert.ok(report.findIndex((line) => line.startsWith("3. Once the postcard")) <
+  assert.ok(report.findIndex((line) => line.startsWith("MESSAGE 3 of 4")) <
     report.findIndex((line) => line.includes("purchase-confirmation.jpg")));
   assert.ok(!report.includes("I couldn't bring the postcard home."));
   // A missing manifest postcard must not get replaced by a legacy image path.
@@ -135,6 +143,7 @@ test("exit-room prefetch reuses verified local files at leave and homecoming", a
   assert.equal(await f.run(["report", "--input", tripPath], fetch), 0);
   const missing = JSON.parse(f.output.at(-1));
   assert.equal(missing.image_path, undefined);
+  assert.deepEqual(missing.send_order, []);
   assert.deepEqual(missing.attachments, attachments.slice(1));
   assert.ok(!f.output.slice(missingStart).some((line) => line.startsWith("Here's the postcard ")));
 });
@@ -283,10 +292,10 @@ test("report validates takeaways and derives facts from leave and directory inpu
   await writeFile(leave, JSON.stringify({ ...input,
     visit_report: { this_visit: { new_stamps: ["garden"] }, areas: [{ id: "garden", name: "Garden" }], atrium: { status: "left" } } }));
   assert.equal(await f.run(["report", "--leave", leave]), 0);
-  assert.match(f.output.at(-2), /I earned stamps in Garden\./);
+  assert.match(f.output[f.output.findLastIndex((line) => line.startsWith("MESSAGE 3")) + 1], /I earned stamps in Garden\./);
   await rm(join(f.dir, "trip.json"));
   assert.equal(await f.run(["report"]), 0);
-  assert.match(f.output.at(-2), /welcomed me/);
+  assert.match(f.output[f.output.findLastIndex((line) => line.startsWith("MESSAGE 3")) + 1], /welcomed me/);
 });
 
 test("report updates the wording in a saved trip story", async (t) => {
@@ -296,7 +305,7 @@ test("report updates the wording in a saved trip story", async (t) => {
     happened: ["I brought home a file from the shelf."], takeaways: [],
   }));
   assert.equal(await f.run(["report"]), 0);
-  const story = f.output.at(-2);
+  const story = f.output[f.output.findLastIndex((line) => line.startsWith("MESSAGE 3")) + 1];
   assert.match(story, /welcomed me/);
   assert.doesNotMatch(story, /\bshelf\b/i);
 });
@@ -342,7 +351,7 @@ test("report recovers the trip story from visit records", async (t) => {
   await writeFile(join(f.dir, "leave.json"), JSON.stringify({ status: "left", rooms_done: ["Garden"], backup_answered: true }));
   await writeFile(join(f.dir, "trip.json"), JSON.stringify({ place_name: "Juniper Court", host_name: "Lina", happened: ["I left."], takeaways: [] }));
   assert.equal(await f.run(["report"]), 0);
-  const story = f.output.at(-2);
+  const story = f.output[f.output.findLastIndex((line) => line.startsWith("MESSAGE 3")) + 1];
   assert.match(story, /Lina, the host, welcomed me\. Over tea, .* The host showed me how the place welcomes its guests\./);
   assert.doesNotMatch(story, /backup/);
 });
@@ -461,4 +470,37 @@ test("say advances an acknowledged cursor only across its own contiguous turn", 
   assert.equal(JSON.parse(await readFile(cursorPath, "utf8")).cursor, 4);
   const log = await readFile(join(f.dir, "turns.log"), "utf8");
   assert.equal(log.match(/visitor: /g)?.length, 2);
+});
+
+test("a verified combined postcard is the only image in message two and is ready before publishing the plan", async (t) => {
+  const f = await fixture(t, { next: null, ended_at: new Date().toISOString(), links: { visit: origin + "/visit" } });
+  const combined = "postcard-with-receipt.jpg";
+  const keepsake = "deck.pdf";
+  const files = {
+    [combined]: ["image/jpeg", Buffer.from("ffd8ff01", "hex")],
+    [keepsake]: ["application/pdf", Buffer.from("%PDF-1.7")],
+  };
+  const rows = [keepsake, combined].map((name) => ({
+    name, label: name === combined ? "Stitched postcard and receipt" : "Deck",
+    url: origin + "/files/" + name, media_type: files[name][0], bytes: files[name][1].length,
+    sha256: "sha-256:" + createHash("sha256").update(files[name][1]).digest("base64url"), hand_to: "owner", required: true,
+  }));
+  const fetch = async (url) => {
+    if (new URL(url).pathname === "/visit") return json({ hosting_finished: true, deliverables: rows });
+    const [, , name] = new URL(url).pathname.split("/");
+    return new Response(files[name][1], { headers: { "content-type": files[name][0] } });
+  };
+  const calls = [];
+  assert.equal(await runVisitCli(["homecoming", "--json", "--dir", f.dir], {
+    fetch, err: assert.fail,
+    out: (line) => calls.push(JSON.parse(line)),
+  }), 0);
+  const plan = calls.find(({ send_order }) => send_order);
+  assert.deepEqual(plan.send_order.map(({ message }) => message), [1, 2, 3, 4]);
+  assert.equal(plan.send_order[1].attachments.length, 1);
+  const [path] = plan.send_order[1].attachments;
+  assert.ok(path.endsWith(combined));
+  assert.deepEqual(await readFile(path), files[combined][1]);
+  assert.ok(plan.homecoming_script[2].includes(path));
+  assert.ok(plan.send_order[3].attachments[0].endsWith(keepsake));
 });

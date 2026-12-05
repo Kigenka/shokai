@@ -99,7 +99,7 @@ test("report uses the host who spoke and puts unsigned materials outside what ca
   assert.equal(trip.takeaways[1].report, "a link to another site");
   const reportStart = lines.length;
   assert.equal(await runVisitCli(["report", "--dir", dir], io), 0);
-  assert.ok(lines.slice(reportStart).includes("I couldn't bring the postcard home."));
+  assert.equal(JSON.parse(lines.at(-1)).send_order[1].skip, true);
   const report = JSON.parse(lines.at(-1));
   assert.equal(report.postcard_error, "the place supplied no verified postcard");
   assert.ok(report.takeaways.every(({ kept }) => !kept));

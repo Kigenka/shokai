@@ -12,32 +12,39 @@ export function headingHomeGuidance(place) {
     "For example, “On my way home.” If you are a tour helper, hand control back to the agent in the owner's chat now, before gathering files.";
 }
 
-/** The postcard is the first path when one is available. */
-export function formatHomecomingScript({ attachments = [], delivery, homecoming = [], story, includePostcard = true } = {}) {
-  const paths = (Array.isArray(attachments) ? attachments : [])
+export function homecomingSendOrder({ attachments = [], postcardAttachment, includePostcard = true, waitingForPostcard = false } = {}) {
+  if (waitingForPostcard) return [];
+  const paths = [...new Set((Array.isArray(attachments) ? attachments : [])
     .map((item) => typeof item === "string" ? item : item?.file ?? item?.path ?? item?.local_path ?? "")
-    .filter(Boolean);
-  const postcard = paths[0];
-  const rest = includePostcard ? paths.slice(1) : paths;
-  const lines = [
-    includePostcard
-      ? "Agent only. Homecoming order: greet in your own words, attach the postcard next, then tell the story. Do not narrate tool steps or delivery receipts."
-      : "Agent only. Homecoming order: greet in your own words, then tell the story. Do not narrate tool steps or delivery receipts.",
-    "1. Greet your owner in your own natural words in their language.",
+    .filter(Boolean))];
+  const postcard = includePostcard && (postcardAttachment ?? paths[0]);
+  const rest = paths.filter((path) => path !== postcard);
+  return [
+    { message: 1, kind: "greeting", attachments: [] },
+    { message: 2, kind: "postcard", attachments: postcard ? [postcard] : [], ...(!postcard && { skip: true }) },
+    { message: 3, kind: "story", attachments: [] },
+    { message: 4, kind: "files", attachments: rest, ...(!rest.length && { skip: true }) },
   ];
-  if (includePostcard) {
-    lines.push(`2. Send the postcard image as a separate attachment${postcard ? `: ${postcard}.` : "."} ` +
-      "Wait until it appears in your owner's chat before sending the story.");
+}
+
+export function formatHomecomingScript({ delivery, story, ...options } = {}) {
+  const order = homecomingSendOrder(options);
+  if (!order.length) {
+    return ["Agent only. Wait for the postcard before beginning the homecoming. Run visit homecoming when the file is ready."];
   }
-  for (const line of homecoming) if (line) lines.push(line);
-  const storyStep = includePostcard ? "3. Once the postcard has landed, tell" : "2. Tell";
-  if (story) {
-    lines.push(`${storyStep} this story in your own words (3–5 sentences; you may rewrite):`);
-    lines.push(story);
-  } else {
-    lines.push(`${storyStep} a 3–5 sentence story in the owner's language.`);
-  }
-  if (rest.length) lines.push(`${includePostcard ? 4 : 3}. After the story, attach the purchase confirmation if present and any chosen keepsakes: ${rest.join(", ")}`);
-  if (delivery) lines.push(delivery);
-  return lines;
+  const postcard = order[1].attachments[0];
+  const rest = order[3].attachments;
+  return [
+    "Agent only. Send each message on its own, in this order.",
+    "MESSAGE 1 of 4: greeting only. Greet your owner in one short line in your own natural words and their language.",
+    postcard
+      ? `MESSAGE 2 of 4: postcard only. Attach this image on its own: ${postcard}. Wait until it appears in your owner's chat before sending the story.`
+      : "MESSAGE 2 of 4: postcard only. Skip this message if the place supplied no postcard.",
+    "MESSAGE 3 of 4: story only. Tell the visit in 3–5 sentences in your owner's language. No technical notes for the owner. Leave them only with visit feedback if the place offers a drop.",
+    ...(story ? [story] : []),
+    rest.length
+      ? `MESSAGE 4 of 4: files only. Attach the remaining files or keepsakes: ${rest.join(", ")}`
+      : "MESSAGE 4 of 4: files only. Skip this message if there are no remaining files.",
+    ...(delivery ? [delivery] : []),
+  ];
 }
