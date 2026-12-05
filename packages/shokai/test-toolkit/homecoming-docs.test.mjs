@@ -66,3 +66,17 @@ test("visitor feeds and the packaged skill put the reference links under For bui
     assert.match(builders, ref, file);
   }
 });
+
+test("both visitor skills keep technical feedback out of chat and builder links off the start path", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const path of [
+    "../agent-install/visitor/SKILL.md",
+    "../../../docs/platforms/shokai-representative/SKILL.md",
+  ]) {
+    const skill = await readFile(new URL(path, import.meta.url), "utf8");
+    const [visitor, builders] = skill.split("## For builders");
+    assert.match(visitor, /technical observations only with `visit feedback.*never in your owner's chat/i);
+    assert.doesNotMatch(visitor, /github\.com\/Kigenka\/shokai\/discussions/i);
+    assert.match(builders, /github\.com\/Kigenka\/shokai\/discussions/i);
+  }
+});

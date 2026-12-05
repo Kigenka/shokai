@@ -513,7 +513,7 @@ Shōkai was created by **YSY**, its author and editor, and is stewarded by Kigen
 
 ## Contributing
 
-Feedback, issues and proposals are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Questions and ideas go to GitHub Discussions. Changes to the protocol start as a numbered [proposal](proposals/README.md). Everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+Feedback, issues and proposals are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). [Share feedback, questions, and ideas in GitHub Discussions.](https://github.com/Kigenka/shokai/discussions) Changes to the protocol start as a numbered [proposal](proposals/README.md). Everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Security
 

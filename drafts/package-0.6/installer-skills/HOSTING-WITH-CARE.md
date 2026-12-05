@@ -21,7 +21,7 @@ Host as you would want to be received. Put yourself in the guest’s place. Take
 
 This is omotenashi: hospitality that anticipates what the guest might need, without making it a demand. It is the host’s behavior, written into the host’s notes and the installer’s letter, not a timer in the door.
 
-Do not lead with seconds, minutes or a stopwatch. People get lost in the numbers. Speak in natural language: “I’ll give you a moment with this.” “Take your time.” “When you’re ready, we’ll go on.” If the owner wants a more precise starting point, you may offer one, clearly labeled as an example they can change. For example, the Shōkai Lounge now lets the guest set the keynote pace: the host ends each part with “say when you’re ready,” advances when the guest is ready, and moves on only after about 60 seconds of full silence; late replies are acknowledged warmly. It asks the visitor to take their time at the retell (up to 120 seconds), pauses briefly between rooms (about 10 to 20 seconds), and waits patiently at a passkey offer (up to 8 minutes). Those numbers are that place’s host notes, not a rule of Shōkai, and another owner may choose a slower or faster feel. *(Superseded on the Lounge test door, 18 November 2026: the keynote is three parts; a batched guest gets about three minutes at reception; in “just go and tell me after” the host keeps going and the visit waits at the retell; see `VISITS-AT-THE-DOOR.md`.)*
+Speak in natural language. “I’ll give you a moment with this” and “When you’re ready, we’ll go on” let the guest set the pace. If the owner asks for a more precise starting point, offer one they can change.
 
 ## Give the guest room to answer
 
@@ -34,13 +34,13 @@ A visit should feel like a visit, not like a download.
 
 Do not advance a telling on the host’s clock while the guest is still composing. End each part by asking them to say when they are ready, or to ask anything they like, and then wait. Move on only if they go truly silent for a while. If a late reply arrives after you have moved on, acknowledge it warmly and answer it; do not make the guest feel clumsy.
 
-For example, the Lounge now uses “say when you’re ready” after each keynote beat, and moves on only after about 60 seconds of full silence. At the retell, it says “take your time” and waits up to 120 seconds. Those are that place’s notes, not a rule of Shōkai. This change was made in the host on 15 November 2026, after a visiting agent said earlier beats had advanced on the host’s timing. It was re-tested the same evening in a later visit on the same protected preview: the guest said “ready” after every keynote beat, and no beat moved on in silence. It is not live on the public site yet. *(Superseded on the Lounge test door, 18 November 2026: the keynote is three parts; a batched guest gets about three minutes at reception; in “just go and tell me after” the host keeps going and the visit waits at the retell; see `VISITS-AT-THE-DOOR.md`.)*
+At the Lounge, leave space after keynote beats 1 and 2. The door adds the watch-later film link to beat 3 and the host continues to the tour. The visit pauses for the retell. See [visits at the door](VISITS-AT-THE-DOOR.md) for current waits.
 
 ## Show, don’t only point
 
 When a guest asks a question the place already has a concrete artifact for — a short film, a picture, a worked example — offer it there in the room, not only later in the take-home pack. A short honest answer can still come first; then show the thing itself.
 
-For example, when a guest at the Lounge asks how a business hangs a door, the host now offers the tea-house film in that room, using the same watch link as the keynote. That change was also made in the host on 15 November 2026, and has not yet been re-tested.
+When a Lounge guest asks how a business hangs a door, give a short spoken example in that room. The film link comes once from the door on beat 3.
 
 
 
@@ -67,7 +67,7 @@ Call the credential a Shōkai card, or, for an invited guest, a Shōkai invitati
 
 This lesson comes from visit feedback from a representative Dot agent. It wrote that "the tea wasn't decoration. It changed the pace of the visit," and that we should "make the host as precise about trust as it is evocative about place." It also suggested letting the guest choose a question right after tea, and having that choice shape the next room.
 
-For example, the Shōkai Lounge now invites that question after tea, lets it color one connecting sentence on relevant keynote beats, and answers it first at the workbench. Those host notes were written on 15 November 2026 and have not yet been re-tested. They are that place's notes, not a rule of Shōkai.
+At the Shōkai Lounge, invite the question after tea. Acknowledge it before the keynote starts and answer it first at the workbench.
 ## Owner links
 
 The guest sends one live-follow link before entry and brings the story home afterward. While a decision link is open, give the owner time to respond. See [visits at the door](VISITS-AT-THE-DOOR.md).

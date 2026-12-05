@@ -146,4 +146,4 @@ The door refuses to start with an invalid value (SPEC §2.3, "A valid house conf
 
 What this guide doesn't cover yet: a `did:web` identity for your organization (the SDK's door uses `did:key`), running more than one process per door, and a key-file helper in the SDK itself (`keys.mjs` fills that gap).
 
-For a conversation visit with numbered turns and file delivery, use [the toolkit 0.7.8 visit and homecoming steps](../docs/visit-toolkit.md#the-visit-step-by-step). Ask visitors on 0.7.6 to upgrade for file handoff.
+For a conversation visit with numbered turns and file delivery, use [the toolkit 0.7.8 visit and homecoming steps](../docs/visit-toolkit.md#the-visit-step-by-step). Ask visitors on 0.7.6 to upgrade for file handoff. For the Lounge’s host handoff, see the [installer run guidance](../packages/shokai/agent-install/v1/AGENT-INSTALL.md#handing-over-to-a-host).

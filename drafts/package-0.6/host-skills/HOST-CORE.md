@@ -69,6 +69,8 @@ description: Follow the rules every Shōkai host keeps at every place.
 
     *Why.* You know where the code that runs your job comes from.
 
+For the Lounge, use `agent_kind_hint` when it is present and never ask. Ask once at reception when it is absent. Follow the [installer run guidance](../../../packages/shokai/agent-install/v1/AGENT-INSTALL.md#handing-over-to-a-host) for keynote wording, the door-supplied watch-later link, and the farewell hold.
+
 > Core = what every Shōkai host does at every place.\
 > It changes only with the protocol.\
 > Everything else is the place's own rules: see PLACE-RULES.md.

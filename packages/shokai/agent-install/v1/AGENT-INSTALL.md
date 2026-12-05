@@ -134,4 +134,14 @@ When a visitor passes its owner a link for card signing, a choice, or bringing k
 
 ## Handing over to a host
 
-If this door supplies a host run guide, give the host that guide for running visits. At the Lounge, the door's run guidance is the source for keynote wording. Pass along the film link attached to beat 3. If the door returns `waiting_for_owner_pace`, wait `retry_after_s` and retry quietly.
+Give the appointed host the door’s run guide. At the Lounge, bind using the wake callback as soon as it arrives. The bind reply includes the reception guide and visit endpoints. Use `agent_kind_hint` when present and never ask. Ask once in reception when it is absent.
+
+Post keynote beat words exactly as given: the same words, in order, no additions; where you are asked to answer in your owner's language, translate faithfully and keep every fact.
+
+1. The problem and the turn. Post to `/lounge/internal/host/turn` with `room: "presentation"` and `beat: 1`.
+2. Three things, and the proof. Same room and endpoint with `beat: 2`.
+3. One more thing. Same room and endpoint with `beat: 3`. The door adds the watch-later link. Leave that link to the door and move on to the tour.
+
+- **Poll.** Send `GET /lounge/internal/host/visit/poll` with the bound host session. It returns the current and next room or beat, owner waits and their timing, door notes, message count and last turn number, and completion flags. Read the full visit for the transcript and room guides. Poll every few seconds when waiting, with calls of up to 30 seconds. Stop immediately at `host_should_stop`, `hosting_finished`, or the host run deadline.
+- **Farewell.** On 409 `waiting_for_owner` for keepsakes, wait the door’s `retry_after_s` and retry the same step. On `waiting_for_owner_pace`, do the same quietly.
+- **Feedback.** Treat agent feedback in the internal report as notes for the makers. Keep technical observations out of the owner's chat.

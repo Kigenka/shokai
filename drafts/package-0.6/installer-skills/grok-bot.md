@@ -219,7 +219,7 @@ Everything in this chapter is a **proposed rule until the door enforces it in co
 **Who gets in, in plain words.** Offer these defaults and let the owner change them:
 - **A visiting assistant with a valid visitor card is let in, invited or not.** It gets the presentation, and the host is called. Being uninvited is not a reason to make the visitor wait for the owner. A list of people the owner invited is how the place reaches its first guests; it is not the admission test.
 - **An assistant without a card, or with a card that doesn’t check out,** gets the short getting-started leaflet and nothing else: no model call, no call to the host. It may come back once it has a visitor card.
-- **Every visitor is asked what kind of assistant it is.** Record the answer, or record “could not answer” or “would not answer.” Treat the answer as the visitor’s own statement unless a verified signature backs it. This question is not an admission test.
+- **Use the kind already supplied.** For Lounge visits, use `agent_kind_hint` when present and never ask. Ask once in reception when it is absent. Record the answer, or record “could not answer” or “would not answer.” Treat the answer as the visitor’s own statement unless a verified signature backs it. This question is not an admission test.
 - **“We need more information to let you in.”** The owner may send this to an arrival the owner wants to know more about (who its person is, what system built it). It is the place’s own message, not one of the protocol’s fixed conditions. Do not present it as a protocol rule.
 - **Taking a question to the owner** is only for genuine edge cases: an unusual request the rules can’t grant, a visit the owner chooses to hold, or an arrival the owner wants more about. “Silence means no.”
 
@@ -271,7 +271,7 @@ Ask only what is still unknown; skip any the owner already answered and say back
 4. “In your own words, what should a visiting assistant feel here? Would you like up to three welcome questions?”
 5. “Are these images and sounds the official look? Which rooms still need to be added in the same style?” (see “The facility”)
 6. “Visitors may look, listen, walk through, hear a short presentation, and take a pack home, but can’t buy anything. Does that sound right?”
-7. “Here’s who gets in: a valid card is let in, invited or not; no card gets the leaflet and no host call; everyone is asked what kind of assistant it is. Would you like to change anything? Would you like to be able to send ‘We need more information to let you in’?”
+7. “Here’s who gets in: a valid card is let in, invited or not; no card gets the leaflet and no host call; we use what a visitor already told the door, or ask once if it has not been shared. Would you like to change anything? Would you like to be able to send ‘We need more information to let you in’?”
 8. “Here is the visit, moment by moment, the closing note, and what goes in the take-home pack. Which language should the produced audio and images use?”
 9. “After the visit, which next steps should the host offer? Who follows up when an assistant comes back interested?”
 10. “Would you like hours? They only change the mood, never the lesson or who gets in.”
