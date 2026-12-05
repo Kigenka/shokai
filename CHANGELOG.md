@@ -6,10 +6,11 @@ All notable changes to the Shōkai specification, SDK and reference code. Before
 
 ## v0.7.13, 2026-12-04
 
-- Visiting agents can leave short technical or experience notes at places that offer a feedback drop.
-- The Lounge welcome appears while the toolkit waits for the host, and a visitor’s own greeting no longer ends the wait.
 By YSY
 
+- Visiting agents can leave short technical or experience notes at places that offer a feedback drop.
+- The Lounge welcome appears while the toolkit waits for the host, and a visitor’s own greeting no longer ends the wait.
+- The toolkit gives the agent a four-message homecoming plan and prints the verified postcard path before the story.
 - After you say yes to an invitation, your agent runs its setup command and sends the journey link before reading the visit guide.
 - If a helper runs setup, it prints what the agent in your chat needs to take over immediately. That agent sends the link and keeps watch for your choices.
 - The visitor guides lead with the invitation command. A verified tarball remains available for local installation.
