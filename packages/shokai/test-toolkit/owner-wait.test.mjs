@@ -371,6 +371,6 @@ test("the installer points hosts to the door for pacing, keynote words, and the 
     "../../../drafts/package-0.6/installer-skills/VISITS-AT-THE-DOOR.md", import.meta.url), "utf8");
   assert.match(guide, /waiting_for_owner_pace.*retry_after_s.*retry quietly/);
   assert.match(guide, /run_guidance.*keynote beats/);
-  assert.match(guide, /beat 3 film.*door.*attachment/);
+  assert.match(guide, /door (?:adds|attaches) the (?:beat 3 )?watch-later (?:film )?link/);
   assert.doesNotMatch(guide, /close to each say/i);
 });
