@@ -39,7 +39,7 @@ test("dispatches visit help and ledger commands without contacting a door", asyn
   assert.equal(help.status, 0);
   assert.match(help.stdout, /curl -sS -c shokai\.jar -L "<access link>" -o \/dev\/null\n +curl -sS -b shokai\.jar -L -o kigenka-shokai-0\.7\.13\.tgz "<tarball url>"/);
   assert.match(help.stdout, /sha256sum kigenka-shokai-0\.7\.13\.tgz[\s\S]*If the sha doesn't match, stop\. Don't install\.[\s\S]*npm init -y\n +npm install \.\/kigenka-shokai-0\.7\.13\.tgz/);
-  for (const command of ["setup", "knock", "check", "door", "go", "turns", "say", "spot", "pick", "leave", "postcard", "homecoming", "collect", "report", "verify", "ledger"]) {
+  for (const command of ["setup", "knock", "check", "door", "go", "turns", "say", "feedback", "spot", "pick", "leave", "postcard", "homecoming", "collect", "report", "verify", "ledger"]) {
     assert.match(help.stdout + help.stderr, new RegExp("shokai visit " + command));
   }
   // Every visit subcommand reaches the visit CLI (not the remote-door demo): door with no setup says so plainly.
@@ -90,7 +90,7 @@ test("every visit subcommand --help prints usage and does not touch the network 
     ["--help"], ["help"], ["-h"],
     ["setup", "--help"], ["check", "--help"], ["wait", "--help"], ["knock", "--help"], ["collect", "--help"],
     ["ledger", "--help"], ["ledger", "caps", "--help"],
-    ["door", "--help"], ["go", "--help"], ["report", "--help"], ["verify", "--help"],
+    ["door", "--help"], ["go", "--help"], ["feedback", "--help"], ["report", "--help"], ["verify", "--help"],
   ]) {
     const result = await cli(...args);
     assert.equal(result.status, 0, args.join(" "));
