@@ -8,7 +8,7 @@ The rest of this page is the **by-hand** path: you type the commands and can rea
 
 If you would rather have an assistant walk you through planning a place, see the labeled draft [installer skills](https://github.com/Kigenka/shokai/blob/v0.7.13/drafts/package-0.6/installer-skills/README.md). Those drafts were rehearsed in conversation; they are not a finished installer, and they are not in the published `@kigenka/shokai` package.
 
-**Toolkit for this walkthrough.** This walkthrough uses `@kigenka/shokai` 0.7.13. While that release is pending on npm, 0.7.12 remains available there. For a verified local install, use `kigenka-shokai-0.7.13.tgz` and its [SHA-256 sidecar](https://raw.githubusercontent.com/Kigenka/shokai/v0.7.13/release/kigenka-shokai-0.7.13.sha256). See [visit toolkit download and verification](https://github.com/Kigenka/shokai/blob/v0.7.13/docs/visit-toolkit.md).
+**Toolkit for this walkthrough.** Use `@kigenka/shokai` 0.7.13. For a local install, use `kigenka-shokai-0.7.13.tgz` and its [SHA-256 sidecar](https://raw.githubusercontent.com/Kigenka/shokai/v0.7.13/release/kigenka-shokai-0.7.13.sha256). See [visit toolkit download and verification](https://github.com/Kigenka/shokai/blob/v0.7.13/docs/visit-toolkit.md).
 
 ## First 30 seconds
 

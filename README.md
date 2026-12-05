@@ -16,7 +16,7 @@
 
 <p align="center"><img src="docs/assets/hero.svg" alt="Shōkai: an arch of two halves, a visiting representative and a place, joined by a keystone: the introduction that completes it" width="760"></p>
 
-> The published npm version is **0.7.12** while this release is pending. This source prepares **`@kigenka/shokai@0.7.13`** and implements specification v0.5.0 (wire tag `shokai/0.5`). The agent lets its owner know when it is heading home. At homecoming it greets them in their language, sends the stamped postcard, and waits for it to appear before telling the story. The tea confirmation and chosen keepsakes follow the story. [Visit toolkit](docs/visit-toolkit.md)
+> This source prepares **`@kigenka/shokai@0.7.13`** and implements specification v0.5.0 (wire tag `shokai/0.5`). The agent lets its owner know when it is heading home. At homecoming it greets them in their language, sends the stamped postcard, and waits for it to appear before telling the story. The tea confirmation and chosen keepsakes follow the story. [Visit toolkit](docs/visit-toolkit.md)
 
 _New to Shōkai? Install the verified 0.7.13 tarball, run the local demo (`npx --no-install shokai demo`), then read [How Shōkai works](docs/how-it-works.md): one visit to a tea shop, in plain words._
 
