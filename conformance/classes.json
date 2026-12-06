@@ -2113,8 +2113,7 @@
     "representative_key_encoding": "core-door",
     "ijson_c284": "core-door",
     "v078": "informative",
-    "owner-link-wait": "informative",
-    "toolkit-homecoming": "informative"
+    "owner-link-wait": "informative"
   },
   "presets": {
     "browse": {

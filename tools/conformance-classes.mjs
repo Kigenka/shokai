@@ -145,7 +145,7 @@ export function compute() {
   // vector labels
   const tv = JSON.parse(rd("conformance/test-vectors.json"));
   const vecDefault = { jcs_digest: "core-door", ed25519: "core-door", possession_proof: "core-door", did_jwk: "core-door", timestamps: "core-door", money: "core-door", rfc4647_lookup: "core-door",
-    passkey: "core-door", passkey_profile: "core-door", budget_periods: "ext-spending", allowance_status: "ext-revocation-status", inbound_door: "ext-inbound-door", possession_proof_v05: "core-door", representative_key_encoding: "core-door", ijson_c284: "core-door", must_understand: "core-door", v078: "informative", "owner-link-wait": "informative", "toolkit-homecoming": "informative" };
+    passkey: "core-door", passkey_profile: "core-door", budget_periods: "ext-spending", allowance_status: "ext-revocation-status", inbound_door: "ext-inbound-door", possession_proof_v05: "core-door", representative_key_encoding: "core-door", ijson_c284: "core-door", must_understand: "core-door", v078: "informative", "owner-link-wait": "informative" };
   const vectors = {};
   for (const k of Object.keys(tv)) {
     if (k === "note" || k === "key_derivation") continue;

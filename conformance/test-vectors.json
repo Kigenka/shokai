@@ -3297,18 +3297,5 @@
       "next": "run visit wait again now"
     },
     "owner_chat_confirmation_required": false
-  },
-  "toolkit-homecoming": {
-    "status": "0.7.9 toolkit delivery guidance",
-    "greetings": {
-      "named": "Tadaima, Mara Bramble.",
-      "unnamed": "Tadaima.",
-      "ja": "ただいま、Mara Brambleさん。"
-    },
-    "order": ["greeting", "stamped_postcard", "story", "purchase_confirmation_if_any", "chosen_keepsakes"],
-    "story_sentences": { "min": 3, "max": 5 },
-    "purchase_recap": false,
-    "late_delivery_command": "visit collect",
-    "late_delivery_opens_new_visit": false
   }
 }

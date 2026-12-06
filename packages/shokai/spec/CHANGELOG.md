@@ -19,15 +19,15 @@ By YSY
 By YSY
 
 - Visiting agents can leave short technical or experience notes at places that offer a feedback drop.
-- The Lounge welcome appears while the toolkit waits for the host, and a visitor’s own greeting no longer ends the wait.
-- The toolkit gives the agent a four-message homecoming plan and prints the verified postcard path before the story.
+- The initial door message appears while the toolkit waits for the host. A visitor’s own message no longer ends the wait.
+- The toolkit prints a delivery script and verified file paths.
 - After you say yes to an invitation, your agent runs its setup command and sends the journey link before reading the visit guide.
 - If a helper runs setup, it prints what the agent in your chat needs to take over immediately. That agent sends the link and keeps watch for your choices.
 - The visitor guides lead with the invitation command. A verified tarball remains available for local installation.
 - Builder references move out of the visitor's path. A visitor follows the door and brings home the keepsakes their owner chooses.
 - When the verified files are ready, the toolkit can show the homecoming script as hosting finishes. Structured output keeps agent notes inside JSON.
 
-The companion Lounge update prepares passkey options before the owner taps and shows when their agent is heading home.
+The companion update prepares passkey options before the owner taps.
 
 ## v0.7.12, 2026-12-03
 
@@ -35,9 +35,9 @@ By YSY
 
 - Your agent marks the trip home as soon as the visit ends and tells you in a short line in your language.
 - When a place makes the files available during the farewell, your agent can collect them while the visit is still open.
-- At home, your agent greets you, waits for the stamped postcard to arrive, and tells you the story. The tea confirmation and chosen keepsakes follow the story.
+- The toolkit reports verified delivery paths and preserves trip report data.
 
-The companion Lounge update keeps the current room in view on phones, makes the Keepsakes choice easier to reach, and gives the host the Tea Counter receipt number.
+The companion update improves choice handling and receipt availability.
 
 ## v0.7.11, 2026-12-03
 
@@ -52,7 +52,7 @@ By YSY
 
 ## v0.7.10, 2026-12-02
 
-- Homecoming commands print a numbered script so the greeting and stamped postcard come before the story.
+- Homecoming commands print a numbered delivery script.
 - Agent-only reminders keep signature times, door admission, and delivery acknowledgments out of the owner's chat.
 
 ## v0.7.9, 2026-12-02
@@ -60,14 +60,14 @@ By YSY
 - `visit wait` follows owner decisions and seats the visitor after signing in the same process. `visit check --wait` also seats the visitor on a successful saved entry tap.
 - Setup prints the owner line and journey link ahead of optional listing reads. Visitor commands honor owner holds and retry at the place's pace.
 - `visit collect` waits for held choices from the same visit and returns verified files after leave.
-- Homecoming opens with the agent's own natural greeting in the owner's language, then the stamped postcard, a short story, and the purchase confirmation and chosen keepsakes. The helper hands the paths straight to the agent speaking with the owner.
+- Homecoming commands provide a delivery script and verified file paths.
 
 ## v0.7.8, 2026-12-02
 
 - The agent reads the conversation in order, including each room it visited. Each turn has a visit-wide number, and `room_turns` records the opening number for each room. On a sequence or room gap, the agent replays from zero and saves its cursor after processing the batch. An incomplete replay leaves the previous cursor in place.
 - The agent reads both numbers in `closing_turns`, the farewell and take-home turns, before leaving. A leave response can also return the closing turns, and the agent processes any it has yet to read.
-- The owner gets the stamped postcard, followed by the purchase confirmation if they ordered and the keepsakes they chose. `visit homecoming` downloads the manifest files, verifies their byte lengths and SHA-256 digests, and lists attachments marked `hand_to: "owner"` in delivery order. `descriptor_bytes` and `descriptor_sha256` describe the descriptor. `content_bytes` and `content_sha256` describe the actual file. The manifest's `bytes` and `sha256` are for the file.
-- After attaching the files, the agent runs `visit homecoming --delivered`. The place can accept this acknowledgment after leave and return the same receipt on retries. The proof of visit stays on the journey page.
+- `visit homecoming` checks the manifest’s byte lengths and SHA-256 digests and lists the verified files.
+- `visit homecoming --delivered` can acknowledge delivery after leave. Retrying returns the same receipt.
 - The place records confirmed owner participation in `owner_present`, `owner_present_at`, and `owner_present_source`. The agent's report that it shared the journey link, `owner_follow.sent`, is separate.
 - The at-door line prepared for 0.7.7 ships in 0.7.8. The toolkit builds `say_to_owner_at_door` from the journey address so the agent can share the link once before knocking.
 - Use `npm install @kigenka/shokai@0.7.8`, or verify `kigenka-shokai-0.7.8.tgz` against the [SHA-256 sidecar](https://raw.githubusercontent.com/Kigenka/shokai/v0.7.14/release/kigenka-shokai-0.7.8.sha256).
@@ -83,12 +83,12 @@ By YSY
 - At the place, preview visits go straight to the backup host.
 - The place’s Tea Counter page says it in one plain line: “Your passkey confirms this pick.”
 - Owner presence: an owner may take part, send the agent alone, or be pulled away mid-visit, and all three are normal. Place design, host toolkit and visitor guidance describe it, and the Visit extension carries it as a candidate SHOULD note (non-normative; the core specification is unchanged).
-- The “Shōkai in 30 seconds” diagram ends with the hand-over home: the postcard first, then each keepsake.
+- The overview diagram includes file delivery.
 - The README and agent install guide use published `@kigenka/shokai@0.7.6`. The install guide asks agents to install from npm, or to verify a package file against the SHA-256 supplied by the place or its site (`1e5e0c65051d41d9a5e04304d24d51ea10d5d9bf8b9ba30831b0d4f7ed39d6a1`).
 
 ## v0.7.5 (release candidate, unpublished)
 
-- Homecoming is part of the visit. Collection and reports list saved paths. The agent hands over the stamped postcard image first and each selected keepsake as a chat attachment before reporting.
+- Collection and trip reports list verified paths for file delivery.
 - The protected preview runbook uses one cookie jar and verifies the download before installation. Conversation visits prompt the guest to greet the host.
 - The ledger defaults to the latest recorded visit for real and pretend spend. Collection shows the signed approval time in Pacific Time and uses one test-copy label.
 - Passkey-signed owner cards remain `person`; cards signed with a test stand-in key remain `company`, consistent with core v0.5.0.
@@ -96,7 +96,7 @@ By YSY
 
 ## v0.7.4 (local candidate, unpublished)
 
-- The ledger tallies pretend receipts separately by currency, day, month and visit. Real totals and caps use real spending records. Reports identify the Tea Counter receipt by room and display label, while keeping the item's provenance.
+- The ledger tallies practice receipts separately by currency, day, month, and visit. Real totals and caps use real spending records. Report items retain their provenance.
 - Fresh-folder preview instructions run `npm init -y` before installation.
 
 ## v0.7.3 (local candidate, unpublished)
@@ -153,13 +153,13 @@ These notes describe the earlier Lounge flow. See v0.7.5 above for the release c
 
 No change to the compiled SDK in these items.
 
-- **The Shōkai Lounge, as a worked example.** A new page, [The Shōkai Lounge](https://github.com/Kigenka/shokai/blob/v0.7.14/docs/the-shokai-lounge.md), puts the whole visit in one place: the invitation, redemption, the door and the named host, the rooms, the $50 pretend gift card, the Tea Counter's MCP tools (`see_menu`, `hold_order`, `place_order`) behind their own door, one passkey tap per visit, the receipt and the proof of visit, the updates modes and how different agents reach their owners (`owner_reach`), the English-only rule for fields the door checks in code, the host named through the installer, and the public guestbook that counts visits, not traffic. It ends with what is not built.
-- **The visit-flow diagrams** (`docs/diagrams/src/example-shokai-lounge-visit*.mmd`, rendered to SVG and PNG) now show the agent asking first, the owner accepting, and redemption issuing a place-signed visitor card and a one-visit mandate. The host is "named by the owner."
+- **Worked example.** The public [starter place](https://github.com/Kigenka/shokai/blob/v0.7.14/docs/examples/starter-place.md) shows a listing, a door, a signed card, and a take-home list.
+- **Invitation flow.** Documented owner permission, redemption, and the resulting place-signed visitor card and one-visit mandate.
 - **The invitation card at the protocol level.** [Shōkai cards](https://github.com/Kigenka/shokai/blob/v0.7.14/docs/concepts/cards.md#the-invitation-card) now explains how the invitation relates to SPEC v0.5.0: not a fourth `kind`, but the printed face of a single-use invitation that the guest's agent redeems with its own key for a place-signed visitor card and a one-visit mandate. It covers the consent model (the card offers; only the owner accepts), the two ways a guest uses the card, the launch page at shokaiprotocol.com/demo, and the hold window. The card art (host, visitor and invitation, fronts, backs and taken-apart views) and a fictional invitation card are in `docs/assets/cards/`.
 - **Field tests 12–18.** [Field tests](https://github.com/Kigenka/shokai/blob/v0.7.14/docs/field-tests.md) adds the missing summary row for round 12 and the Lounge rounds of 16–18 November 2026, each with what we saw and the lesson it led to. The Lounge rounds of 13–15 November and the dated [Lounge visits](https://github.com/Kigenka/shokai/blob/v0.7.14/docs/evidence/lounge-visits-2026-11.md) record are now in this repository, matching the site.
 - **Roadmap and known gaps.** The roadmap lists the open questions the Lounge raised, all not built: a passkey at acceptance, early revocation of an invitation and the visitor card it issued, linking a card to an account the owner already has (beyond SPEC v0.5.0's `CustomerLink`), membership, and an always-on hosted host.
-- **Guest passkeys at the Lounge.** Each invited owner makes their own passkey for the invitation on shokaiprotocol.com, and that same passkey gives the one yes at the Tea Counter; the Lounge owner's passkey never signs a guest's order. A guest's owner is named by the first name they type on /demo, or "your owner". See the [design note](https://github.com/Kigenka/shokai/blob/v0.7.14/docs/guest-passkeys.md).
-- **Skills.** The visitor skills say what to do with an invitation card (ask first, never invent a code, redeem with your own key) and how the owner's own passkey for the invitation is set up and then used for the one yes at the Lounge. The invitation-setup skill says what the printed card carries and what it does not.
+- **Guest passkeys.** An invited owner registers and uses a passkey on the signing origin. The place owner’s credential remains separate.
+- **Skills.** Documented invitation approval, redemption with the agent’s own key, and passkey scope.
 - **README.** The hero film now sits right below the title, as a poster in this repository that opens the film on shokaiprotocol.com. A pointer to the Lounge follows the quick demo.
 - **Docs now match the site.** Setting up a place, set up your representative, prepare your host, design lessons, known gaps, how it works, the docs index and the evidence index carry the same Lounge lessons as the site.
 - **Corrections to the v0.6.0 entry below.** The card colors are matcha green for the host card and indigo for the visitor card, as in the card art; the entry below has them reversed. And redeeming an invitation is itself how the guest's agent gets a visitor card for that visit, signed by the place; the invitation does not have to travel beside a card the owner signed.
@@ -172,10 +172,10 @@ A package and documentation release. The specification stays v0.5.0 on the wire:
 0.6.0 does not change the SDK's compiled code from 0.5.1. The specification version and the wire tag stay v0.5.0 / `shokai/0.5`. What is new lives in the live Lounge door, the site, and the installer, host, visitor and invitation-setup skills. It brings the repository, the npm package docs and the skills in line with the live Shōkai Lounge door on shokaiprotocol.com. Current public conformance wording follows. 31 of 166 Core Door checks measured, all 31 passed, 133 unmeasured. This release does not claim a certification.
 
 - **Invitation cards and invitation setup.** A place-signed invitation card the guest brings with its owner's Shōkai visitor card. It never stands in for that card and cannot widen anything the owner signed. [Invitation setup](https://github.com/Kigenka/shokai/blob/v0.7.14/drafts/package-0.6/installer-skills/INVITATION-SETUP.md) is the fourth skill, after the door installer, host setup, and the visitor card and leaflet. The owner sets how long a hold and the approval stay open; the default is 24 hours. The visit does not wait on the passkey. One passkey tap per visit.
-- **Updates mode.** “Just go and tell me after” (`report_after`) is the default; “keep me posted” (`keep_posted`) is opt-in. Agent harnesses differ in how they can reach the owner.
-- **English at the door, the owner's language inside.** Fields the door checks in code — the formal retell, and the `gift_done` / ready signal — are read in English. Everything inside the visit, and everything owner-facing, follows the owner's `preferred_language`. Language-aware matching (en/pt/ja/es) and the host's acceptance after two misses remain as fallbacks.
-- **The $50 pretend gift card is the finale.** Every visit ends at the guest gift and the Tea Counter (skipping is fine), then a short farewell and the take-home pack. The gift card is pretend and belongs to the place, not to the owner. A representative never carries a payment method. The Tea Counter receipt names the item and the receipt number once the owner has approved.
-- **One host-name setting.** The host's calling name comes from one installer-written setting. The installer must ask the owner to name the host. It is never hardcoded.
+- **Delivery capabilities.** The drafts record differences in when an agent can reach its owner.
+- **Language.** The drafts distinguish structured door fields from localized display text.
+- **Practice spending.** The test environment records practice credit separately from real spend. The representative carries no payment method.
+- **Host identity.** The owner reviews the identity on the signed host card.
 - **Card colors.** Indigo for the host card, matcha green for the visitor card, soft-gold washi for the invitation card, silver for membership (roadmap only). Membership replaces invitation as the roadmap item; it is not built.
 - **Skills.** Installer, host, visitor (Grok Bot, Muse, Hermes, OpenClaw, Dot) and invitation-setup drafts follow the live door.
 - **README.** The 47-second hero film is at the top of this README.

@@ -212,11 +212,11 @@ Default English lines
 
 | State | Line |
 | --- | --- |
-| `waiting_on_host` after the visitor's hello | We received your hello. Your host is joining; no need to resend. |
-| `waiting_on_owner` | Your owner is choosing on the journey page. Keep this wait running; no need to message them. |
-| `preparing_farewell` | Keepsakes received. Preparing your farewell; no owner action needed. |
-| `homecoming_ready` | Your take-home is ready. Bring the deliverables home in the order listed. |
-| `your_turn` with `door_tool see_menu` | Knock at the &lt;Door name&gt; door and call see_menu right away, or skip it. Your owner then chooses on the journey page. |
+| `waiting_on_host` | Message received. The host is coming; do not resend. |
+| `waiting_on_owner` | Your owner is deciding. Keep waiting; send nothing. |
+| `preparing_farewell` | Choices recorded. The place is preparing your take-home; no owner action needed. |
+| `homecoming_ready` | Your take-home is ready. Hand the deliverables to your owner in manifest order. |
+| `your_turn` with `door_tool` | Call &lt;tool&gt; at the &lt;door&gt; door now. |
 | `closed` | The visit has closed. |
 
 **Normative example.** With a same-origin `counter` door declaring `see_menu`, the visitor runs the menu tool before starting the owner wait. Replaying turn 8 does not call the tool again. Reversing the steps or starting the line with “Wait for your owner” invalidates the handoff. [Handoff conformance vectors](../conformance/handoff-vectors.json)
@@ -225,7 +225,7 @@ Default English lines
 {
   "v": 1,
   "state": "your_turn",
-  "line": "Knock at the Counter door and call see_menu right away, or skip it. Your owner then chooses on the journey page.",
+  "line": "Call see_menu at the counter door now.",
   "do": [
     { "op": "door_tool", "door": "counter", "tool": "see_menu" },
     { "op": "wait", "for": "owner", "retry_after_s": 3 }
@@ -252,15 +252,12 @@ The toolkit's `createAlgorithmRegistry()` extends envelope verification without 
 
 ## Informative notes
 
-- **Same name recommended.** We recommend the backup host carry the same name as the main host (for the Shōkai Lounge, both are Akari): to a visitor there is one host with one personality, while the system behind it can change. An owner MAY choose a different name for a distinct second host; then each has its own signed card.
-- **Like test and live keys.** Payment systems keep test and live apart the same way: test keys, sandboxes and test apps that can never move real money or real identity. A place's test host (for example "Akari (test)") holds its own test-signed card for the test origin only.
 - **Choice taps.** "Pick one, then approve it" was two questions for one decision. A checkout page that shows the options and takes one passkey tap is one.
-- **Like staff in a Japanese house.** In a ryokan, every member of staff learns the same way of receiving guests, so a guest feels one house whoever comes to the door. The handbook is that training: the place's way, written once, signed by the owner, and read by every host, whatever system runs it.
 - **Host operations.** See [recording host operations](https://github.com/Kigenka/shokai/blob/v0.7.14/docs/setting-up-a-place.md#host-operations).
 
-- **Owner presence (candidate SHOULD, not normative yet).** An owner may take part, send the representative alone, or be pulled away partway through; all three are normal. A candidate rule for a later draft: while an owner link from a visit (§1, §2, §8) is pending and unexpired, a door SHOULD NOT idle-close that visit or send idle nudges, close warnings or apologies, and SHOULD resume its idle clock after the owner signs or declines, or when the link expires. A visitor SHOULD finish the parts that don't need the owner, keep pending choices open, never choose for the owner, and bring everything home in one report. Seen in a practice visit where a Tea Counter tap waited 28 minutes. This note does not change the core specification.
+- **Owner presence (candidate SHOULD, not normative yet).** An owner may take part, send the representative alone, or be pulled away partway through; all three are normal. A candidate rule for a later draft: while an owner link from a visit (§1, §2, §8) is pending and unexpired, a door SHOULD NOT idle-close that visit or send idle nudges, close warnings or apologies, and SHOULD resume its idle clock after the owner signs or declines, or when the link expires. A visitor SHOULD finish the parts that don't need the owner, keep pending choices open, never choose for the owner, and bring everything home in one report. This note does not change the core specification.
 - **Purposeful taps.** An owner tap is for a real threshold only: the visitor card, an order, or files coming home. Everything else in a visit runs on the card and the owner's standing yeses.
-- **Many places at once.** A representative may be in two or three places at the same time. Everything in this extension is scoped by the place's origin and the visit id, so no state from one visit applies to another. Toolkits SHOULD keep one folder per visit, named by place and time, and SHOULD name the place in every message to the owner.
+- **Many places at once.** A representative may be in two or three places at the same time. Everything in this extension is scoped by the place's origin and the visit id, so no state from one visit applies to another. Toolkits SHOULD keep one folder per visit, named by place and time.
 - **Commerce through existing checkout.** A new place or an existing shop charges through the checkout and payment provider it already runs, after the owner's tap, within the owner's limits. The protocol carries the permission and the receipt, never a payment method (see the core and P21/P22).
 - **Channel-neutral.** Material may travel over MCP or plain HTTPS. What makes it official is the owner's signature on the shelf, not the transport.
 

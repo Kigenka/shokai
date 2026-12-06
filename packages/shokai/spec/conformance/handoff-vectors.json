@@ -20,7 +20,7 @@
       "handoff": {
         "v": 1,
         "state": "your_turn",
-        "line": "Knock at the Counter door and call see_menu right away, or skip it. Your owner then chooses on the journey page.",
+        "line": "Call see_menu at the counter door now.",
         "do": [
           {
             "op": "door_tool",
@@ -47,7 +47,7 @@
       "handoff": {
         "v": 1,
         "state": "your_turn",
-        "line": "Knock at the Counter door and call see_menu right away, or skip it. Your owner then chooses on the journey page.",
+        "line": "Call see_menu at the counter door now.",
         "do": [
           {
             "op": "door_tool",
@@ -76,7 +76,7 @@
       "handoff": {
         "v": 1,
         "state": "future_state",
-        "line": "Knock at the Counter door and call see_menu right away, or skip it. Your owner then chooses on the journey page.",
+        "line": "Call see_menu at the counter door now.",
         "do": [
           {
             "op": "door_tool",
@@ -102,7 +102,7 @@
       "handoff": {
         "v": 1,
         "state": "your_turn",
-        "line": "Knock at the Counter door and call see_menu right away, or skip it. Your owner then chooses on the journey page.",
+        "line": "Call see_menu at the counter door now.",
         "do": [
           {
             "op": "door_tool",
@@ -123,7 +123,7 @@
       "handoff": {
         "v": 1,
         "state": "your_turn",
-        "line": "Knock at the Counter door and call see_menu right away, or skip it. Your owner then chooses on the journey page.",
+        "line": "Call see_menu at the counter door now.",
         "do": [
           {
             "op": "door_tool",
@@ -144,7 +144,7 @@
       "handoff": {
         "v": 1,
         "state": "your_turn",
-        "line": "Knock at the Counter door and call see_menu right away, or skip it. Your owner then chooses on the journey page.",
+        "line": "Call see_menu at the counter door now.",
         "do": [
           {
             "op": "door_tool",
@@ -179,7 +179,7 @@
       "handoff": {
         "v": 1,
         "state": "your_turn",
-        "line": "Knock at the Counter door and call see_menu right away, or skip it. Your owner then chooses on the journey page.",
+        "line": "Call see_menu at the counter door now.",
         "do": [
           {
             "op": "wait",
@@ -231,7 +231,7 @@
       "handoff": {
         "v": 1,
         "state": "waiting_on_host",
-        "line": "We received your hello. Your host is joining; no need to resend.",
+        "line": "Message received. The host is coming; do not resend.",
         "do": [],
         "retry_after_s": 3,
         "resend": false
@@ -245,7 +245,7 @@
       "handoff": {
         "v": 1,
         "state": "waiting_on_host",
-        "line": "We received your hello. Your host is joining; no need to resend.",
+        "line": "Message received. The host is coming; do not resend.",
         "do": [],
         "retry_after_s": 3
       },
@@ -260,7 +260,7 @@
       "handoff": {
         "v": 1,
         "state": "waiting_on_host",
-        "line": "We received your hello. Your host is joining; no need to resend.",
+        "line": "Message received. The host is coming; do not resend.",
         "do": [],
         "resend": false
       },
@@ -275,7 +275,7 @@
       "handoff": {
         "v": 1,
         "state": "your_turn",
-        "line": "Knock at the Counter door and call see_menu right away, or skip it. Your owner then chooses on the journey page.",
+        "line": "Call see_menu at the counter door now.",
         "do": [
           {
             "op": "door_tool",
