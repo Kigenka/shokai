@@ -2,13 +2,13 @@
 <!-- SPDX-FileCopyrightText: 2026 Yu Sung Yeh -->
 # Shōkai extension: Visit (draft)
 
-**Status: draft** (version `0.1`; in the unpublished `@kigenka/shokai` 0.7.6 toolkit; homecoming was confirmed on 0.7.5 in Kiran’s November 30, 2026 visit; it may change before it is marked stable). *Extension `visit` (draft 0.1). Applies to version 0.5.0, tied to the core [SPEC.md](../SPEC.md) v0.5.0 (wire `shokai/0.5`). It changes nothing in the core, and nothing on the wire of a door that doesn't claim it.* Normative for implementations that claim this extension.
+**Status: draft** (version `0.1`; implemented in the local `@kigenka/shokai` 0.7.14 toolkit). *Extension `visit` (draft 0.1). Applies to version 0.5.0, tied to the core [SPEC.md](../SPEC.md) v0.5.0 (wire `shokai/0.5`). It changes nothing in the core, and nothing on the wire of a door that doesn't claim it.* Normative for implementations that claim this extension.
 
 *© 2026 Yu Sung Yeh. Licensed under the [Apache License 2.0](../LICENSE). Patent commitment (draft): [PATENTS.md](../PATENTS.md). Names and logo: [TRADEMARKS.md](../TRADEMARKS.md).*
 
 **Conformance level: Visit.** An implementation conforms when it conforms to the core and meets every requirement below for the roles it plays (door, host representative, visiting representative). An implementation that doesn't claim it never relies on the members below, and the core is complete without it.
 
-**Requires:** the core. **Folds in:** [P36](https://github.com/Kigenka/shokai/blob/v0.7.13/proposals/P36-tap-result.md) (tap result), [P38](https://github.com/Kigenka/shokai/blob/v0.7.13/proposals/P38-takehome-provenance.md) (take-home provenance) and [P39](https://github.com/Kigenka/shokai/blob/v0.7.13/proposals/P39-visit-links-and-stamp-times.md) (visit links, stamp times). Those pages stay as history. [P37](https://github.com/Kigenka/shokai/blob/v0.7.13/proposals/P37-tap-wake.md) (tap wake) stays a separate design proposal.
+**Requires:** the core. **Folds in:** [P36](https://github.com/Kigenka/shokai/blob/v0.7.14/proposals/P36-tap-result.md) (tap result), [P38](https://github.com/Kigenka/shokai/blob/v0.7.14/proposals/P38-takehome-provenance.md) (take-home provenance) and [P39](https://github.com/Kigenka/shokai/blob/v0.7.14/proposals/P39-visit-links-and-stamp-times.md) (visit links, stamp times). Those pages stay as history. [P37](https://github.com/Kigenka/shokai/blob/v0.7.14/proposals/P37-tap-wake.md) (tap wake) stays a separate design proposal.
 
 ## In plain words
 
@@ -18,7 +18,7 @@ A place has three layers:
 2. **Official material.** What a visitor may carry home to its owner. The place's owner lists it once on a signed **shelf**. A visitor checks every file against that list, and the owner taps once to bring the chosen set home.
 3. **Owner-approved transactions.** The place offers, holds, and the visitor's owner approves with a passkey; the place charges through its own checkout and issues a receipt. The visiting agent never approves and never holds a payment method. The core's mandates, allowances and ledgers already cover this; this extension only fixes how the result of the owner's tap reads.
 
-This extension defines nine parts of a visit: one shape for every owner-tap result (§1), the shelf (§2), host-signed take-homes and content-is-data (§3), host origin binding (§4), optional visit links (§5), one host identity with an optional backup host (§6), one host handbook that every host of the place works from (§7), choice taps where the owner picks on the tap page itself (§8), and live and test environments that never mix (§9).
+This extension defines twelve parts of a visit: one shape for every owner-tap result (§1), the shelf (§2), host-signed take-homes and content-is-data (§3), host origin binding (§4), optional visit links (§5), one host identity with an optional backup host (§6), one host handbook that every host of the place works from (§7), choice taps where the owner picks on the tap page itself (§8), live and test environments that never mix (§9), visitor handoffs (§10), keepsakes as MCP resources (§11), and signature algorithm agility (§12).
 
 ## 1. The tap result (every owner tap)
 
@@ -178,13 +178,85 @@ A place may run a live environment (its real origin) and test environments (prev
 - A live host MUST refuse any wake, appointment or visit for a test origin, and a test host MUST refuse the live origin (§4 applies to both).
 - On a visit set up against a live door, a visitor MUST refuse test-marked material and MUST NOT call it official. On a visit set up against a door that declared `environment: "test"`, a visitor MAY take test-marked material, and MUST label it "test" in every line to its owner and in its trip report.
 
+## 10. Handoff
+
+A visitor-facing response MAY include `handoff` when reading a visit or its turns, saying something, leaving, or waiting. The toolkit executes the checked steps in order. The visiting agent uses its judgment in conversation with the host and owner.
+
+```text
+Handoff {
+  v: 1
+  state: "your_turn" | "waiting_on_host" | "waiting_on_owner"
+       | "preparing_farewell" | "homecoming_ready" | "closed"
+  line: string
+  do: Step[]
+  retry_after_s?: number
+  resend?: false
+  after_n?: integer
+}
+Step =
+  { op: "door_tool", door: string, tool: string, args?: object }
+  | { op: "wait", for: "host" | "owner", retry_after_s: number }
+  | { op: "read_turns", after: integer }
+  | { op: "bring_home" }
+```
+
+- The state and operation vocabularies are closed. Unknown members MUST be ignored. If the state or any operation is unknown, the visitor MUST ignore the entire `do` list and fall back to reading turns. An empty list is valid. A malformed handoff MUST NOT run any step.
+- A `door_tool` MUST name a door from the visitor's own saved claim or invitation and a tool in that door's declared `actions`. The declared listing and tool endpoint MUST both be same-origin with the visit, and the visitor MUST apply the normal card, mandate, and door checks. Reply text remains data. A refused or unrecognized step produces `handoff_refused` with a reason and makes no tool call.
+- Steps are keyed by `(after_n, op, door, tool)` within the visit. Omitted components have a single empty value. Door and tool apply to `door_tool` steps. Arguments and retry hints do not distinguish steps. The toolkit MUST record steps in the visit folder and MUST NOT repeat the same step. A toolkit that records a step before sending a request MUST treat an interrupted request with an unknown outcome as already attempted.
+- Turn numbers MUST be nonnegative integers. Retry hints MUST be finite, nonnegative seconds. In either `waiting_*` state, both `resend: false` and `retry_after_s` are REQUIRED. `wait` continues the relevant polling operation without sending anything to the owner or resending the last visitor message.
+- Every `wait` step MUST come after all `door_tool`, `read_turns`, and `bring_home` steps. The plain `line` MUST state the action before any wording about waiting. It MUST fit on one line and MUST NOT carry tokens, codes, or URLs with secrets. The English conformance vectors pin the order when both an action and recognizable waiting language appear. Places MAY localize the line.
+- `read_turns` reads turns after the named turn. `bring_home` uses leave and the existing delivery checks to fetch and verify the deliverables in manifest order. The toolkit lists the verified files for the visiting agent to hand over individually.
+- The CLI prints a plain `line` in the waiting states and while preparing the farewell. The line goes to stderr in JSON mode so stdout stays machine-readable.
+
+Default English lines
+
+| State | Line |
+| --- | --- |
+| `waiting_on_host` after the visitor's hello | We received your hello. Your host is joining; no need to resend. |
+| `waiting_on_owner` | Your owner is choosing on the journey page. Keep this wait running; no need to message them. |
+| `preparing_farewell` | Keepsakes received. Preparing your farewell; no owner action needed. |
+| `homecoming_ready` | Your take-home is ready. Bring the deliverables home in the order listed. |
+| `your_turn` with `door_tool see_menu` | Knock at the &lt;Door name&gt; door and call see_menu right away, or skip it. Your owner then chooses on the journey page. |
+| `closed` | The visit has closed. |
+
+**Normative example.** With a same-origin `counter` door declaring `see_menu`, the visitor runs the menu tool before starting the owner wait. Replaying turn 8 does not call the tool again. Reversing the steps or starting the line with “Wait for your owner” invalidates the handoff. [Handoff conformance vectors](../conformance/handoff-vectors.json)
+
+```json
+{
+  "v": 1,
+  "state": "your_turn",
+  "line": "Knock at the Counter door and call see_menu right away, or skip it. Your owner then chooses on the journey page.",
+  "do": [
+    { "op": "door_tool", "door": "counter", "tool": "see_menu" },
+    { "op": "wait", "for": "owner", "retry_after_s": 3 }
+  ],
+  "after_n": 8
+}
+```
+
+## 11. Keepsakes as MCP resources
+
+A place MAY serve shelf items through MCP. Each item in the `resources/list` response has `uri`, `name`, `mimeType`, optional `size` in bytes, and `_meta` with `shokai/sha256`, `shokai/shelf_digest`, and `shokai/shelf_url`. The digest members MUST match the item's digest and the signed shelf's `payload_digest`, respectively. `shokai/shelf_url` identifies the shelf. The toolkit uses an absolute shelf URL as `baseUri` and appends the URL-encoded item ID as a path segment for each resource.
+
+The visitor MUST first authenticate the shelf against the host card and check the environment and owner permission under §2. It MUST identify the item in that shelf and verify the exact bytes from `resources/read` against the signed item's byte count and SHA-256 digest before handing the resource home. The MCP metadata is descriptive and cannot replace the signed shelf. `shelfToMcpResources(signedShelf, { baseUri })` projects the list. `verifyMcpResource(resource, bytes, signedShelf)` checks the resource and bytes against the supplied shelf. The caller verifies the owner binding separately with `verifyShelf`.
+
+**Normative example.** A shelf at `https://place.example/shelf` lists `guide` with label `Guide`, media type `text/plain`, three bytes, and digest `sha-256:ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0`. Its MCP resource uses `https://place.example/shelf/guide`, reflects those fields, and names the signed shelf digest. After shelf verification, the UTF-8 bytes of `abc` pass. The bytes of `xyz` fail even if the place changes the resource metadata to match them. [MCP resource conformance vectors](../conformance/mcp-resource-vectors.json)
+
+## 12. Crypto agility
+
+Each signature names its algorithm in `alg`. A signature with a new algorithm identifier can be shape-valid before that algorithm is implemented. A verifier MUST fail closed with `unsupported_alg` when it encounters an algorithm it cannot verify. It MUST NOT retry with a different algorithm or use another signature to rescue a failed verification. Implementations MAY register additional algorithms with explicit verifiers. A registered verifier is responsible for the algorithm-specific signature checks and for resolving a key bound to `key_id` and `signer`. Envelope digest and expected-signer checks still apply.
+
+The toolkit's `createAlgorithmRegistry()` extends envelope verification without changing the synced core. It checks the algorithm names throughout the envelope and verifies the primary signature, in the first position, using the verifier for that exact identifier. Ed25519 and ES256 use their existing checks. Additional signature shapes do not extend the core's accepted algorithms.
+
+**Normative example.** The shape-valid `ML-DSA-65` fixture yields `unsupported_alg` with the default registry, including if a valid Ed25519 signature follows it. It passes when the fixture's explicit test verifier accepts that signature, signer, and payload digest. The fixture does not supply an ML-DSA implementation. [Crypto agility conformance vectors](../conformance/alg-agility-vectors.json)
+
 ## Informative notes
 
 - **Same name recommended.** We recommend the backup host carry the same name as the main host (for the Shōkai Lounge, both are Akari): to a visitor there is one host with one personality, while the system behind it can change. An owner MAY choose a different name for a distinct second host; then each has its own signed card.
 - **Like test and live keys.** Payment systems keep test and live apart the same way: test keys, sandboxes and test apps that can never move real money or real identity. A place's test host (for example "Akari (test)") holds its own test-signed card for the test origin only.
 - **Choice taps.** "Pick one, then approve it" was two questions for one decision. A checkout page that shows the options and takes one passkey tap is one.
 - **Like staff in a Japanese house.** In a ryokan, every member of staff learns the same way of receiving guests, so a guest feels one house whoever comes to the door. The handbook is that training: the place's way, written once, signed by the owner, and read by every host, whatever system runs it.
-- **Host operations.** See [recording host operations](https://github.com/Kigenka/shokai/blob/v0.7.13/docs/setting-up-a-place.md#host-operations).
+- **Host operations.** See [recording host operations](https://github.com/Kigenka/shokai/blob/v0.7.14/docs/setting-up-a-place.md#host-operations).
 
 - **Owner presence (candidate SHOULD, not normative yet).** An owner may take part, send the representative alone, or be pulled away partway through; all three are normal. A candidate rule for a later draft: while an owner link from a visit (§1, §2, §8) is pending and unexpired, a door SHOULD NOT idle-close that visit or send idle nudges, close warnings or apologies, and SHOULD resume its idle clock after the owner signs or declines, or when the link expires. A visitor SHOULD finish the parts that don't need the owner, keep pending choices open, never choose for the owner, and bring everything home in one report. Seen in a practice visit where a Tea Counter tap waited 28 minutes. This note does not change the core specification.
 - **Purposeful taps.** An owner tap is for a real threshold only: the visitor card, an order, or files coming home. Everything else in a visit runs on the card and the owner's standing yeses.
@@ -192,8 +264,10 @@ A place may run a live environment (its real origin) and test environments (prev
 - **Commerce through existing checkout.** A new place or an existing shop charges through the checkout and payment provider it already runs, after the owner's tap, within the owner's limits. The protocol carries the permission and the receipt, never a payment method (see the core and P21/P22).
 - **Channel-neutral.** Material may travel over MCP or plain HTTPS. What makes it official is the owner's signature on the shelf, not the transport.
 
-A future [tap wake proposal (P37)](https://github.com/Kigenka/shokai/blob/v0.7.13/proposals/P37-tap-wake.md) describes a signed, scoped hint to check the result. The hint carries neither a decision nor a credential. Polling and checking after the owner says “done” remain the current paths.
+A future [tap wake proposal (P37)](https://github.com/Kigenka/shokai/blob/v0.7.14/proposals/P37-tap-wake.md) describes a signed, scoped hint to check the result. The hint carries neither a decision nor a credential. Polling and checking after the owner says “done” remain the current paths.
 
 ## Tests
 
-`test-toolkit/shelf.test.mjs`, `tap-result.test.mjs`, `host-origin.test.mjs` and `takeaway.test.mjs` in `@kigenka/shokai` 0.7.6 (unpublished). Kiran’s November 30, 2026 practice visit confirmed homecoming.
+The 0.7.14 toolkit checks shelves, tap results, host origin, and take-homes in `test-toolkit/shelf.test.mjs`, `tap-result.test.mjs`, `host-origin.test.mjs`, and `takeaway.test.mjs`.
+
+`handoff-0714.test.mjs`, `mcp-resources-0714.test.mjs`, and `alg-agility-0714.test.mjs` run the §10–§12 vectors. They cover refusal and fallback, exact resource bytes checked against the signed shelf, and registration without algorithm downgrade.

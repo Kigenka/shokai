@@ -1,0 +1,319 @@
+{
+  "note": "Visit §10 handoff shape, planning and fallback.",
+  "context": {
+    "origin": "https://place.example",
+    "claim": {
+      "doors": {
+        "counter": {
+          "places": "/counter/places",
+          "mcp": "/counter/mcp",
+          "actions": [
+            "see_menu"
+          ]
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "action-before-wait",
+      "handoff": {
+        "v": 1,
+        "state": "your_turn",
+        "line": "Knock at the Counter door and call see_menu right away, or skip it. Your owner then chooses on the journey page.",
+        "do": [
+          {
+            "op": "door_tool",
+            "door": "counter",
+            "tool": "see_menu"
+          },
+          {
+            "op": "wait",
+            "for": "owner",
+            "retry_after_s": 3
+          }
+        ],
+        "after_n": 8
+      },
+      "valid": true,
+      "run": [
+        "door_tool",
+        "wait"
+      ],
+      "refused": []
+    },
+    {
+      "id": "unknown-op-ignored",
+      "handoff": {
+        "v": 1,
+        "state": "your_turn",
+        "line": "Knock at the Counter door and call see_menu right away, or skip it. Your owner then chooses on the journey page.",
+        "do": [
+          {
+            "op": "door_tool",
+            "door": "counter",
+            "tool": "see_menu"
+          },
+          {
+            "op": "wait",
+            "for": "owner",
+            "retry_after_s": 3
+          },
+          {
+            "op": "future_step"
+          }
+        ],
+        "after_n": 8
+      },
+      "valid": true,
+      "run": [],
+      "refused": [
+        "unknown_op"
+      ]
+    },
+    {
+      "id": "unknown-state-ignored",
+      "handoff": {
+        "v": 1,
+        "state": "future_state",
+        "line": "Knock at the Counter door and call see_menu right away, or skip it. Your owner then chooses on the journey page.",
+        "do": [
+          {
+            "op": "door_tool",
+            "door": "counter",
+            "tool": "see_menu"
+          },
+          {
+            "op": "wait",
+            "for": "owner",
+            "retry_after_s": 3
+          }
+        ],
+        "after_n": 8
+      },
+      "valid": true,
+      "run": [],
+      "refused": [
+        "unknown_state"
+      ]
+    },
+    {
+      "id": "door-not-in-claim",
+      "handoff": {
+        "v": 1,
+        "state": "your_turn",
+        "line": "Knock at the Counter door and call see_menu right away, or skip it. Your owner then chooses on the journey page.",
+        "do": [
+          {
+            "op": "door_tool",
+            "door": "other",
+            "tool": "see_menu"
+          }
+        ],
+        "after_n": 8
+      },
+      "valid": true,
+      "run": [],
+      "refused": [
+        "door_not_in_claim"
+      ]
+    },
+    {
+      "id": "tool-not-in-actions",
+      "handoff": {
+        "v": 1,
+        "state": "your_turn",
+        "line": "Knock at the Counter door and call see_menu right away, or skip it. Your owner then chooses on the journey page.",
+        "do": [
+          {
+            "op": "door_tool",
+            "door": "counter",
+            "tool": "other"
+          }
+        ],
+        "after_n": 8
+      },
+      "valid": true,
+      "run": [],
+      "refused": [
+        "tool_not_in_actions"
+      ]
+    },
+    {
+      "id": "cross-origin-door",
+      "handoff": {
+        "v": 1,
+        "state": "your_turn",
+        "line": "Knock at the Counter door and call see_menu right away, or skip it. Your owner then chooses on the journey page.",
+        "do": [
+          {
+            "op": "door_tool",
+            "door": "counter",
+            "tool": "see_menu"
+          }
+        ],
+        "after_n": 8
+      },
+      "valid": true,
+      "run": [],
+      "refused": [
+        "cross_origin_door"
+      ],
+      "context": {
+        "origin": "https://place.example",
+        "claim": {
+          "doors": {
+            "counter": {
+              "places": "/counter/places",
+              "mcp": "https://other.example/counter/mcp",
+              "actions": [
+                "see_menu"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "wait-before-action",
+      "handoff": {
+        "v": 1,
+        "state": "your_turn",
+        "line": "Knock at the Counter door and call see_menu right away, or skip it. Your owner then chooses on the journey page.",
+        "do": [
+          {
+            "op": "wait",
+            "for": "owner",
+            "retry_after_s": 3
+          },
+          {
+            "op": "door_tool",
+            "door": "counter",
+            "tool": "see_menu"
+          }
+        ],
+        "after_n": 8
+      },
+      "valid": false,
+      "run": [],
+      "refused": [
+        "action_before_wait"
+      ]
+    },
+    {
+      "id": "line-with-wait-before-action",
+      "handoff": {
+        "v": 1,
+        "state": "your_turn",
+        "line": "Wait for your owner, then knock and call see_menu.",
+        "do": [
+          {
+            "op": "door_tool",
+            "door": "counter",
+            "tool": "see_menu"
+          },
+          {
+            "op": "wait",
+            "for": "owner",
+            "retry_after_s": 3
+          }
+        ],
+        "after_n": 8
+      },
+      "valid": false,
+      "run": [],
+      "refused": [
+        "action_before_wait"
+      ]
+    },
+    {
+      "id": "waiting-with-resend-false",
+      "handoff": {
+        "v": 1,
+        "state": "waiting_on_host",
+        "line": "We received your hello. Your host is joining; no need to resend.",
+        "do": [],
+        "retry_after_s": 3,
+        "resend": false
+      },
+      "valid": true,
+      "run": [],
+      "refused": []
+    },
+    {
+      "id": "waiting-without-resend-false",
+      "handoff": {
+        "v": 1,
+        "state": "waiting_on_host",
+        "line": "We received your hello. Your host is joining; no need to resend.",
+        "do": [],
+        "retry_after_s": 3
+      },
+      "valid": false,
+      "run": [],
+      "refused": [
+        "invalid_waiting_state"
+      ]
+    },
+    {
+      "id": "waiting-without-retry",
+      "handoff": {
+        "v": 1,
+        "state": "waiting_on_host",
+        "line": "We received your hello. Your host is joining; no need to resend.",
+        "do": [],
+        "resend": false
+      },
+      "valid": false,
+      "run": [],
+      "refused": [
+        "invalid_waiting_state"
+      ]
+    },
+    {
+      "id": "unknown-members-ignored",
+      "handoff": {
+        "v": 1,
+        "state": "your_turn",
+        "line": "Knock at the Counter door and call see_menu right away, or skip it. Your owner then chooses on the journey page.",
+        "do": [
+          {
+            "op": "door_tool",
+            "door": "counter",
+            "tool": "see_menu",
+            "extension": 4
+          },
+          {
+            "op": "wait",
+            "for": "owner",
+            "retry_after_s": 3
+          }
+        ],
+        "after_n": 8,
+        "new_field": true
+      },
+      "valid": true,
+      "run": [
+        "door_tool",
+        "wait"
+      ],
+      "refused": []
+    },
+    {
+      "id": "line-with-url",
+      "handoff": {
+        "v": 1,
+        "state": "waiting_on_host",
+        "line": "Wait at https://place.example/secret.",
+        "do": [],
+        "retry_after_s": 3,
+        "resend": false
+      },
+      "valid": false,
+      "run": [],
+      "refused": [
+        "invalid_handoff"
+      ]
+    }
+  ]
+}

@@ -6,6 +6,8 @@
 
 An owner (a person) signs their representative's Shōkai visitor card, mandates, allowance and consents with a passkey. The **signing page** is the web page where that happens, on the owner's own device. The representative never visits it; it only supplies its public DID and the unsigned items. Shōkai requires no particular signing page: a business can host one for its customers, a platform can build one into its app, and anyone can run their own. While Shōkai is a draft, Kigenka opens sign.kigenka.com for guided signing sessions; it is not an always-on service, it is outside the specification, and it comes with no uptime promise. The reference signing page (§7) lets anyone run their own: it is part of the open reference implementation, under Apache-2.0 like the rest of the reference code. A hosted signing service (such as sign.kigenka.com) is separate: it is Kigenka's commercial offering, not part of the specification or the reference implementation, and nobody needs it to use Shōkai.
 
+The core signature profiles are Ed25519 and ES256. For additional algorithm identifiers, [Visit §12](extensions/visit.md#12-crypto-agility) specifies verifier registration and the `unsupported_alg` result. The existing owner passkey checks still apply.
+
 ## 1. The address
 
 - A passkey belongs to one WebAuthn relying party (RP ID), normally the page's hostname. The page MUST be served over HTTPS at exactly `https://<rp_id>`: no port, no path prefix in the origin, no other subdomain.
@@ -45,7 +47,7 @@ When a Shōkai visitor card is issued, the page can offer a standby revocation (
 
 ## 7. Running your own: checklist
 
-The [reference signing page](https://github.com/Kigenka/shokai/blob/v0.7.13/reference/signing-page/README.md) is a small, dependency-free server that does §2–§4 as its README lists them (since 2026-10-28 it builds every summary from the item's machine fields). Run it on your own domain.
+The [reference signing page](https://github.com/Kigenka/shokai/blob/v0.7.14/reference/signing-page/README.md) is a small, dependency-free server that does §2–§4 as its README lists them (since 2026-10-28 it builds every summary from the item's machine fields). Run it on your own domain.
 
 **Supported languages: English and Japanese.** The reference page words every item in English or Japanese, so it meets §2 item 3 only for owners who read one of them. It is not a conformant signing page for an owner in any other language, and it MUST NOT be described as meeting §2 item 3 for other languages. It doesn't fall back silently:
 - an items file may name the owner's language (`owner_language`, a BCP 47 tag; English when absent). `en` and `ja` tags (such as `en-US` or `ja-JP`) are accepted; for any other language the page refuses to start and says why;

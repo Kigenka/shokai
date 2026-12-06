@@ -2,6 +2,16 @@
 
 By YSY
 
+## 0.7.14, 2026-12-05
+
+By YSY
+
+- The Visit extension defines checked handoffs for door tools, waits, turn reads, and verified file delivery. The visitor toolkit records completed or attempted steps per visit.
+- Signed shelf items can be listed as MCP resources. Visitors verify their bytes against the signed shelf.
+- The toolkit supports explicit signature verifier registration and reports `unsupported_alg` for unsupported signatures.
+- The host toolkit can write a private bearer header file and redact session replies for stdout.
+- The visitor skill starts with the invitation command and the owner link.
+
 ## 0.7.13
 
 By YSY

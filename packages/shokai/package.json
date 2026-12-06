@@ -1,7 +1,7 @@
 {
   "name": "@kigenka/shokai",
-  "version": "0.7.13",
-  "description": "Shōkai 0.7.13 toolkit for visits, owner tap results, signed lists of take-home files, verification, trip reports and host origin binding.",
+  "version": "0.7.14",
+  "description": "Shōkai 0.7.14 toolkit for visits, owner tap results, signed lists of take-home files, verification, trip reports and host origin binding.",
   "license": "Apache-2.0",
   "type": "module",
   "private": true,
@@ -30,6 +30,14 @@
     },
     "./schema.json": "./spec/schema.json",
     "./package.json": "./package.json",
+    "./alg-registry": {
+      "types": "./dist/src/alg-registry.d.ts",
+      "default": "./dist/src/alg-registry.js"
+    },
+    "./handoff": {
+      "types": "./dist/src/handoff.d.ts",
+      "default": "./dist/src/handoff.js"
+    },
     "./visit": {
       "types": "./dist/src/visit.d.ts",
       "default": "./dist/src/visit.js"

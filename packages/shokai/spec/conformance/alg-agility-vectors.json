@@ -1,0 +1,55 @@
+{
+  "note": "Visit §12. The ML-DSA-65 value is a test-verifier fixture. The no-downgrade envelope adds a valid Ed25519 signature.",
+  "envelope": {
+    "payload": {
+      "note": "A kept record."
+    },
+    "payload_digest": "sha-256:6oixXkWy4z1gWNrA_8K4sipKMH-WtOkRo50Ei55iVjU",
+    "signatures": [
+      {
+        "alg": "ML-DSA-65",
+        "key_id": "did:example:shelf-owner#pq",
+        "signer": "did:example:shelf-owner",
+        "signed_at": "2026-12-05T00:00:00Z",
+        "value": "dGVzdC12ZXJpZmllci1maXh0dXJl"
+      }
+    ]
+  },
+  "expected": {
+    "shape_valid": true,
+    "unregistered": {
+      "ok": false,
+      "why": "unsupported_alg"
+    },
+    "registered": {
+      "ok": true,
+      "signer": "did:example:shelf-owner"
+    },
+    "no_downgrade": {
+      "ok": false,
+      "why": "unsupported_alg"
+    }
+  },
+  "noDowngradeEnvelope": {
+    "payload": {
+      "note": "A kept record."
+    },
+    "payload_digest": "sha-256:6oixXkWy4z1gWNrA_8K4sipKMH-WtOkRo50Ei55iVjU",
+    "signatures": [
+      {
+        "alg": "ML-DSA-65",
+        "key_id": "did:example:shelf-owner#pq",
+        "signer": "did:example:shelf-owner",
+        "signed_at": "2026-12-05T00:00:00Z",
+        "value": "dGVzdC12ZXJpZmllci1maXh0dXJl"
+      },
+      {
+        "alg": "Ed25519",
+        "key_id": "did:key:z6Mkia1y3ACgcFZYn34Xm4CVsbtReKU8scJu8kT4ADXsDMmh#z6Mkia1y3ACgcFZYn34Xm4CVsbtReKU8scJu8kT4ADXsDMmh",
+        "signer": "did:key:z6Mkia1y3ACgcFZYn34Xm4CVsbtReKU8scJu8kT4ADXsDMmh",
+        "signed_at": "2026-12-05T00:00:00Z",
+        "value": "gCbrR_EobLTGkpYxKg9VQcGzjeuaA8o2unFtF6ys_pZ9OciSA9ALqtbp_kvwGeVBnqx6hmZB0Q_TRqv5i102Bg"
+      }
+    ]
+  }
+}
