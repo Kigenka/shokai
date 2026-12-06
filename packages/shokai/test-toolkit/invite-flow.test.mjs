@@ -33,7 +33,7 @@ test("invitation setup saves private state and supports the optional tap check",
         assert.ok(representative.public_key);
         assert.ok(body.code === code);
         delete body.code;
-        assert.deepEqual(body, { agent_name: "Noor", preferred_language: "fr-CA", agent_role: role, agent_kind: { family: "other", role: role === "helper" ? "background" : "main" }, owner_name: "Mara Bramble", owner_reach: "turn_end", extra: { ok: true }, color: "green" });
+        assert.deepEqual(body, { agent_name: "Noor", preferred_language: "fr-CA", agent_role: role, agent_kind: { family: "other", role: role === "helper" ? "background" : "main" }, owner_name: "Mara Bramble", owner_reach: "turn_end", extra: { ok: true }, color: "green", toolkit_version: "0.7.15" });
         return Response.json({ card: {}, owner_name: { name: "Name on the invitation" }, mandate: {}, tea_mandate: {}, places: origin + "/places", place,
           standing_instruction: "Private guidance", update_mode: "report_after",
           owner_follow: { url: journey, message: "Follow the visit at " + origin + "/private-follow" },

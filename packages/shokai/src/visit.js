@@ -34,9 +34,9 @@ const TOOLKIT_VERSION = JSON.parse(readFileSync(new URL("../../package.json", im
 
 function toolkitFetch(send = globalThis.fetch) {
   return (url, init = {}) => {
-    const headers = new Headers(init.headers);
-    headers.set("shokai-toolkit", TOOLKIT_VERSION);
-    return send(url, { ...init, headers: Object.fromEntries(headers) });
+    const supplied = init.headers instanceof Headers || Array.isArray(init.headers)
+      ? Object.fromEntries(new Headers(init.headers)) : init.headers;
+    return send(url, { ...init, headers: { ...supplied, "shokai-toolkit": TOOLKIT_VERSION } });
   };
 }
 
@@ -969,13 +969,28 @@ async function runDoor(f, opts, io, automatic, handoffContext) {
   const listing = await requestJson(readFetch, jar, listingUrl);
   const place = listing.data?.places?.[0];
   if (listing.status !== 200 || !place) throw new DoorCliError(`I couldn't load this door's listing (HTTP ${listing.status}).${protectionHint(listing.status, !!opts.access || jar.size > 0)}`);
-  const readOrPost = (url, init) => (init?.method === "POST" ? sameOriginFetch : readFetch)(url, init);
+  let refusal;
+  const readOrPost = async (url, init) => {
+    const response = await (init?.method === "POST" ? sameOriginFetch : readFetch)(url, init);
+    if ([409, 426].includes(response.status)) {
+      const body = await response.clone().json().catch(() => null);
+      if (body?.handoff && typeof body.error === "string") {
+        refusal = cleanDoorReply({ status: response.status, error: body.error, handoff: body.handoff,
+          ...(body.install_line && { install_line: body.install_line }) }, secrets);
+      }
+    }
+    return response;
+  };
   const visit = await knockAtPlace(place, fromSigningPage(claim.card), fromSigningPage(claim[door.mandate]), key, jar, readOrPost);
   doorSecrets(visit.response, secrets);
   doorSecrets(visit.grant, secrets);
   doorSecrets(visit.rooms, secrets);
   if (visit.seat?.seat_id) secrets.add(visit.seat.seat_id);
   if (!visit.seated || !visit.seat) {
+    if (refusal) {
+      io.out(JSON.stringify(refusal));
+      return 1;
+    }
     const decision = visit.response?.decision ?? visit.decision;
     const courtesy = visit.response?.courtesy?.text ?? visit.response?.reason_code;
     io.err(cleanDoorReply([decision, courtesy].filter((line) => typeof line === "string").join(". ")
