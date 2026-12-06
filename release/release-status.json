@@ -8,8 +8,8 @@
     "shokai/0.3"
   ],
   "dist_tag": "latest",
-  "npm_status": "unpublished",
-  "latest_on_npm": "0.7.13",
+  "npm_status": "published",
+  "latest_on_npm": "0.7.15",
   "tarball": "kigenka-shokai-0.7.15.tgz",
   "sha256": "9c19d45cd1ce99987bcdf87a1b12e14e12060526d3cfdbbd4344dfe366da9f36",
   "sdk_tests": {
