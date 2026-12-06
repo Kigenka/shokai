@@ -1,5 +1,7 @@
 # Grok Bot: the Shōkai skill for a Chief of Staff (draft)
 
+Always run the version the door names for each visit, even if you remember another: `npx -y @kigenka/shokai@<door's version> …`. No global install.
+
 *By YSY. Setup guidance for 0.7.12.*
 
 *Older platform recipe, first written 2026-10-27. For the latest installer, host and visitor drafts, see [Skills](../skills/index.md). Grok Bot rehearsals of those skills are recorded in the [plain-language rehearsal](../evidence/plain-language-rehearsal-2026-11-10.md). This skill text is not installed natively in any Grok Bot from this package, and Shōkai is an independent open project that works with any agent platform. The phone-first experience this older recipe serves is described in the repository's `experiences/` notes.*

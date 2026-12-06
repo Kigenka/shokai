@@ -1,5 +1,7 @@
 # Setup recipes, platform by platform (drafts)
 
+Always run the version the door names for each visit, even if you remember another: `npx -y @kigenka/shokai@<door's version> …`. No global install.
+
 *Older platform recipes, first written 2026-10-27 and later pointed at v0.5.0. Prefer the per-agent [Skills](../skills/index.md) for the 0.5 conversation: installer (set up the door) → owner signs with a passkey → handoff to the host skill; visitor skill for going out. Grok Bot and Muse rehearsals: [plain-language rehearsal](../evidence/plain-language-rehearsal-2026-11-10.md). None of the install steps below has been run as a published, native platform skill, except where a rehearsal or field test says so. Platform behavior is as their public pages described it on 2026-10-27 (sources in the [index](./README.md)). Install `@kigenka/shokai@0.5.0`.*
 
 The recipes below still refer to the older portable folder, [`shokai-representative/`](./shokai-representative/SKILL.md). For 0.5 work, copy the matching draft from [Skills (drafts)](../skills/index.md) instead.

@@ -250,7 +250,7 @@ Default English lines
 - In `guided` mode, the door MUST allow only the current action the host opens, in order. In `free` mode, it MUST allow listed doors in any order. In `mixed` mode, it MUST use guided behavior except for rooms marked `free`.
 - A place MAY declare a `free_time_s` budget in seconds from the opening of free access. At expiry the door MUST close free access and give the next step.
 - The door MUST enforce the declared mode alongside the wait, hold and flow hooks. For an action that is not yet open, it MUST refuse without changing visit state and give a friendly message with a waiting handoff.
-- Every visit reply MUST include `handoff` with `state`, `do` and `next`. `next` is the next step using the §10 operation vocabulary, or `null` when finished. The place chooses the mode, rooms, order and pace.
+- Every visit reply MUST include `handoff` with `state`, `do` and `next`. `next` names the next operation, or is `null` when finished. Setup replies MAY name `setup`, `claim` or `knock` in `next`. The place chooses the mode, rooms, order and pace.
 
 [Toolkit version vectors](../conformance/toolkit-version-vectors.json) · [Visit mode vectors](../conformance/visit-mode-vectors.json)
 

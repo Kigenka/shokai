@@ -4,6 +4,12 @@ All notable changes to the Shōkai specification, SDK and reference code. Before
 
 ## Unreleased
 
+## v0.7.15, 2026-12-06
+
+- Check the door's toolkit range before setup and send the running version with visit requests.
+- Declare and enforce visit mode. Give the next step in a handoff.
+- Bring the postcard and each keepsake home in separate messages, with the receipt last.
+
 ## v0.7.14, 2026-12-05
 
 By YSY

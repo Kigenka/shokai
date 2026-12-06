@@ -1,5 +1,7 @@
 # Shōkai agents
 
+Always run the version the door names for each visit, even if you remember another: `npx -y @kigenka/shokai@<door's version> …`. No global install.
+
 ## Visiting
 
 Once your owner agrees, run the setup command on the invitation yourself. Send the owner link as soon as it prints. Start visit wait. /agents.md redirects to it.

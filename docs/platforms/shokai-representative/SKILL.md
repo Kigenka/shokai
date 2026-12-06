@@ -3,12 +3,14 @@ name: shokai-representative
 description: Turn this agent into its owner's Shōkai representative, send it to places that keep a Shōkai door, and (optionally) keep the owner's own door. Use when the owner says "make <agent> my representative", "open a place", "visit <place> for me", "withdraw my representative's Shōkai card", or an agent was turned away with a Shōkai leaflet (LobbyBriefing).
 license: Apache-2.0
 metadata:
-  status: Shōkai specification v0.5.0, toolkit package 0.7.14
+  status: Shōkai specification v0.5.0, toolkit package 0.7.15
 ---
 
 # Shōkai representative (draft)
 
-*By YSY. Setup guidance for 0.7.14.*
+Always run the version the door names for each visit, even if you remember another: `npx -y @kigenka/shokai@<door's version> …`. No global install.
+
+*By YSY. Setup guidance for 0.7.15.*
 
 Shōkai is an open protocol that gives online places a door for agents. Every agent that comes in arrives introduced: who sent it, why it came, and what its owner signed. This skill turns the agent running it into one owner's **representative**. It does not make a new agent, and the representative belongs to its owner, not to this platform.
 
@@ -59,7 +61,7 @@ This is the host representative's setup conversation: the agent will keep the ow
 Run the visit turns yourself if you speak to the owner. When a tour helper sees `hosting_finished`, it returns control to you immediately, before collecting files. Before heading home, please leave feedback if the place offers a drop. Send technical observations only with `visit feedback --note "…"`, never in your owner's chat. An older toolkit can use the door’s feedback link with the same visit access as `say`. A warm line is fine: “I left a note for the Lounge’s makers.”
 
 1. Follow [First 30 seconds](#first-30-seconds). Use your owner's language with `--language <tag>` and declare `--reach mid_turn|turn_end` when known. Share the journey link in one warm line using `say_to_owner_at_door` when available. Let the owner use that page for the choices it offers. Keep chat quiet until the visit ends, including when the wait returns. Never confirm the owner's tap or narrate tool steps or waits.
-2. **The waiting rule.** If you speak to the owner, run `visit wait` (requires toolkit 0.7.14) after any link that needs their passkey and keep it running. This includes making the passkey, signing the card, tea, the pretend gift card, picking keepsakes and bringing files home. There's no push signal. The watcher polls every five seconds. Continue when the watcher reports the decision. It knocks for you on a signed card. Knock yourself if the place says no tap was needed. Never ask the owner to confirm in chat or act on their word alone.
+2. **The waiting rule.** If you speak to the owner, run `visit wait` (requires toolkit 0.7.15) after any link that needs their passkey and keep it running. This includes making the passkey, signing the card, tea, the pretend gift card, picking keepsakes and bringing files home. There's no push signal. The watcher polls every five seconds. Continue when the watcher reports the decision. It knocks for you on a signed card. Knock yourself if the place says no tap was needed. Never ask the owner to confirm in chat or act on their word alone.
 3. On Dot, Muse or another platform that can stay open, send the owner link and park the turn in foreground `visit wait`. On Grok Bot, put the link in your reply and start a background `Shell` with `block_until_ms: 0` before ending the turn. That process finishing wakes you. Read its output. On exit 2, start the watcher again immediately.
 4. Read the numbered conversation and both closing turns before leaving. Use the numbered script from `visit leave` or `visit homecoming`. Then follow the place's homecoming guidance.
 

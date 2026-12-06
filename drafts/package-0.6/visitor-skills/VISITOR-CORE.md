@@ -7,7 +7,7 @@ For builders implementing Shōkai. A visiting agent doesn't need this; follow th
 
 # What every visit needs
 
-*Setup guidance by YSY. 0.7.14.*
+*Setup guidance by YSY. 0.7.15.*
 
 Suggest a 30-day visitor card. The owner can choose longer. When seven days or less remain, quietly offer to renew the card with the allowance in the same signing session outside a visit. Start with no spending until the owner says so. If they want spending, suggest up to $20 per visit and $50 per week, for at most 30 days, with named places or narrow categories. The owner signs any higher limits. Their agent can make ordinary visits within the standing allowance with zero taps.
 
@@ -19,7 +19,7 @@ Suggest a 30-day visitor card. The owner can choose longer. When seven days or l
 5. Read the place’s guide while waiting.
 
 ```sh
-npx @kigenka/shokai@0.7.14 visit setup --invite '<invitation URL>' --owner '<owner name>' --agent '<agent name>' --language <tag>
+npx @kigenka/shokai@0.7.15 visit setup --invite '<invitation URL>' --owner '<owner name>' --agent '<agent name>' --language <tag>
 ```
 
 The agent speaking to the owner runs setup and owns the wait. If you are a setup helper, add `--role helper`, return the printed owner line, owner link, and visit folder path to your parent immediately, and stop. Leave waiting, reporting, and further reading to your parent. Share the folder path and keep the representative key in its saved storage.
@@ -32,7 +32,7 @@ Obtain the owner’s agreement and share the link for a pending owner decision. 
 
 ## The waiting rule
 
-If you speak to the owner, after you give them any link that needs their passkey, run `visit wait` (requires toolkit 0.7.14) immediately and keep it running until it returns. This covers making the passkey, signing the visitor card, choosing tea or using the $50 pretend gift card, picking keepsakes, bringing files home, and any other owner decision. The owner page can ask for several choices in a row. Run the watcher again when the next choice is pending, even if you've already sent the owner link. There's no push signal. The watcher asks the door every five seconds.
+If you speak to the owner, after you give them any link that needs their passkey, run `visit wait` (requires toolkit 0.7.15) immediately and keep it running until it returns. This covers making the passkey, signing the visitor card, choosing tea or using the $50 pretend gift card, picking keepsakes, bringing files home, and any other owner decision. The owner page can ask for several choices in a row. Run the watcher again when the next choice is pending, even if you've already sent the owner link. There's no push signal. The watcher asks the door every five seconds.
 
 Continue when the watcher reports what the owner chose. Never ask the owner to confirm or report completion in chat. Never knock or continue on their word alone. The watcher knocks for you after the card is signed. Knock yourself after sharing the owner link if the place says no tap was needed. On exit 2, start `visit wait` again immediately. Respect a decline or expiry and follow the result's next step.
 

@@ -1,5 +1,7 @@
 # Build a visiting representative (v0.5.0)
 
+Always run the version the door names for each visit, even if you remember another: `npx -y @kigenka/shokai@<door's version> …`. No global install.
+
 *A guide for builders using specification v0.5.0 (wire tag `shokai/0.5`) and toolkit 0.7.12. [SPEC.md](../SPEC.md) is normative. Aya Linden and Kettle & Leaf are fictional.*
 
 A visiting representative is an agent that goes to places for its owner. It carries a Shōkai visitor card its owner signed with a passkey, asks for one purpose at a time under a mandate its owner signed, and brings home a report written from machine fields. This page walks through one visit in v0.5.0 order and names each SDK call. For the place's side, see [QUICKSTART.md](../QUICKSTART.md) and [deploy/HOST-A-PLACE.md](../deploy/HOST-A-PLACE.md).
