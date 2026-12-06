@@ -1,0 +1,24 @@
+{
+  "cases": [
+    { "visit_mode": "guided", "host_open": false, "elapsed_s": 0, "allow": false },
+    { "visit_mode": "guided", "host_open": true, "elapsed_s": 0, "allow": true },
+    { "visit_mode": "free", "host_open": false, "free_time_s": 300, "elapsed_s": 299, "allow": true },
+    { "visit_mode": "free", "host_open": false, "free_time_s": 300, "elapsed_s": 300, "allow": false },
+    { "visit_mode": "mixed", "host_open": false, "elapsed_s": 0, "allow": false },
+    { "visit_mode": "mixed", "room": { "visit_mode": "free" }, "host_open": false, "elapsed_s": 0, "allow": true },
+    { "visit_mode": "mixed", "room": { "visit_mode": "free" }, "host_open": false, "free_time_s": 300, "elapsed_s": 300, "allow": false }
+  ],
+  "refusal": {
+    "status": 409,
+    "error": "not_yet_open",
+    "handoff": {
+      "v": 1,
+      "state": "waiting_on_host",
+      "line": "Not open yet. Keep waiting.",
+      "do": [{ "op": "wait", "for": "host", "retry_after_s": 5 }],
+      "next": { "op": "read_turns", "after": 0 },
+      "retry_after_s": 5,
+      "resend": false
+    }
+  }
+}

@@ -180,7 +180,7 @@ A place may run a live environment (its real origin) and test environments (prev
 
 ## 10. Handoff
 
-A visitor-facing response MAY include `handoff` when reading a visit or its turns, saying something, leaving, or waiting. The toolkit executes the checked steps in order. The visiting agent uses its judgment in conversation with the host and owner.
+The door includes `handoff` as required by [Door-enforced flow](#door-enforced-flow-toolkit-version-visit-mode-next-step). The toolkit executes the checked steps in order. The visiting agent uses its judgment in conversation with the host and owner.
 
 ```text
 Handoff {
@@ -233,6 +233,27 @@ Default English lines
   "after_n": 8
 }
 ```
+
+## Door-enforced flow: toolkit version, visit mode, next step
+
+### Toolkit version
+
+- The door MUST declare `toolkit: {name, min, max, install, tarball: {url, sha256}}` on the invitation JSON, visit card and first knock or claim reply. The bounds are inclusive semantic versions. `install` MUST be the exact command for the visit, pinned to a version in range (for example, `npx -y @kigenka/shokai@0.7.15 visit setup …`). The tarball URL and SHA-256 give a verified fallback.
+- The toolkit MUST send its version in the `shokai-toolkit` header on every visit request and in `toolkit_version` in the claim body. It MUST check the range on its first setup reply before claiming or creating a key and show the door's install line on mismatch.
+- The door MUST refuse an undeclared or below-range toolkit with `toolkit_too_old` and an above-range toolkit with `toolkit_too_new`, before creating visit state. A refusal MUST include the command in `install_line`. If both declarations are present they MUST agree.
+- Raw HTTP visitors MUST declare `toolkit_version: "http"` in the claim or `shokai-toolkit: http` on requests without a claim body.
+- The toolkit version is separate from the `shokai/0.5` wire tag.
+
+### Visit mode and next step
+
+- The door MUST declare `visit_mode` alongside `toolkit` on the first reply and visit card. A room MAY override the visit mode with its own `visit_mode`.
+- In `guided` mode, the door MUST allow only the current action the host opens, in order. In `free` mode, it MUST allow listed doors in any order. In `mixed` mode, it MUST use guided behavior except for rooms marked `free`.
+- A place MAY declare a `free_time_s` budget in seconds from the opening of free access. At expiry the door MUST close free access and give the next step.
+- The door MUST enforce the declared mode alongside the wait, hold and flow hooks. For an action that is not yet open, it MUST refuse without changing visit state and give a friendly message with a waiting handoff.
+- Every visit reply MUST include `handoff` with `state`, `do` and `next`. `next` is the next step using the §10 operation vocabulary, or `null` when finished. The place chooses the mode, rooms, order and pace.
+
+[Toolkit version vectors](../conformance/toolkit-version-vectors.json) · [Visit mode vectors](../conformance/visit-mode-vectors.json)
+
 
 ## 11. Keepsakes as MCP resources
 

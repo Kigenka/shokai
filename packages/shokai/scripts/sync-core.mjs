@@ -32,7 +32,7 @@ for (const [f, body] of Object.entries(want)) {
 const tvSrc = [join(here, "../../../conformance/test-vectors.json")].find(existsSync);
 if (tvSrc) { const p = join(here, "../conformance-data/test-vectors.json"); const body = readFileSync(tvSrc, "utf8"); const have = existsSync(p) ? readFileSync(p, "utf8") : null;
   if (have !== body) { if (check) { console.error("drift: conformance-data/test-vectors.json"); drift++; } else { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, body); } } }
-const visitVectors = ["handoff-vectors.json", "mcp-resource-vectors.json", "alg-agility-vectors.json"];
+const visitVectors = ["handoff-vectors.json", "mcp-resource-vectors.json", "alg-agility-vectors.json", "toolkit-version-vectors.json", "visit-mode-vectors.json"];
 for (const name of visitVectors) {
   const body = readFileSync(join(here, "../../../conformance", name), "utf8");
   const path = join(here, "../conformance-data", name);

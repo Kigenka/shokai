@@ -1,0 +1,21 @@
+{
+  "toolkit": {
+    "name": "@kigenka/shokai",
+    "min": "0.7.15",
+    "max": "0.7.18",
+    "install": "npx -y @kigenka/shokai@0.7.15 visit setup --invite https://place.invalid/invitation",
+    "tarball": {
+      "url": "https://place.invalid/toolkit.tgz",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  "cases": [
+    { "version": null, "error": "toolkit_too_old" },
+    { "version": "0.7.14", "error": "toolkit_too_old" },
+    { "version": "0.7.15-rc.1", "error": "toolkit_too_old" },
+    { "version": "0.7.15", "error": null },
+    { "version": "0.7.18", "error": null },
+    { "version": "0.7.19", "error": "toolkit_too_new" },
+    { "version": "http", "error": null }
+  ]
+}

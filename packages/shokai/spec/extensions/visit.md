@@ -8,7 +8,7 @@
 
 **Conformance level: Visit.** An implementation conforms when it conforms to the core and meets every requirement below for the roles it plays (door, host representative, visiting representative). An implementation that doesn't claim it never relies on the members below, and the core is complete without it.
 
-**Requires:** the core. **Folds in:** [P36](https://github.com/Kigenka/shokai/blob/v0.7.14/proposals/P36-tap-result.md) (tap result), [P38](https://github.com/Kigenka/shokai/blob/v0.7.14/proposals/P38-takehome-provenance.md) (take-home provenance) and [P39](https://github.com/Kigenka/shokai/blob/v0.7.14/proposals/P39-visit-links-and-stamp-times.md) (visit links, stamp times). Those pages stay as history. [P37](https://github.com/Kigenka/shokai/blob/v0.7.14/proposals/P37-tap-wake.md) (tap wake) stays a separate design proposal.
+**Requires:** the core. **Folds in:** [P36](https://github.com/Kigenka/shokai/blob/v0.7.15/proposals/P36-tap-result.md) (tap result), [P38](https://github.com/Kigenka/shokai/blob/v0.7.15/proposals/P38-takehome-provenance.md) (take-home provenance) and [P39](https://github.com/Kigenka/shokai/blob/v0.7.15/proposals/P39-visit-links-and-stamp-times.md) (visit links, stamp times). Those pages stay as history. [P37](https://github.com/Kigenka/shokai/blob/v0.7.15/proposals/P37-tap-wake.md) (tap wake) stays a separate design proposal.
 
 ## In plain words
 
@@ -180,7 +180,7 @@ A place may run a live environment (its real origin) and test environments (prev
 
 ## 10. Handoff
 
-A visitor-facing response MAY include `handoff` when reading a visit or its turns, saying something, leaving, or waiting. The toolkit executes the checked steps in order. The visiting agent uses its judgment in conversation with the host and owner.
+The door includes `handoff` as required by [Door-enforced flow](#door-enforced-flow-toolkit-version-visit-mode-next-step). The toolkit executes the checked steps in order. The visiting agent uses its judgment in conversation with the host and owner.
 
 ```text
 Handoff {
@@ -234,6 +234,27 @@ Default English lines
 }
 ```
 
+## Door-enforced flow: toolkit version, visit mode, next step
+
+### Toolkit version
+
+- The door MUST declare `toolkit: {name, min, max, install, tarball: {url, sha256}}` on the invitation JSON, visit card and first knock or claim reply. The bounds are inclusive semantic versions. `install` MUST be the exact command for the visit, pinned to a version in range (for example, `npx -y @kigenka/shokai@0.7.15 visit setup …`). The tarball URL and SHA-256 give a verified fallback.
+- The toolkit MUST send its version in the `shokai-toolkit` header on every visit request and in `toolkit_version` in the claim body. It MUST check the range on its first setup reply before claiming or creating a key and show the door's install line on mismatch.
+- The door MUST refuse an undeclared or below-range toolkit with `toolkit_too_old` and an above-range toolkit with `toolkit_too_new`, before creating visit state. A refusal MUST include the command in `install_line`. If both declarations are present they MUST agree.
+- Raw HTTP visitors MUST declare `toolkit_version: "http"` in the claim or `shokai-toolkit: http` on requests without a claim body.
+- The toolkit version is separate from the `shokai/0.5` wire tag.
+
+### Visit mode and next step
+
+- The door MUST declare `visit_mode` alongside `toolkit` on the first reply and visit card. A room MAY override the visit mode with its own `visit_mode`.
+- In `guided` mode, the door MUST allow only the current action the host opens, in order. In `free` mode, it MUST allow listed doors in any order. In `mixed` mode, it MUST use guided behavior except for rooms marked `free`.
+- A place MAY declare a `free_time_s` budget in seconds from the opening of free access. At expiry the door MUST close free access and give the next step.
+- The door MUST enforce the declared mode alongside the wait, hold and flow hooks. For an action that is not yet open, it MUST refuse without changing visit state and give a friendly message with a waiting handoff.
+- Every visit reply MUST include `handoff` with `state`, `do` and `next`. `next` is the next step using the §10 operation vocabulary, or `null` when finished. The place chooses the mode, rooms, order and pace.
+
+[Toolkit version vectors](../conformance/toolkit-version-vectors.json) · [Visit mode vectors](../conformance/visit-mode-vectors.json)
+
+
 ## 11. Keepsakes as MCP resources
 
 A place MAY serve shelf items through MCP. Each item in the `resources/list` response has `uri`, `name`, `mimeType`, optional `size` in bytes, and `_meta` with `shokai/sha256`, `shokai/shelf_digest`, and `shokai/shelf_url`. The digest members MUST match the item's digest and the signed shelf's `payload_digest`, respectively. `shokai/shelf_url` identifies the shelf. The toolkit uses an absolute shelf URL as `baseUri` and appends the URL-encoded item ID as a path segment for each resource.
@@ -253,7 +274,7 @@ The toolkit's `createAlgorithmRegistry()` extends envelope verification without 
 ## Informative notes
 
 - **Choice taps.** "Pick one, then approve it" was two questions for one decision. A checkout page that shows the options and takes one passkey tap is one.
-- **Host operations.** See [recording host operations](https://github.com/Kigenka/shokai/blob/v0.7.14/docs/setting-up-a-place.md#host-operations).
+- **Host operations.** See [recording host operations](https://github.com/Kigenka/shokai/blob/v0.7.15/docs/setting-up-a-place.md#host-operations).
 
 - **Owner presence (candidate SHOULD, not normative yet).** An owner may take part, send the representative alone, or be pulled away partway through; all three are normal. A candidate rule for a later draft: while an owner link from a visit (§1, §2, §8) is pending and unexpired, a door SHOULD NOT idle-close that visit or send idle nudges, close warnings or apologies, and SHOULD resume its idle clock after the owner signs or declines, or when the link expires. A visitor SHOULD finish the parts that don't need the owner, keep pending choices open, never choose for the owner, and bring everything home in one report. This note does not change the core specification.
 - **Purposeful taps.** An owner tap is for a real threshold only: the visitor card, an order, or files coming home. Everything else in a visit runs on the card and the owner's standing yeses.
@@ -261,7 +282,7 @@ The toolkit's `createAlgorithmRegistry()` extends envelope verification without 
 - **Commerce through existing checkout.** A new place or an existing shop charges through the checkout and payment provider it already runs, after the owner's tap, within the owner's limits. The protocol carries the permission and the receipt, never a payment method (see the core and P21/P22).
 - **Channel-neutral.** Material may travel over MCP or plain HTTPS. What makes it official is the owner's signature on the shelf, not the transport.
 
-A future [tap wake proposal (P37)](https://github.com/Kigenka/shokai/blob/v0.7.14/proposals/P37-tap-wake.md) describes a signed, scoped hint to check the result. The hint carries neither a decision nor a credential. Polling and checking after the owner says “done” remain the current paths.
+A future [tap wake proposal (P37)](https://github.com/Kigenka/shokai/blob/v0.7.15/proposals/P37-tap-wake.md) describes a signed, scoped hint to check the result. The hint carries neither a decision nor a credential. Polling and checking after the owner says “done” remain the current paths.
 
 ## Tests
 
