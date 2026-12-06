@@ -18,7 +18,9 @@ export function homecomingSendOrder({ attachments = [], postcardAttachment, incl
     .map((item) => typeof item === "string" ? item : item?.file ?? item?.path ?? item?.local_path ?? "")
     .filter(Boolean))];
   const postcard = includePostcard && (postcardAttachment ?? paths[0]);
-  const rest = paths.filter((path) => path !== postcard);
+  const files = paths.filter((path) => path !== postcard);
+  const receipt = (path) => /(?:^|[-_])(?:receipt|purchase-confirmation)(?:[-_.]|$)/i.test(path.split(/[\\/]/).at(-1));
+  const rest = [...files.filter((path) => !receipt(path)), ...files.filter(receipt)];
   return [
     { message: 1, kind: "greeting", attachments: [] },
     { message: 2, kind: "postcard", attachments: postcard ? [postcard] : [], ...(!postcard && { skip: true }) },

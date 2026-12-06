@@ -162,8 +162,9 @@ test("a second door lists without knocking and verifies signed calls on fresh se
   assert.equal(receipt.origin, null);
   assert.equal(receipt.room, "tea_counter");
   assert.equal(receipt.room_label, "The Tea Counter");
-  assert.doesNotMatch(output.at(-3), /Tea sampler/);
-  assert.doesNotMatch(output.at(-3), /receipt|gift card|charged|\$\d/i);
+  const storyLine = output.findLast((line) => /^MESSAGE 3 of /.test(line));
+  assert.doesNotMatch(storyLine, /Tea sampler/);
+  assert.doesNotMatch(storyLine, /receipt|gift card|charged|\$\d/i);
   teaOwnerLine = "Pretend gift card. Nothing is charged. Just say done or skip.";
   assert.equal(await run("door", "tea-counter", "--tool", "choose_order", "--language", "ja"), 0);
   assert.match(output.at(-3), /気になるものがあれば、こちらからどうぞ/);

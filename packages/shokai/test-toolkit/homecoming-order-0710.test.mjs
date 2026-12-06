@@ -28,7 +28,7 @@ test("homecoming script lists the postcard before the story", () => {
 });
 
 test("each keepsake is a separate message and the receipt is last", () => {
-  const attachments = ["postcard.jpg", "deck.pdf", "song.mp3", "purchase-confirmation.jpg"];
+  const attachments = ["postcard.jpg", "purchase-confirmation.jpg", "deck.pdf", "song.mp3"];
   const order = homecomingSendOrder({ attachments });
   assert.deepEqual(order.map(({ attachments }) => attachments),
     [[], ["postcard.jpg"], [], ["deck.pdf"], ["song.mp3"], ["purchase-confirmation.jpg"]]);

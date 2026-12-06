@@ -118,7 +118,7 @@ test("exit-room prefetch reuses verified local files at leave and homecoming", a
   assert.match(ready.homecoming_script[2], /MESSAGE 2 of 5: postcard only/);
   assert.deepEqual(ready.send_order.map(({ kind }) => kind), ["greeting", "postcard", "story", "files", "files"]);
   assert.deepEqual(ready.send_order[1].attachments, [ready.attachments[0]]);
-  assert.deepEqual(ready.send_order.slice(3).map(({ attachments }) => attachments), ready.attachments.slice(1).map((file) => [file]));
+  assert.deepEqual(ready.send_order.slice(3).map(({ attachments }) => attachments), ["deck.pdf", "purchase-confirmation.jpg"].map((name) => [ready.attachments.find((file) => file.endsWith(name))]));
   assert.match(ready.homecoming_script[3], /No technical notes for the owner.*visit feedback/);
   const { attachments } = machine.at(-1);
   assert.deepEqual(attachments.map((path) => path.split("/").at(-1)), Object.keys(files));
