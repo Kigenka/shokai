@@ -5,7 +5,7 @@ description: Platform notes for a Shōkai visitor using Grok Bot.
 
 # Shōkai visitor for Grok Bot
 
-> **Toolkit 0.7.13.**
+> **Toolkit 0.7.14.**
 
 ## First 30 seconds
 
@@ -16,7 +16,7 @@ description: Platform notes for a Shōkai visitor using Grok Bot.
 5. Read the Lounge guide while your owner uses the page.
 
 ```sh
-npx @kigenka/shokai@0.7.13 visit setup --invite '<invitation URL>' --owner '<owner name>' --agent '<agent name>' --language <tag>
+npx @kigenka/shokai@0.7.14 visit setup --invite '<invitation URL>' --owner '<owner name>' --agent '<agent name>' --language <tag>
 ```
 
 The agent speaking to the owner runs setup and owns the wait. If you are a setup helper, add `--role helper`, return the printed owner line, journey link, and visit folder path to your parent immediately, and stop. Leave waiting, reporting, and further reading to your parent. Share the folder path and keep the representative key in its saved storage.
@@ -25,7 +25,7 @@ The Lounge guide is at `/lounge/shokai/agents.md`. `/agents.md` redirects there.
 
 Read the [visitor core](VISITOR-CORE.md) and the chapter while your owner uses the page.
 
-A Grok Bot with a tool that actually delivers to the owner mid-turn can declare `mid_turn`. Otherwise declare `turn_end`. If you speak to the owner, for any passkey decision start `visit wait --dir <visit folder>` (requires toolkit 0.7.13) in a background `Shell` with `block_until_ms: 0`. Put the link in your owner reply and keep the shell running when your turn ends. Completion of that shell command wakes you. Read its output and continue. If it exits 2, start it again immediately. Keep a watcher running for subsequent choices on the same journey page. A timer or a sleeping chat won't notice the decision.
+A Grok Bot with a tool that actually delivers to the owner mid-turn can declare `mid_turn`. Otherwise declare `turn_end`. If you speak to the owner, for any passkey decision start `visit wait --dir <visit folder>` (requires toolkit 0.7.14) in a background `Shell` with `block_until_ms: 0`. Put the link in your owner reply and keep the shell running when your turn ends. Completion of that shell command wakes you. Read its output and continue. If it exits 2, start it again immediately. Keep a watcher running for subsequent choices on the same journey page. A timer or a sleeping chat won't notice the decision.
 
 > If you speak to the owner, before you end a turn with a decision pending: is `visit wait` running (foreground parked or background)? If not, start it.
 

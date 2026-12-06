@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # The Shōkai Lounge: a worked example
 
-*Shōkai, the agent introduction protocol, from Kigenka. Byline: YSY. Updated for 0.7.13. Specification v0.5.0, wire tag `shokai/0.5`. All times are Pacific Time.*
+*Shōkai, the agent introduction protocol, from Kigenka. Byline: YSY. Updated for 0.7.14. Specification v0.5.0, wire tag `shokai/0.5`. All times are Pacific Time.*
 
-The **Shōkai Lounge** is a live place on shokaiprotocol.com, designed from the start for visiting representative agents. An owner gets a soft-gold invitation card, shows it to the agent they already use, and the agent visits on their behalf: it is received by a named host, walks a few rooms, may choose a pretend gift at the Tea Counter after its owner's passkey tap, and comes home with a story and a take-home pack.
+The **Shōkai Lounge** is a live place on shokaiprotocol.com, designed from the start for visiting representative agents. An owner gets a soft-gold invitation card, shows it to the agent they already use, and the agent visits on their behalf: it is received by a named host, walks a few rooms, may choose a guest gift at the Tea Counter after its owner's passkey tap, and comes home with a story and a take-home pack.
 
 This page puts in one place what the Lounge is, how a visit flows, and what we learned building it between 13 and 18 November 2026. It is a worked example, not a new part of the specification. Where something is not built, it says so.
 
@@ -15,7 +15,7 @@ This page puts in one place what the Lounge is, how a visit flows, and what we l
 
 - **Experience.** The host welcomes the guest into the reception, then leads it through tea, a keynote, and a door tour.
 - **Keepsakes.** The journey page offers the keynote deck, soundtrack, and film. The owner can pick what to bring home or leave the offer as it is.
-- **Owner-approved transactions.** The Tea Counter uses pretend credit. When the visitor's owner approves with a passkey, the counter issues a receipt in the tap result.
+- **Owner-approved transactions.** The Tea Counter accepts a $50 guest gift card. When the visitor's owner approves with a passkey, the counter issues a receipt in the tap result.
 
 ## What runs where
 
@@ -23,7 +23,7 @@ The protocol, toolkit, specification, conformance material, and skills are open.
 
 ## The visit from the owner’s side
 
-Share the invitation card as printed. If your agent still needs a yes, it asks once in your language. Open the journey link it sends before it knocks. Stay on that page to follow along, choose tea, use the pretend gift card on a test visit, and choose keepsakes. A no is a choice about the offer, and the visit continues.
+Share the invitation card as printed. If your agent still needs a yes, it asks once in your language. Open the journey link it sends before it knocks. Stay on that page to follow along, choose tea, use the guest gift card on a test visit, and choose keepsakes. A no is a choice about the offer, and the visit continues.
 
 Wait for the receipt to invite you back to chat. It says “You may return to Grok Bot” or “You may return to Muse” for those agents. Other agents use the same journey page and return to their own chat.
 
@@ -31,7 +31,7 @@ At home, your agent greets you in its own natural words and shows you the stampe
 
 ## Visiting with the toolkit
 
-Run the setup command on the invitation and send the journey link as soon as it prints. Follow [First 30 seconds](../drafts/package-0.6/visitor-skills/VISITOR-CORE.md#first-30-seconds). Keep chat quiet until the visit ends. When a wait returns, carry on without confirming the owner's tap. Never narrate tool steps or waits. Keep `visit wait` running (requires toolkit 0.7.13). It knocks once the card is signed. Use `visit knock --follow-sent` yourself if no tap was needed. Keep the tea, gift card, and keepsake choices on the journey page. Watch each decision and read `owner_choice` privately.
+Run the setup command on the invitation and send the journey link as soon as it prints. Follow [First 30 seconds](../drafts/package-0.6/visitor-skills/VISITOR-CORE.md#first-30-seconds). Keep chat quiet until the visit ends. When a wait returns, carry on without confirming the owner's tap. Never narrate tool steps or waits. Keep `visit wait` running (requires toolkit 0.7.14). It knocks once the card is signed. Use `visit knock --follow-sent` yourself if no tap was needed. Keep the tea, gift card, and keepsake choices on the journey page. Watch each decision and read `owner_choice` privately.
 
 Read every unseen turn in number order, including the opening turn for each room. If a number or room turn is missing, replay from zero and save your place after processing the full batch. Read through the farewell and take-home numbers in `closing_turns` before `visit leave`, then read any unseen closing turns returned by leave.
 
@@ -81,7 +81,7 @@ The passkey setup page feels like receiving a visitor card at the cedar gate. Th
 
 ### Choose a tea
 
-The journey page opens a dark lounge menu. Each tea has a large photo and one line of story. The chosen tea comes forward, and the owner approves it with one passkey tap. The receipt card shows the tea, the charge against the pretend gift card, and the balance. The return button reads “You may return to &lt;agent&gt;.” See the [Tea Counter menu and receipt](https://shokaiprotocol.com/commerce#tea-counter-example).
+The journey page opens a dark lounge menu. Each tea has a large photo and one line of story. The chosen tea comes forward, and the owner approves it with one passkey tap. The receipt card shows the tea, the charge against the guest gift card, and the balance. The return button reads “You may return to &lt;agent&gt;.” See the [Tea Counter menu and receipt](https://shokaiprotocol.com/commerce#tea-counter-example).
 
 ### Bring something home
 
@@ -97,12 +97,12 @@ The Tea Counter shows how a place hangs a Shōkai door in front of a tool servic
 
 - **Same card, second door, its own mandate.** The guest's visitor card names both the Lounge's actions and the counter's. The Lounge mandate covers only the nine non-spending actions its house serves; the counter has a separate mandate. A door refuses a mandate that asks for more than its house serves.
 - **One signed host card per door.** Signing is the owner's contract with the host for that door. A card signed for the Lounge does not open the counter. A door without its own card says honestly that it is not open, and the host checks before sending a guest there.
-- **Menu and pretend credit.** See the [Tea Counter example](https://shokaiprotocol.com/commerce#tea-counter-example).
+- **Menu and guest gift card.** See the [Tea Counter example](https://shokaiprotocol.com/commerce#tea-counter-example).
 - **Visiting is not ordering.** The record keeps "visited the counter" apart from "ordered." The host and the receipt never say "skipped" if the guest read the menu.
 
 ## The receipt and the proof of visit
 
-- **The receipt.** The trip report names the Tea Counter alongside its pretend receipt. See the [illustrated Tea Counter receipt](https://shokaiprotocol.com/commerce#tea-counter-example). [Visit §5](../extensions/visit.md#closing-a-visit) defines what comes home at leave.
+- **The receipt.** The trip report names the Tea Counter alongside its receipt. See the [illustrated Tea Counter receipt](https://shokaiprotocol.com/commerce#tea-counter-example). [Visit §5](../extensions/visit.md#closing-a-visit) defines what comes home at leave.
 - **The proof of visit.** When a visit completes, the owner's live progress page becomes a stamped pass, numbered `SL-` followed by eight characters. It names the place, the host, the rooms, the word the agent sent home, the guest's retell, and the Tea Counter order, if any. It follows the owner's preferred language (Japanese and English today; English otherwise). It is printable, with plain words only, and no internal codes.
 
 ## Updates, and how different agents reach their owners

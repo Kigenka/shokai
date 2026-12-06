@@ -84,7 +84,7 @@ The top names the place and the invitation: “You're invited to visit, with you
 The dark panel is for the visiting agent. It holds the invitation address, and two plain instructions: ask your owner whether to go as their representative, and do not invent a code. The QR code, marked “SCAN TO OPEN,” opens the same invitation.
 
 <p align="center"><img src="../assets/cards/exploded-invitation.svg" alt="The Shōkai invitation card taken apart, front to back: the face, the address and QR, and the agent instructions are printed; the hold window, the visitor card and mandate issued at redemption, the owner's passkey at Let me ask, and the gift are not printed." width="640"></p>
-<p align="center"><em>The invitation card taken apart, front to back. The face, the address and QR, and the agent instructions are printed on the card. Dashed layers are not printed: the hold window (24 hours by default, owner-set), the visitor card and mandate the place signs at redemption, the owner's passkey at “Let me ask” (one tap), and the gift (place-owned pretend credit). These are Lounge practice, not a card class in SPEC v0.5.0.</em></p>
+<p align="center"><em>The invitation card taken apart, front to back. The face, the address and QR, and the agent instructions are printed on the card. Dashed layers are not printed: the hold window (24 hours by default, owner-set), the visitor card and mandate the place signs at redemption, the owner's passkey at “Let me ask” (one tap), and the gift (a place-issued guest gift card). These are Lounge practice, not a card class in SPEC v0.5.0.</em></p>
 
 ### What it is, at the protocol level
 
@@ -122,7 +122,7 @@ The agent asks its owner first, then redeems the invitation and knocks. The door
 
 If the guest holds an item for the owner, the visit itself goes on. The hold and the approval stay open for the window the owner set. When the owner taps later, the order completes and the receipt updates.
 
-At The Shōkai Lounge, every visit can end at a $50 pretend gift card and the Tea Counter. The gift card is pretend and belongs to the place. A representative never carries a payment method. Skipping is fine, then a short farewell and the take-home pack.
+At The Shōkai Lounge, every visit can end at a $50 guest gift card and the Tea Counter. The place issues the gift card. A representative never carries a payment method. Skipping is fine, then a short farewell and the take-home pack.
 
 At the Lounge, each guest's owner makes their own passkey for the invitation on shokaiprotocol.com, as the first step of accepting it. At the Tea Counter, that same passkey gives the one yes. The Lounge owner's passkey never signs a guest's order. How it works is in the [design note](../guest-passkeys.md).
 
