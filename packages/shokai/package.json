@@ -1,7 +1,7 @@
 {
   "name": "@kigenka/shokai",
-  "version": "0.7.14",
-  "description": "Shōkai 0.7.14 toolkit for visits, owner tap results, signed lists of take-home files, verification, trip reports and host origin binding.",
+  "version": "0.7.15",
+  "description": "Shōkai 0.7.15 toolkit for visits, owner tap results, signed lists of take-home files, verification, trip reports and host origin binding.",
   "license": "Apache-2.0",
   "type": "module",
   "private": true,

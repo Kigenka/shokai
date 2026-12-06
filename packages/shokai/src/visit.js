@@ -3,7 +3,7 @@
 // One-command setup: make/save/read-back the representative key, open a sign session (preview cookie if needed), print say_to_owner.
 // Knock-from-result: given result_url, save the signed card and mandate, knock, report rooms.next.
 
-import { createReadStream } from "node:fs";
+import { createReadStream, readFileSync } from "node:fs";
 import { chmod, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { createHash, randomUUID } from "node:crypto";
 import { basename, dirname, join, resolve } from "node:path";
@@ -25,9 +25,33 @@ import { visitShelf } from "./shelf.js";
 import { openLedger } from "./ledger.js";
 import { withOwnerPacing } from "./owner-pacing.js";
 import { keyringName, keyringToolAvailable, readKeyring, writeKeyring, withKeyringLock } from "./visit-keyring.js";
+import { toolkitVersionError } from "./toolkit-version.js";
 import { handoffDoorRefusal, handoffKey, planHandoff, validateHandoff } from "./handoff.js";
 
 const KEY_MODE = 0o600;
+
+const TOOLKIT_VERSION = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version;
+
+function toolkitFetch(send = globalThis.fetch) {
+  return (url, init = {}) => {
+    const headers = new Headers(init.headers);
+    headers.set("shokai-toolkit", TOOLKIT_VERSION);
+    return send(url, { ...init, headers: Object.fromEntries(headers) });
+  };
+}
+
+function checkToolkit(reply, invitation) {
+  const offer = reply?.toolkit;
+  const error = reply?.error;
+  const code = ["toolkit_too_old", "toolkit_too_new"].includes(error) ? error
+    : offer?.min != null && offer?.max != null ? toolkitVersionError(TOOLKIT_VERSION, offer) : null;
+  if (!code) return;
+  const command = reply?.install_line ?? offer?.install;
+  const install_line = typeof command === "string" ? (/\/i\/[^/]+|[?&](?:code|token)=/i.test(invitation) ? command.replaceAll(invitation, "<invitation URL>") : command) : undefined;
+  const why = code === "toolkit_too_new" ? "Toolkit too new." : "Toolkit too old.";
+  throw Object.assign(new Error(install_line ? `${why} Run ${install_line}` : why), { code, install_line });
+}
+
 
 export function visitUrl(value, field, base) {
   if (typeof value === "string" && value.trim()) {
@@ -102,7 +126,7 @@ export async function openAccess(url, fetchFn = fetch, { dir, accessOverride = f
   if (!accessOverride && cookieHeader(jar, url).cookie) return jar;
   let current = url;
   for (let hop = 0; hop < 8; hop++) {
-    const res = await fetchFn(current, { redirect: "manual", headers: cookieHeader(jar, current) });
+    const res = await fetchFn(current, { redirect: "manual", headers: { ...cookieHeader(jar, current), "shokai-toolkit": TOOLKIT_VERSION } });
     collectCookies(jar, res, current);
     const loc = res.headers.get("location");
     if (loc && [301, 302, 303, 307, 308].includes(res.status)) {
@@ -265,7 +289,7 @@ export async function readBoundedBody(response, limit, tooLarge) {
 }
 
 export async function requestJson(fetchFn, jar, url, { method = "GET", body, token, idempotencyKey } = {}) {
-  const headers = { accept: "application/json", ...cookieHeader(jar, url) };
+  const headers = { accept: "application/json", "shokai-toolkit": TOOLKIT_VERSION, ...cookieHeader(jar, url) };
   if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
   if (token) headers.authorization = "Bearer " + token;
   if (body !== undefined) headers["content-type"] = "application/json";
@@ -302,7 +326,7 @@ async function inviteSetup(opts) {
     const split = typeof field === "string" ? field.indexOf("=") : -1;
     if (split < 1) throw new Error("Use --field name=value.");
     const name = field.slice(0, split);
-    if (name === "code" || name === "representative") {
+    if (["code", "representative", "toolkit_version"].includes(name)) {
       throw new Error(`${name} is supplied by setup. Remove it from --field.`);
     }
     const value = field.slice(split + 1);
@@ -327,11 +351,12 @@ async function inviteSetup(opts) {
   if (typeof family !== "string" || !family.trim()) throw new Error("Use --agent-family <family>.");
   const url = visitUrl(opts.invite, "--invite");
   if (!url.pathname.endsWith(".json")) url.pathname += ".json";
-  const fetchFn = opts.fetch ?? fetch;
+  const fetchFn = toolkitFetch(opts.fetch);
   const jar = await openAccess(opts.access || opts.accessUrl, fetchFn, opts);
   const invitation = await requestJson(fetchFn, jar, url.href)
     .catch(() => { throw new Error("I could not reach the invitation."); });
   const info = invitation.data;
+  checkToolkit(info, url.href.replace(/\.json(?=[?#]|$)/, ""));
   const code = info?.claim_body?.code;
   if (invitation.status !== 200 || typeof code !== "string" || !code || !info.claim) {
     throw new Error(`Could not read the invitation (HTTP ${invitation.status}).${protectionHint(invitation.status, !!(opts.access || opts.accessUrl) || jar.size > 0)}`);
@@ -344,9 +369,10 @@ async function inviteSetup(opts) {
   const representative = representativePublic(key);
   const response = await requestJson(fetchFn, jar, claimUrl.href, { method: "POST", body: {
     code, representative, agent_name: agent, owner_name: owner, preferred_language: language, agent_role: role,
-    agent_kind: { family, role: role === "helper" ? "background" : "main" }, owner_reach: reach, ...fields,
+    agent_kind: { family, role: role === "helper" ? "background" : "main" }, owner_reach: reach, ...fields, toolkit_version: TOOLKIT_VERSION,
   } }).catch(() => { throw new Error("I could not reach the invitation claim endpoint."); });
   const claim = response.data;
+  checkToolkit(claim, url.href.replace(/\.json(?=[?#]|$)/, ""));
   const redact = (text) => [code, representative.public_key, claim?.token]
     .reduce((line, secret) => redactVisitText(line, secret), text);
   if ([403, 409].includes(response.status)) {
@@ -430,7 +456,7 @@ export async function visitSetup(opts) {
   const language = ownerLanguage(opts.language);
   const reference = keyReference(opts.key ?? join(opts.dir ?? ".", "rep.key"));
   const dir = visitDirectory(opts);
-  const fetchFn = opts.fetch ?? fetch;
+  const fetchFn = toolkitFetch(opts.fetch);
   if (!origin) throw new Error("visit setup needs --origin (the place URL, no trailing slash required)");
   if (!owner) throw new Error("visit setup needs --owner (your owner's name)");
   visitUrl(origin, "--origin");
@@ -475,8 +501,9 @@ export async function visitSetup(opts) {
 }
 
 export function cookieTransport(jar, fetchFn = fetch) {
+  const send = toolkitFetch(fetchFn);
   const transport = async (url, body) => {
-    const res = await fetchFn(url, {
+    const res = await send(url, {
       method: "POST",
       headers: { "content-type": "application/json", ...cookieHeader(jar, url) },
       body: JSON.stringify(body),
@@ -493,7 +520,7 @@ export function cookieTransport(jar, fetchFn = fetch) {
     return j;
   };
   transport.getJson = async (url) => {
-    const res = await fetchFn(url, { method: "GET", headers: cookieHeader(jar, url), redirect: "error" });
+    const res = await send(url, { method: "GET", headers: cookieHeader(jar, url), redirect: "error" });
     collectCookies(jar, res, url);
     if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
     return res.json();
@@ -1107,13 +1134,13 @@ const VISIT_USAGE = `After your owner says yes, run the invitation’s one-line 
 
 For a verified local install from a protected preview, follow the tarball steps in your invitation:
   curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-  curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.14.tgz "<tarball url>"
-  sha256sum kigenka-shokai-0.7.14.tgz
+  curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.15.tgz "<tarball url>"
+  sha256sum kigenka-shokai-0.7.15.tgz
 
 Compare with the SHA-256 in your invite. If the sha doesn't match, stop. Don't install.
 If it matches, run:
   npm init -y
-  npm install ./kigenka-shokai-0.7.14.tgz
+  npm install ./kigenka-shokai-0.7.15.tgz
 
 Usage:
   shokai visit setup --invite <url> [--owner "<name>"] [--agent "<name>"] [--language <tag>] [--role main|helper] [--reach mid_turn|turn_end] [--agent-family <family>] [--field name=value]... [--access <url>] [--wait [seconds]]
@@ -1166,7 +1193,7 @@ After sending an owner link, run visit wait (toolkit 0.7.9) and keep it running.
 setup --wait [seconds] and check --wait [seconds] retain their 300-second default. check --wait also knocks when the saved entry tap succeeds.
 --help on any visit subcommand only prints this usage; it never talks to a door or writes files.
 knock saves the grant once the door seats me. Run visit go to enter.
-Use the verified @kigenka/shokai 0.7.14 tarball for this visit toolkit.`;
+Use the verified @kigenka/shokai 0.7.15 tarball for this visit toolkit.`;
 
 function wantsHelp(cmd, argv, f) {
   if (["help", "--help", "-h"].includes(cmd)) return true;
@@ -1917,7 +1944,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
     const agent_only = "The place is holding for the owner.";
     io.out(machine ? JSON.stringify({ agent_only }) : "Agent only. " + agent_only);
   };
-  const common = { origin: f.origin, key: f.key, access: f.access, accessUrl: f.access, dir: f.dir, accessOverride: !!f.access, language: f.language, timeZone: f.tz, fetch: io.fetch, retry: { sleep: io.sleep }, sleep: io.sleep, now: io.now, onOwnerHold };
+  const common = { origin: f.origin, key: f.key, access: f.access, accessUrl: f.access, dir: f.dir, accessOverride: !!f.access, language: f.language, timeZone: f.tz, fetch: toolkitFetch(io.fetch), retry: { sleep: io.sleep }, sleep: io.sleep, now: io.now, onOwnerHold };
   if (cmd !== "setup" && cmd !== "ledger") {
     if (["wait", "collect"].includes(cmd) && (f.dir === true || f.key === true)) {
       io.err("Use --dir <visit folder> or --key <path or keyring:NAME>.");
@@ -2361,7 +2388,9 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
       }
       return 0;
     } catch (error) {
-      io.err(error.message);
+      if (machine && error.install_line)
+        io.out(JSON.stringify({ ok: false, error: error.code, install_line: error.install_line }));
+      else io.err(error.message);
       return 1;
     } finally {
       if (staging) await rm(staging, { recursive: true, force: true });
