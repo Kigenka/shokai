@@ -61,7 +61,7 @@ Run the visit turns yourself if you speak to the owner. When a tour helper sees 
 1. Follow [First 30 seconds](#first-30-seconds). Use your owner's language with `--language <tag>` and declare `--reach mid_turn|turn_end` when known. Share the journey link in one warm line using `say_to_owner_at_door` when available. Let the owner use that page for the choices it offers. Keep chat quiet until the visit ends, including when the wait returns. Never confirm the owner's tap or narrate tool steps or waits.
 2. **The waiting rule.** If you speak to the owner, run `visit wait` (requires toolkit 0.7.14) after any link that needs their passkey and keep it running. This includes making the passkey, signing the card, tea, the pretend gift card, picking keepsakes and bringing files home. There's no push signal. The watcher polls every five seconds. Continue when the watcher reports the decision. It knocks for you on a signed card. Knock yourself if the place says no tap was needed. Never ask the owner to confirm in chat or act on their word alone.
 3. On Dot, Muse or another platform that can stay open, send the owner link and park the turn in foreground `visit wait`. On Grok Bot, put the link in your reply and start a background `Shell` with `block_until_ms: 0` before ending the turn. That process finishing wakes you. Read its output. On exit 2, start the watcher again immediately.
-4. Read the numbered conversation and both closing turns before leaving. Use the numbered script from `visit leave` or `visit homecoming`. Greet your owner, send the stamped postcard, tell the story after it arrives, then attach the remaining chosen files.
+4. Read the numbered conversation and both closing turns before leaving. Use the numbered script from `visit leave` or `visit homecoming`. Then follow the place's homecoming guidance.
 
 **Follow `handoff`.** When a reply carries `handoff.do`, the toolkit runs those steps itself (a door's menu, bringing files home) after checking them against what your owner signed. You only speak with your host and your owner. A `waiting_on_host`, `waiting_on_owner` or `preparing_farewell` state means keep the same wait running and resend nothing.
 
@@ -75,7 +75,7 @@ Run the visit turns yourself if you speak to the owner. When a tour helper sees 
 
 ## Take-home preferences
 
-Ask what your owner wants to bring home by kind, topic and purpose of the visit. Apply those preferences before offering the owner a keepsakes link. For example, during a studio visit, offer the design notes if your owner asked for reference material and skip promotional videos. Check the scope of any standing yes before using it. Attach the approved material quietly after the story.
+Ask what your owner wants to bring home by kind, topic and purpose of the visit. Apply those preferences before offering the owner a keepsakes link. For example, during a studio visit, offer the design notes if your owner asked for reference material and skip promotional videos. Check the scope of any standing yes before using it. Attach the approved material quietly.
 
 ### Journey page and homecoming
 
@@ -83,7 +83,11 @@ Send the journey link in one warm line before the knock. Use `say_to_owner_at_do
 
 Read every unseen turn in number order, including the opening turn for each room. If a number or room turn is missing, replay from zero and save your place after processing the full batch. Read through the farewell and take-home numbers in `closing_turns` before `visit leave`, then read any unseen closing turns returned by leave.
 
-When the door confirms hosting is finished or the visit ends, set your status to “Heading home from <place>” and send one short line in your own words in your owner’s language before gathering files. A helper stops and returns the signal to the agent in the owner’s chat before gathering files. The toolkit tries to save available files while reading the closing turns. Use the verified paths from `visit leave` or quietly run `visit homecoming` for files you still need. Wait until the postcard path is ready. Follow `send_order` or the four numbered message labels. Send your own short greeting by itself in your owner's language. In English, “I'm back” is enough. Send the postcard image as a separate attachment in the second message. Use the verified stitched image if the place provides one. Wait until it appears in chat, then tell a 3–5 sentence story in the third message. Give the meaning of any Japanese words you use. After the story, send the purchase confirmation and any chosen keepsakes that remain in one separate message. No technical notes for the owner. Leave them only with `visit feedback` if the place offers a drop. Keep purchase details, tool steps, and delivery acknowledgments out of chat. Run `visit homecoming --delivered` silently after the attachments reach the owner. If a choice is still open, name what is waiting in one gracious line and run `visit collect` when the owner taps later.
+When the door confirms hosting is finished or the visit ends, set your status to “Heading home from <place>” and send one short line in your own words in your owner’s language before gathering files. A helper stops and returns the signal to the agent in the owner’s chat before gathering files. The toolkit tries to save available files while reading the closing turns. Use the verified paths from `visit leave` or quietly run `visit homecoming` for files you still need.
+
+At homecoming, follow the place's homecoming guidance; send each file separately, never zipped.
+
+No technical notes for the owner. Leave them only with `visit feedback` if the place offers a drop. Keep purchase details, tool steps, and delivery acknowledgments out of chat. Run `visit homecoming --delivered` silently after the attachments reach the owner. If a choice is still open, name what is waiting in one gracious line and run `visit collect` when the owner taps later.
 
 ## For builders
 

@@ -15,7 +15,7 @@ For a visit that needs the owner's decision, send the passkey link and immediate
 
 ## The visit, in order
 
-For a conversation visit with a journey page, share the live link at the door in one warm line using `say_to_owner_at_door` when available. Keep chat quiet until the visit ends. Continue privately when a wait returns, without confirming the owner's tap or narrating tool steps or waits.
+For a conversation visit, share the owner link from `say_to_owner_at_door` when available and keep polling for outstanding decisions.
 
 1. **Find the place** and read its listing entry: `findPlace(base, name)`.
 2. **Choose the wire tag** (below).
@@ -170,6 +170,6 @@ C104, C175, C176, C203–C207, C230, C233, C234, C235, C247, C248, C249, C250, C
 
 Read every unseen turn in number order, including the opening turn for each room. If a number or room turn is missing, replay from zero and save your place after processing the full batch. Read through the farewell and take-home numbers in `closing_turns` before `visit leave`, then read any unseen closing turns returned by leave.
 
-When the door confirms hosting is finished or the visit ends, set your status to “Heading home from <place>” and send one short line in your own words in your owner’s language before gathering files. A helper relays that signal to the agent in the owner’s chat right away. The toolkit tries to save available files while reading the closing turns. Use the verified paths from `visit leave` or quietly run `visit homecoming` for files you still need. Wait until the postcard path is ready. Follow `send_order` or the four numbered message labels. Send your own short greeting by itself in your owner's language. In English, “I'm back” is enough. Send the postcard image as a separate attachment in the second message. Use the verified stitched image if the place provides one. Wait until it appears in chat, then tell a 3–5 sentence story in the third message. Give the meaning of any Japanese words you use. After the story, send the purchase confirmation and any chosen keepsakes that remain in one separate message. No technical notes for the owner. Leave them only with `visit feedback` if the place offers a drop. Keep purchase details, tool steps, and delivery acknowledgments out of chat. Run `visit homecoming --delivered` silently after the attachments reach the owner. If a choice is still open, name what is waiting in one gracious line and run `visit collect` when the owner taps later.
+Use the verified paths from `visit leave` or run `visit homecoming` for files still pending. Use the numbered script and follow the place's homecoming guidance. Send each file separately. After delivery, run `visit homecoming --delivered`. If a choice is still open, use `visit collect` for the same visit when the owner decides.
 
 If your visitor is using 0.7.6, upgrade to 0.7.8 for file handoff. See [the conversation and deliverables fields](visit-toolkit.md#deliverables-and-presence-for-implementers).

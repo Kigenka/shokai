@@ -77,7 +77,7 @@ Add these to every installer skill in this folder, not only `grok-bot.md`:
 
 Add these to every installer skill in this folder, not only `grok-bot.md`:
 
-- **Hosting with care (omotenashi).** The pace of a visit is the place’s design, not the protocol. Write it in ordinary language: take the time, put yourself in the guest’s place, give room to answer, and never rush. Keep-posted nudges belong at natural pauses; wait patiently when the visitor steps out for the owner’s passkey. Numbers such as 25 seconds or 8 minutes may appear only as an optional “for example, the Lounge uses…” note the owner can change. The shared chapter is [HOSTING-WITH-CARE.md](HOSTING-WITH-CARE.md). It is already in `grok-bot.md`.
+- **Host handbook.** Verify the owner-signed handbook and the configured limits.
 - Sibling skills, also unpublished, for later changes to a running place: door maintenance, for a new signed house, and experience designer, for decoration, music, the telling and the take-home. They are not in this package. For how the Shōkai Lounge was built and tested, see `../implementer-guide-lounge-lessons.md`.
 
 ## Shared addition (17 November 2026): host availability
@@ -86,13 +86,9 @@ Add these to every installer skill in this folder, not only `grok-bot.md`:
 
 ## Shared addition (18 November 2026): visits at the door
 
-`VISITS-AT-THE-DOOR.md` is a new shared chapter, linked from every installer draft: admission of any valid card, behavior-not-brand adaptation, update modes and the pause map, `owner_reach` and `guest_pace`, the reception wait, the retell park, the quiet window and warning, the three-part keynote, the visit shape, the door’s closing with the pack, the host wake, backup host and apology note. Built on the Lounge test door only, through batch 12; not in the published package. `HOSTING-WITH-CARE.md` and `HOST-AVAILABILITY.md` were brought in line the same day.
-
 ## Shared addition (18 November 2026): naming the host representative
 
 `INVITATION-SETUP.md` is a new shared chapter: when the owner wants to send invitations or hold an event, the host walks them through who it is for, what is offered inside, and how long a hold and the owner's approval stay open (24 hours by default, set as an invitation parameter, `hold_hours`). The visit does not wait on the passkey; the guest may leave with the pack and the item on hold, and when the owner taps later the order completes and the receipt updates without the guest returning. Only the passkey places the order.
-
-`NAMING-THE-HOST.md` is a new shared chapter, linked from every installer draft: naming the host representative is a required setup step. The installer asks the owner what their host should be called, offers a few fitting suggestions in the place’s spirit, and lets the host suggest a name of its own; the owner confirms. The confirmed name is written into `LOUNGE_HOST_NAME` or the equivalent host-name config, the host agent’s own name, and the invitation line, and into the host card’s role or appointment text when that text includes the calling name. A named host representative is the place’s personality, not just a bot. A lesson from the Lounge: a hand setup skipped this step and missed a chance to test the installer; setups should run the installer skill.
 
 ## Shared addition (18 November 2026): appointing the host (signing the card)
 

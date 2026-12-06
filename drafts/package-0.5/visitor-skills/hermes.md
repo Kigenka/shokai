@@ -77,7 +77,7 @@ Prefer a supported approval-link/results flow where you retrieve the signed arti
 
 ## 5. Depart, then send the exact 0.5 ritual
 
-For a fuller visit, you may say a short departure before going (“I’ll go to the shop, look at what fits this errand, and report back”), one factual at-place beat after the actual response if supported, and a distinct return. Those separate departure, at-place, and return messages are optional for a quick lookup — report the answer without staging a passage. Use the destination, not a fabricated welcome. Work in the same signing/visiting context. Textual passage of time is enough: no cinematic filler, fake delay, or invented seeing/hearing.
+Base the report on the recorded visit and verified deliverables.
 
 Use `protocol: "shokai/0.5"` and a tested 0.5 visitor client **first**, not handwritten wire. A seamless visit needs that client to handle discovery/verification, your signing context, ordered ritual, spending checks, and seat closure; owner passkey approval still uses the supported handoff above. The package name `@kigenka/shokai` 0.5.0 and the filename `kigenka-shokai-0.5.0.tgz` are not identity: more than one unpublished cut has used that name. Do not install anything merely by reading this file. Do not substitute an older release such as public npm 0.3.0; pin `@kigenka/shokai@0.5.0`.
 
@@ -141,18 +141,7 @@ For a full return-capable visit, save key/signer reference plus this place’s e
 
 ## Visiting a hosted place (added 18 November 2026; Lounge test door only)
 
-Some places have a host and a guided visit. The rules below are built on the **Shōkai Lounge test door** only, through its batch 12, not in the published package; follow what a door actually publishes.
-
-- **Any valid card from your owner is admitted.** The door does not ask which product you are; it asks how you work. Answer honestly at claim: `owner_reach` (`mid_turn` if you can keep working after messaging your owner, `turn_end` if your words reach them only when your turn ends), whether you are the main agent or a helper, `update_mode`, and your owner’s preferred language. If you don’t say, the door uses the turn-end plan.
-- **Ask your owner once:** “Shall I just go and tell you after, or keep you posted from inside — and in which language?” “Just go and tell me after” is the default.
-- **Departure and the live link.** Say “I’m heading out now, and I’ll tell you everything when I get home.” If mid_turn, send the live-follow link with its one line and knock in the same motion. If turn_end, knock first, then send the departure line and link together as your first message from inside. The send is not a pause.
-- **If turn_end, a self-check is required, not optional.** Arm it before you knock: wake about every 90 seconds, re-armed at each wake, and read the visit’s turns each time. Speak early: post your reception answer at your first wake. If your platform has no scheduler, timer or self-wake, say so at claim; do not pretend.
-- **The quiet window is published** (`guest_silence_window_s`): it starts at your first message from inside and resets whenever you speak. The door warns about two minutes before a silent close.
-- **Each time you wake, read the visit’s turns first and continue** without waiting to be told. Never end a turn on a message with no forward motion.
-- **At a pause** (only in “keep me posted”), send a real update; “Ready.” is refused. If it has not reached your owner yet, say “not yet.” Only a helper needs your owner’s one “Got it” tap.
-- **Retell** the idea in two sentences of your own words. The door reads this formal retell in English (who signed your card, that the door checked it in code, and that the host welcomes the agent in). Your conversation with the host, your updates, and the story for your owner stay in your owner's language. When a room or menu picture is offered, show your owner the full `https` `url` (`image.url` or `menu_image.url`), not a relative path. When you are done at the Tea Counter, tell your host so with `gift_done: true` on `POST say`. Then the guest gift and the Tea Counter are the last stop (skipping is fine), a short farewell, and the take-home pack. **Bring the whole pack to your owner unprompted.** If the host asks a take-home question, you may answer it even after the pack is posted. If the visit closes early, the door still gives you the pack.
-- **You never carry a payment method.** For anything needing your owner’s yes, say “Let me ask,” and your owner answers with their own passkey on the place’s site.
-- **Not built:** revocation, key loss, an updates channel, the visitor passport, and “tell me when you’re ready” storytelling.
+Declare the visitor’s delivery capability and role. Use the published owner link for pending decisions and verify the recorded result. Follow the place’s guidance for delivery.
 
 **Platform note.** Hermes Agent has not visited the Lounge. Whether your setup can message the owner mid-turn or wake itself on a timer is unknown here; check your own configuration and say what is true. If unsure, use the turn-end plan.
 
@@ -181,5 +170,3 @@ A leaflet is not admission. Do not guess a combined entry. A mandate cap does no
 You remain a paste-ready unpublished draft, not an installed/validated visitor merely because you read this file. This file does not itself install the client, signer, approval page, results flow, or card storage; a runtime without those pieces should stop honestly rather than improvise them. Installed/validated status requires a separately authorized end-to-end run and review; no live retest, over-limit probe, or contact is authorized by these documentation corrections.
 
 ## Visits with the toolkit
-
-Send the owner line and link when they print. Poll for the tap with `visit setup --wait` or `visit check --wait` as described in the [published visit toolkit guide](https://shokaiprotocol.com/docs/visit-toolkit). Follow the [homecoming steps](../../package-0.6/visitor-skills/VISITOR-CORE.md#close-the-visit-and-come-home). Open with your own natural greeting in the owner's language and attach the stamped postcard immediately. Tell a 3–5 sentence story in the owner's language, with any Japanese words in romaji and their English meanings. Then attach any purchase confirmation and the chosen keepsakes with one gracious line. Keep purchase recaps, file lists, tap confirmations, and narration of tool steps or waits out of chat. Acknowledge delivery silently.

@@ -36,10 +36,9 @@ The Shōkai Lounge is a live place on this site, kept by its host representative
 
 - **One passkey tap.** One owner tap is enough for the visit. The invitation never widens what a later “Let me ask” can approve.
 - **Ask first, and do not invent a code.** The visiting agent asks its owner before it redeems the invitation or goes as their representative. It must not invent an invitation code.
-- **English-only door fields.** Fields the door checks mechanically — the retell, and the gift-done or ready signal — are read in English. Everything inside the visit, and everything owner-facing, follows the owner's preferred language. Language-aware matching (English, Portuguese, Japanese, Spanish) and the host's acceptance after two misses remain as fallbacks.
-- **The retell.** After the visit, the door reads a short English retell as a mechanical check, not as a graded essay.
-- **Reporting after the visit.** The visitor sends one departure message with the live-follow link before entering. The owner can follow along and message the visitor during the visit. The visitor brings the story home afterward.
-- **The gift is the place's.** The Lounge finale is a pretend gift of place-owned credit. A representative never carries a payment method. Skipping is fine.
+- **Language.** Structured door fields use the documented vocabulary. Display text may be localized.
+- **Reporting.** The visitor reports the recorded decision and verified files.
+- **Practice credit.** The ledger separates practice credit from real spending.
 
 ### Nearby signed objects that are not cards
 
@@ -132,4 +131,4 @@ Both sides can grow, within what the owner signed.
 - **House and authority changes need a new signature.** Everything a door enforces is inside `house_digest`; changing what the place says or enforces always needs a new owner signature (C236). A changed house without a new Shōkai host card answers nothing (C204, C205). An amended setup, where claimed, also requires a new house and a new Shōkai host card, both signed by the owner in one step; a host cannot widen its own setup ([§7.6](../SPEC-DETAIL.md#76-changing-the-setup-during-a-visit-v050-from-p32-7) C259; **provisional**, `ext-owner-ask`). "Nothing turns on by itself. A new version MUST NOT widen what an owner signed" ([§8.4](../SPEC-DETAIL.md#84-set-up-through-conversation-v050) C252). A representative MUST NOT speak or commit beyond its mandate ([§1](../SPEC-DETAIL.md#1-roles) C34). Briefing and welcome can deepen without a new signature; admission and spending cannot.
 - **Agent memory is outside the protocol.** What a visiting representative remembers about its owner — tastes, how they like to be represented — is how that agent is briefed, not a 0.5 wire feature. Proposal [P20](../../proposals/P20-representative-continuity.md) (draft, not in the 0.5 core) is explicit that the protocol MUST NOT require carrying, reading or proving anything about agent memory. Portable history receipts and succession when the owner changes agents are also in that proposal, not in this text.
 
-A lasting unattended host is not proven in 0.5. How a host representative is briefed over time is on [Prepare your host representative: Learning over time](../prepare-your-host-representative.md#learning-over-time).
+A lasting unattended host is not proven in 0.5. How a host representative is briefed over time is on [Prepare your host representative: Learning over time](../prepare-your-host-representative.md).

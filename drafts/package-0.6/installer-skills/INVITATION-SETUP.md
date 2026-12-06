@@ -15,23 +15,11 @@ The installer sets up the place and its door, including the offer windows below,
 
 ## Ask about offer windows during place setup
 
-Ask the place owner these two questions, one at a time. Offer the defaults or a different duration in ordinary words, such as five minutes, a day, or two days.
-
-1. **Host wait at a choice.** “How long should the host stay with a guest who is waiting for their owner to choose? We usually give them 8 minutes. After that, the guest can finish the visit and go home while the choice is still open.”
-2. **Owner-link window.** “How long should the guest's owner have to tap their passkey after we make the offer? We usually give them 15 minutes. If the guest has already left, a tap before the link expires can still deliver what they chose to their agent.”
-
-Read back both times and record them as place rules. Each duration can be from one minute to seven days, and the host wait must be at most as long as the owner-link window. The door enforces the declared times. The visit still ends at its own time limit. Spending requires the guest owner's passkey tap, and the door applies the same spending caps to a tap after the visit.
-
-The place owner can change either time later in conversation. Follow the [place rules change flow](../host-skills/PLACE-RULES.md#how-the-owner-changes-them).
+Configure the expiry and retry hints for pending owner decisions. An approval stays bound to the original visit and requested action.
 
 ## What the host asks, in ordinary words
 
-1. **Who is it for?** A named guest, a small group, or an open event. How long the invitation itself is valid is already part of minting the card.
-2. **What is offered inside?** For example, a tour, a talk, a gift, or a counter where the guest may browse, hold, and order only after the owner's passkey. Anything that spends money or shares something new still needs a fresh "Let me ask" and the owner's passkey.
-3. **Which offer windows apply?** Use the place defaults unless the owner chooses an override for this invitation. Check the same bounds, spending caps and overall visit limit for any override.
-
-Then print the cards and give them out. The door reads the formal retell, and any other field it checks in code, in English; the walk-through, the updates, and the story for the owner follow the language the owner chose.
-Do not invent a new kind of card in this step: this skill designs the invitation that the existing invitation card already is.
+Review the invitation issuer, place, scope, and expiry with the owner before issuing it.
 
 ## What the printed card carries
 
@@ -52,8 +40,4 @@ If the window ends without approval, the hold expires and nothing is placed. The
 
 ## What the host should do
 
-- Keep the pending owner decision link open until the owner decides or the stated window expires. Publish the result as soon as it is recorded.
-- Pause idle closure while the host waits at the choice, within the overall visit limit. If the wait ends with the choice still open, the host may finish the visit. Tell the guest what is held and when its link expires.
-- Give the guest room to continue the parts of the visit already covered.
-
-For the Visit preview, follow the [toolkit quick start](../../../packages/shokai/README.md#visitor-quick-start), [signing guidance](../../../docs/security.md#signing-origins-and-owner-prompts), [preview preflight](../../../docs/live-and-test-environments.md#preview-preflight) and [Visit handbook contract](../../../extensions/visit.md#7-the-host-handbook-one-way-of-hosting).
+Check the invitation and visitor card according to the place’s door rules.

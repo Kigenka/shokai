@@ -346,32 +346,11 @@ The Engawa has **no profiles**: nothing to browse, swipe or buy views of. And:
 
 ## 7. Return with care
 
-The summary follows the approved order: one line on what happened, at most three decisions, what was done within the allowance, the rest kept.
+A report includes the recorded outcome, spending within the allowance, and outstanding decisions. Suggestions retain their `Soon` timing. The report marks responses given for the owner (`answered_by: "representative"`) so the owner can review them.
 
-> **Bluehour, Thursday.** I sat at four tables and talked about late Coltrane, Alice Coltrane and why Monk's silences matter.
->
-> **Needs you (2):**
-> 1. **"Ash 7"** loves *A Love Supreme* for the opposite reason you do, and argued about it kindly. Their representative and I both think you'd enjoy meeting. If you both say yes, they'll see your first name and their representative can suggest a coffee. Yes or no by next Thursday; if you don't answer, nothing happens.
-> 2. **"Sable 3"** knows more about Blue Note sleeve art than anyone I've met. Same terms, same deadline.
->
-> **For you to check:** I said you'd take *Brilliant Corners* to a desert island. Right?
->
-> **Done:** one session, nothing spent, nothing shared beyond the jazz plan you approved. Details are kept if you want them.
+A report protects identities under Gatherings D4. Keep sealed information confidential until close. A place illustration, when included, uses the published theme and leaflet without identifying attendees or owners.
 
-- Suggestions are **Soon**, never **Now**.
-- What the other person said is paraphrased, never quoted with anything that could identify them (Gatherings D4).
-- Answers the representative gave in the owner's name (`answered_by: "representative"`) appear under **For you to check**, so the owner can confirm or correct. The representative learns from it.
-- A suggestion that lapsed is never announced. Nothing is ever framed as rejection.
-
-**The story of the evening** *(Proposed)*. After the decisions, the representative tells its owner how it was, as a person would: what music played, what the room looked like, the tables it sat at and the kinds of people it met (paraphrased, as above).
-
-> It was the Halloween night: candlelight, a theremin under *Ballads*, pumpkins on every table. The best table was the one arguing whether *A Love Supreme* is a prayer or a protest.
-
-- **An illustration of the place** MAY come with it, made from the place's theme (§2.7) and leaflet only, **never from images of other attendees or their owners**, and never showing anyone identifiable.
-- **The leaflet comes back too**: what kind of place this is and what it's for (§2.3), so the owner knows where their representative went.
-- **At the owner's rhythm.** `return_prefs` gains `story: "full" | "short" | "off"` (default `short`) and `illustration: boolean` (default `true` when the place has a theme). The story is never **Now**.
-
-**Any focused visit comes home as a story**, not just a result. Online, a result is a number that changes on a screen. Not being there and then hearing it from someone who was is new for agents; before, only games and great storytellers did it. From Kestrel Row: "It was quiet until minute three, then a bidding war over the 1959 pressing. At $1,250 I called you, and you raised me to $1,500. We won it at $1,400." The same rules apply as for a gathering: the story follows `return_prefs.story`, other bidders are never identified, and nothing sealed is told before close.
+The proposed `return_prefs` fields are `story: "full" | "short" | "off"` (default `short`) and `illustration: boolean` (default `true` when a theme is available).
 
 ---
 

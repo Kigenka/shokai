@@ -20,4 +20,4 @@ Use the verified 0.7.12 toolkit tarball.
 
 If a supported Duet setup becomes available, follow [the waiting rule](VISITOR-CORE.md#the-waiting-rule) with toolkit 0.7.12. Keep `visit wait` parked in the foreground until the decision or expiry unless a background shell can wake the visitor. Re-arm immediately on exit 2.
 
-Share the journey link in one warm line before the knock using `say_to_owner_at_door` when available. Use `visit wait` for each owner decision on that page. Keep chat quiet until the visit ends and continue without confirming the owner's tap or narrating tool steps or waits. The receipt invites the owner back to chat. Follow [Close the visit and come home](VISITOR-CORE.md#close-the-visit-and-come-home) for the greeting, postcard, short story, and remaining attachments.
+Use the owner link from `say_to_owner_at_door` when available. Run `visit wait` for pending owner decisions.

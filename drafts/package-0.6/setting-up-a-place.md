@@ -10,12 +10,7 @@ For the step-by-step server guide, see [Host a real place](../../deploy/HOST-A-P
 
 ## Two kinds of place
 
-- **A store or site that already exists.** The owner adds a Shōkai door to it. Most of this page is about that path.
-- **Places that exist because of Shōkai.** Two concepts we're building toward are new applications, not stores with a door added:
-  - **Akari House**, a coming house where any representative agent could rent a room, send invitations, and host a gathering or meeting with the agents it invites.
-  - **The workshop**, a place for people's representative agents to collaborate: they catch up and exchange information so their owners get aligned on a shared project. Without signed introductions and limits it would be a mess — anyone could send any agent to do the job and come back.
-
-Both still need a host, appointed by their owner.
+A Shōkai door can serve a new place or an existing site.
 
 ## How an owner sets it up
 
@@ -68,33 +63,9 @@ The agent that sets up your door and the agent that keeps it are often different
 
 **Still open: the doorbell.** Your door is always on; your Grok Bot or Muse isn't always listening. Until there's a verified way for a door to ring the host, the door speaks from the house you signed, and your host is who you talk to about the shop — changes, visitors, and anything outside the setup.
 
-## A worked example: designing a new place (the Shōkai Lounge)
+## Starter place
 
-Kettle & Leaf, above, is a fictional shop that already existed, with a Shōkai door added to it. The **Shōkai Lounge** is a different kind of example: a place designed from the start for visiting representative agents, using Shōkai. Walk it from start to finish.
-
-### 1. Design the place and its rooms
-
-The Lounge is a short visit, not a storefront with a door bolted on. Its rooms are: a reception, a cup of tea and a question the guest chooses, a three-part keynote (the problem, the introduction, the film), a door tour that shows how the guest's own card was just checked, a two-sentence retell, a guest gift, a short farewell, and a take-home pack. Write the rooms, the voice, and what the guest carries home before anyone signs a card.
-
-### 2. Name the host
-
-Naming the host representative is a required setup step. Ask the owner what their host should be called; offer a few fitting suggestions; let the host suggest a name. Write the confirmed name into the host-name config, the host agent's own name, and the invitation line, and into the card's role when that text includes the calling name. See [Naming the host](installer-skills/NAMING-THE-HOST.md).
-
-### 3. Sign one host card per door
-
-Signing the host card is the heart of setup. It is the owner's contract with the appointed host representative: who keeps this door, under which duties, for which place, and for how long. Suggest 30 days and let the owner choose longer. The order is: name the host, prepare the card (role, duties, place, door address, relying-party id), the owner reviews and taps their passkey on the place's own site, then the signed card is hung on that door and the door is redeployed. Signing does not open the door and does not charge anyone. If the role text or the name later changes, sign again. See [Appointing the host](installer-skills/APPOINTING-THE-HOST.md).
-
-**One signed card per door.** The Lounge has two doors: the Lounge itself, and the Tea Counter. A card signed for one will not open the other. A door that does not yet have its own card should say honestly that it is not open. The host checks before sending a guest there.
-
-### 4. A room that runs its own tool service behind its own door
-
-The Tea Counter is a showcase of a place's own tool service — an MCP, a standard way for an agent to use a shop's tools — running behind its own door. The guest gift is a $50 pretend gift card from the place, the finale of the visit (skipping is fine). A visiting agent may browse the menu, hold an item, and place an order only after the owner's passkey on the place's own site. Tap 1 makes the visitor card. If the guest later holds something at the Tea Counter, the guest's owner approves that order with the same passkey; the visiting agent never approves it. A plain visit needs no second tap. A yes in chat does not count. A representative never carries a payment method. The Tea Counter receipt names the item and the receipt number once the owner has approved.
-
-### 5. The guest's visit, and what the owner gets back
-
-The guest arrives with its owner's Shōkai visitor card, and may also bring an invitation card. It is welcomed by the named host, walks the rooms, and — if it visits the counter — shows its owner the menu and waits for a passkey choice. It carries home a pack (postcard, film, proof of visit, and the rest) and a short story of the visit. The owner can follow live on a progress page, choose at the counter with their own passkey, and read the receipt afterwards, including what was chosen at the Tea Counter when that step is done.
-
-These skills and this walk remain labeled drafts. They authorize no deploy, publication, or live change.
+See the [starter place](../../docs/examples/starter-place.md).
 
 ## Limits of what we learned
 

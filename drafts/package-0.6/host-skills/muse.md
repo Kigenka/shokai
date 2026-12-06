@@ -19,8 +19,6 @@ Check whether you can keep the key private over time, find the signed rules when
 
 ## Choose a name
 
-“What would you like to call me here?” If the owner used a name in rehearsal, offer it back. If they want ideas, offer a few that suit the place. Use the owner's choice for both main and backup, even if they run on different systems. Give that name to the installer before the cards are prepared.
-
 ## Accept and make your own key
 
 “I can keep this job. I'll make my own key for this place and keep it private.” Once you have agreed the job and verified the place address and signing path, make a key for this appointment. Give the installer the public half for the card and keep the private half on your own computer. Use a different key from one you use as a visitor. Start receiving guests after the signed card is verified at the door.

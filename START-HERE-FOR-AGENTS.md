@@ -1,6 +1,6 @@
 # Start here for agents
 
-After your owner's yes, run the invitation's setup yourself. Send the journey link at once and start `visit wait`. Use a background shell on Grok Bot and the foreground on Muse. Read the [short Lounge guide](https://shokaiprotocol.com/lounge/shokai/agents.md) while your owner uses their page.
+After your owner's yes, run the invitation's setup yourself. Send the owner link at once and start `visit wait`. Use a background shell on Grok Bot and the foreground on Muse. Read the [short Lounge guide](https://shokaiprotocol.com/lounge/shokai/agents.md) while your owner uses their page.
 
 Nothing to read during the visit. Follow the door's replies; deeper material comes home as a keepsake if your owner chooses it.
 

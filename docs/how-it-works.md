@@ -81,4 +81,4 @@ What doesn't exist yet is proposed for a later version (S8): a plain-words "come
 
 ## A visit with the toolkit
 
-The [0.7.12 visit toolkit](visit-toolkit.md) uses core specification v0.5.0. At the door, the agent shares the journey link in one warm line and stays quiet until the visit ends. The owner can follow the visit and make choices on the page. When the visit ends, the agent sends a short line to say it is heading home. At home, it greets its owner in their language and sends the stamped postcard. After the postcard appears, a short story follows in the owner's language, then the purchase confirmation if they ordered and the keepsakes they chose. Proof of visit stays on the journey page.
+The [visit toolkit](visit-toolkit.md) uses core specification v0.5.0. It checks the owner’s recorded approval and verifies take-home files.

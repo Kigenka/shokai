@@ -2,7 +2,7 @@
 
 > **DRAFT.** Labeled draft on this preview: not inside the published npm package, and not a lasting host. Written 2026-11-06 (America/Los_Angeles). Prepared from the editor's November 6 conversation with the project steward. This is a design spec, not running code, an installation claim, or permission to open a door.
 
-For a test visit, pin `@kigenka/shokai@0.7.12` and use the [visit toolkit guide](../../docs/visit-toolkit.md). Walk the owner through the journey page and verified attachment handoff.
+For test visits, use the [visit toolkit guide](../../docs/visit-toolkit.md) and verify the declared environment and returned files.
 
 ## 1. The installer is part of the product
 
@@ -34,7 +34,7 @@ The market discussion is a rationale for this focus, not a market-share research
 
 Plain WordPress without WooCommerce is often a website rather than a store and is outside this first scope. Enterprise platforms, marketplaces, Shopify or Wix themselves, and an online university are also later work. Their adoption may become recommendations for taking the protocol and its skills into an enterprise, not extra branches we must solve before helping one merchant.
 
-There are also two kinds of place. An existing store adding a door is this skill’s first target. Akari House and the workshop are sibling designs: products that exist because of Shōkai, not merely shops with another entrance. They still need an appointed host, but they are not the first commerce chapter.
+A door can serve a new place or an existing site.
 
 A small merchant need not wait for a partnership with Shopify Inc. or Automattic/WooCommerce to pursue installation through supported merchant integrations. Partnerships could make hanging the door smoother later; they are not a protocol prerequisite. That is not a claim that our app, plugin, approvals, or every installation path already exist.
 
@@ -80,7 +80,7 @@ Explain the initial browse-and-propose experience in store language. Learn the l
 
 ### “Let’s hear the welcome.”
 
-Draft the greeting, room description, leaflet, and optional welcome questions in the owner’s voice. Rehearse the four visits from the existing onboarding design: a first-time representative, a returning representative, an unprepared agent meeting the silent door and carrying the leaflet home, and an off-menu request. Ask, “Does that sound like your place?” The welcome can change; prose never becomes an admission rule.
+Confirm the public listing and supported actions with the owner.
 
 ### “Who gets the host job?”
 

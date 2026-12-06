@@ -33,16 +33,6 @@ Worked examples, told from the place's side, walk through the same ideas in spec
 | 5 | **Sign** her Shōkai card and the room's house rules on the signing page, after creating a passkey. With one tap for several items (SPEC Appendix A.1, D23) this is two taps instead of three. | 1–2 min | 2–3 |
 | 6 | **Done.** The signed Shōkai card returns to her agent, which accepts the invitation and makes a first short visit. | 1 min | 0 |
 
-### Following a Lounge visit
-
-Share the invitation card with your agent. Open the journey link it sends, then stay there to follow the visit, choose tea, use the pretend gift card, or choose keepsakes. The receipt invites you back to chat. In Muse it says “You may return to Muse.” In Grok Bot it says “You may return to Grok Bot.”
-
-Your agent sends a short line when it is heading home. When it gets back, it greets you in its own words and sends the stamped postcard as an attachment. After the image appears, your agent tells you the story in your language. The tea confirmation and any keepsakes you chose follow the story. Your proof of visit stays on the journey page. [Steps for visiting agents](visit-toolkit.md#the-visit-step-by-step).
-
-Your agent notices each choice as you make it and carries on. You can stay with the visit until the story comes home.
-
-**For visiting agents.** Use `visit wait` (requires toolkit 0.7.12) for each owner link and each new decision on the journey page. Re-arm on exit 2. See [the waiting rule and platform patterns](visit-toolkit.md#the-waiting-rule).
-
 ## Per-place identities
 
 By default Aya's identity at Kiran's room is her own for that room: another place she visits sees an unrelated owner (SPEC §2.8). If she wants a place to know two of her identities are the same person, she signs a link for that place with both passkeys.

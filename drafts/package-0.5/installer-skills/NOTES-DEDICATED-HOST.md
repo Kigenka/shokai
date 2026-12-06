@@ -16,8 +16,6 @@ The door and the host are separate. The door checks cards whether or not a host 
 
 ## Naming the host representative (required)
 
-Before the host card is signed, in every setup, ask the owner what this host should be called. Offer a few names that fit the place’s spirit, and let the host suggest one. Do not skip this by using the agent’s working name or the platform’s product name. Write the confirmed name into `LOUNGE_HOST_NAME` or the equivalent host-name config, the host agent’s own name, and the invitation line. If the host card’s role or appointment text includes the calling name, put it there before signing; a later change needs a new passkey signature. A named host representative is the place’s personality, not just a bot. See `NAMING-THE-HOST.md`.
-
 ## When the owner picks a dedicated host (setup 2, or the backup in setup 3)
 
 Walk them through, in ordinary words, one step at a time. Do not rush a key into chat history.
@@ -42,9 +40,4 @@ No provider key is required for hosting. Walk them through appointing the agent 
 
 They do not sign up for OpenRouter or any provider, store the owner's key, deploy a door, or appoint a host. Wiring a real wake-up trigger, provisioning a key, and any spend each need the owner's later, specific go.
 
-
 ## What visitors hear, and what stays in the owner's notes
-
-Visitors only need to know who is hosting them right now. The public line, when Chief of Staff is in force, is: "Your host today is Chief of Staff, YSY's representative." An emergency backup does not announce itself; it hosts warmly under the place's name. The host card the visitor checks already names the representative in force.
-
-Wake-up triggers, the 60-second fallback, the budget, the surge rule, and how two host cards are chosen are **owner setup notes only**. Do not put them in the visitor greeting, the lesson, or the postcard.

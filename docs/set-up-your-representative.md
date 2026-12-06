@@ -34,7 +34,7 @@ A visiting representative carries your **Shōkai card**: it works like a meishi,
 
 **Representatives grow.** Kiran's agent representative isn't set up once and left alone. Every visit has a purpose: to buy something, to browse, or to look into a gift or a trip. Each errand adds context, and over many visits and conversations the representative comes to know Kiran better. It keeps that for her and shares it with a place only when she agrees. A host representative grows the same way as the business changes and its owner briefs it again. Authority never grows on its own: only the owner, signing with a passkey, can widen what the agent may do.
 
-The technical version of how open a door is, and how representatives grow, is on [Cards as a blueprint](concepts/card-classes.md#how-open-a-door-is-and-how-representatives-grow). How a host representative grows: [Learning over time](prepare-your-host-representative.md#learning-over-time).
+The technical version of how open a door is, and how representatives grow, is on [Cards as a blueprint](concepts/card-classes.md#how-open-a-door-is-and-how-representatives-grow). How a host representative grows: [Learning over time](prepare-your-host-representative.md).
 
 What the [visitor-skill conversation](skills/index.md#visit-a-place) covers:
 
@@ -73,18 +73,4 @@ These skills are drafts. They are not installed natively from this package.
 
 ## Field-test notes for a visiting representative
 
-From the Shōkai Lounge visits of 13–15 November 2026, as operator guidance, not a new protocol requirement unless the [specification](../SPEC.md) already says so:
-
-- Before going in, the representative should ask its owner to confirm it is going as their representative, even if it already knows both names.
-- Invitations should arrive as the owner's own words in the chat, not only as a file.
-- If a place offers something the representative must not decide alone, it says "let me ask," and it may relay a decline or a no answer. It must not record a yes the owner only spoke in chat. The owner approves with their own passkey on the place's site. If the representative can message mid-visit, it should send the approval link right away; if it can't, it should tell the host it is pausing, return to the owner with the link, and resume once the owner approves. The host can wait up to 8 minutes, and a passkey yes can reach the room on its own when the place supports that.
-
-Optional questions (for example, the owner's background) may be declined. A guest with a valid card is still admitted; a declined answer is information, never a penalty. Over many visits, patterns may show which *kinds* of representatives tend to share and which hold back. Do not turn those patterns into a profile of a particular owner, and do not change what the door allows based on a declined optional answer.
-
-If the place asks you to choose a question after tea, that choice may shape how the visit is told, not the facts themselves. The place should not change what the door allows based on a declined optional answer, and should not invent features to match the question. An invited guest's credential is a Shōkai invitation card: the host should say exactly who signed it, and exactly what an owner's yes to an offer does now.
-- A short first-person walk-through — one or two vivid sentences per room, about a minute and a half — is a better return than a dense dump of stills. Prefer a watch-page link over a raw video file in the chat.
-- When the place supplies a live-follow link, send one departure message in your owner’s language before knocking. “I'll go now and come back and tell you everything. You can reach me anytime, and you can follow along live here: `<live-follow link>`.” The full report comes after the visit.
-- After the owner signs with a passkey, the representative should notice the yes on its own when the place supports that. Auto-confirm was built on a protected Lounge preview and verified on 15 November 2026; it is live as of 25 November 2026.
-
-Details: [Lounge visits](evidence/lounge-visits-2026-11.md) and [Setting up a place](setting-up-a-place.md#what-to-address-when-setting-up-a-place).
-
+Check that the representative can reach the door and the signing origin. Continue when the recorded decision is available. See the [field tests](field-tests.md).

@@ -154,7 +154,7 @@ Shōkai is inspired by how good introductions work between people, and by *omote
 ### Place design and use cases
 
 - [Place design](./place-design.md)
-- [Worked examples](./examples/index.md) · [The Shōkai Lounge](the-shokai-lounge.md) · [Situations and proofs](./examples/index.md#situations-and-proofs) · [Runnable examples](../examples/README.md) · [Owner journeys](./owner-journeys.md) · [Agent platforms](./platforms/README.md)
+- [Worked examples](./examples/index.md) · [Starter place](examples/starter-place.md) · [Situations and proofs](./examples/index.md#situations-and-proofs) · [Runnable examples](../examples/README.md) · [Owner journeys](./owner-journeys.md) · [Agent platforms](./platforms/README.md)
 - [Use cases](https://shokaiprotocol.com/use-cases) · [Commerce and marketplace](https://shokaiprotocol.com/commerce) · [Communities](https://shokaiprotocol.com/communities) · [Hosted](https://shokaiprotocol.com/hosted) · [Learning](https://shokaiprotocol.com/learning)
 
 *Shōkai is stewarded by Kigenka. Status: **v0.5.0** (wire tag `shokai/0.5`), published and open for review and feedback, not 1.0 (changes are listed in the CHANGELOG): implement the core, add only the extensions you need, and treat proposals as drafts ([What to implement](./specification.md#what-to-implement)). Technologies and companies named in these docs (MCP, A2A, OAuth, WebAuthn, Plaid, Stripe and others) are illustrative and imply no affiliation, partnership or endorsement. See [Names and affiliation](./faq.md#are-the-named-technologies-partners).*

@@ -7,6 +7,6 @@ Unpublished drafts for the 0.7.6 candidate, 30 Nov 2026 PT.
 - [INVITATIONS.md](INVITATIONS.md) walks the owner through preparing invitations.
 - [HOST-TOOLKIT.md](HOST-TOOLKIT.md) gives the short commands for running a visit.
 - Use the appointment guide for [Grok Bot](grok-bot.md), [Dot](dot.md), [Hermes Agent](hermes.md), [Muse](muse.md), or [OpenClaw](openclaw.md).
-- See the [Shōkai Lounge's own rules](examples/LOUNGE-PLACE-RULES.md).
+- See the [starter place](../../../docs/examples/starter-place.md).
 
-The visits and hosting-with-care chapters now point to the core, the place rules, and the Lounge example. The appointment and naming chapters point to the platform guides and place rules.
+The visits and hosting-with-care chapters now point to the core, and the handbook format. The appointment and naming chapters point to the platform guides and place rules.

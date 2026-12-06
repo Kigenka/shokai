@@ -6,13 +6,13 @@ Shōkai's current specification is **v0.5.0** (wire tag `shokai/0.5`). npm `late
 
 ## 0.6.0
 
-What this package documents, already running at [the Shōkai Lounge](the-shokai-lounge.md):
+What this package documents:
 
 - **Invitation cards and invitation setup.** A place's invitation card, redeemed for a place-signed visitor card and a one-visit mandate; the owner sets how long a hold and the approval stay open (24 hours by default). In the 0.7.6 candidate, the owner signs the visitor card once per agent and taps when a decision needs approval. One passkey tap per visit.
 - **Reporting after the visit.** The visitor sends one departure message with the live-follow link before entering. The owner can follow along and message the visitor during the visit. The visitor brings the story home afterward.
-- **English at the door, the owner's language inside.** Fields the door checks in code — the formal retell, and the `gift_done` / ready signal — are read in English. Everything inside the visit, and everything owner-facing, follows the owner's `preferred_language`. Language-aware matching (en/pt/ja/es) and the host's acceptance after two misses remain as fallbacks.
-- **The $50 pretend gift card is the finale.** The Tea Counter receipt names the item and the receipt number once the owner has approved. A representative never carries a payment method.
-- **One host-name setting.** The host's calling name comes from one installer-written setting. The installer must ask the owner to name the host. It is never hardcoded.
+- **Language.** The drafts distinguish structured door fields from localized display text.
+- **Practice spending.** The test environment records practice credit separately from real spend. The representative carries no payment method.
+- **Host identity.** The owner reviews the identity on the signed host card.
 - **Card colors.** Matcha green host, indigo visitor, soft-gold washi invitation, silver membership (roadmap only).
 
 The wire tag stays `shokai/0.5`. Membership (silver) is the roadmap item that takes the place of the old dashed invitation. It is not built.
@@ -57,7 +57,7 @@ Place-side action limits (for example, look around but never buy) are already se
 
 ## Open questions from the Shōkai Lounge (16–18 November 2026, not built)
 
-The later Lounge rounds, with the invitation card and the Tea Counter, added these. They are **not built**. Each is listed so a reviewer can see what the Lounge does *not* yet prove. The full worked example is [The Shōkai Lounge](the-shokai-lounge.md).
+The later Lounge rounds, with the invitation card and the Tea Counter, added these. They are **not built**. Each is listed so a reviewer can see what the Lounge does *not* yet prove. See the [starter place](examples/starter-place.md).
 
 - **Guest passkeys, what remains.** Guest passkeys are live: see the [design note](guest-passkeys.md). Not built: revoking a guest passkey early, and more than one passkey for one invitation.
 - **A passkey at acceptance.** In the demo, an owner accepts an invitation in words ("Please accept this invitation"). A later real card should ask for the owner's passkey at acceptance, so a typed yes alone does not count. Not built.

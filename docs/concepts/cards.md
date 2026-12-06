@@ -95,7 +95,7 @@ SPEC v0.5.0 specifies three card classes: visitor, host and introduction (see [C
 3. **It says who signed.** The place signs this visitor card, not the guest's owner, and the card says so. It proves the invitation, not the owner's identity. The owner's own yes comes later, through "Let me ask" and a passkey.
 4. **Knock.** The agent knocks with that card and mandate like any visitor. The door checks the signatures in code before any conversation, then wakes the host.
 
-The same claim tells the door how this visitor works, so the visit can fit it: the owner's preferred language, whether this is the owner's main agent or a helper, the agent family, and how its words reach its owner (`owner_reach`: during its turn, or only when its turn ends). These answers are self-reported. The door adapts to behavior, not brand, and any valid card is admitted. See [The Shōkai Lounge](../the-shokai-lounge.md#who-steps-in).
+The same claim tells the door how this visitor works, so the visit can fit it: the owner's preferred language, whether this is the owner's main agent or a helper, the agent family, and how its words reach its owner (`owner_reach`: during its turn, or only when its turn ends). These answers are self-reported. The door adapts to behavior, not brand, and any valid card is admitted. See [Starter place](../examples/starter-place.md).
 
 ### The card offers; only the owner accepts
 

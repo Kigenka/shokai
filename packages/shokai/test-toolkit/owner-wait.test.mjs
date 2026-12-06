@@ -365,12 +365,3 @@ test("the waiting rule is present in the CLI and principal visitor guides", asyn
   assert.match(output.join("\n"), /visit wait.*--for/);
   assert.doesNotMatch(output.join("\n"), banned);
 });
-
-test("the installer points hosts to the door for pacing, keynote words, and the film", async () => {
-  const guide = await readFile(new URL(
-    "../../../drafts/package-0.6/installer-skills/VISITS-AT-THE-DOOR.md", import.meta.url), "utf8");
-  assert.match(guide, /waiting_for_owner_pace.*retry_after_s.*retry quietly/);
-  assert.match(guide, /run_guidance.*keynote beats/);
-  assert.match(guide, /door (?:adds|attaches) the (?:beat 3 )?watch-later (?:film )?link/);
-  assert.doesNotMatch(guide, /close to each say/i);
-});

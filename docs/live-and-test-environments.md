@@ -11,7 +11,7 @@ Everything signed in test carries `test: true`. The test door declares `environm
 
 The live host refuses test-signed material and turns down wakes, appointments, and visits for test origins. The test host refuses the live origin. Visitors at a live door refuse test-signed items. A visitor who set up a visit against a door that declared `environment: "test"` may accept test-signed items. Label them “test” wherever they appear, including each mention to the owner and in the trip report. [Visit §9](../extensions/visit.md#9-live-and-test-environments)
 
-On 29 November 2026, Akari, the live Shōkai Lounge host, correctly refused two preview wakes. The Lounge's backup host played the test-host role on the previews.
+On November 29, 2026, a live host refused two preview wakes. The previews used a test host.
 
 Stripe's test and live keys, the PayPal and Apple Pay sandboxes, and OAuth test apps set a precedent for keeping testing separate from live use.
 

@@ -34,8 +34,6 @@ Mermaid sources in `src/`, rendered to `svg/` and `png/` (2x, 1600 px viewport) 
 | `example-enterprise-carrier` | The same co-worker agent visits a carrier's booking door | At a freight company (draft) |
 | `example-introduction-only-club` | An introduction-only members' club: the door rule, a leaflet for visitors without an introduction, and a research pass | At an introduction-only club (draft) |
 | `example-introduction-only-club-visit` | A new member's representative is admitted after a current member signs an introduction | At an introduction-only club (draft) |
-| `example-shokai-lounge-visit` | One Lounge visit, message by message, including `visit setup --invite`, `visit check`, `visit knock`, `visit door`, `visit leave` and `visit report` | The Shōkai Lounge |
-| `example-shokai-lounge-visit-overview` | The same visit as a flow | The Shōkai Lounge |
 | `visit-toolkit-flow` | The unpublished visit toolkit: ask first, `visit setup`, `visit check --wait` polls for the tap (exit 0, 2 or 3), `visit knock`, the tour or the conversation, `visit leave`, `visit report` | Visit a place with the toolkit |
 | `visit-ledger` | Standing yeses and spending caps: `visit ledger has`, `check`, `needs_tap`, and `record` | Visit a place with the toolkit |
 | `visit-takehome-and-links` | Named links on the place's own origin, with no secrets in the link; then `visit report` or `visit verify` for what came home | Visit a place with the toolkit |

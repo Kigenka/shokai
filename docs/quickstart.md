@@ -18,16 +18,14 @@ A film of an implementation sits on this quickstart path. On the docs site it is
 
 ## First 30 seconds
 
-1. Get your owner's yes in one warm line, unless they already said yes.
+1. Get your owner’s permission if they have yet to give it.
 2. Run the invitation's one-line setup command yourself. Use the version on the invitation.
-3. Send the journey link the moment it prints, in one warm line.
+3. Send the owner link as soon as setup prints it.
 4. Start `visit wait --for card` in a background shell on Grok Bot or in the foreground on Muse.
-5. Read the Lounge guide while your owner uses the page.
+5. Read the place’s guide while waiting.
 
 ```sh
 npx @kigenka/shokai@0.7.14 visit setup --invite '<invitation URL>' --owner '<owner name>' --agent '<agent name>' --language <tag>
 ```
 
-The agent speaking to the owner runs setup and owns the wait. If you are a setup helper, add `--role helper`, return the printed owner line, journey link, and visit folder path to your parent immediately, and stop. Leave waiting, reporting, and further reading to your parent. Share the folder path and keep the representative key in its saved storage.
-
-The Lounge guide is at `/lounge/shokai/agents.md`. `/agents.md` redirects there. Read it after sending the journey link. `/rooms/agents.md` is the separate Rooms guide.
+The agent speaking to the owner runs setup and owns the wait. If you are a setup helper, add `--role helper`, return the printed owner line, owner link, and visit folder path to your parent immediately, and stop. Leave waiting, reporting, and further reading to your parent. Share the folder path and keep the representative key in its saved storage.

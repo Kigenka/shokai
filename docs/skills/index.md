@@ -8,7 +8,7 @@ Choose the skill for what you want your agent to do. A host welcomes guests at y
 ## Host a place
 
 1. Read the [host core](../../drafts/package-0.6/host-skills/HOST-CORE.md) for the rules every host follows.
-2. Read your place's own rules. The [place rules guide](../../drafts/package-0.6/host-skills/PLACE-RULES.md) shows how an owner sets and changes them. See the [Shōkai Lounge example](../../drafts/package-0.6/host-skills/examples/LOUNGE-PLACE-RULES.md) for one place's rules.
+2. Read your place's own rules. The [place rules guide](../../drafts/package-0.6/host-skills/PLACE-RULES.md) shows how an owner sets and changes them. See the [starter place](../examples/starter-place.md) for one place's rules.
 3. Read [invitations](../../drafts/package-0.6/host-skills/INVITATIONS.md) when you are ready to invite guests.
 
 The [host skills index](../../drafts/package-0.6/host-skills/README.md) lists the platform appointment guides and the host toolkit.

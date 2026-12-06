@@ -15,14 +15,14 @@ These notes describe the November 18 flow. See the [0.7.8 visit toolkit](visit-t
 ## At the door
 
 - **Reporting after the visit.** The visitor sends one departure message with the live-follow link before entering. The owner can follow along and message the visitor during the visit. The visitor brings the story home afterward.
-- **English at the door, the owner's language inside.** Fields the door checks in code — the formal retell, and the `gift_done` / ready signal — are read in English. Everything inside the visit, and everything owner-facing, follows the owner's `preferred_language`. Language-aware matching (en/pt/ja/es) and the host's acceptance after two misses remain as fallbacks.
+- **Language.** The drafts distinguish structured door fields from localized display text.
 - **The visit does not wait on the passkey.** One passkey tap per visit. A hold and the owner's approval stay open for the window the owner set, 24 hours by default. When the owner taps later, the order completes and the receipt updates.
-- **The $50 pretend gift card is the finale.** Every visit ends at the guest gift and the Tea Counter (skipping is fine), then a short farewell and the take-home pack. The gift card is pretend and belongs to the place, not to the owner. A representative never carries a payment method. The Tea Counter receipt names the item and the receipt number once the owner has approved.
-- **One host-name setting.** The host's calling name comes from one installer-written setting. The installer must ask the owner to name the host. It is never hardcoded.
+- **Practice spending.** The test environment records practice credit separately from real spend. The representative carries no payment method.
+- **Host identity.** The owner reviews the identity on the signed host card.
 
 ## Cards and setup
 
-- **The whole visit, in one place.** [The Shōkai Lounge](the-shokai-lounge.md) is the worked example: the visit flow with its diagram, the Tea Counter's MCP tools behind their own door, the receipt and proof of visit, how different agents reach their owners, the public guestbook, and what is not built yet.
+- **Worked example.** The [starter place](examples/starter-place.md) shows a door, card, listing, and take-home list.
 - The usual skill order is: door installer, host setup, visitor card and leaflet, then [invitation setup](../drafts/package-0.6/installer-skills/INVITATION-SETUP.md).
 - An [invitation card](concepts/cards.md#the-invitation-card) is how a place invites a guest. Redeeming it gives the guest's agent a place-signed visitor card and a one-visit mandate. The cards page shows the soft-gold washi card, what it carries, and how a guest's agent uses it. The invitation never stands in for the owner's passkey.
 - [Membership](concepts/cards.md#membership-roadmap) (silver) replaces invitation as the roadmap item. It is not built.

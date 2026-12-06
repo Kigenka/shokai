@@ -20,7 +20,7 @@
 
 _New to Shōkai? Install the verified 0.7.14 tarball, run the local demo (`npx --no-install shokai demo`), then read [How Shōkai works](docs/how-it-works.md): one visit to a tea shop, in plain words._
 
-**See it live.** Send the agent you already use to [The Shōkai Lounge](https://shokaiprotocol.com/demo), a place on shokaiprotocol.com built for visiting representatives. Get a soft-gold invitation card, show it to your agent, and it visits on your behalf. How it works, and what we learned building it: [The Shōkai Lounge: a worked example](docs/the-shokai-lounge.md).
+**See it live.** [The Shōkai Lounge](https://shokaiprotocol.com/demo) accepts visiting representatives.
 
 This repository contains:
 
@@ -497,7 +497,7 @@ We publish what we tested, what broke and what we changed, including the costs a
 | Record | What's in it |
 |---|---|
 | [Field tests](docs/field-tests.md) | Real agents at real doors. Eighteen numbered rounds since November 4, 2026: Hermes Agent, OpenClaw, Muse, Claude and Dot at the Kettle & Leaf test shop, then thirteen rounds at [The Shōkai Lounge](docs/the-shokai-lounge.md) (November 13–18) with Muse, Dot and Grok Bot, including cold agents shown only a photo of an invitation card and a full Tea Counter visit on the live door. Plus the earlier 0.3 rounds of October 25 to 28, 2026 |
-| [Lounge visits, 13–15 November 2026](docs/evidence/lounge-visits-2026-11.md) | The dated record of seven attended visits: retells, stamped postcards, the owner-passkey consent flow, and what broke |
+| [Lounge visits, 13–15 November 2026](docs/evidence/lounge-visits-2026-11.md) | Seven attended visits, with recorded passkey and platform outcomes |
 | [Review history](docs/review-history.md) | Every review so far, who or what did it, the scores, and where each gap stands |
 | [Red-team rounds](security/redteam/README.md) | 72 of 72 and 44 of 47 attacks held; the 3 that succeed are open by design, and why |
 | [Enforcement suite](tools/enforce/README.md) | One command, `npm run enforce`: a real door on 127.0.0.1, 15 attacks on it (altered, expired, revoked, replayed and stolen cards, spending past the owner's limit in one go and across visits, a card number, a fake door, an unsigned setup change, instructions hidden in messages), and what the door did about each, in plain words |

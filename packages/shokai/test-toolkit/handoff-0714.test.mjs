@@ -60,7 +60,7 @@ test("say carries a structured wait through a 409 and reads turns without resend
     const url = new URL(input);
     requests.push([init.method, url.pathname, url.searchParams.get("after")]);
     if (url.pathname === "/say") return Response.json({ handoff: {
-      v: 1, state: "waiting_on_host", line: "We received your hello. Your host is joining; no need to resend.",
+      v: 1, state: "waiting_on_host", line: "Message received. The host is coming; do not resend.",
       do: [{ op: "wait", for: "host", retry_after_s: 0 }], resend: false, retry_after_s: 0, after_n: 0,
     } }, { status: 409 });
     assert.equal(url.pathname, "/turns");
@@ -71,7 +71,7 @@ test("say carries a structured wait through a 409 and reads turns without resend
   });
   assert.equal(await visit.run("say", "Hello."), 0, visit.stderr.join("\n"));
   assert.deepEqual(requests, [["POST", "/say", null], ["GET", "/turns", "0"], ["GET", "/turns", "1"]]);
-  assert.deepEqual(visit.stderr, ["We received your hello. Your host is joining; no need to resend."]);
+  assert.deepEqual(visit.stderr, ["Message received. The host is coming; do not resend."]);
 });
 
 test("turns refuses an unknown handoff and falls back to one turn read", async () => {
@@ -159,13 +159,13 @@ for (const command of ["wait", "leave"]) {
     }));
     let left = 0;
     let checks = 0;
-    const ready = { v: 1, state: "homecoming_ready", line: "Your take-home is ready. Bring the deliverables home in the order listed.",
+    const ready = { v: 1, state: "homecoming_ready", line: "Your take-home is ready. Hand the deliverables to your owner in manifest order.",
       do: [{ op: "bring_home" }], after_n: 4 };
     const visit = await savedVisit(async (input, init) => {
       const path = new URL(input).pathname;
       if (path === "/visit") {
         if (checks++ === 0) return Response.json({ handoff: {
-          v: 1, state: "preparing_farewell", line: "Keepsakes received. Preparing your farewell; no owner action needed.",
+          v: 1, state: "preparing_farewell", line: "Choices recorded. The place is preparing your take-home; no owner action needed.",
           do: [{ op: "wait", for: "owner", retry_after_s: 0 }], after_n: 3,
         } });
         return Response.json({ handoff: ready });
@@ -185,7 +185,7 @@ for (const command of ["wait", "leave"]) {
     assert.equal(left, 1);
     if (command === "wait") {
       assert.equal(checks, 2);
-      assert.ok(visit.stderr.includes("Keepsakes received. Preparing your farewell; no owner action needed."));
+      assert.ok(visit.stderr.includes("Choices recorded. The place is preparing your take-home; no owner action needed."));
     }
     const executed = visit.stdout.filter(({ event }) => event === "handoff_executed");
     assert.equal(executed.length, 1);

@@ -32,19 +32,15 @@ Status in 0.5: a lasting host is not yet proven. Planning walkthroughs of all fi
 
 ## Hosting with care (15 November 2026)
 
-A shared chapter on hospitable pace, [HOSTING-WITH-CARE.md](HOSTING-WITH-CARE.md), was added to all five platform files. It is not part of the protocol. The host takes the time, in ordinary language: put yourself in the guest’s place, give room to answer, nudge at natural pauses if the owner asked to be kept posted, and wait patiently for the owner’s passkey. Numbers such as 25 seconds or 8 minutes appear only as an optional “for example, the Lounge uses…” note.
-
-Sibling unpublished skills for later changes to a running place: door maintenance and experience designer. They are not in this package.
+Verify the handbook and check the door’s current state before taking a turn.
 
 ## Visits at the door (18 November 2026)
 
-Each host draft now has a “Hosting a visit at the door” section and links `VISITS-AT-THE-DOOR.md` beside it (built on the Lounge test door only, through batch 12). The soft “good moment to tell your owner” nudge and the older Lounge pacing numbers in “Hosting with care” are superseded.
+Verify cards at the door. See the [shared visit format](VISITS-AT-THE-DOOR.md) for approvals, state, and file delivery.
 
 ## Naming the host representative (18 November 2026)
 
 When the owner wants to send invitations or hold an event, the host walks them through `INVITATION-SETUP.md`: who it is for, what is offered inside, and how long a hold and the owner's approval stay open (24 hours by default). The visit does not wait on the passkey.
-
-Each host draft’s “What would you like to call me here?” step is now a required naming step, and links `NAMING-THE-HOST.md`. The host may suggest a name in the place’s spirit; the owner confirms. The confirmed name is written into `LOUNGE_HOST_NAME` or the equivalent host-name config, the host agent’s own name, and the invitation line. If the host card’s role or appointment text includes the calling name, that text uses the confirmed name before the owner signs; a later change needs a new passkey signature. A named host representative is the place’s personality, not just a bot.
 
 ## Appointing the host (18 November 2026)
 

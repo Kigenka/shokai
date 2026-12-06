@@ -18,6 +18,9 @@ The eight beats of a prepared visit are the same on every page: (1) at the doors
 | [A collector at a heritage watchmaker](./heritage-watchmaker.md) | A Shōkai visitor card and a no-spend mandate, a welcome in the house's own register, a pass to view and request, `considering` for a limited piece |
 | [At an introduction-only club](./introduction-only-club.md) | A members' club whose door rule is a signed introduction from a current member, with a cap; a leaflet and `not_now` without one; most doors don't need a vouch |
 
+
+[Starter place](starter-place.md) shows a listing, a door, and an optional take-home item.
+
 ## Situations and proofs
 
 These are not place tours. Each one is a situation the protocol already handles in v0.5.0, or a short proposal that points to a worked example rather than repeating it.

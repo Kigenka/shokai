@@ -11,12 +11,7 @@ The installer skill sets up the place and its door, then hands off to host setup
 
 ## What the host asks, in ordinary words
 
-1. **Who is it for?** A named guest, a small group, or an open event. How long the invitation itself is valid is already part of minting the card.
-2. **What is offered inside?** For example, a tour, a talk, a gift, or a counter where the guest may browse, hold, and order only after the owner's passkey. Anything that spends money or shares something new still needs a fresh "Let me ask" and the owner's passkey.
-3. **How long may a hold and the approval stay open?** This is a parameter of the invitation, not a fixed rule of the door. The default is **24 hours**. The owner may choose a shorter or longer window (up to about a week) when they design the invitation. Write their choice into the invitation (`hold_hours`, or the place default `LOUNGE_TEA_HOLD_HOURS`).
-
-Then print the cards and give them out. The door reads the formal retell, and any other field it checks in code, in English; the walk-through, the updates, and the story for the owner follow the language the owner chose.
- Do not invent a new kind of card in this step: this skill designs the invitation that the existing invitation card already is.
+Review the invitation issuer, place, scope, and expiry with the owner before issuing it.
 
 ## The visit does not wait on the passkey
 

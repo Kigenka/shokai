@@ -49,5 +49,4 @@ For the Visit preview, follow the [toolkit quick start](../../../packages/shokai
 
 ## After the keepsakes choice
 
-When `keepsake_next` appears on the host visit, post your farewell within `farewell_seconds_left`. That countdown uses the place's take-home grace (`LOUNGE_TAKEHOME_GRACE_S`, 180 seconds by default at the Lounge) from the keepsake decision or gift close. If you are late, the door posts the farewell itself. Use `GET /lounge/internal/host/visit/poll` with the bound session every few seconds for the next step, owner waits, door notes, and stop flags. If farewell returns 409 `waiting_for_owner` for keepsakes, wait `retry_after_s` and retry the same step. Follow the [installer run guidance](../../../packages/shokai/agent-install/v1/AGENT-INSTALL.md#handing-over-to-a-host) for reception and keynote wording.
-
+Use the door’s retry hint and the recorded expiration for a pending decision.
