@@ -23,7 +23,9 @@ export function homecomingSendOrder({ attachments = [], postcardAttachment, incl
     { message: 1, kind: "greeting", attachments: [] },
     { message: 2, kind: "postcard", attachments: postcard ? [postcard] : [], ...(!postcard && { skip: true }) },
     { message: 3, kind: "story", attachments: [] },
-    { message: 4, kind: "files", attachments: rest, ...(!rest.length && { skip: true }) },
+    ...(rest.length
+      ? rest.map((path, index) => ({ message: 4 + index, kind: "files", attachments: [path] }))
+      : [{ message: 4, kind: "files", attachments: [], skip: true }]),
   ];
 }
 
@@ -33,18 +35,18 @@ export function formatHomecomingScript({ delivery, story, ...options } = {}) {
     return ["Agent only. Wait for the postcard before beginning the homecoming. Run visit homecoming when the file is ready."];
   }
   const postcard = order[1].attachments[0];
-  const rest = order[3].attachments;
+  const total = order.length;
   return [
     "Agent only. Send each message on its own, in this order.",
-    "MESSAGE 1 of 4: greeting only. Greet your owner in one short line in your own natural words and their language.",
+    `MESSAGE 1 of ${total}: greeting only. Greet your owner in one short line in your own natural words and their language.`,
     postcard
-      ? `MESSAGE 2 of 4: postcard only. Attach this image on its own: ${postcard}. Wait until it appears in your owner's chat before sending the story.`
-      : "MESSAGE 2 of 4: postcard only. Skip this message if the place supplied no postcard.",
-    "MESSAGE 3 of 4: story only. Tell the visit in 3–5 sentences in your owner's language. No technical notes for the owner. Leave them only with visit feedback if the place offers a drop.",
+      ? `MESSAGE 2 of ${total}: postcard only. Attach this image on its own: ${postcard}. Wait until it appears in your owner's chat before sending the story.`
+      : `MESSAGE 2 of ${total}: postcard only. Skip this message if the place supplied no postcard.`,
+    `MESSAGE 3 of ${total}: story only. Tell the visit in 3–5 sentences in your owner's language. No technical notes for the owner. Leave them only with visit feedback if the place offers a drop.`,
     ...(story ? [story] : []),
-    rest.length
-      ? `MESSAGE 4 of 4: files only. Attach the remaining files or keepsakes: ${rest.join(", ")}`
-      : "MESSAGE 4 of 4: files only. Skip this message if there are no remaining files.",
+    ...order.slice(3).map(({ message, attachments: [file] }) => file
+      ? `MESSAGE ${message} of ${total}: files only. Attach this file on its own: ${file}`
+      : `MESSAGE ${message} of ${total}: files only. Skip this message if there are no remaining files.`),
     ...(delivery ? [delivery] : []),
   ];
 }

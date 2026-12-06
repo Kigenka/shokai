@@ -399,7 +399,7 @@ test("invitation knock intersects actions and follows the door's conversation li
   assert.deepEqual(handoff.attachments.slice(0, 1 + filePaths.length), [postcardPath, ...filePaths]);
   assert.match(handoff.delivery, /^Agent only\..*helper, return the file paths/);
   const leaveOutput = output.slice(leaveStart, -1);
-  assert.ok(leaveOutput.some((line) => line.startsWith("MESSAGE 2 of 4: postcard only. Attach this image on its own: " + postcardPath)));
+  assert.ok(leaveOutput.some((line) => line.startsWith(`MESSAGE 2 of ${handoff.send_order.length}: postcard only. Attach this image on its own: ` + postcardPath)));
   assert.deepEqual(handoff.send_order[1].attachments, [postcardPath]);
   assert.match(leaveOutput.find((line) => line.startsWith("MESSAGE 1")), /greeting only/);
   assert.match(leaveOutput.find((line) => line.startsWith("MESSAGE 3")), /No technical notes for the owner/);

@@ -105,7 +105,7 @@ test("exit-room prefetch reuses verified local files at leave and homecoming", a
   }), 0);
   assert.match(leaveEvents.find(({ heading_home }) => heading_home).heading_home, /before gathering files/i);
   const leaveReady = leaveEvents.find(({ event }) => event === "homecoming_ready");
-  assert.match(leaveReady.homecoming_script[2], /MESSAGE 2 of 4: postcard only/);
+  assert.match(leaveReady.homecoming_script[2], /MESSAGE 2 of 5: postcard only/);
   assert.equal(leaveEvents.at(-1).homecoming_already_announced, true);
   assert.equal(leaveEvents.at(-1).homecoming_script, undefined);
   assert.deepEqual(leaveReady.send_order, leaveEvents.at(-1).send_order);
@@ -115,10 +115,10 @@ test("exit-room prefetch reuses verified local files at leave and homecoming", a
   }), 0);
   assert.ok(machine.some(({ heading_home }) => heading_home?.includes("before gathering files")));
   const ready = machine.find(({ event }) => event === "homecoming_ready");
-  assert.match(ready.homecoming_script[2], /MESSAGE 2 of 4: postcard only/);
-  assert.deepEqual(ready.send_order.map(({ kind }) => kind), ["greeting", "postcard", "story", "files"]);
+  assert.match(ready.homecoming_script[2], /MESSAGE 2 of 5: postcard only/);
+  assert.deepEqual(ready.send_order.map(({ kind }) => kind), ["greeting", "postcard", "story", "files", "files"]);
   assert.deepEqual(ready.send_order[1].attachments, [ready.attachments[0]]);
-  assert.deepEqual(ready.send_order[3].attachments, ready.attachments.slice(1));
+  assert.deepEqual(ready.send_order.slice(3).map(({ attachments }) => attachments), ready.attachments.slice(1).map((file) => [file]));
   assert.match(ready.homecoming_script[3], /No technical notes for the owner.*visit feedback/);
   const { attachments } = machine.at(-1);
   assert.deepEqual(attachments.map((path) => path.split("/").at(-1)), Object.keys(files));
@@ -129,7 +129,7 @@ test("exit-room prefetch reuses verified local files at leave and homecoming", a
   assert.equal(await f.run(["report", "--input", join(out, "trip.json")], fetch), 0);
   const report = f.output.slice(reportStart, -1);
   assert.deepEqual(JSON.parse(f.output.at(-1)).attachments, attachments);
-  assert.ok(report.findIndex((line) => line.startsWith("MESSAGE 3 of 4")) <
+  assert.ok(report.findIndex((line) => line.startsWith("MESSAGE 3 of 5")) <
     report.findIndex((line) => line.includes("purchase-confirmation.jpg")));
   assert.ok(!report.includes("I couldn't bring the postcard home."));
   // A missing manifest postcard must not get replaced by a legacy image path.
