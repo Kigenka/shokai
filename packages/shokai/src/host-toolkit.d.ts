@@ -22,5 +22,7 @@ export interface Host {
   report(language?: Language): Promise<string>;
 }
 export const HOST_USAGE: string;
+export function saveBearerHeaderFile(path: string, token: string): Promise<string>;
+export function redactSessionReply(reply: unknown, savedPath: string): unknown;
 export function openHost(options?: HostOptions): Promise<Host>;
 export function runHostCli(argv: string[], io?: HostIO): Promise<number>;

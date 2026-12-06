@@ -47,6 +47,9 @@ export function tapRecord(result, fallbackPlace) {
 export async function readTapResult(fetch, jar, resultUrl, token, protectedSite = jar.size > 0, pacing) {
   const request = () => requestJson(fetch, jar, resultUrl, { token });
   const response = pacing ? await withOwnerPacing(request, pacing) : await request();
+  if (pacing?.handoff && response.status === 409 && response.data && Object.hasOwn(response.data, "handoff")) {
+    return { status: "waiting_for_owner", expires_at: response.data.expires_at, handoff: response.data.handoff };
+  }
   if (response.ownerHold != null) return { status: "waiting_for_owner", retry_after_ms: response.ownerHold, expires_at: response.data?.expires_at };
   if (response.status !== 200 || !response.data?.status) throw new Error(`GET result_url failed (${response.status}).${protectionHint(response.status, protectedSite)}`);
   const result = response.data;

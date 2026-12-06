@@ -4,7 +4,7 @@
 // Knock-from-result: given result_url, save the signed card and mandate, knock, report rooms.next.
 
 import { createReadStream } from "node:fs";
-import { chmod, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { createHash, randomUUID } from "node:crypto";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,6 +25,7 @@ import { visitShelf } from "./shelf.js";
 import { openLedger } from "./ledger.js";
 import { withOwnerPacing } from "./owner-pacing.js";
 import { keyringName, keyringToolAvailable, readKeyring, writeKeyring, withKeyringLock } from "./visit-keyring.js";
+import { handoffDoorRefusal, handoffKey, planHandoff, validateHandoff } from "./handoff.js";
 
 const KEY_MODE = 0o600;
 
@@ -888,14 +889,14 @@ async function saveTapReceipt({ outcome, selected, place, recorded_at, offer, vi
   return writeSecret(file, { ...saved, ...receiptRoom(receipt, offer?.door), report: line || `${item}, receipt ${id}`, kept: true });
 }
 
-async function runDoor(f, opts, io) {
+async function runDoor(f, opts, io, automatic, handoffContext) {
   const dir = visitDirectory(opts);
   const setup = await readSetup(opts);
   if (setup?.flow !== "invite") throw new DoorCliError("I need to set up an invitation before I can use its doors.");
   const keyPath = keyReference(opts.key ?? (setup.key_reference ? setup.key_path : "./rep.key"));
   const claim = await readJsonFile(join(dir, "claim.json"));
   const doors = Object.entries(claim.doors ?? {});
-  const secrets = new Set();
+  const secrets = new Set(handoffContext?.secrets);
   doorSecrets(claim, secrets);
   if (f.tool === undefined) {
     io.out(JSON.stringify(cleanDoorReply(doors.map(([name, door]) => ({
@@ -908,11 +909,18 @@ async function runDoor(f, opts, io) {
   if (![name, tool].every((value) => typeof value === "string" && /^[\w.-]+$/.test(value) && value !== "." && value !== "..")) {
     throw new DoorCliError("I need a valid door name and tool name.");
   }
-  const door = doors.find(([declared]) => declared === name || (name === "tea_counter" && declared === "tea-counter"))?.[1];
+  if (automatic) {
+    const reason = visitUrl(setup.origin, "the invitation origin").origin !==
+      visitUrl(handoffContext.origin, "the visit origin").origin ? "cross_origin_door" :
+      handoffDoorRefusal(automatic, claim, setup.origin);
+    if (reason) throw Object.assign(new DoorCliError("The handoff cannot use this door."), { handoffReason: reason });
+  }
+  const door = automatic ? claim.doors[automatic.door] :
+    doors.find(([declared]) => declared === name || (name === "tea_counter" && declared === "tea-counter"))?.[1];
   if (!door) throw new DoorCliError("I couldn't find that door in my invitation.");
   const listingUrl = sameDoorUrl(door.places, setup.origin);
   const mcpUrl = sameDoorUrl(door.mcp, setup.origin);
-  const args = f.args === undefined ? {} : parseDoorJson(f.args);
+  const args = automatic ? { ...automatic.args } : f.args === undefined ? {} : parseDoorJson(f.args);
   if (!args || typeof args !== "object" || Array.isArray(args)) throw new DoorCliError("I need --args to be a JSON object.");
   if (typeof door.mandate !== "string" || !Object.hasOwn(claim, door.mandate) || !claim[door.mandate]) {
     throw new DoorCliError("I couldn't find this door's mandate in my invitation.");
@@ -945,6 +953,7 @@ async function runDoor(f, opts, io) {
     const courtesy = visit.response?.courtesy?.text ?? visit.response?.reason_code;
     io.err(cleanDoorReply([decision, courtesy].filter((line) => typeof line === "string").join(". ")
       || "The door didn't give me a pass.", secrets));
+    if (automatic) io.out(JSON.stringify({ event: "handoff_refused", reason: "door_not_seated" }));
     return 1;
   }
 
@@ -1000,8 +1009,88 @@ async function runDoor(f, opts, io) {
     io.out(say_to_owner);
     ownerWaitNotice(io.out);
   }
-  io.out(JSON.stringify(choice ? { next_step: summary.next_step } : summary));
+  const output = choice ? { next_step: summary.next_step } : summary;
+  io.out(JSON.stringify(automatic ? {
+    event: "handoff_executed", op: automatic.op, door: cleanDoorReply(automatic.door, secrets), tool: summary.tool, result_summary: output,
+  } : output));
   return ok ? 0 : 1;
+}
+
+// Serialize each batch, and reserve a step before sending it. After an interrupted
+// request the remote outcome may be unknown, so replay must never send it again.
+async function executeHandoffs(pending, f, common, io, { read, leave, left, activeWait, lines } = {}) {
+  if (!pending.length) return {};
+  const dir = visitDirectory(common);
+  const path = join(dir, "handoff-done.json");
+  const lock = createHash("sha256").update(await realpath(dir)).digest("hex");
+  const event = (value) => io.out(JSON.stringify(value));
+  const refuse = (reason) => event({ event: "handoff_refused", reason });
+  return withKeyringLock("handoff-" + lock, async () => {
+    const setup = await readSetup(common);
+    const grant = await optionalJson(f.grant ?? join(dir, "grant.json"));
+    const claim = await optionalJson(join(dir, "claim.json"));
+    const trustedOrigin = grant?.origin ?? setup?.origin;
+    const done = new Set(await optionalJson(path) ?? []);
+    const secrets = new Set();
+    for (const value of [setup, grant, claim]) doorSecrets(value, secrets);
+    if (common.access) secrets.add(common.access);
+    let fallback = false;
+    let waiting, finished, state;
+    let count = 0;
+    while (pending.length && count++ < 32) {
+      const { handoff, reply } = pending.shift();
+      const plan = planHandoff(handoff, { claim, origin: trustedOrigin, done });
+      const verdict = validateHandoff(handoff);
+      for (const { reason } of plan.refused) refuse(reason);
+      if (verdict.fallback && read && !fallback && !finished) {
+        fallback = true;
+        try { await read(); }
+        catch { refuse("read_turns_failed"); }
+      }
+      if (!verdict.ok || verdict.fallback) continue;
+      doorSecrets(handoff, secrets);
+      doorSecrets(reply, secrets);
+      const waitingState = handoff.state.startsWith("waiting_") || handoff.state === "preparing_farewell";
+      state = handoff.state;
+      waiting = activeWait && waitingState ? handoff.do.find(({ op }) => op === "wait") ??
+        { for: handoff.state === "waiting_on_host" ? "host" : "owner", retry_after_s: handoff.retry_after_s } : undefined;
+      for (const step of plan.run) {
+        if (finished || (step.op === "read_turns" && !read) || (step.op === "bring_home" && !leave && !left)) {
+          refuse("step_unavailable");
+          continue;
+        }
+        const key = handoffKey(handoff, step);
+        done.add(key);
+        await writeSecret(path, [...done]);
+        try {
+          if (step.op === "door_tool") {
+            await runDoor({ _: [step.door], tool: step.tool }, common, io, step, { secrets, origin: trustedOrigin });
+          } else if (step.op === "read_turns") {
+            await read(step.after);
+          } else if (step.op === "bring_home") {
+            left ??= await leave();
+            if (!Array.isArray(left?.attachments)) throw new Error();
+            event({ event: "handoff_executed", op: step.op, files: cleanDoorReply(left.attachments, secrets) });
+            finished = true;
+          } else {
+            waiting = step;
+          }
+        } catch (error) {
+          refuse(error.handoffReason ?? step.op + "_failed");
+        }
+      }
+      if (waitingState && !lines.has(handoff.line) && cleanDoorReply(handoff.line, secrets) === handoff.line) {
+        lines.add(handoff.line);
+        (io.plain ?? io.out)(handoff.line);
+      }
+    }
+    if (pending.length) {
+      pending.length = 0;
+      refuse("handoff_limit");
+    }
+    finished ||= state === "closed";
+    return { waiting: finished ? undefined : waiting, finished, state };
+  });
 }
 
 
@@ -1018,13 +1107,13 @@ const VISIT_USAGE = `After your owner says yes, run the invitation’s one-line 
 
 For a verified local install from a protected preview, follow the tarball steps in your invitation:
   curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-  curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.13.tgz "<tarball url>"
-  sha256sum kigenka-shokai-0.7.13.tgz
+  curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.14.tgz "<tarball url>"
+  sha256sum kigenka-shokai-0.7.14.tgz
 
 Compare with the SHA-256 in your invite. If the sha doesn't match, stop. Don't install.
 If it matches, run:
   npm init -y
-  npm install ./kigenka-shokai-0.7.13.tgz
+  npm install ./kigenka-shokai-0.7.14.tgz
 
 Usage:
   shokai visit setup --invite <url> [--owner "<name>"] [--agent "<name>"] [--language <tag>] [--role main|helper] [--reach mid_turn|turn_end] [--agent-family <family>] [--field name=value]... [--access <url>] [--wait [seconds]]
@@ -1077,7 +1166,7 @@ After sending an owner link, run visit wait (toolkit 0.7.9) and keep it running.
 setup --wait [seconds] and check --wait [seconds] retain their 300-second default. check --wait also knocks when the saved entry tap succeeds.
 --help on any visit subcommand only prints this usage; it never talks to a door or writes files.
 knock saves the grant once the door seats me. Run visit go to enter.
-Use the verified @kigenka/shokai 0.7.13 tarball for this visit toolkit.`;
+Use the verified @kigenka/shokai 0.7.14 tarball for this visit toolkit.`;
 
 function wantsHelp(cmd, argv, f) {
   if (["help", "--help", "-h"].includes(cmd)) return true;
@@ -1422,7 +1511,7 @@ function knockOutput(result) {
     say_to_owner_at_door, place_check, card_path, mandate_path, grant_path, rooms };
 }
 
-async function runOwnerWait(f, common, io, collect) {
+async function runOwnerWait(f, common, io, collect, onHandoff) {
   const target = f.for ?? "any";
   const timeout = Number(f.timeout ?? 1800);
   const interval = Number(f.interval ?? 5);
@@ -1477,11 +1566,17 @@ async function runOwnerWait(f, common, io, collect) {
   let jar;
   const access = () => jar ??= openAccess(common.access, fetchFn, common);
   const seen = await optionalJson(join(dir, "owner-wait-seen.json")) ?? {};
-  const pacing = { once: true, interval: interval * 1000, now, onHold: common.onOwnerHold };
+  const pacing = { once: true, interval: interval * 1000, now, onHold: common.onOwnerHold, handoff: Boolean(onHandoff) };
+  let handoffWait;
+  let processedReading;
   async function snapshot(link) {
     const cookies = await access();
     const reply = await withOwnerPacing(() => requestJson(fetchFn, cookies, linkAt(link), { token: grant.token }), pacing);
-    if (reply.ownerHold != null) return { retry_after_ms: reply.ownerHold };
+    if (onHandoff && reply.status === 409 && reply.data && Object.hasOwn(reply.data, "handoff")) {
+      return { handoff: reply.data.handoff };
+    }
+    if (reply.ownerHold != null) return { retry_after_ms: reply.ownerHold, ...(reply.data && Object.hasOwn(reply.data, "handoff") &&
+      { handoff: reply.data.handoff }) };
     if (reply.status !== 200 || !reply.data) return null;
     if (reply.data.test === true && common.environment !== "test") throw new Error("Test result on a live visit.");
     doorSecrets(reply.data, secrets);
@@ -1494,8 +1589,8 @@ async function runOwnerWait(f, common, io, collect) {
     let page;
     if ((visitLink || turnsLink) && candidate?.kind !== "card") {
       try {
-        if (visitLink) page = await snapshot(visitLink);
-        if (turnsLink && (!page || (!page.retry_after_ms && !page.held_choices && !page.owner_choice && !page.keepsake_state && !page.deliverables && !page.deliverables_pending))) {
+        if (visitLink && !(handoffWait?.for === "host" && turnsLink)) page = await snapshot(visitLink);
+        if (turnsLink && (!page || (!Object.hasOwn(page, "handoff") && !page.retry_after_ms && !page.held_choices && !page.owner_choice && !page.keepsake_state && !page.deliverables && !page.deliverables_pending))) {
           page = await snapshot(turnsLink) ?? page;
         }
         if (!page && !candidate && !collect) throw new Error("The visit read is unavailable.");
@@ -1527,6 +1622,14 @@ async function runOwnerWait(f, common, io, collect) {
 
   let last;
   let heartbeat = started + 60_000;
+  async function applyHandoff(reading, result) {
+    if (!onHandoff || reading === processedReading) return {};
+    processedReading = reading;
+    const replies = [reading.page, result].filter((reply) => reply && Object.hasOwn(reply, "handoff"));
+    const outcome = replies.length ? await onHandoff(replies) : {};
+    handoffWait = outcome.waiting;
+    return outcome;
+  }
   for (;;) {
     let reading = last;
     if (!last || Number(now()) < last.end) {
@@ -1623,8 +1726,18 @@ async function runOwnerWait(f, common, io, collect) {
       const output = cleanDoorReply(event, secrets);
       if (output.say_to_owner) io.err(output.say_to_owner);
       io.out(JSON.stringify(output));
+      const outcome = await applyHandoff(reading, result);
+      if (outcome.finished) return 0;
+      if (handoffWait && Number(now()) < deadline) {
+        const index = saved.indexOf(candidate);
+        if (index !== -1) saved.splice(index, 1);
+        await sleep(Math.min(handoffWaitDelay(handoffWait, interval), deadline - Number(now())));
+        continue;
+      }
       return result.status === "signed" ? 0 : 3;
     }
+    const outcome = await applyHandoff(reading, result);
+    if (outcome.finished || (!candidate && outcome.state === "your_turn" && !handoffWait)) return 0;
     if (current >= deadline) {
       io.out(JSON.stringify({ status: "still_waiting", next: collect ? "run visit collect again now" : "run visit wait again now" }));
       return 2;
@@ -1633,8 +1746,69 @@ async function runOwnerWait(f, common, io, collect) {
       io.out(JSON.stringify({ waiting_for: kind, status: "still_polling", waited_seconds: Math.floor((current - started) / 1000) }));
       heartbeat = current + 60_000;
     }
-    await sleep(Math.min(result.retry_after_ms ?? interval * 1000, end - current));
+    const retry = handoffWait ? handoffWaitDelay(handoffWait, interval) : result.retry_after_ms ?? interval * 1000;
+    await sleep(Math.max(0, Math.min(retry, end - Number(now()))));
   }
+}
+
+function handoffWaitDelay(wait, interval = 5) {
+  return Math.max(50, Math.min(15_000, (wait.retry_after_s ?? interval) * 1000));
+}
+
+function visitHandoffFlow(f, common, io, { open, read, leave } = {}) {
+  const pending = [];
+  const lines = new Set();
+  const capture = (handoff, reply) => pending.push({ handoff, reply });
+  let tour;
+  const openForHandoff = async () => tour ??= await openTour({ ...common, grant: f.grant, onHandoff: capture });
+  const getTour = open ?? openForHandoff;
+  const readTurns = read ?? (async (after) => {
+    const result = await (await getTour()).turns({ after });
+    io.out(JSON.stringify(result));
+    return result;
+  });
+  const process = (activeWait, left) => executeHandoffs(pending, f, common, io, {
+    read: readTurns, leave: leave ?? (async () => (await getTour()).leave({ out: f.out })),
+    left, activeWait, lines,
+  });
+  const poll = (replies) => {
+    for (const { handoff, ...reply } of replies) capture(handoff, reply);
+    return process(true);
+  };
+  const sleep = io.sleep ?? ((ms) => new Promise((done) => setTimeout(done, ms)));
+  const now = io.now ?? Date.now;
+  async function hostWait(seconds, initial) {
+    const until = Number(now()) + seconds * 1000;
+    let waiting = initial;
+    do {
+      if (waiting) {
+        await sleep(Math.min(handoffWaitDelay(waiting), Math.max(0, until - Number(now()))));
+        if (Number(now()) >= until) return 2;
+      }
+      const result = await (await getTour()).turns({
+        wait: Math.max(0, (until - Number(now())) / 1000), waitForHost: true,
+        onWelcome: (turn) => io.out(JSON.stringify({ event: "door_welcome", turn })),
+      });
+      io.out(JSON.stringify({ ...result, turns: result.turns.filter(({ kind }) => kind !== "door_seated") }));
+      const next = await process(true);
+      if (next.finished) return 0;
+      waiting = next.waiting;
+      if (waiting?.for === "owner") {
+        return runOwnerWait({ _: [], timeout: Math.max(0.05, (until - Number(now())) / 1000), grant: f.grant,
+          interval: handoffWaitDelay(waiting) / 1000 }, common, io, undefined, poll);
+      }
+      if (!waiting) return result.host_reply || result.heading_home || next.state === "your_turn" ? 0 : 2;
+    } while (Number(now()) < until);
+    return 2;
+  }
+  const continueWait = async (waiting, seconds) => {
+    if (!waiting) return;
+    if (waiting.for === "host") return hostWait(seconds ?? 30, waiting);
+    const interval = handoffWaitDelay(waiting) / 1000;
+    await sleep(Math.min(interval, seconds ?? interval) * 1000);
+    return runOwnerWait({ _: [], interval, timeout: seconds, grant: f.grant }, common, io, undefined, poll);
+  };
+  return { capture, process, hostWait, poll, continueWait };
 }
 
 async function runVisitCollect(f, common, io) {
@@ -1724,7 +1898,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
   const machine = f.json === true || (cmd === "wait" && !help);
   if (machine) {
     const output = io;
-    io = { ...io, out(line) {
+    io = { ...io, plain: output.err, out(line) {
       let value;
       try { value = JSON.parse(line); }
       catch { output.err(line); return; }
@@ -1804,18 +1978,16 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
   }
   if (cmd === "wait") {
     try {
+      const flow = visitHandoffFlow(f, common, io);
       if (f.for === "host") {
-        const tour = await openTour({ ...common, grant: f.grant });
         const wait = Number(f.timeout ?? 30);
         if (!Number.isFinite(wait) || wait <= 0) throw new Error("Use --timeout with a positive number of seconds.");
-        const result = await tour.turns({ wait, waitForHost: true, onWelcome: (turn) => io.out(JSON.stringify({ event: "door_welcome", turn })) });
-        io.out(JSON.stringify({ ...result, turns: result.turns.filter(({ kind }) => kind !== "door_seated") }));
-        return result.host_reply || result.heading_home ? 0 : 2;
+        return await flow.hostWait(wait);
       }
       if ((await readSetup(common))?.agent_role === "helper") {
         io.err("Agent only. The agent who speaks to the owner owns the wait for this visit.");
       }
-      return await runOwnerWait(f, common, io);
+      return await runOwnerWait(f, common, io, undefined, flow.poll);
     }
     catch (error) {
       io.err(error instanceof DoorCliError || error.message === "A knock was already attempted. Check the visit before continuing."
@@ -1965,7 +2137,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
     return result.ok ? 0 : 1;
   }
   if (["turns", "say", "get", "post", "go", "spot", "pick", "leave", "postcard", "homecoming"].includes(cmd)) {
-    let tour;
+    let tour, flow;
     try {
       const out = (value) => io.out(tour.redact(value));
       const headingHome = (line) => out(f.json === true ? JSON.stringify({ heading_home: line }) : line);
@@ -1979,7 +2151,9 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         return { send_order, ...(f.json === true && { homecoming_script }) };
       };
       const readyHomecoming = (result) => out(JSON.stringify({ ...result, ...homecomingDetails(result) }));
+      flow = visitHandoffFlow(f, common, io, { open: () => tour, read: (after) => showTurns({ after }) });
       tour = await openTour({ ...common, grant: f.grant, onHeadingHome: headingHome,
+        onHandoff: ["turns", "say", "get", "go", "leave"].includes(cmd) ? flow.capture : undefined,
         onHomecomingReady: cmd === "leave" || (cmd === "homecoming" && !f.delivered) ? readyHomecoming : undefined });
       const options = { out: f.out };
       const outputReply = async (reply, pretty, jsonOnly = false) => {
@@ -2033,6 +2207,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
       };
       if (cmd === "turns") {
         await showTurns({ all: f.all === true, wait: f.wait === true ? NaN : Number(f.wait ?? 0) });
+        return (await flow.continueWait((await flow.process()).waiting)) ?? 0;
       } else if (cmd === "homecoming") {
         const result = await tour.homecoming({ ...options, delivered: f.delivered === true });
         if (f.delivered) {
@@ -2042,12 +2217,14 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         }
       } else if (cmd === "say") {
         await outputReply(await tour.say(f.text ?? f._.join(" ")));
+        return (await flow.continueWait((await flow.process()).waiting)) ?? 0;
       } else if (cmd === "get" && f._[0] === "receipt") {
         const file = await tour.receiptImage(options);
         out(f.json === true ? JSON.stringify({ file }) : file);
       } else if (cmd === "get" || cmd === "post") {
         const reply = await tour.link(f._[0], cmd.toUpperCase(), cmd === "post" ? (f.post === undefined && f.post_file === undefined ? {} : await postBody()) : undefined);
         await outputReply(reply, 2);
+        return (await flow.continueWait((await flow.process()).waiting)) ?? 0;
       } else if (cmd === "go" && tour.conversation) {
         await tour.refreshVisit();
         await showTurns({ all: true, hostOnly: true });
@@ -2055,6 +2232,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         const next = (f.say === undefined ? 'Say hello first: visit say "…". Then ' : "Run ") +
           `visit turns --wait 30 for ${tour.hostName}’s replies.`;
         out(f.json === true ? JSON.stringify({ agent_only: next }) : next);
+        return (await flow.continueWait((await flow.process()).waiting)) ?? 0;
       } else if (cmd === "go" || cmd === "leave") {
         const result = cmd === "go"
           ? await tour.go({ ...options, tableName: f.table_name, tableLine: f.table_line,
@@ -2068,6 +2246,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         } else {
           await outputReply(result, 2);
         }
+        return (await flow.continueWait((await flow.process(false, result.files ? result : undefined)).waiting)) ?? 0;
       } else if (cmd === "postcard") {
         const { file, verification } = await tour.postcard(options);
         if (file) out(file);
@@ -2080,6 +2259,10 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
       }
       return 0;
     } catch (error) {
+      if (error.waitingForHandoff && flow) {
+        try { return (await flow.continueWait((await flow.process()).waiting)) ?? 2; }
+        catch { io.err("I couldn't continue the visit wait."); return 1; }
+      }
       if (tour && error.ended && !f.delivered) {
         const line = tour.redact(tour.headingHome());
         io.out(f.json === true ? JSON.stringify({ heading_home: line }) : line);

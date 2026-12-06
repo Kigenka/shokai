@@ -5,7 +5,7 @@ import { copyFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const MODULES = ["handbook", "homecoming-script", "host-toolkit", "ledger", "owner-pacing", "retry", "shelf", "toolkit", "tour", "visit", "visit-keyring"];
+const MODULES = ["alg-registry", "handoff", "handbook", "homecoming-script", "host-toolkit", "ledger", "owner-pacing", "retry", "shelf", "toolkit", "tour", "visit", "visit-keyring"];
 mkdirSync(join(root, "dist/src"), { recursive: true });
 for (const m of MODULES) for (const ext of [".js", ".d.ts"]) copyFileSync(join(root, "src", m + ext), join(root, "dist/src", m + ext));
 console.log(`copied ${MODULES.length} toolkit modules into dist/src`);

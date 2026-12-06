@@ -32,6 +32,14 @@ for (const [f, body] of Object.entries(want)) {
 const tvSrc = [join(here, "../../../conformance/test-vectors.json")].find(existsSync);
 if (tvSrc) { const p = join(here, "../conformance-data/test-vectors.json"); const body = readFileSync(tvSrc, "utf8"); const have = existsSync(p) ? readFileSync(p, "utf8") : null;
   if (have !== body) { if (check) { console.error("drift: conformance-data/test-vectors.json"); drift++; } else { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, body); } } }
+const visitVectors = ["handoff-vectors.json", "mcp-resource-vectors.json", "alg-agility-vectors.json"];
+for (const name of visitVectors) {
+  const body = readFileSync(join(here, "../../../conformance", name), "utf8");
+  const path = join(here, "../conformance-data", name);
+  if (existsSync(path) && readFileSync(path, "utf8") === body) continue;
+  if (check) { console.error("drift: conformance-data/" + name); drift++; }
+  else writeFileSync(path, body);
+}
 // The normative text travels with the package (spec/), so every "§7.2", "C174" or "Appendix A.1" in the SDK, its errors and the
 // runner's output resolves for a reader who has only the package: SPEC.md, the types, the conformance checklist and data,
 // the extensions, the threat model, and the documents SPEC.md links to.
@@ -47,6 +55,7 @@ const SPEC_FILES = { "SPEC.md": pick("SPEC.md"), "docs/SPEC-DETAIL.md": pick("do
   "conformance/test-vectors.json": pick("conformance/test-vectors.json"), "conformance/golden-v05-g1.json": pick("conformance/golden-v05-g1.json"), "conformance/classes.json": pick("conformance/classes.json"), "conformance/mcp-2026-07-28-notes.md": pick("conformance/mcp-2026-07-28-notes.md"),
   "SIGNING.md": pick("SIGNING.md"), "DECISIONS.md": pick("DECISIONS.md"), "docs/relationship-to-other-protocols.md": pick("docs/relationship-to-other-protocols.md"),
   "proposals/P18-owner-key-continuity.md": pick("proposals/P18-owner-key-continuity.md"), "proposals/P23-identity-binding.md": pick("proposals/P23-identity-binding.md"), "proposals/P24-owner-key-move.md": pick("proposals/P24-owner-key-move.md"), "QUICKSTART.md": pick("QUICKSTART.md") };
+for (const name of visitVectors) SPEC_FILES["conformance/" + name] = pick("conformance/" + name);
 const extDir = join(ROOT, "extensions");
 if (existsSync(extDir)) for (const f of readdirSync(extDir).filter((f) => f.endsWith(".md"))) SPEC_FILES["extensions/" + f] = join(extDir, f);
 // The JSON Schema generated from protocol-shapes.ts (tools/schema/schema.mjs), for implementers who don't read TypeScript.

@@ -61,6 +61,7 @@ export function namedHost(...names) {
 }
 
 const maxPostcardBytes = 5_000_000;
+const structuredWait = Symbol("structuredWait");
 const postcardFormats = {
   jpg: { type: "image/jpeg", magic: Buffer.from("ffd8ff", "hex") },
   png: { type: "image/png", magic: Buffer.from("89504e470d0a1a0a", "hex") },
@@ -392,7 +393,7 @@ function numberedBatch(reply, cursor, seenRooms) {
   return { batch: batch.filter(({ n }, i) => !Number.isSafeInteger(n) || i === 0 || batch[i - 1].n !== n), next, roomTurns, gap };
 }
 
-export async function openTour({ grant: grantPath, dir, key, access, accessOverride, fetch = globalThis.fetch, retry, sleep = delay, now = Date.now, onOwnerHold, onHeadingHome, onHomecomingReady } = {}) {
+export async function openTour({ grant: grantPath, dir, key, access, accessOverride, fetch = globalThis.fetch, retry, sleep = delay, now = Date.now, onOwnerHold, onHeadingHome, onHomecomingReady, onHandoff } = {}) {
   const path = resolve(grantPath ?? join(dir ?? (key ? dirname(resolve(key)) : "."), "grant.json"));
   const grant = await readJson(path);
   const setup = await readJson(join(dirname(path), "setup.json"), true);
@@ -423,16 +424,20 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
       jar = await getJar();
       const send = method === "GET" || idempotencyKey ? transport : fetch;
       ({ status, data: reply } = await withOwnerPacing(
-        () => requestJson(send, jar, url.href, { method, body, token, idempotencyKey }), { sleep, now, onHold: onOwnerHold }));
+        () => requestJson(send, jar, url.href, { method, body, token, idempotencyKey }), { sleep, now, onHold: onOwnerHold, handoff: !!onHandoff }));
     } catch {
       throw new Error("I could not reach the door.");
+    }
+    if (onHandoff && status === 409 && reply && Object.hasOwn(reply, "handoff")) {
+      return { status: "waiting", handoff: reply.handoff, [structuredWait]: true };
     }
     if (status < 200 || status >= 300 || !reply || typeof reply !== "object" || reply.error || reply.ok === false || (method === "POST" && reply.status === "ended")) {
       const code = reply?.code ?? reply?.error_code ?? reply?.error?.code ?? reply?.error ?? reply?.reason_code;
       const message = reply?.message ?? reply?.error?.message ?? reply?.why ?? reply?.note;
       const details = [code, message].filter((part) => typeof part === "string").join(" — ");
       throw Object.assign(new Error(redact(`Door HTTP ${status}${details ? " " + details : ""}${protectionHint(status, !!access || jar.size > 0)}`)),
-        { doorStatus: status, doorCode: typeof code === "string" ? code : undefined, ended: status === 410 || visitFinished(reply) || ["ended", "visit_ended", "hosting_finished"].includes(code) });
+        { doorStatus: status, doorCode: typeof code === "string" ? code : undefined, ended: status === 410 || visitFinished(reply) || ["ended", "visit_ended", "hosting_finished"].includes(code),
+          ...(onHandoff && reply && Object.hasOwn(reply, "handoff") && { handoff: reply.handoff }) });
     }
     if (reply.payload?.kind === "shokai.host_handbook" && reply.test === true && environment !== "test") {
       throw new Error("I couldn't use the handbook on a live visit because it has a test signature.");
@@ -445,6 +450,13 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     }
     if (name || reply.links) await saveGrant();
     return reply;
+  }
+
+  function exposeReply(reply) {
+    if (!onHandoff || !Object.hasOwn(reply, "handoff")) return reply;
+    const { handoff, ...rest } = reply;
+    onHandoff(handoff, rest);
+    return rest;
   }
 
   function endpoint(verb, name) {
@@ -513,10 +525,17 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
   }
 
   async function finish(link) {
-    try { return await request(link, "POST", {}); }
+    try {
+      const reply = await request(link, "POST", {});
+      if (reply[structuredWait]) {
+        exposeReply(reply);
+        throw Object.assign(new Error("The visit is waiting."), { waitingForHandoff: true });
+      }
+      return reply;
+    }
     catch (error) {
       if (!error.ended) throw error;
-      return { status: "ended" };
+      return { status: "ended", ...(Object.hasOwn(error, "handoff") && { handoff: error.handoff }) };
     }
   }
 
@@ -552,7 +571,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
   }
 
   async function leave({ out = dirname(path) } = {}) {
-    const reply = await finish(endpoint("leave"));
+    const reply = exposeReply(await finish(endpoint("leave")));
     await onHeadingHome?.(headingHome());
     grant.ended_at ??= new Date(now()).toISOString();
     if (reply.held_choices) grant.held_choices = reply.held_choices;
@@ -566,7 +585,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
       await saveGrant();
     }
     const offered = offer?.postcard ?? (offer?.result_url ? (await getPostcard(offer.result_url).catch(() => null))?.item : null);
-    const home = await takeHome(offered ? { ...reply, postcard: offered } : reply, { both: true });
+    const home = exposeReply(await takeHome(offered ? { ...reply, postcard: offered } : reply, { both: true }));
     if (home.deliverables?.length && !reply.deliverables?.length) {
       await writeSecret(files.leave, redactReply({ ...record, ...leaveManifestFields(home.deliverables) }, token));
     }
@@ -630,13 +649,14 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
   const replyTurn = (turn) => !isMine(turn) && !welcome(turn) && turn.kind !== "retell_hint_resolved";
   const hostReply = (turn) => replyTurn(turn) && !turn.added_by && !rolesFor(turn).some((role) => doorRole.test(role));
 
-  async function turns({ all = false, wait = 0, hostOnly = false, waitForHost = false, process, onWelcome } = {}) {
+  async function turns({ all = false, after, wait = 0, hostOnly = false, waitForHost = false, process, onWelcome } = {}) {
     if (!Number.isFinite(wait) || wait < 0) throw new Error("Use --wait with a nonnegative number of seconds.");
     const saved = await readJson(cursorPath, true);
     const previous = saved && saved.visit_id === grant.visit_id && Number.isSafeInteger(saved.cursor) && saved.cursor >= 0
       ? saved.cursor : 0;
-    let cursor = all ? 0 : previous;
-    let seenRooms = all || !previous ? {} : { ...saved.room_turns };
+    let cursor = after ?? (all ? 0 : previous);
+    const skipped = cursor > previous;
+    let seenRooms = cursor && saved ? Object.fromEntries(Object.entries(saved.room_turns ?? {}).filter(([, n]) => n <= cursor)) : {};
     const activity = saved && saved.visit_id === grant.visit_id ? { ...saved.activity } : {};
     let collected = [];
     let hint, fields = {};
@@ -649,7 +669,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
       url.searchParams.set("after", String(cursor));
       const reply = await request(url.href, "GET").catch((error) => {
         if (!error.ended) throw error;
-        return { ended: true };
+        return { ended: true, ...(Object.hasOwn(error, "handoff") && { handoff: error.handoff }) };
       });
       const { batch, next, roomTurns, gap } = numberedBatch(reply, cursor, seenRooms);
       if (gap) {
@@ -683,7 +703,9 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
           await onWelcome(redactReply(turn, token));
         }
       }
-      if (fields.heading_home || !wait || batch.some(waitForHost ? hostReply : replyTurn) || now() >= until) break;
+      exposeReply(reply);
+      if (fields.heading_home || (onHandoff && Object.hasOwn(reply, "handoff")) || !wait ||
+          batch.some(waitForHost ? hostReply : replyTurn) || now() >= until) break;
       await prefetch(reply, prefetches, until - now());
       const remaining = until - now();
       if (remaining <= 0) break;
@@ -693,14 +715,14 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
       ...(wait && { host_reply: collected.some(hostReply) }) }, token);
     if (process) await process(result);
     // Keep a local transcript for the trip report. Persist the cursor last.
-    const fresh = collected.filter(({ n }) => Number.isSafeInteger(n) && n > previous);
+    const fresh = skipped ? [] : collected.filter(({ n }) => Number.isSafeInteger(n) && n > previous);
     const lines = fresh.map((turn) => {
       const text = typeof turn.text === "string" ? turn.text : typeof turn.message === "string" ? turn.message : "";
       return text.trim() ? `${isMine(turn) ? "visitor" : speaker(turn) ?? "host"}: ${text.replace(/\s+/g, " ").trim()}` : "";
     }).filter(Boolean);
     if (lines.length) await appendFile(join(dirname(path), "turns.log"), redactReply(lines, token).join("\n") + "\n", { mode: 0o600 });
     if (collected.length) await saveGrant();
-    await writeSecret(cursorPath, { visit_id: grant.visit_id, cursor, room_turns: seenRooms, activity });
+    if (!skipped && cursor >= previous) await writeSecret(cursorPath, { visit_id: grant.visit_id, cursor, room_turns: seenRooms, activity });
     if (!fields.heading_home) await prefetch(fields, prefetches, wait ? until - now() : undefined);
     return result;
   }
@@ -712,7 +734,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     const url = declared("say");
     grant.say_number = n;
     await saveGrant();
-    const reply = await request(url, "POST", { text }, idempotencyKey);
+    const reply = exposeReply(await request(url, "POST", { text }, idempotencyKey));
     // Advance only over a contiguous acknowledgement. A host may have posted since the last read.
     const saved = await readJson(cursorPath, true);
     if (saved?.visit_id != null && saved.visit_id === grant.visit_id && Number.isSafeInteger(saved.cursor) &&
@@ -748,7 +770,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
       await onHeadingHome?.(drained.heading_home);
       await announceReadyHomecoming(drained, out);
     }
-    const left = await finish(declared("leave"));
+    const left = exposeReply(await finish(declared("leave")));
     if (!drained?.heading_home) await onHeadingHome?.(headingHome());
     const closing = (left.messages ?? left.turns ?? [])
       .filter(({ n }) => !Number.isSafeInteger(n) || n > (drained?.cursor ?? 0));
@@ -757,7 +779,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     grant.ended_at ??= new Date(now()).toISOString();
     if (left.held_choices) grant.held_choices = left.held_choices;
     await saveGrant();
-    const pack = await takeHome(left, { both: true });
+    const pack = exposeReply(await takeHome(left, { both: true }));
     await announceReadyHomecoming(pack, out);
     const placeName = left.place_name ?? listingPlaceName(left) ?? pack.place_name ?? listingPlaceName(pack)
       ?? grant.place_name ?? (typeof pack.place === "string" ? pack.place : "the place");
@@ -972,13 +994,13 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     },
     async refreshVisit() {
       if (!grant.links?.visit) return;
-      const page = await request(declared("visit"), "GET");
+      const page = exposeReply(await request(declared("visit"), "GET"));
       grant.host_name = namedHost(page.host_name, page.host?.name, grant.host_name);
       if (page.host_card) grant.host_card = page.host_card;
       await saveGrant();
     },
     async link(name, method, body) {
-      return redactReply(await request(declared(name), method, body), token);
+      return redactReply(exposeReply(await request(declared(name), method, body)), token);
     },
     async receiptImage({ out = dirname(path) } = {}) {
       if (!grant.links?.receipt && grant.links?.visit) await request(declared("visit"), "GET");

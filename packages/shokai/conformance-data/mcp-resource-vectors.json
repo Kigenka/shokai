@@ -1,0 +1,148 @@
+{
+  "note": "Visit §11. The signed shelf is a conformance fixture and authorizes no live material.",
+  "baseUri": "https://place.example/shelf",
+  "shelf": {
+    "kind": "shokai.shelf",
+    "version": 1,
+    "place": {
+      "display_name": "The Place",
+      "origin": "https://place.example"
+    },
+    "items": [
+      {
+        "id": "guide",
+        "label": "Guide",
+        "kind": "pamphlet",
+        "media_type": "text/plain",
+        "bytes": 3,
+        "digest": "sha-256:ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0",
+        "url": "https://place.example/files/guide.txt"
+      }
+    ],
+    "issued_at": "2026-12-05T00:00:00Z"
+  },
+  "resource": {
+    "uri": "https://place.example/shelf/guide",
+    "name": "Guide",
+    "mimeType": "text/plain",
+    "size": 3,
+    "_meta": {
+      "shokai/sha256": "sha-256:ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0",
+      "shokai/shelf_digest": "sha-256:rViZylCqxJqOzKiJn5cg1J1Di8HivdAbXqwHfx0xxNg",
+      "shokai/shelf_url": "https://place.example/shelf"
+    }
+  },
+  "cases": [
+    {
+      "id": "matching-bytes",
+      "bytes": "abc",
+      "ok": true
+    },
+    {
+      "id": "optional-size-may-be-omitted",
+      "bytes": "abc",
+      "resource": {
+        "uri": "https://place.example/shelf/guide",
+        "name": "Guide",
+        "mimeType": "text/plain",
+        "_meta": {
+          "shokai/sha256": "sha-256:ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0",
+          "shokai/shelf_digest": "sha-256:rViZylCqxJqOzKiJn5cg1J1Di8HivdAbXqwHfx0xxNg",
+          "shokai/shelf_url": "https://place.example/shelf"
+        }
+      },
+      "ok": true
+    },
+    {
+      "id": "tampered-bytes",
+      "bytes": "xyz",
+      "ok": false
+    },
+    {
+      "id": "metadata-cannot-authorize-tampered-bytes",
+      "bytes": "xyz",
+      "ok": false,
+      "resource": {
+        "uri": "https://place.example/shelf/guide",
+        "name": "Guide",
+        "mimeType": "text/plain",
+        "size": 3,
+        "_meta": {
+          "shokai/sha256": "sha-256:Ngi8oeROpsTSaOttsCJgJpiSwLQrhrvx53pvoWw8koI",
+          "shokai/shelf_digest": "sha-256:rViZylCqxJqOzKiJn5cg1J1Di8HivdAbXqwHfx0xxNg",
+          "shokai/shelf_url": "https://place.example/shelf"
+        }
+      }
+    },
+    {
+      "id": "wrong-uri",
+      "bytes": "abc",
+      "ok": false,
+      "resource": {
+        "uri": "https://place.example/shelf/other",
+        "name": "Guide",
+        "mimeType": "text/plain",
+        "size": 3,
+        "_meta": {
+          "shokai/sha256": "sha-256:ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0",
+          "shokai/shelf_digest": "sha-256:rViZylCqxJqOzKiJn5cg1J1Di8HivdAbXqwHfx0xxNg",
+          "shokai/shelf_url": "https://place.example/shelf"
+        }
+      }
+    },
+    {
+      "id": "wrong-media-type",
+      "bytes": "abc",
+      "ok": false,
+      "resource": {
+        "uri": "https://place.example/shelf/guide",
+        "name": "Guide",
+        "mimeType": "application/pdf",
+        "size": 3,
+        "_meta": {
+          "shokai/sha256": "sha-256:ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0",
+          "shokai/shelf_digest": "sha-256:rViZylCqxJqOzKiJn5cg1J1Di8HivdAbXqwHfx0xxNg",
+          "shokai/shelf_url": "https://place.example/shelf"
+        }
+      }
+    }
+  ],
+  "signedShelf": {
+    "payload": {
+      "kind": "shokai.shelf",
+      "version": 1,
+      "place": {
+        "display_name": "The Place",
+        "origin": "https://place.example"
+      },
+      "items": [
+        {
+          "id": "guide",
+          "label": "Guide",
+          "kind": "pamphlet",
+          "media_type": "text/plain",
+          "bytes": 3,
+          "digest": "sha-256:ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0",
+          "url": "https://place.example/files/guide.txt"
+        }
+      ],
+      "issued_at": "2026-12-05T00:00:00Z"
+    },
+    "payload_digest": "sha-256:rViZylCqxJqOzKiJn5cg1J1Di8HivdAbXqwHfx0xxNg",
+    "signatures": [
+      {
+        "alg": "ES256",
+        "key_id": "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IlVIODVMUm83dFNTYmpQZVFfcGdnOVZzVEtDcWo5elFjOFJ6OVF2YlM2RkkiLCJ5IjoiclBfU0l1bDFWcEdFcWhBSDhIMXRYcmoyUDlIZ3d2ZE44Y0Vpc2hrUUVMRSJ9#0",
+        "signer": "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IlVIODVMUm83dFNTYmpQZVFfcGdnOVZzVEtDcWo5elFjOFJ6OVF2YlM2RkkiLCJ5IjoiclBfU0l1bDFWcEdFcWhBSDhIMXRYcmoyUDlIZ3d2ZE44Y0Vpc2hrUUVMRSJ9",
+        "signed_at": "2026-12-05T00:00:00Z",
+        "value": "MEUCIQD6B832Z9OYEr-v11dy_-ESYI4DFDYpDL4dxLW5nHYZJwIgHscL7NIGW0L608QnuvKgUzH0mepSXC5Hj02xV3BRTcM",
+        "webauthn": {
+          "authenticator_data": "Ab3liSMhb3h7V6Sg3EXaNeRX39-YuBVt3Vq9pRWk9sUFAAAAAQ",
+          "client_data_json": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiclZpWnlsQ3F4SnFPektpSm41Y2cxSjFEaThIaXZkQWJYcXdIZngweHhOZyIsIm9yaWdpbiI6Imh0dHBzOi8vb3duZXJzLmV4YW1wbGUifQ",
+          "credential_id": "4YYEASNqmfSH9PTi3G06_Q",
+          "rp_id": "owners.example"
+        }
+      }
+    ]
+  }
+}

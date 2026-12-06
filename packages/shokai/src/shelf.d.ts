@@ -30,6 +30,18 @@ export function hostShelf(flags: CliFlags, out: (line: string) => void, now?: ()
 export function visitShelf(command: "shelf" | "take", flags: CliFlags, options: VisitOptions, out: (line: string) => void): Promise<number>;
 export function savedShelfReports(dir: string, environment?: Environment): Promise<(SavedTakeHomeFile | TakeawayReport)[]>;
 
+export interface McpShelfResource {
+  uri: string;
+  name: string;
+  mimeType: string;
+  size?: number;
+  _meta: { "shokai/sha256": string; "shokai/shelf_digest": string; "shokai/shelf_url": string };
+}
+export function shelfToMcpResources(signedShelf: unknown, options: { baseUri: string }): McpShelfResource[];
+/** Verify the shelf against the place's host card with verifyShelf before checking resource bytes. */
+export function verifyMcpResource(resource: unknown, bytes: Uint8Array, signedShelf: unknown):
+  { ok: true; item: ShelfItem } | { ok: false; why: string };
+
 export interface VisitDeliverable {
   name: string;
   label: string;

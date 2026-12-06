@@ -30,10 +30,11 @@ export function ownerHoldDelay({ data, text, headers, status }, now = Date.now, 
 }
 
 export async function withOwnerPacing(request, {
-  sleep = delay, now = Date.now, onHold, deadline = Infinity, interval, once = false,
+  sleep = delay, now = Date.now, onHold, deadline = Infinity, interval, once = false, handoff = false,
 } = {}) {
   for (;;) {
     const reply = await request();
+    if (handoff && reply.status === 409 && reply.data && Object.hasOwn(reply.data, "handoff")) return reply;
     const retryAfter = ownerHoldDelay(reply, now, interval);
     if (retryAfter === null) return reply;
     onHold?.();

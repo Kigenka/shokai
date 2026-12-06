@@ -6,6 +6,7 @@ export interface OwnerPacingOptions {
   deadline?: number;
   interval?: number;
   once?: boolean;
+  handoff?: boolean;
 }
 interface DoorReply { status: number; headers?: Headers; text?: string; data?: unknown }
 export function ownerHoldDelay(reply: DoorReply, now?: () => number, interval?: number): number | null;

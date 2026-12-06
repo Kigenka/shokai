@@ -37,8 +37,10 @@ test("dispatches visit help and ledger commands without contacting a door", asyn
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const help = await cli("help");
   assert.equal(help.status, 0);
-  assert.match(help.stdout, /curl -sS -c shokai\.jar -L "<access link>" -o \/dev\/null\n +curl -sS -b shokai\.jar -L -o kigenka-shokai-0\.7\.13\.tgz "<tarball url>"/);
-  assert.match(help.stdout, /sha256sum kigenka-shokai-0\.7\.13\.tgz[\s\S]*If the sha doesn't match, stop\. Don't install\.[\s\S]*npm init -y\n +npm install \.\/kigenka-shokai-0\.7\.13\.tgz/);
+  const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  const tarball = "kigenka-shokai-" + version.replaceAll(".", "\\.") + "\\.tgz";
+  assert.match(help.stdout, new RegExp(String.raw`curl -sS -c shokai\.jar -L "<access link>" -o /dev/null\n +curl -sS -b shokai\.jar -L -o ${tarball} "<tarball url>"`));
+  assert.match(help.stdout, new RegExp(String.raw`sha256sum ${tarball}[\s\S]*If the sha doesn't match, stop\. Don't install\.[\s\S]*npm init -y\n +npm install \./${tarball}`));
   for (const command of ["setup", "knock", "check", "door", "go", "turns", "say", "feedback", "spot", "pick", "leave", "postcard", "homecoming", "collect", "report", "verify", "ledger"]) {
     assert.match(help.stdout + help.stderr, new RegExp("shokai visit " + command));
   }

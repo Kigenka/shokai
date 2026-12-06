@@ -13,6 +13,7 @@ export interface TourOptions {
   now?: () => number;
   onOwnerHold?: () => void;
   onHeadingHome?: (guidance: string) => void | Promise<void>;
+  onHandoff?: (handoff: unknown, reply: unknown) => void;
   onHomecomingReady?: (event: {
     event: "homecoming_ready";
     attachments: string[];
@@ -88,7 +89,7 @@ export interface Tour {
   headingHome(): string;
   conversation: boolean;
   refreshVisit(): Promise<void>;
-  turns(options?: { all?: boolean; wait?: number; hostOnly?: boolean; waitForHost?: boolean; process?: ProcessTurns; onWelcome?: (turn: Turn) => void | Promise<void> }): Promise<TurnBatch & { cursor: number }>;
+  turns(options?: { all?: boolean; after?: number; wait?: number; hostOnly?: boolean; waitForHost?: boolean; process?: ProcessTurns; onWelcome?: (turn: Turn) => void | Promise<void> }): Promise<TurnBatch & { cursor: number }>;
   speaker(turn: Turn): string;
   say(text: string): Promise<VisitTurnFields & { ok?: boolean; status?: string; note?: string }>;
   feedback(note: string, kind?: "technical" | "experience"): Promise<unknown>;

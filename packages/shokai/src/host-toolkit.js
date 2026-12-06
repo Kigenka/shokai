@@ -21,6 +21,7 @@ export const HOST_USAGE = `Usage: shokai host accept <visit-id> --origin <url> [
        shokai host handbook test-sign --in handbook.json --out handbook.signed.json
        shokai host handbook check --in handbook.signed.json --origin <url> [--owner <did>]
        shokai host handbook prompt --in <file>
+       shokai host save-bearer-header --out <file> [--in <reply.json>]
        shokai host help
 Use --dir on each command to select the same private state directory.`;
 
@@ -54,6 +55,61 @@ function responseSecrets(reply) {
     }
     return responseSecrets(value);
   });
+}
+
+export async function saveBearerHeaderFile(path, token) {
+  if (typeof token !== "string" || !/^[A-Za-z0-9._~+/-]+=*$/.test(token)) throw new Error("Invalid bearer token.");
+  return writeSecret(path, "Authorization: Bearer " + token);
+}
+
+export function redactSessionReply(reply, savedPath) {
+  const secrets = new Set();
+  function collect(value, underToken = false) {
+    if (underToken && typeof value === "string" && value) secrets.add(value);
+    else if (value && typeof value === "object") {
+      for (const [key, item] of Object.entries(value)) collect(item, underToken || /token/i.test(key));
+    }
+  }
+  collect(reply);
+  const hide = (text) => secretText(text, secrets);
+  const marker = "<saved to " + hide(savedPath) + ">";
+  function redact(value) {
+    if (typeof value === "string") return hide(value);
+    if (Array.isArray(value)) return value.map(redact);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(Object.entries(value).map(([key, item]) =>
+        [hide(key), /token/i.test(key) ? marker : redact(item)]));
+    }
+    return value;
+  }
+  return redact(reply);
+}
+
+async function saveBearerReply(f, io) {
+  const failure = "Use host save-bearer-header --out <file> [--in <reply.json>] with a JSON reply containing session.token.";
+  try {
+    if (typeof f.out !== "string" || (f.in !== undefined && typeof f.in !== "string") || f._.length) throw new Error();
+    let text;
+    if (f.in) text = await readFile(f.in, "utf8");
+    else {
+      const chunks = [];
+      let size = 0;
+      for await (const part of io.stdin ?? process.stdin) {
+        const chunk = Buffer.from(part);
+        size += chunk.length;
+        if (size > 1_048_576) throw new Error();
+        chunks.push(chunk);
+      }
+      text = Buffer.concat(chunks).toString("utf8");
+    }
+    const reply = JSON.parse(text);
+    const path = await saveBearerHeaderFile(f.out, reply?.session?.token);
+    io.out(JSON.stringify(redactSessionReply(reply, path)));
+    return 0;
+  } catch {
+    io.err(failure);
+    return 1;
+  }
 }
 
 export async function openHost({ dir = ".", origin, key, fetch = globalThis.fetch, sleep = delay, now = Date.now } = {}) {
@@ -269,6 +325,7 @@ export async function runHostCli(argv, io = { out: console.log, err: console.err
     return 0;
   }
   try {
+    if (cmd === "save-bearer-header") return await saveBearerReply(f, io);
     if (cmd === "handbook") return await hostHandbook(f, io.out, io.now);
     if (cmd === "shelf") return await hostShelf(f, io.out, io.now);
     if (cmd === "ledger") {

@@ -22,6 +22,19 @@ function https(value) {
   return url;
 }
 
+function checkShelfShape(shelf) {
+  if (shelf?.kind !== "shokai.shelf" || shelf.version !== 1 || !Array.isArray(shelf.items) ||
+      typeof shelf.place?.display_name !== "string" || !shelf.place.display_name.trim() ||
+      https(shelf.place.origin).origin !== shelf.place.origin || !Number.isFinite(Date.parse(shelf.issued_at))) throw new Error();
+  const ids = new Set();
+  for (const item of shelf.items) {
+    if (!safeId(item.id) || ids.has(item.id) || ![item.label, item.kind, item.media_type].every((value) => typeof value === "string" && value.trim()) ||
+        !Number.isSafeInteger(item.bytes) || item.bytes < 0 || !/^sha-256:[\w-]{43}$/.test(item.digest)) throw new Error();
+    https(item.url);
+    ids.add(item.id);
+  }
+}
+
 export function verifyShelf(signedShelf, hostCard, { now = new Date() } = {}) {
   const test = signedShelf?.test === true;
   const shelf = signedShelf?.payload;
@@ -30,16 +43,7 @@ export function verifyShelf(signedShelf, hostCard, { now = new Date() } = {}) {
   const principal = card?.principal?.principal_id ?? card?.principal_id;
   const result = () => ({ ok: !reasons.length, test, official: !test && !reasons.length, items: Array.isArray(shelf?.items) ? shelf.items : [], reasons });
   try {
-    if (shelf?.kind !== "shokai.shelf" || shelf.version !== 1 || !Array.isArray(shelf.items) ||
-        typeof shelf.place?.display_name !== "string" || !shelf.place.display_name.trim() || https(shelf.place.origin).origin !== shelf.place.origin ||
-        !Number.isFinite(Date.parse(shelf.issued_at))) throw new Error();
-    const ids = new Set();
-    for (const item of shelf.items) {
-      if (!safeId(item.id) || ids.has(item.id) || ![item.label, item.kind, item.media_type].every((value) => typeof value === "string" && value.trim()) ||
-          !Number.isSafeInteger(item.bytes) || item.bytes < 0 || !/^sha-256:[\w-]{43}$/.test(item.digest)) throw new Error();
-      https(item.url);
-      ids.add(item.id);
-    }
+    checkShelfShape(shelf);
   } catch {
     reasons.push("invalid list of take-home files");
     return result();
@@ -54,6 +58,53 @@ export function verifyShelf(signedShelf, hostCard, { now = new Date() } = {}) {
     reasons.push("signature could not be verified");
   }
   return result();
+}
+
+function resourceBase(baseUri) {
+  if (typeof baseUri !== "string") throw new Error("Expected an absolute shelf URI.");
+  const url = new URL(baseUri);
+  if (url.username || url.password || /[?#]/.test(url.href) || !url.pathname.startsWith("/")) {
+    throw new Error("Expected a shelf URI without credentials, query, or fragment.");
+  }
+  return url.href;
+}
+
+const resourceUri = (baseUri, id) => baseUri.replace(/\/?$/, "/") + encodeURIComponent(id);
+
+export function shelfToMcpResources(signedShelf, { baseUri }) {
+  const base = resourceBase(baseUri);
+  checkShelfShape(signedShelf?.payload);
+  if (digestOf(signedShelf.payload) !== signedShelf.payload_digest) throw new Error("The shelf digest does not match.");
+  return signedShelf.payload.items.map((item) => ({
+    uri: resourceUri(base, item.id), name: item.label, mimeType: item.media_type, size: item.bytes,
+    _meta: {
+      "shokai/sha256": item.digest,
+      "shokai/shelf_digest": signedShelf.payload_digest,
+      "shokai/shelf_url": base,
+    },
+  }));
+}
+
+export function verifyMcpResource(resource, bytes, signedShelf) {
+  try {
+    checkShelfShape(signedShelf?.payload);
+    if (!verifySigned(signedShelf).ok ||
+        (signedShelf.payload.expires_at != null && !(Date.parse(signedShelf.payload.expires_at) > Date.now()))) {
+      return { ok: false, why: "unverified_shelf" };
+    }
+    const meta = resource?._meta;
+    const base = resourceBase(meta?.["shokai/shelf_url"]);
+    const item = signedShelf.payload.items.find(({ id }) => resourceUri(base, id) === resource.uri);
+    if (!item || meta["shokai/shelf_digest"] !== signedShelf.payload_digest || meta["shokai/sha256"] !== item.digest ||
+        resource.name !== item.label || resource.mimeType !== item.media_type ||
+        (Object.hasOwn(resource, "size") && resource.size !== item.bytes)) return { ok: false, why: "resource_mismatch" };
+    if (!(bytes instanceof Uint8Array) || bytes.byteLength !== item.bytes || digestBytes(bytes) !== item.digest) {
+      return { ok: false, why: "bytes_mismatch" };
+    }
+    return { ok: true, item };
+  } catch {
+    return { ok: false, why: "invalid_resource_or_shelf" };
+  }
 }
 
 const formats = {
