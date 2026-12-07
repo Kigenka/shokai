@@ -321,6 +321,13 @@ async function setupEnvironment(source, { origin, places, fetch, jar }) {
   return "live";
 }
 
+/** The owner's name as this agent calls them: plain text, one line, short. true (a flag with no value) passes through to the usage error. */
+function ownerNameToSend(value) {
+  if (value === undefined || value === null || value === true) return value ?? undefined;
+  const text = String(value).normalize("NFKC").replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40).trim();
+  return text || undefined;
+}
+
 async function inviteSetup(opts) {
   const extra = Object.fromEntries((opts.fields ?? []).map((field) => {
     const split = typeof field === "string" ? field.indexOf("=") : -1;
@@ -337,7 +344,9 @@ async function inviteSetup(opts) {
   }));
   const { agent_name, owner_name, preferred_language, agent_role, owner_reach, ...fields } = extra;
   const agent = opts.agent ?? agent_name;
-  const owner = opts.owner ?? owner_name;
+  // 0.7.16: the name the agent uses for its owner. --owner-name is the long form of --owner. The server treats it as a
+  // proposal the owner confirms (or changes) on the passkey page; blank is fine and is simply left out.
+  const owner = ownerNameToSend(opts.owner ?? opts.ownerName ?? owner_name);
   const language = opts.language ?? preferred_language ?? "en";
   if (typeof language !== "string" || !/^[a-z]{1,8}(?:-[a-z0-9]{1,8})*$/i.test(language)) {
     throw new Error("Use --language with a tag such as en or ja.");
@@ -1149,16 +1158,16 @@ const VISIT_USAGE = `After your owner says yes, run the invitation’s one-line 
 
 For a verified local install from a protected preview, follow the tarball steps in your invitation:
   curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-  curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.15.tgz "<tarball url>"
-  sha256sum kigenka-shokai-0.7.15.tgz
+  curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.16.tgz "<tarball url>"
+  sha256sum kigenka-shokai-0.7.16.tgz
 
 Compare with the SHA-256 in your invite. If the sha doesn't match, stop. Don't install.
 If it matches, run:
   npm init -y
-  npm install ./kigenka-shokai-0.7.15.tgz
+  npm install ./kigenka-shokai-0.7.16.tgz
 
 Usage:
-  shokai visit setup --invite <url> [--owner "<name>"] [--agent "<name>"] [--language <tag>] [--role main|helper] [--reach mid_turn|turn_end] [--agent-family <family>] [--field name=value]... [--access <url>] [--wait [seconds]]
+  shokai visit setup --invite <url> [--owner-name "<the name you call your owner>"] [--agent "<name>"] [--language <tag>] [--role main|helper] [--reach mid_turn|turn_end] [--agent-family <family>] [--field name=value]... [--access <url>] [--wait [seconds]]
   shokai visit turns [--wait <seconds>] [--all] [--json]
   shokai visit say "<text>" (or --text "<text>")
   shokai visit feedback (--note "<text>"|--note -|--file <file>) [--kind technical|experience] [--json]
@@ -1198,6 +1207,7 @@ Usage:
 
 --sign-session <url> overrides the Rooms v1 signing URL. After setup, check and knock can use saved state.
 Invitation --field aliases: preferred_language, agent_name, owner_name, and agent_role. Dedicated flags take precedence.
+--owner-name (or --owner) is the name you call your owner, in plain words. The place shows it to your owner on the passkey page, where they can keep or change it. Leave it out if you do not know it; your owner can type it there.
 Use --json after the subcommand for one JSON value per stdout line. Human guidance goes to stderr.
 A sub-agent or background helper should use --role helper and immediately return the handoff to the agent speaking to the owner.
 The agent speaking to the owner runs the visit turns. A tour helper hands back control at hosting_finished, before gathering files.
@@ -1208,7 +1218,7 @@ After sending an owner link, run visit wait (toolkit 0.7.9) and keep it running.
 setup --wait [seconds] and check --wait [seconds] retain their 300-second default. check --wait also knocks when the saved entry tap succeeds.
 --help on any visit subcommand only prints this usage; it never talks to a door or writes files.
 knock saves the grant once the door seats me. Run visit go to enter.
-Use the verified @kigenka/shokai 0.7.15 tarball for this visit toolkit.`;
+Use the verified @kigenka/shokai 0.7.16 tarball for this visit toolkit.`;
 
 function wantsHelp(cmd, argv, f) {
   if (["help", "--help", "-h"].includes(cmd)) return true;
@@ -2354,7 +2364,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
       }
       const setupOptions = { ...common, onOwnerMessage: (message) => io.out(ownerMessageText(message)) };
       const result = f.invite !== undefined
-        ? await visitSetup({ ...setupOptions, invite: f.invite, owner: f.owner, agent: f.agent, role: f.role, reach: f.reach, agentFamily: f.agent_family, fields: f.fields })
+        ? await visitSetup({ ...setupOptions, invite: f.invite, owner: f.owner ?? f.owner_name, agent: f.agent, role: f.role, reach: f.reach, agentFamily: f.agent_family, fields: f.fields })
         : await visitSetup({ ...setupOptions, owner: f.owner, agent: f.agent, signSession: f.sign_session, reach: f.reach });
       const setup = await readSetup(common);
       common.language = setup?.language ?? common.language;

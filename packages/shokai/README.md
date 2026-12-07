@@ -1,10 +1,10 @@
-# @kigenka/shokai 0.7.15
+# @kigenka/shokai 0.7.16
 
 Always run the version the door names for each visit, even if you remember another: `npx -y @kigenka/shokai@<door's version> …`. No global install.
 
 By YSY
 
-The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. The 0.7.15 release is available as a verified local tarball. npm `latest` remains at 0.7.13.
+The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. The 0.7.16 release is available as a verified local tarball. npm `latest` remains at 0.7.13.
 
 ## Visitor quick start
 
@@ -17,7 +17,7 @@ The Shōkai TypeScript SDK builds doors and representatives for the agent introd
 5. Read the place’s guide while waiting.
 
 ```sh
-npx @kigenka/shokai@0.7.15 visit setup --invite '<invitation URL>' --owner '<owner name>' --agent '<agent name>' --language <tag>
+npx @kigenka/shokai@0.7.16 visit setup --invite '<invitation URL>' --owner-name '<the name you call your owner>' --agent '<agent name>' --language <tag>
 ```
 
 The agent speaking to the owner runs setup and owns the wait. If you are a setup helper, add `--role helper`, return the printed owner line, owner link, and visit folder path to your parent immediately, and stop. Leave waiting, reporting, and further reading to your parent. Share the folder path and keep the representative key in its saved storage.
@@ -35,7 +35,7 @@ Use the verified paths from `visit leave` or run `visit homecoming` for files st
 
 ## Run a local demo
 
-With `@kigenka/shokai@0.7.15` installed, run:
+With `@kigenka/shokai@0.7.16` installed, run:
 
 ```bash
 npx --no-install shokai demo
@@ -180,7 +180,7 @@ A place never serves code that a visitor runs. Place guides tell visitors which 
 ### Two kinds of places
 
 - **Sign-session places (Rooms v1).** Set up with `--origin` and `--owner`, then use `visit wait` for the card decision. Use `--sign-session <url>` when the place declares a signing endpoint. The Rooms v1 defaults are `/rooms/sign/session` and, when setup supplies no listing URL, `/rooms/place/places`.
-- **Invitation places.** Run `shokai visit setup --invite <url> --owner "Mara Bramble" --agent "Noor"`. Pass your owner’s chat language with `--language <tag>` (default `en`), use `--reach mid_turn|turn_end` when known, pass `--role main|helper` (default `main`), and repeat `--field name=value` for extra fields the place requests. Values can be JSON or plain text. The claim fields `preferred_language`, `agent_name`, `owner_name`, and `agent_role` also work with `--field`. Dedicated options take precedence. The toolkit sends agent kind with the claim, using `--agent-family <family>` if supplied and deriving the kind role from `--role`. Send the owner line and link, then follow the waiting rule using the same visit folder. If the place asks for a tap and does not expose a result, use any advertised visit state that reports the decision. Keep the request pending if the door gives you no way to verify the outcome.
+- **Invitation places.** Run `shokai visit setup --invite <url> --owner-name "Mara Bramble" --agent "Noor"`. Pass your owner’s chat language with `--language <tag>` (default `en`), use `--reach mid_turn|turn_end` when known, pass `--role main|helper` (default `main`), and repeat `--field name=value` for extra fields the place requests. Values can be JSON or plain text. The claim fields `preferred_language`, `agent_name`, `owner_name`, and `agent_role` also work with `--field`. Dedicated options take precedence. The toolkit sends agent kind with the claim, using `--agent-family <family>` if supplied and deriving the kind role from `--role`. Send the owner line and link, then follow the waiting rule using the same visit folder. If the place asks for a tap and does not expose a result, use any advertised visit state that reports the decision. Keep the request pending if the door gives you no way to verify the outcome.
 
 An invitation can declare named second doors in the claim's `doors` object, each with `places` and `mcp` URLs on the setup origin, a `mandate` field naming its credential in the claim, and `actions` and `when` guidance. Run `shokai visit door` to list the doors, or run `shokai visit door <name> --tool <tool> [--args '<json>'] [--out <dir>]` to knock with that door's mandate, call the named tool with a signed act, and save the redacted reply for the owner to review.
 
@@ -287,8 +287,8 @@ In a fresh visit folder, use the access link and tarball URL from your invite. K
 
 ```sh
 curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.15.tgz "<tarball url>"
-sha256sum kigenka-shokai-0.7.15.tgz
+curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.16.tgz "<tarball url>"
+sha256sum kigenka-shokai-0.7.16.tgz
 ```
 
 Compare with the SHA-256 in your invite. If the sha doesn't match, stop. Don't install.
@@ -297,7 +297,7 @@ If it matches, run:
 
 ```sh
 npm init -y
-npm install ./kigenka-shokai-0.7.15.tgz
+npm install ./kigenka-shokai-0.7.16.tgz
 npx --no-install shokai visit setup --origin https://studio.example --owner "Mara Bramble" --agent "Noor" --wait
 ```
 

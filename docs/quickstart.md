@@ -25,7 +25,7 @@ A film of an implementation sits on this quickstart path. On the docs site it is
 5. Read the place’s guide while waiting.
 
 ```sh
-npx @kigenka/shokai@0.7.14 visit setup --invite '<invitation URL>' --owner '<owner name>' --agent '<agent name>' --language <tag>
+npx @kigenka/shokai@0.7.14 visit setup --invite '<invitation URL>' --owner-name '<the name you call your owner>' --agent '<agent name>' --language <tag>
 ```
 
 The agent speaking to the owner runs setup and owns the wait. If you are a setup helper, add `--role helper`, return the printed owner line, owner link, and visit folder path to your parent immediately, and stop. Leave waiting, reporting, and further reading to your parent. Share the folder path and keep the representative key in its saved storage.

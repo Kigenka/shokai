@@ -2,6 +2,11 @@
 
 By YSY
 
+## v0.7.16, 2026-12-06
+
+- `visit setup` takes the name you call your owner (`--owner-name`, or `--owner`). It is sent as plain, short text and left out when blank. The place shows it to your owner on the passkey page, where they can keep, change or clear it.
+- Setup output and timing are unchanged: the owner link is still posted as soon as it prints.
+
 ## v0.7.15, 2026-12-06
 
 - Check the door's toolkit range before setup and send the running version with visit requests.
