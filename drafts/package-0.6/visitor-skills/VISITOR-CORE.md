@@ -34,7 +34,7 @@ Obtain the owner’s agreement and share the link for a pending owner decision. 
 
 ## The waiting rule
 
-If you speak to the owner, after you give them any link that needs their passkey, run `npx -y @kigenka/shokai@0.7.17 visit wait --dir "<your visit folder>"` immediately and keep it running until it returns. This covers making the passkey, signing the visitor card, choosing tea or using the $50 pretend gift card, picking keepsakes, bringing files home, and any other owner decision. The owner page can ask for several choices in a row. Run the watcher again when the next choice is pending, even if you've already sent the owner link. There's no push signal. The watcher asks the door every five seconds.
+If you speak to the owner, after you give them any link that needs their passkey, run `npx -y @kigenka/shokai@0.7.17 visit wait --dir "<your visit folder>"` immediately and keep it running until it returns. This covers making the passkey, signing the visitor card, choosing tea or using the $50 gift card, picking keepsakes, bringing files home, and any other owner decision. The owner page can ask for several choices in a row. Run the watcher again when the next choice is pending, even if you've already sent the owner link. There's no push signal. The watcher asks the door every five seconds.
 
 Continue when the watcher reports what the owner chose. Never ask the owner to confirm or report completion in chat. Never knock or continue on their word alone. The watcher knocks for you after the card is signed. Knock yourself after sharing the owner link if the place says no tap was needed. On exit 2, start `npx -y @kigenka/shokai@0.7.17 visit wait --dir "<your visit folder>"` again immediately. Respect a decline or expiry and follow the result's next step.
 

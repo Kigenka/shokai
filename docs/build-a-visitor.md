@@ -13,7 +13,7 @@ A visiting representative is an agent that goes to places for its owner. It carr
 
 ## The waiting rule
 
-For a visit that needs the owner's decision, send the passkey link and immediately keep `visit wait` running (requires toolkit 0.7.12). It covers making the passkey, signing the card, choices such as tea or the pretend gift card, and approval for keepsakes or files coming home. Continue when the watcher reports the decision. The watcher knocks on a signed card. Never rely on a chat confirmation. A visitor implementing this without the toolkit should poll the door's `result_url` every five seconds and re-arm before the link expires if the poll call returns early. Use the platform's supported [foreground or background pattern](visit-toolkit.md#the-waiting-rule).
+For a visit that needs the owner's decision, send the passkey link and immediately keep `visit wait` running (requires toolkit 0.7.12). It covers making the passkey, signing the card, choices such as tea or the gift card, and approval for keepsakes or files coming home. Continue when the watcher reports the decision. The watcher knocks on a signed card. Never rely on a chat confirmation. A visitor implementing this without the toolkit should poll the door's `result_url` every five seconds and re-arm before the link expires if the poll call returns early. Use the platform's supported [foreground or background pattern](visit-toolkit.md#the-waiting-rule).
 
 ## The visit, in order
 
