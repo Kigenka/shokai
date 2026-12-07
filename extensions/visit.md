@@ -238,7 +238,7 @@ Default English lines
 
 ### Toolkit version
 
-- The door MUST declare `toolkit: {name, min, max, install, tarball: {url, sha256}}` on the invitation JSON, visit card and first knock or claim reply. The bounds are inclusive semantic versions. `install` MUST be the exact command for the visit, pinned to a version in range (for example, `npx -y @kigenka/shokai@0.7.17 visit setup …`). The tarball URL and SHA-256 give a verified fallback.
+- The door MUST declare `toolkit: {name, min, max, install, tarball: {url, sha256}}` on the invitation JSON, visit card and first knock or claim reply. The bounds are inclusive semantic versions. `install` MUST be the exact command for the visit, pinned to a version in range (for example, `npx -y @kigenka/shokai@0.7.18 visit setup …`). The tarball URL and SHA-256 give a verified fallback.
 - The toolkit MUST send its version in the `shokai-toolkit` header on every visit request and in `toolkit_version` in the claim body. It MUST check the range on its first setup reply before claiming or creating a key and show the door's install line on mismatch.
 - The door MUST refuse an undeclared or below-range toolkit with `toolkit_too_old` and an above-range toolkit with `toolkit_too_new`, before creating visit state. A refusal MUST include the command in `install_line`. If both declarations are present they MUST agree.
 - Raw HTTP visitors MUST declare `toolkit_version: "http"` in the claim or `shokai-toolkit: http` on requests without a claim body.

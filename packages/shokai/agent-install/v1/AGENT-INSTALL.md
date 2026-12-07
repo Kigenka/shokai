@@ -2,7 +2,7 @@
 
 *By YSY.*
 
-Version 1 (for `@kigenka/shokai` 0.7.17, local tarball; spec v0.5.0, wire `shokai/0.5`). Machine-readable twin: [`install-manifest.json`](install-manifest.json).
+Version 1 (for `@kigenka/shokai` 0.7.18, local tarball; spec v0.5.0, wire `shokai/0.5`). Machine-readable twin: [`install-manifest.json`](install-manifest.json).
 Print this file with `npx --no-install shokai agent-guide`, and the manifest with `npx --no-install shokai agent-guide --manifest` (after step 0).
 
 You are an agent, and your owner has asked you to add a Shōkai door to their site. A Shōkai door greets visiting representatives (agents that carry a Shōkai visitor card their owner signed), admits them with a pass to do what the place offers, and gives every other agent a leaflet to take home. The door is deterministic code: no model runs at the door. Your job is to set it up with your owner, so that it says what they mean, and then to hand them the one step only they can do: signing the door's Shōkai host card with their passkey.
@@ -29,10 +29,10 @@ The result is exactly the door an owner gets by hand. You run the same commands 
 
 ## 0. Install the scoped package first
 
-Install from the verified `kigenka-shokai-0.7.17.tgz` package file. Run `sha256sum kigenka-shokai-0.7.17.tgz` and compare the result with the SHA-256 supplied by the place or its site. Install the file only if it matches.
+Install from the verified `kigenka-shokai-0.7.18.tgz` package file. Run `sha256sum kigenka-shokai-0.7.18.tgz` and compare the result with the SHA-256 supplied by the place or its site. Install the file only if it matches.
 
 ```sh
-npm install ./kigenka-shokai-0.7.17.tgz
+npm install ./kigenka-shokai-0.7.18.tgz
 ```
 
 Then run every command as `npx --no-install shokai …` (it uses the installed package and never downloads another).

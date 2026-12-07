@@ -2,6 +2,11 @@
 
 By YSY
 
+## v0.7.18, 2026-12-07
+
+- The homecoming guidance says the greeting is one short line and the story is a short scene, not a recap: no list of rooms or steps, no account of how the visit ran, no comparing visits. Prices and receipt numbers stay out of chat; the receipt image carries them.
+- The homecoming script's story message asks for the same short scene.
+
 ## v0.7.17, 2026-12-06
 
 - Setup and wait print the package version and visit folder in the commands they give you. Send the journey link as soon as setup prints it.

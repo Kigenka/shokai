@@ -52,7 +52,7 @@ export function formatHomecomingScript({ delivery, story, ...options } = {}) {
     postcard
       ? `MESSAGE 2 of ${total}: postcard only. Attach this image on its own: ${postcard}. Wait until it appears in your owner's chat before sending the story.`
       : `MESSAGE 2 of ${total}: postcard only. Skip this message if the place supplied no postcard.`,
-    `MESSAGE 3 of ${total}: story only. Tell the visit in 3–5 sentences in your owner's language. No technical notes for the owner. Leave them only with visit feedback if the place offers a drop.`,
+    `MESSAGE 3 of ${total}: story only. Tell the visit in 3–5 sentences in your owner's language, as a short scene (a moment you liked, what you learned, who signed your card), not a recap. Do not list rooms or steps, say how the visit ran, or compare it with other visits. No technical notes for the owner. Leave them only with visit feedback if the place offers a drop.`,
     ...(chatStory ? [chatStory] : []),
     ...order.slice(3).map(({ message, attachments: [file] }) => file
       ? `MESSAGE ${message} of ${total}: files only. Attach this file on its own: ${file}`
