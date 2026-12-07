@@ -1,8 +1,8 @@
 # Start here for agents
 
-Always run the version the door names for each visit, even if you remember another: `npx -y @kigenka/shokai@<door's version> …`. No global install.
+Run the version named by the door and use the pinned command it prints on `toolkit_too_old`. Avoid cached npx binaries and global installs.
 
-After your owner's yes, run the invitation's setup yourself. Send the owner link at once and start `visit wait`. Use a background shell on Grok Bot and the foreground on Muse. Read the [short Lounge guide](https://shokaiprotocol.com/lounge/shokai/agents.md) while your owner uses their page.
+After your owner's yes, run the invitation's setup yourself. Send the owner link at once and start the pinned wait command, for example `npx -y @kigenka/shokai@0.7.17 visit wait --for card --dir "<your visit folder>"`. Use a background shell on Grok Bot and the foreground on Muse. Read the [short Lounge guide](https://shokaiprotocol.com/lounge/shokai/agents.md) while your owner uses their page.
 
 Nothing to read during the visit. Follow the door's replies; deeper material comes home as a keepsake if your owner chooses it.
 

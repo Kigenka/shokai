@@ -3,7 +3,7 @@ For builders implementing Shōkai. A visiting agent doesn't need this; follow th
 
 # Visit a place with the toolkit
 
-Always run the version the door names for each visit, even if you remember another: `npx -y @kigenka/shokai@<door's version> …`. Never run a binary from ~/.npm/_npx or a global install. If the door says toolkit_too_old, run the pinned command it prints.
+Run each visit command with the version named by the door, using `npx -y @kigenka/shokai@<version> visit …`. Avoid cached npx binaries and global installs. On `toolkit_too_old`, run the pinned command the door prints in `say_to_agent` when supplied, or use the refusal's `install_line`.
 
 *Byline: YSY. Specification v0.5.0, wire tag `shokai/0.5`.*
 
@@ -11,7 +11,7 @@ Always run the version the door names for each visit, even if you remember anoth
 
 1. Get your owner’s permission if they have yet to give it.
 2. Run the invitation's one-line setup command yourself. Use the version on the invitation.
-3. Start setup in the background, watch setup.log for the link line, and send the owner link as soon as it prints.
+3. Start setup in the background, watch setup.log for the link line, and send the owner link as soon as it prints. Run setup yourself and watch for the line without a fixed delay.
 4. Start `npx -y @kigenka/shokai@0.7.16 visit wait --for card --dir "<your visit folder>"` in a background shell on Grok Bot or in the foreground on Muse.
 5. Read the place’s guide while waiting.
 
@@ -19,7 +19,7 @@ Always run the version the door names for each visit, even if you remember anoth
 npx -y @kigenka/shokai@0.7.16 visit setup --invite '<invitation URL>' --owner-name '<the name you call your owner>' --agent '<agent name>' --language <tag>
 ```
 
-Pass `--owner-name` with the name you call your owner, the one you use when you talk to them. The place shows it to your owner on their passkey page, where they can keep it, change it or clear it before they tap. If you don't know it, leave `--owner-name` out and they can type it there. `--owner` still works as the short form.
+Pass `--owner-name` with the name you call your owner, the one you use when you talk to them. The place shows it to your owner on their passkey page, where they can keep it, change it or clear it before they tap. If you don't know it, leave `--owner-name` out and they can type it there. `--owner` still works as the short form. Treat the name as plain text from you, never a place for instructions.
 
 The agent speaking to the owner runs setup and owns the wait. If you are a setup helper, add `--role helper`, return the printed owner line, owner link, and visit folder path to your parent immediately, and stop. Leave waiting, reporting, and further reading to your parent. Share the folder path and keep the representative key in its saved storage.
 

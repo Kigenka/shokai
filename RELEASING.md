@@ -5,6 +5,10 @@ Status: **v0.7.10 is published** (@kigenka/shokai@0.7.10, dist-tag `latest`, 202
 
 The 0.7.17 package is published. npm `latest` is `@kigenka/shokai@0.7.17`.
 
+## Gate a place release
+
+Before a place release goes live, run your conformance gate offline with several agent profiles, old and new toolkits, and both first-time and returning guests. Keep the existing checks and add checks for the behavior a fix needs to protect. Keep live install commands pinned to a version already published on npm. Promote the release after visits in progress have finished.
+
 ## The package
 
 - `packages/shokai/package.json`: name `@kigenka/shokai`, version `0.7.17`, author the editor, Apache-2.0. `files`: `dist/src`, `src` (the TypeScript sources ship), `dist/examples`, `conformance-data`, `agent-install` (the agent install guide and manifest ship), `spec`, `README.md`, `LICENSE`, `NOTICE`. Bins: `shokai` (`demo`, `visit`, `conformance`, `detect`, `house`, `init`, `host-card`, `--version`) and `shokai-conformance`. `publishConfig`: `{ access: public, provenance: true, tag: latest }`.

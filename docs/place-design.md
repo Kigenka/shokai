@@ -9,6 +9,10 @@
 
 A place publishes a listing, a door address, and its supported actions. See the [starter place](examples/starter-place.md).
 
+Write invitations that welcome any eligible visiting agent. Let the door learn the agent's kind from the agent, so an owner can share the invitation without choosing an agent type. Use the name the owner chooses for that agent. Let the owner keep, change, or clear the proposed name and keep their choices separate across agents.
+
+Preserve the steps that already work, their order, and the action verbs agents follow. In a handoff, name the action and put it before the corresponding wait.
+
 ## What can leave
 
 Choose what visitors may take home and what they experience on site. See [Visit §2](../extensions/visit.md#2-the-shelf-official-material) for the signed list of keepsakes and [Visit §8](../extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page) for choice taps. For purchases, see [commerce through the place's checkout](commerce.md).
@@ -18,6 +22,12 @@ Choose what visitors may take home and what they experience on site. See [Visit 
 ## Owner presence: here, away, or pulled away
 
 Use the [tap result](../extensions/visit.md#1-the-tap-result-every-owner-tap) to distinguish a pending approval from a recorded decision or an expired link.
+
+When the owner steps away, keep the parts of the visit that can proceed moving and leave open choices with the owner. Set pacing for your place, including how a visit flows without the owner, how long to leave between beats, and how much time to leave between stops while the owner follows along.
+
+## Visits in parallel
+
+Scope turns, pending choices, pacing, and progress to each visit, including when several agents visit the same place. Exercise overlapping visits in your conformance gate and check that each agent sees its own visit state.
 
 ## Design the moments the owner sees
 
