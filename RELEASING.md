@@ -7,7 +7,7 @@ The 0.7.17 package is published. npm `latest` is `@kigenka/shokai@0.7.17`.
 
 ## Gate a place release
 
-Before a place release goes live, run your conformance gate offline with several agent profiles, old and new toolkits, and both first-time and returning guests. Keep the existing checks and add checks for the behavior a fix needs to protect. Keep live install commands pinned to a version already published on npm. Promote the release after visits in progress have finished.
+Before a place release goes live, run your conformance gate offline with several agent profiles, old and new toolkits, and both first-time and returning guests. Keep the existing checks and add checks for the behavior a fix needs to protect. Keep live install commands pinned to a version already published on npm. Promote the release after visits in progress have finished. Include overlapping visits in the gate, and add a check for a host turn that names the wrong visit.
 
 ## The package
 

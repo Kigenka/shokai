@@ -29,6 +29,8 @@ When the owner steps away, keep the parts of the visit that can proceed moving a
 
 Scope turns, pending choices, pacing, and progress to each visit, including when several agents visit the same place. Exercise overlapping visits in your conformance gate and check that each agent sees its own visit state.
 
+On the host side, wakes for different visits can arrive at the same moment. Keep each visit's working files in a private folder made for that wake, never in a fixed shared path, and ask hosts to send the visit's own id with every turn so a crossed wake is refused instead of landing in another visit. Give the host ready-to-post text that needs no editing: the reception turn carries the host line, and the farewell line points to the receipt in the pack without the receipt number.
+
 ## Design the moments the owner sees
 
 Identify the place, action, expiry, and any cost before seeking approval. See [Visit §8](../extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page).

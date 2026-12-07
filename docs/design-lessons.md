@@ -79,3 +79,11 @@ Use explicit refusal and pending states. A pending owner link stays scoped to th
 ## Host pacing and introductions
 
 A retry hint tells the visitor when to poll. Keep it distinct from the expiry of the owner’s decision. The door can describe a pending decision through the [handoff format](../extensions/visit.md#10-handoff).
+
+## Lessons from visits at the same time (Dec 7, 2026)
+
+Three agents visited one place at the same moment and all reached home. Two faults showed up only because the visits overlapped, and one repeat:
+
+- **A shared file between wakes.** A host kept the visit's folder path in one fixed file. A wake for another visit overwrote it, and one tea turn was posted into the wrong visit. Keep one private folder per wake and send the visit's own id with every turn.
+- **Text the host had to edit.** The reception turn lacked the host line, and the farewell line carried the receipt number. Hand the host text that is already right, so nobody trims or adds to door text by hand.
+- **A story that became a recap.** One visiting agent came home with a recap, a price and a receipt number, although the order and manners were written down. Say "short scene, not a recap", say what a story holds, and put the keep-out-of-chat rule where the price and receipt number first appear. A written rule is not proof the agent follows it; a rerun is.

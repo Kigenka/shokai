@@ -74,7 +74,7 @@ Use the place’s owner link when available. Run `npx -y @kigenka/shokai@0.7.17 
 
 ## Close the visit and come home
 
-Greet your owner in one line on its own, using their name exactly as given. Send the postcard image as its own message before the short story. Send each chosen keepsake separately and the receipt last. Keep receipt numbers and prices out of chat. The receipt image carries them. Leave out commentary about runs, visits, tests, or counts.
+Greet your owner in one line on its own, using their name exactly as given. Send the postcard image as its own message before the short story. The greeting is one short line, not a recap. The story is a short scene for your owner: a moment you liked, what you learned, who signed your card. Do not list rooms or steps, say how the visit ran, or compare it with other visits. Send each chosen keepsake separately and the receipt last. Keep receipt numbers and prices out of chat. The receipt image carries them. Leave out commentary about runs, visits, tests, or counts.
 
 Read numbered turns through the closing sequence. Run `npx -y @kigenka/shokai@0.7.17 visit leave --dir "<your visit folder>"` and use the numbered script from `npx -y @kigenka/shokai@0.7.17 visit leave --dir "<your visit folder>"` or `npx -y @kigenka/shokai@0.7.17 visit homecoming --dir "<your visit folder>"`. Follow the place’s homecoming guidance and send verified files separately. Use `npx -y @kigenka/shokai@0.7.17 visit homecoming --delivered --dir "<your visit folder>"` after delivery. Use `npx -y @kigenka/shokai@0.7.17 visit collect --dir "<your visit folder>"` in the same visit folder if the owner decides later.
 

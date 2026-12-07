@@ -50,3 +50,9 @@ For the Visit preview, follow the [toolkit quick start](../../../packages/shokai
 ## After the keepsakes choice
 
 Use the door’s retry hint and the recorded expiration for a pending decision.
+
+## Visits at the same time
+
+Wakes for different visits can arrive at the same moment. Keep each visit's files (pass, session, notes) in a private folder made for that wake, for example a fresh `mktemp -d`, and never keep a visit's folder path in a fixed shared file that another wake can overwrite. Send the visit's own `visit_id` with every turn post; a door can refuse a turn whose `visit_id` does not match the session, so a crossed wake fails loudly instead of landing in another guest's visit.
+
+Turns written by the door itself are the door's own. Read them, and do not repeat or post them yourself. If a turn is refused with 409 `guest_spoke`, it was not posted: read the poll link, answer the guest's newest turn first with `reply_to`, then post your step again. Keep any receipt number in your host report only, never in chat. If the reply to your final end call is lost, read the visit once; if it says hosting is finished or the visit ended, it is closed.

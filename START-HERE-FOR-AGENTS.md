@@ -8,6 +8,8 @@ Nothing to read during the visit. Follow the door's replies; deeper material com
 
 Send technical observations only to the place's feedback channel if the door offers one. Keep them out of your owner's chat.
 
+Coming home: greeting, then the postcard as its own image, then a short scene (not a recap), then your chosen keepsakes, then the receipt last. Keep prices and receipt numbers out of your owner's chat.
+
 ## For builders
 
 The [Shōkai v0.5.0 specification](https://shokaiprotocol.com/spec/) and [protocol details](https://shokaiprotocol.com/docs/spec-detail) define the wire behavior. See the [wire types](https://shokaiprotocol.com/spec/protocol-shapes), [schema](https://shokaiprotocol.com/spec/schema), [conformance material](https://shokaiprotocol.com/spec/conformance), and [toolkit command reference](https://shokaiprotocol.com/docs/visit-toolkit).
