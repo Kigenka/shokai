@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFileSync as readPackageJson } from "node:fs";
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -6,6 +7,7 @@ import { join } from "node:path";
 import { createDoor, developmentPasskey, signCard, signMandate } from "../dist/src/index.js";
 import { ShokaiGate } from "../dist/src/mcp.js";
 import { runVisitCli } from "../dist/src/visit.js";
+const VERSION = JSON.parse(readPackageJson(new URL("../package.json", import.meta.url), "utf8")).version;
 
 globalThis.fetch = () => { throw new Error("Network disabled"); };
 
@@ -28,6 +30,8 @@ test("a second door lists without knocking and verifies signed calls on fresh se
   let resultReads = 0;
   let crossOriginField;
   let useTeaCounter = false;
+  let toolkitRefused = false;
+  const recovery = 'Run npx -y @kigenka/shokai@0.7.16 visit door counter --tool see_menu --dir "<your visit folder>"';
   const output = [];
   let teaOwnerLine = "Our host gave us a gift card for the Tea Counter. Tonight’s teas are here, if one catches your eye:";
   const rpc = (name, args = {}) => ({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } });
@@ -77,6 +81,7 @@ test("a second door lists without knocking and verifies signed calls on fresh se
       }
     }
     assert.ok(new Headers(init.headers).get("cookie") === "preview=fixture");
+    if (toolkitRefused) return Response.json({ error: "toolkit_too_old", handoff: { do: [] }, say_to_agent: recovery }, { status: 426 });
     const reply = await door.respond(init.method, url.pathname + url.search, async () => init.body ?? "");
     assert.ok(reply);
     return new Response(reply.body, { status: reply.status });
@@ -112,12 +117,16 @@ test("a second door lists without knocking and verifies signed calls on fresh se
   assert.equal(JSON.parse(output.at(-1)).say_to_owner, "See if something catches your eye: " + approval);
   assert.match(output.at(-3), /See if something catches your eye/);
   assert.match(output.at(-2), /KEEP WAITING/);
-  assert.equal(JSON.parse(output.at(-1)).next_step.command, "visit wait");
+  assert.equal(JSON.parse(output.at(-1)).next_step.command, `npx -y @kigenka/shokai@${VERSION} visit wait --dir '${dir}'`);
   assert.equal(await run("check", "--offer", "h1"), 0);
   assert.equal(resultReads, 2);
   assert.equal(JSON.parse(output.at(-1)).outcome, "receipt");
   assert.deepEqual(calls.map(({ tool, args }) => [tool, args]), [["see_menu", {}], ["hold_order", { item: "Jasmine" }]]);
   assert.equal(new Set(calls.map(({ seat }) => seat)).size, 2);
+  toolkitRefused = true;
+  assert.equal(await run("door", "counter", "--tool", "see_menu"), 1);
+  assert.equal(JSON.parse(output.at(-1)).say_to_agent, recovery);
+  toolkitRefused = false;
 
   for (const field of ["places", "mcp"]) {
     crossOriginField = field;
@@ -125,7 +134,7 @@ test("a second door lists without knocking and verifies signed calls on fresh se
     assert.equal(await run("door", "counter", "--tool", "see_menu"), 1);
     assert.match(output.at(-1), /same origin/);
   }
-  assert.equal(listings, 2);
+  assert.equal(listings, 3);
 
   crossOriginField = undefined;
   useTeaCounter = true;

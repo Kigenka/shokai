@@ -264,7 +264,7 @@ export async function visitShelf(command, flags, options, out) {
       const line = ja ? "よろしければ、こちらの小さなおみやげをどうぞ："
         : "The host left a few keepsakes for you, if you'd like them:";
       out([`${line} ${tap.owner_url}`, expiryLine(tap.expires_at)].filter(Boolean).join(" "));
-      out(JSON.stringify(ownerWaitNotice(out)));
+      out(JSON.stringify(ownerWaitNotice(out, resolve(dir))));
     }
     return flags.collect ? 2 : 0;
   }

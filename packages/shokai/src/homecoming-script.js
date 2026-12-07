@@ -31,6 +31,13 @@ export function homecomingSendOrder({ attachments = [], postcardAttachment, incl
   ];
 }
 
+function storyForChat(story) {
+  if (typeof story !== "string") return "";
+  return story.split(/(?<=[.!?。！？])\s+|\n+/u).filter((sentence) =>
+    !/[$€£¥]\s*\d|\b\d+(?:\.\d+)?\s*(?:USD|EUR|GBP|JPY)\b|\b[A-Z0-9]{3,}(?:-[A-Z0-9]{3,})+\b|\breceipt (?:number|no\.?|id)\b/i.test(sentence) &&
+    !/\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|several|many|first|second|third)\s+(?:visits?|runs?|tests?)\b|\b(?:test run|test visit|replay)\b/i.test(sentence)).join(" ").trim();
+}
+
 export function formatHomecomingScript({ delivery, story, ...options } = {}) {
   const order = homecomingSendOrder(options);
   if (!order.length) {
@@ -38,14 +45,15 @@ export function formatHomecomingScript({ delivery, story, ...options } = {}) {
   }
   const postcard = order[1].attachments[0];
   const total = order.length;
+  const chatStory = storyForChat(story);
   return [
-    "Agent only. Send each message on its own, in this order.",
-    `MESSAGE 1 of ${total}: greeting only. Greet your owner in one short line in your own natural words and their language.`,
+    "Agent only. Keep receipt numbers or prices out of chat. The receipt image carries them. Leave out commentary about runs, visits, tests, or counts. Send each message on its own, in this order.",
+    `MESSAGE 1 of ${total}: greeting only. Greet your owner in one short line in your own natural words and their language. Use your owner's name exactly as given.`,
     postcard
       ? `MESSAGE 2 of ${total}: postcard only. Attach this image on its own: ${postcard}. Wait until it appears in your owner's chat before sending the story.`
       : `MESSAGE 2 of ${total}: postcard only. Skip this message if the place supplied no postcard.`,
     `MESSAGE 3 of ${total}: story only. Tell the visit in 3–5 sentences in your owner's language. No technical notes for the owner. Leave them only with visit feedback if the place offers a drop.`,
-    ...(story ? [story] : []),
+    ...(chatStory ? [chatStory] : []),
     ...order.slice(3).map(({ message, attachments: [file] }) => file
       ? `MESSAGE ${message} of ${total}: files only. Attach this file on its own: ${file}`
       : `MESSAGE ${message} of ${total}: files only. Skip this message if there are no remaining files.`),

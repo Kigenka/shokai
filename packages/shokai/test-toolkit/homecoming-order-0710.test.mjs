@@ -33,3 +33,14 @@ test("each keepsake is a separate message and the receipt is last", () => {
   assert.deepEqual(order.map(({ attachments }) => attachments),
     [[], ["postcard.jpg"], [], ["deck.pdf"], ["song.mp3"], ["purchase-confirmation.jpg"]]);
 });
+
+test("homecoming keeps purchase details and run commentary out of the story", () => {
+  const script = formatHomecomingScript({
+    attachments: ["postcard.jpg", "receipt.jpg", "deck.pdf"],
+    story: "I met the host over tea. Receipt GGGL-Y7UL cost $18. Four visits today.",
+  }).join("\n");
+  assert.match(script, /I met the host over tea\./);
+  assert.doesNotMatch(script, /GGGL-Y7UL|\$18|Four visits today/i);
+  assert.match(script, /owner's name exactly as given/);
+  assert.match(script, /receipt numbers or prices/);
+});

@@ -57,7 +57,7 @@ test("invitation setup saves private state and supports the optional tap check",
   const helperResult = JSON.parse(output.at(-1));
   assert.equal(helperResult.hand_back.owner_url, journey);
   assert.equal(helperResult.hand_back.visit_dir, dir);
-  assert.ok(helperResult.hand_back.wait_command.includes("visit wait --dir"));
+  assert.equal(helperResult.hand_back.wait_command, `npx -y @kigenka/shokai@${VERSION} visit wait --dir '${dir}' --for card`);
   assert.match(helperResult.hand_back.wait_command, /--for card$/);
   assert.doesNotMatch(output.join("\n"), /KEEP WAITING/);
   const saved = JSON.parse(await readFile(join(dir, "setup.json"), "utf8"));
@@ -87,7 +87,7 @@ test("invitation setup saves private state and supports the optional tap check",
   assert.equal(JSON.parse(output.at(-1)).status, "waiting_for_passkey");
   assert.equal(await run("knock"), 2);
   assert.equal(output.at(-3), journey);
-  assert.equal(JSON.parse(output.at(-1)).next_step.command, "visit wait");
+  assert.equal(JSON.parse(output.at(-1)).next_step.command, `npx -y @kigenka/shokai@${VERSION} visit wait --dir '${dir}'`);
   const relayed = [message, output.at(-4)];
   for (const text of relayed) {
     assert.ok(!text.includes(code));
@@ -343,7 +343,7 @@ test("invitation knock intersects actions and follows the door's conversation li
   assert.equal(await run("turns", "--wait", "3", "--json"), 0);
   const turns = JSON.parse(output.slice(turnsStart).join("\n"));
   assert.equal(turns.cursor, 3);
-  assert.equal(turns.next_step.command, "visit wait");
+  assert.equal(turns.next_step.command, `npx -y @kigenka/shokai@${VERSION} visit wait --dir '${dir}'`);
   assert.deepEqual(cursors, [0, 1, 2]);
   assert.deepEqual(retryDelays, [1000, 1000, 2000]);
   assert.equal((await stat(join(dir, "turns-cursor.json"))).mode & 0o777, 0o600);

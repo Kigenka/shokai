@@ -126,7 +126,7 @@ test("a background CLI wakes on signing and knocks once across processes", async
   assert.equal(helper.code, 0, helper.err);
   assert.match(helper.out, /KEEP WAITING.*visit wait/);
   assert.deepEqual(jsonLines(helper.out).at(-1).next_step, {
-    command: "visit wait", run_in_background_if_your_turn_ends: true,
+    command: `npx -y @kigenka/shokai@${JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8")).version} visit wait --dir '${f.dir}'`, run_in_background_if_your_turn_ends: true,
   });
   assert.match(jsonLines(helper.out).at(-1).say_to_owner_after_link, /I'll notice/);
   const background = f.wait("--timeout", "4");

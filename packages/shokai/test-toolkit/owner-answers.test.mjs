@@ -14,7 +14,7 @@ test("homecoming mentions a keepsake decline without recapping the order", async
     assert.deepEqual(await ownerAnswers(dir), []);
     mkdirSync(join(dir, "take-home"));
     writeFileSync(join(dir, "take-home", "selection.json"), JSON.stringify({ resolved: true, owner_answer: "declined" }));
-    assert.deepEqual(await ownerAnswers(dir), ["You chose to leave the keepsakes at the Lounge this time."]);
+    assert.deepEqual(await ownerAnswers(dir), ["You chose to leave the keepsakes at the Lounge."]);
     assert.deepEqual(await ownerAnswers(dir, "ja"), ["今回は記念品をラウンジに置いておくことにしましたね。"]);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

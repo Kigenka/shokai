@@ -1,3 +1,4 @@
+import { readFileSync as readPackageJson } from "node:fs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -8,6 +9,7 @@ import { developmentPasskey, generateRepresentativeKey, sign } from "../dist/src
 import { openLedger } from "../dist/src/ledger.js";
 import { verifyShelf } from "../dist/src/shelf.js";
 import { runVisitCli } from "../dist/src/visit.js";
+const VERSION = JSON.parse(readPackageJson(new URL("../package.json", import.meta.url), "utf8")).version;
 
 globalThis.fetch = async () => { throw new Error("Network disabled"); };
 const origin = "https://studio.example";
@@ -368,7 +370,7 @@ test("take shows a long expiry in the owner's timezone and collects a decline cl
   assert.equal(await f.run("take", "--tz", "America/New_York"), 0);
   assert.match(f.output.at(-3), /This link works until Dec 1, 1:40 AM ET/);
   assert.match(f.output.at(-2), /KEEP WAITING/);
-  assert.equal(JSON.parse(f.output.at(-1)).next_step.command, "visit wait");
+  assert.equal(JSON.parse(f.output.at(-1)).next_step.command, `npx -y @kigenka/shokai@${VERSION} visit wait --dir '${f.dir}'`);
   f.decline();
   for (let i = 0; i < 2; i++) {
     assert.equal(await f.run("take", "--collect"), 0);

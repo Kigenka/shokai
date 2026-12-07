@@ -42,7 +42,7 @@ test("dispatches visit help and ledger commands without contacting a door", asyn
   assert.match(help.stdout, new RegExp(String.raw`curl -sS -c shokai\.jar -L "<access link>" -o /dev/null\n +curl -sS -b shokai\.jar -L -o ${tarball} "<tarball url>"`));
   assert.match(help.stdout, new RegExp(String.raw`sha256sum ${tarball}[\s\S]*If the sha doesn't match, stop\. Don't install\.[\s\S]*npm init -y\n +npm install \./${tarball}`));
   for (const command of ["setup", "knock", "check", "door", "go", "turns", "say", "feedback", "spot", "pick", "leave", "postcard", "homecoming", "collect", "report", "verify", "ledger"]) {
-    assert.match(help.stdout + help.stderr, new RegExp("shokai visit " + command));
+    assert.match(help.stdout + help.stderr, new RegExp("npx -y @kigenka/shokai@\\d+\\.\\d+\\.\\d+ visit " + command));
   }
   // Every visit subcommand reaches the visit CLI (not the remote-door demo): door with no setup says so plainly.
   const door = await cli("door", "--dir", dir);

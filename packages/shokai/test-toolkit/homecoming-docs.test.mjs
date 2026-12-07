@@ -24,7 +24,7 @@ test("both visitor skills keep technical feedback out of chat and builder links 
   ]) {
     const skill = await readFile(new URL(path, import.meta.url), "utf8");
     const [visitor, builders] = skill.split("## For builders");
-    assert.match(visitor, /technical observations only with `visit feedback.*never in your owner's chat/i);
+    assert.match(visitor, /technical observations only with `npx -y @kigenka\/shokai@\d+\.\d+\.\d+ visit feedback.*never in your owner's chat/i);
     assert.doesNotMatch(visitor, /github\.com\/Kigenka\/shokai\/discussions/i);
     assert.match(builders, /github\.com\/Kigenka\/shokai\/discussions/i);
   }

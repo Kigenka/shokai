@@ -7,7 +7,6 @@ import { createReadStream, readFileSync } from "node:fs";
 import { chmod, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { createHash, randomUUID } from "node:crypto";
 import { basename, dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   createRepresentative,
   exportRepresentativeKey,
@@ -31,6 +30,12 @@ import { handoffDoorRefusal, handoffKey, planHandoff, validateHandoff } from "./
 const KEY_MODE = 0o600;
 
 const TOOLKIT_VERSION = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version;
+
+const TOOLKIT_COMMAND = `npx -y @kigenka/shokai@${TOOLKIT_VERSION}`;
+const quoteDir = (dir) => "'" + dir.replaceAll("'", "'\\''") + "'";
+const visitCommand = (action, dir) => `${TOOLKIT_COMMAND} visit ${action} --dir ${dir ? quoteDir(dir) : '"<your visit folder>"'}`;
+const recoveryNote = "Never run a binary from ~/.npm/_npx or a global install. If the door says toolkit_too_old, run the pinned command it prints.";
+const setupLogNote = "Start setup in the background, watch setup.log for the link line, and send the link the moment it prints.";
 
 function toolkitFetch(send = globalThis.fetch) {
   return (url, init = {}) => {
@@ -436,10 +441,10 @@ async function inviteSetup(opts) {
       say_to_owner_at_door: departureLine,
       say_to_owner_after_link: ownerUrl || departureLine ? ownerAfterLinkLine(language) : null,
       agent_only_after_link: ownerUrl || departureLine ? AFTER_LINK_QUIET : null,
-      ...((ownerUrl || departureLine) && ownerWaitNotice()),
+      ...((ownerUrl || departureLine) && ownerWaitNotice(undefined, dir)),
       note: INVITATION_AGENT_ONLY + (departureLine
         ? " At the door, send say_to_owner_at_door (or one warm line in your own words with that link) once before you knock. If you already sent the journey link, use the same page. Keep the chat quiet until you come home. Do not confirm the owner's tap or narrate tool steps or waits."
-        : " Read the place's guidance in claim.json.") + " " + setupWaitNote,
+        : " Read the place's guidance in claim.json.") + " " + setupWaitNote(dir),
       ...(ownerWords.length && {
         owner_invitation_quote: (language === "ja" ? "招待状に添えられていた言葉です。" : "A note from the invitation:") + " " + ownerWords.map((line) => JSON.stringify(line)).join(" "),
       }),
@@ -502,8 +507,8 @@ export async function visitSetup(opts) {
     result_url: res.data.result_url,
     say_to_owner_after_link: ownerAfterLinkLine(language),
     agent_only_after_link: AFTER_LINK_QUIET,
-    ...ownerWaitNotice(),
-    note: setupWaitNote,
+    ...ownerWaitNotice(undefined, dir),
+    note: setupWaitNote(dir),
     say_to_owner_if_not_signed: tapOwnerLine("pending", null, null, language),
     next: res.data.next,
   };
@@ -966,7 +971,7 @@ async function runDoor(f, opts, io, automatic, handoffContext) {
       if (error.code !== "ENOENT") throw error;
     });
     if (typeof grant?.visit_id !== "string" || !grant.visit_id.trim()) {
-      throw new DoorCliError("I need visit_id for this order. Run visit knock for the Lounge or pass visit_id in --args.");
+      throw new DoorCliError("I need visit_id for this order. Run the pinned knock command for the Lounge or pass visit_id in --args.");
     }
     args.visit_id = grant.visit_id;
   }
@@ -985,21 +990,27 @@ async function runDoor(f, opts, io, automatic, handoffContext) {
       const body = await response.clone().json().catch(() => null);
       if (body?.handoff && typeof body.error === "string") {
         refusal = cleanDoorReply({ status: response.status, error: body.error, handoff: body.handoff,
-          ...(body.install_line && { install_line: body.install_line }) }, secrets);
+          ...(body.install_line && { install_line: body.install_line }),
+          ...(typeof body.say_to_agent === "string" && { say_to_agent: body.say_to_agent }) }, secrets);
       }
     }
     return response;
   };
-  const visit = await knockAtPlace(place, fromSigningPage(claim.card), fromSigningPage(claim[door.mandate]), key, jar, readOrPost);
+  let visit;
+  try {
+    visit = await knockAtPlace(place, fromSigningPage(claim.card), fromSigningPage(claim[door.mandate]), key, jar, readOrPost);
+  } catch (error) {
+    if (!refusal) throw error;
+  }
+  if (refusal && !visit?.seated) {
+    io.out(JSON.stringify(refusal));
+    return 1;
+  }
   doorSecrets(visit.response, secrets);
   doorSecrets(visit.grant, secrets);
   doorSecrets(visit.rooms, secrets);
   if (visit.seat?.seat_id) secrets.add(visit.seat.seat_id);
   if (!visit.seated || !visit.seat) {
-    if (refusal) {
-      io.out(JSON.stringify(refusal));
-      return 1;
-    }
     const decision = visit.response?.decision ?? visit.decision;
     const courtesy = visit.response?.courtesy?.text ?? visit.response?.reason_code;
     io.err(cleanDoorReply([decision, courtesy].filter((line) => typeof line === "string").join(". ")
@@ -1020,6 +1031,11 @@ async function runDoor(f, opts, io, automatic, handoffContext) {
       .map((line) => parseDoorJson(line.slice(5))).find((message) => message?.id === 1);
     return { response, data, text, status: response.status, headers: response.headers };
   }, { sleep: opts.sleep, now: opts.now, onHold: opts.onOwnerHold });
+  if (response.status === 426 && ["toolkit_too_old", "toolkit_too_new"].includes(reply?.error)) {
+    io.out(JSON.stringify(cleanDoorReply({ status: response.status, error: reply.error, handoff: reply.handoff,
+      install_line: reply.install_line, say_to_agent: reply.say_to_agent }, secrets)));
+    return 1;
+  }
   if ([401, 403].includes(response.status) && (opts.access || jar.size > 0)) {
     throw new DoorCliError(`The door returned HTTP ${response.status}.${protectionHint(response.status)}`);
   }
@@ -1046,7 +1062,7 @@ async function runDoor(f, opts, io, automatic, handoffContext) {
     : undefined;
   const summary = { door: cleanDoorReply(name, secrets), tool: cleanDoorReply(tool, secrets),
     ok, result: approval_url ? { ...redacted, say_to_owner } : redacted, approval_url, say_to_owner,
-    ...(say_to_owner && ownerWaitNotice()) };
+    ...(say_to_owner && ownerWaitNotice(undefined, dir)) };
   if (choice && !approval_url) {
     throw new DoorCliError("I couldn't get a complete choice link from the door.");
   }
@@ -1058,7 +1074,7 @@ async function runDoor(f, opts, io, automatic, handoffContext) {
   await writeSecret(join(resolve(f.out ?? dir), `${name}-${tool}.json`), summary);
   if (say_to_owner) {
     io.out(say_to_owner);
-    ownerWaitNotice(io.out);
+    ownerWaitNotice(io.out, dir);
   }
   const output = choice ? { next_step: summary.next_step } : summary;
   io.out(JSON.stringify(automatic ? {
@@ -1145,58 +1161,59 @@ async function executeHandoffs(pending, f, common, io, { read, leave, left, acti
 }
 
 
-const KEEPSAKES_PENDING = "Agent only. If the choice stays open after leave, give the homecoming with the available files and one line about what is waiting. Run visit collect when the owner taps later.";
+const KEEPSAKES_PENDING = "Agent only. If the choice stays open after leave, give the homecoming with the available files and one line about what is waiting. Run the pinned collect command when the owner taps later.";
 const OWNER_MESSAGE_MARKER = "SEND THIS TO YOUR OWNER NOW";
-const setupWaitNote = "After sending an owner link, run visit wait (requires toolkit 0.7.9). It knocks for you once your owner has finished signing. Run visit knock --follow-sent yourself if no tap was needed.";
-const pendingCheckNudge = "Not yet. Run `visit wait` and leave it running. Don't end your turn without it. Requires toolkit 0.7.9.";
+const setupWaitNote = (dir) => `After sending an owner link, run ${visitCommand("wait", dir)}. It knocks for you once your owner has finished signing. Run ${visitCommand("knock --follow-sent", dir)} yourself if no tap was needed. ${recoveryNote} ${setupLogNote}`;
+const pendingCheckNudge = (dir) => `Not yet. Run ${visitCommand("wait", dir)} and leave it running. Don't end your turn without it.`;
 
-export function ownerWaitNotice(out) {
-  out?.("KEEP WAITING. Right after you send this, run `visit wait` (toolkit 0.7.9) and leave it running. On a turn-end platform, start it in the background before you send. Never ask your owner to tell you they are done. Never end your turn with nothing waiting.");
-  return { next_step: { command: "visit wait", run_in_background_if_your_turn_ends: true } };
+export function ownerWaitNotice(out, dir) {
+  const command = visitCommand("wait", dir);
+  out?.(`KEEP WAITING. Right after you send this, run ${command} and leave it running. On a turn-end platform, start it in the background before you send. Never ask your owner to tell you they are done. Never end your turn with nothing waiting. ${recoveryNote}`);
+  return { next_step: { command, run_in_background_if_your_turn_ends: true } };
 }
 const VISIT_USAGE = `After your owner says yes, run the invitation’s one-line setup command yourself and send the link the moment it prints.
 
 For a verified local install from a protected preview, follow the tarball steps in your invitation:
   curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-  curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.16.tgz "<tarball url>"
-  sha256sum kigenka-shokai-0.7.16.tgz
+  curl -sS -b shokai.jar -L -o kigenka-shokai-${TOOLKIT_VERSION}.tgz "<tarball url>"
+  sha256sum kigenka-shokai-${TOOLKIT_VERSION}.tgz
 
 Compare with the SHA-256 in your invite. If the sha doesn't match, stop. Don't install.
 If it matches, run:
   npm init -y
-  npm install ./kigenka-shokai-0.7.16.tgz
+  npm install ./kigenka-shokai-${TOOLKIT_VERSION}.tgz
 
 Usage:
-  shokai visit setup --invite <url> [--owner-name "<the name you call your owner>"] [--agent "<name>"] [--language <tag>] [--role main|helper] [--reach mid_turn|turn_end] [--agent-family <family>] [--field name=value]... [--access <url>] [--wait [seconds]]
-  shokai visit turns [--wait <seconds>] [--all] [--json]
-  shokai visit say "<text>" (or --text "<text>")
-  shokai visit feedback (--note "<text>"|--note -|--file <file>) [--kind technical|experience] [--json]
-  shokai visit get <link-name>
-  shokai visit post <link-name> [--post '<json>'|--post-file <file>]
-  shokai visit door <name> [--tool <tool>] [--args '<json>'] [--out <dir>] [--language en|ja]
-  shokai visit setup --origin <place> --owner "<name>" [--sign-session <url>] [--agent "<your name>"] [--reach mid_turn|turn_end] [--key ./rep.key|keyring:NAME] [--language en] [--access <preview access url>] [--wait [seconds]]
-  shokai visit knock [--follow-sent] [--origin <place> --result-url <url>] [--key ./rep.key|keyring:NAME] [--access <preview access url>] [--dir <out>]
-  shokai visit shelf [--dir <path>]   lists the place's take-home files (optional)
-  shokai visit take [<id...>|--all|--collect] [--dir <path>] [--access <url>]   gets the owner link or saves the approved files
-  shokai visit collect [--dir <path>] [--out <dir>] [--timeout <seconds>] [--interval <seconds>] [--access <url>]
+  ${TOOLKIT_COMMAND} visit setup --invite <url> [--owner-name "<the name you call your owner>"] [--agent "<name>"] [--language <tag>] [--role main|helper] [--reach mid_turn|turn_end] [--agent-family <family>] [--field name=value]... [--access <url>] [--wait [seconds]]
+  ${TOOLKIT_COMMAND} visit turns [--wait <seconds>] [--all] [--json]
+  ${TOOLKIT_COMMAND} visit say "<text>" (or --text "<text>")
+  ${TOOLKIT_COMMAND} visit feedback (--note "<text>"|--note -|--file <file>) [--kind technical|experience] [--json]
+  ${TOOLKIT_COMMAND} visit get <link-name>
+  ${TOOLKIT_COMMAND} visit post <link-name> [--post '<json>'|--post-file <file>]
+  ${TOOLKIT_COMMAND} visit door <name> [--tool <tool>] [--args '<json>'] [--out <dir>] [--language en|ja]
+  ${TOOLKIT_COMMAND} visit setup --origin <place> --owner "<name>" [--sign-session <url>] [--agent "<your name>"] [--reach mid_turn|turn_end] [--key ./rep.key|keyring:NAME] [--language en] [--access <preview access url>] [--wait [seconds]]
+  ${TOOLKIT_COMMAND} visit knock [--follow-sent] [--origin <place> --result-url <url>] [--key ./rep.key|keyring:NAME] [--access <preview access url>] [--dir <out>]
+  ${TOOLKIT_COMMAND} visit shelf [--dir <path>]   lists the place's take-home files (optional)
+  ${TOOLKIT_COMMAND} visit take [<id...>|--all|--collect] [--dir <path>] [--access <url>]   gets the owner link or saves the approved files
+  ${TOOLKIT_COMMAND} visit collect [--dir <path>] [--out <dir>] [--timeout <seconds>] [--interval <seconds>] [--access <url>]
     waits for held choices from this visit and prints verified paths for handoff.
     --dir can point to the visit folder or to a report folder directly inside it.
-  shokai visit check [--wait [seconds]] [--result <url> | --offer <hold-id>] [--tz <IANA>] [--language en|ja] [--access <url>]
-  shokai visit wait [--for card|choice|keepsakes|any|host] [--timeout <seconds>] [--interval <seconds>] [--no-knock] [--dir <visit folder>] [--key <path>]
-  shokai visit verify --item <file.json> (--host-card <file.json> | --origin <place>)
-  shokai visit go [--say "<text>"] [--table-name <name>] [--table-line <line>] [--language en|ja] [--spots all|none|a,b] [--leave] [--out <dir>]   read a conversation welcome or tour a sign-session place
-  shokai visit spot <name> [--post '<json>' | --post-file <file>]
-  shokai visit pick <room>
-  shokai visit leave [--out <dir>]
-  shokai visit homecoming [--out <dir>] [--delivered] [--json]   collect verified attachments, then acknowledge after handing them to your owner
-  shokai visit postcard [--out <dir>]
+  ${TOOLKIT_COMMAND} visit check [--wait [seconds]] [--result <url> | --offer <hold-id>] [--tz <IANA>] [--language en|ja] [--access <url>]
+  ${TOOLKIT_COMMAND} visit wait [--for card|choice|keepsakes|any|host] [--timeout <seconds>] [--interval <seconds>] [--no-knock] [--dir <visit folder>] [--key <path>]
+  ${TOOLKIT_COMMAND} visit verify --item <file.json> (--host-card <file.json> | --origin <place>)
+  ${TOOLKIT_COMMAND} visit go [--say "<text>"] [--table-name <name>] [--table-line <line>] [--language en|ja] [--spots all|none|a,b] [--leave] [--out <dir>]   read a conversation welcome or tour a sign-session place
+  ${TOOLKIT_COMMAND} visit spot <name> [--post '<json>' | --post-file <file>]
+  ${TOOLKIT_COMMAND} visit pick <room>
+  ${TOOLKIT_COMMAND} visit leave [--out <dir>]
+  ${TOOLKIT_COMMAND} visit homecoming [--out <dir>] [--delivered] [--json]   collect verified attachments, then acknowledge after handing them to your owner
+  ${TOOLKIT_COMMAND} visit postcard [--out <dir>]
     Visit commands read ./grant.json, --grant <path>, or grant.json beside --key or in --dir <dir>.
-  shokai visit report (--input <trip.json> | --leave <leave.json> | --dir <out>) [--origin <place>] [--language en|ja] [--tz <IANA>]
+  ${TOOLKIT_COMMAND} visit report (--input <trip.json> | --leave <leave.json> | --dir <out>) [--origin <place>] [--language en|ja] [--tz <IANA>]
     trip.json has place_name and host_name strings, happened (an array of short first-person facts),
     takeaways (objects with string kind and report, optional kept), and spend (null or {amount_minor, currency}).
     Optional fields include origin, visit_id, started_at, ended_at, and language.
-  shokai visit ledger show [--ledger <path>] [--visit-id <id>] [--json]
-  shokai visit ledger <grant|has|revoke|caps|check|record> [--ledger <path>]
+  ${TOOLKIT_COMMAND} visit ledger show [--ledger <path>] [--visit-id <id>] [--json]
+  ${TOOLKIT_COMMAND} visit ledger <grant|has|revoke|caps|check|record> [--ledger <path>]
     show [--visit-id <id>] [--place <place>]
     grant --place <origin> --scope <scope> --via <tap|owner_words> [--max-size <bytes>]
     has --place <origin> --scope <scope> [--size <bytes>]   exit 0 if a standing yes covers it (no need to re-ask)
@@ -1214,11 +1231,11 @@ The agent speaking to the owner runs the visit turns. A tour helper hands back c
 For the main agent, setup prints "SEND THIS TO YOUR OWNER NOW", the owner line, and the tap link as its first lines, and writes owner-message.txt. Relay just the owner line and link. The page shows the invitation card. Read the place guide quietly while your owner taps.
 --access <preview access url> is remembered in setup.json (mode 600) so later visit commands in the same folder do not need it again. It is never printed. Pass a fresh --access URL to replace it. A shokai.jar in the visit or working folder is used when present.
 If you need to ask again after a failure, send one calm line, for example "Your keepsake didn’t reach me. Would you choose it once more? <link>". Use plain words and wait quietly without follow-up messages.
-After sending an owner link, run visit wait (toolkit 0.7.9) and keep it running. It polls every 5 seconds for up to 30 minutes or until the link expires. Use --timeout 0 to wait until expiry. Exit 2 means run it again immediately.
+After sending an owner link, run ${visitCommand("wait")} and keep it running. ${recoveryNote} ${setupLogNote} It polls every 5 seconds for up to 30 minutes or until the link expires. Use --timeout 0 to wait until expiry. Exit 2 means run it again immediately.
 setup --wait [seconds] and check --wait [seconds] retain their 300-second default. check --wait also knocks when the saved entry tap succeeds.
 --help on any visit subcommand only prints this usage; it never talks to a door or writes files.
-knock saves the grant once the door seats me. Run visit go to enter.
-Use the verified @kigenka/shokai 0.7.16 tarball for this visit toolkit.`;
+knock saves the grant once the door seats me. Run ${visitCommand("go")} to enter.
+Use the verified @kigenka/shokai ${TOOLKIT_VERSION} tarball for this visit toolkit.`;
 
 function wantsHelp(cmd, argv, f) {
   if (["help", "--help", "-h"].includes(cmd)) return true;
@@ -1242,13 +1259,11 @@ function ownerMessageText({ say_to_owner, owner_url }) {
 }
 
 function helperHandoff(dir, { say_to_owner, owner_url }, journey, departureLine) {
-  const quote = (value) => "'" + value.replaceAll("'", "'\\''") + "'";
-  const cli = quote(fileURLToPath(new URL("./cli.js", import.meta.url)));
   return {
     say_to_owner: say_to_owner ?? (journey ? departureLine?.replace(journey, "").trimEnd() : null),
     owner_url: owner_url ?? journey,
     visit_dir: dir,
-    wait_command: `${quote(process.execPath)} ${cli} visit wait --dir ${quote(dir)} --for card`,
+    wait_command: visitCommand("wait", dir) + " --for card",
   };
 }
 
@@ -1570,7 +1585,7 @@ async function runOwnerWait(f, common, io, collect, onHandoff) {
   if (!["any", "card", "choice", "keepsakes"].includes(target) || f.timeout === true || f.interval === true ||
       !Number.isFinite(timeout) || timeout < 0 || !Number.isFinite(interval) || interval < 0.05 || interval > 15 ||
       f._.length || (f.no_knock !== undefined && f.no_knock !== true)) {
-    io.err("Use visit wait --for card|choice|keepsakes|any, --timeout <seconds> (0 for expiry), --interval <0.05–15 seconds>, or --no-knock.");
+    io.err(`Use ${visitCommand("wait", visitDirectory(common))} with --for card|choice|keepsakes|any, --timeout <seconds> (0 for expiry), --interval <0.05–15 seconds>, or --no-knock.`);
     return 1;
   }
   const now = io.now ?? Date.now;
@@ -2108,7 +2123,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
     }
     if (!resultUrl && setup?.flow === "invite" && !setup.owner_tap?.result_url) {
       const needed = setup.owner_tap?.needed === true;
-      if (needed && f.wait === undefined) io.out(pendingCheckNudge);
+      if (needed && f.wait === undefined) io.out(pendingCheckNudge(visitDirectory(common)));
       print(needed ? tapCheckUnavailable(common.language) : "", { status: needed ? "unknown" : "ready" });
       return 0;
     }
@@ -2164,8 +2179,8 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
     }
     const pending = isWaiting(status);
     if (!offer && say_to_owner) io.out(say_to_owner);
-    if (!wait && pending) io.out(pendingCheckNudge);
-    const next = !wait && pending && resend_url ? ownerWaitNotice(io.out) : {};
+    if (!wait && pending) io.out(pendingCheckNudge(visitDirectory(common)));
+    const next = !wait && pending && resend_url ? ownerWaitNotice(io.out, visitDirectory(common)) : {};
     print("", { status, place_name, recorded_at, recorded_at_local, expires_at, outcome: outcome?.kind,
       selection: ids, resend_url, ...next });
     return signed ? 0 : (status === "pending" || status.startsWith("waiting_")) ? 2 : 3;
@@ -2220,7 +2235,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         const line = findDoorText(reply, ["say_to_owner"]);
         if (!jsonOnly && line?.includes(link) && plainOwnerText(line.replace(link, "")) &&
             !/\b(?:tap|recorded|server|link expired|done|confirm)\b/i.test(line.replace(link, ""))) out(line);
-        const notice = ownerWaitNotice(jsonOnly ? undefined : out);
+        const notice = ownerWaitNotice(jsonOnly ? undefined : out, dir);
         out(JSON.stringify(Array.isArray(reply) ? { result: reply, ...notice } : { ...reply, ...notice }, null, pretty));
       };
       const printTurns = async (result) => {
@@ -2363,6 +2378,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         common.key ??= join(staging, "rep.key");
       }
       const setupOptions = { ...common, onOwnerMessage: (message) => io.out(ownerMessageText(message)) };
+      const originalDir = visitDirectory(common);
       const result = f.invite !== undefined
         ? await visitSetup({ ...setupOptions, invite: f.invite, owner: f.owner ?? f.owner_name, agent: f.agent, role: f.role, reach: f.reach, agentFamily: f.agent_family, fields: f.fields })
         : await visitSetup({ ...setupOptions, owner: f.owner, agent: f.agent, signSession: f.sign_session, reach: f.reach });
@@ -2392,14 +2408,17 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         result.hand_back = handoff;
         await writeOwnerMessage(dir, result);
         io.out(["HAND BACK NOW", handoff.say_to_owner, handoff.owner_url, `Visit folder: ${dir}`,
-          result.owner_url ? `Parent runs: ${handoff.wait_command}` : "No card decision is pending. Parent continues with visit knock after sending any journey link."].filter(Boolean).join("\n"));
+          result.owner_url ? `Parent runs: ${handoff.wait_command}` : `No card decision is pending. Parent continues with ${visitCommand("knock", dir)} after sending any journey link.`].filter(Boolean).join("\n"));
         if (result.owner_name_note) io.out(result.owner_name_note);
         io.out(JSON.stringify(result));
         return 0;
       }
       await writeOwnerMessage(visitDirectory(common), result, io);
       if (!result.owner_url && result.say_to_owner_at_door) io.out(result.say_to_owner_at_door);
-      if (result.next_step) ownerWaitNotice(io.out);
+      if (result.next_step) {
+        const dir = visitDirectory(common);
+        Object.assign(result, ownerWaitNotice(io.out, dir), { note: result.note.replace(setupWaitNote(originalDir), setupWaitNote(dir)) });
+      }
       if (!f.dir) io.out(`Visit folder: ${common.dir}`);
       if (result.owner_name_note) io.out(result.owner_name_note);
       io.out(JSON.stringify(result));
@@ -2438,13 +2457,13 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
       if (result.say_to_owner_if_not_signed) io.out(result.say_to_owner_if_not_signed);
       if (result.owner_url) {
         io.out(result.owner_url);
-        io.out(JSON.stringify(ownerWaitNotice(io.out)));
+        io.out(JSON.stringify(ownerWaitNotice(io.out, visitDirectory(common))));
       }
       return 2;
     }
     const ownerLine = result.first_message ?? result.say_to_owner_at_door;
     if (!f.follow_sent && ownerLine) io.out(ownerLine);
-    io.out(JSON.stringify({ ...knockOutput(result), ...(!f.follow_sent && ownerLine && ownerWaitNotice(io.out)) }, null, 2));
+    io.out(JSON.stringify({ ...knockOutput(result), ...(!f.follow_sent && ownerLine && ownerWaitNotice(io.out, visitDirectory(common))) }, null, 2));
     return result.seated ? 0 : 1;
   }
   io.err(VISIT_USAGE);

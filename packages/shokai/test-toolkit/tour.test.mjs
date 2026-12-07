@@ -470,6 +470,12 @@ test("say advances an acknowledged cursor only across its own contiguous turn", 
   assert.equal(JSON.parse(await readFile(cursorPath, "utf8")).cursor, 4);
   const log = await readFile(join(f.dir, "turns.log"), "utf8");
   assert.equal(log.match(/visitor: /g)?.length, 2);
+  const times = log.trimEnd().split("\n").map((line) => {
+    assert.match(line, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z /);
+    return Date.parse(line.split(" ", 1)[0]);
+  });
+  assert.ok(times.every((time, index) => !index || time >= times[index - 1]));
+
 });
 
 test("a verified combined postcard is the only image in message two and is ready before publishing the plan", async (t) => {

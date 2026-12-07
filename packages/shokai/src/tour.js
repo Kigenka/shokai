@@ -262,8 +262,26 @@ export async function ownerAnswers(dir, language) {
   const takeHome = await readJson(join(dir, "take-home", "selection.json"), true);
   if (takeHome?.owner_answer === "declined") lines.push(language === "ja"
     ? "今回は記念品をラウンジに置いておくことにしましたね。"
-    : "You chose to leave the keepsakes at the Lounge this time.");
+    : "You chose to leave the keepsakes at the Lounge.");
   return [...new Set(lines)];
+}
+
+const logPrefix = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z /;
+
+async function logTurns(dir, entries, token, now) {
+  if (!entries.length) return;
+  const path = join(dir, "turns.log");
+  const log = await readFile(path, "utf8").catch((error) => {
+    if (error.code !== "ENOENT") throw error;
+    return "";
+  });
+  const last = log.trimEnd().split("\n").at(-1);
+  let newest = logPrefix.test(last) ? Date.parse(last.slice(0, 24)) : 0;
+  const lines = entries.map(({ at, line }) => {
+    newest = Math.max(newest, Date.parse(at) || now());
+    return `${new Date(newest).toISOString()} ${line}`;
+  });
+  await appendFile(path, redactReply(lines, token).join("\n") + "\n", { mode: 0o600 });
 }
 
 async function completeStory(trip, dir, { records = [], grant = {} } = {}) {
@@ -281,7 +299,7 @@ async function completeStory(trip, dir, { records = [], grant = {} } = {}) {
       return "";
     });
     const host = trip.host_name;
-    const turns = log.split(/\r?\n/);
+    const turns = log.split(/\r?\n/).map((line) => line.replace(logPrefix, ""));
     const hostTexts = turns.filter((line) => line.startsWith(host + ": ")).map((line) => line.slice(host.length + 2));
     const heard = (pattern) => hostTexts.some((line) => pattern.test(line));
     const answered = (prompt, answer) => {
@@ -716,11 +734,11 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     if (process) await process(result);
     // Keep a local transcript for the trip report. Persist the cursor last.
     const fresh = skipped ? [] : collected.filter(({ n }) => Number.isSafeInteger(n) && n > previous);
-    const lines = fresh.map((turn) => {
+    const entries = fresh.flatMap((turn) => {
       const text = typeof turn.text === "string" ? turn.text : typeof turn.message === "string" ? turn.message : "";
-      return text.trim() ? `${isMine(turn) ? "visitor" : speaker(turn) ?? "host"}: ${text.replace(/\s+/g, " ").trim()}` : "";
-    }).filter(Boolean);
-    if (lines.length) await appendFile(join(dirname(path), "turns.log"), redactReply(lines, token).join("\n") + "\n", { mode: 0o600 });
+      return text.trim() ? [{ at: turn.at, line: `${isMine(turn) ? "visitor" : speaker(turn) ?? "host"}: ${text.replace(/\s+/g, " ").trim()}` }] : [];
+    });
+    await logTurns(dirname(path), entries, token, now);
     if (collected.length) await saveGrant();
     if (!skipped && cursor >= previous) await writeSecret(cursorPath, { visit_id: grant.visit_id, cursor, room_turns: seenRooms, activity });
     if (!fields.heading_home) await prefetch(fields, prefetches, wait ? until - now() : undefined);
@@ -739,7 +757,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     const saved = await readJson(cursorPath, true);
     if (saved?.visit_id != null && saved.visit_id === grant.visit_id && Number.isSafeInteger(saved.cursor) &&
         saved.cursor >= 0 && reply.n === saved.cursor + 1) {
-      await appendFile(join(dirname(path), "turns.log"), redactReply("visitor: " + text.replace(/\s+/g, " ").trim(), token) + "\n", { mode: 0o600 });
+      await logTurns(dirname(path), [{ at: reply.at, line: "visitor: " + text.replace(/\s+/g, " ").trim() }], token, now);
       await writeSecret(cursorPath, { ...saved, cursor: reply.n });
     }
     const fields = turnFields(reply);

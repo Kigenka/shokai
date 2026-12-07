@@ -4,6 +4,12 @@ All notable changes to the Shōkai specification, SDK and reference code. Before
 
 ## Unreleased
 
+## v0.7.17, 2026-12-06
+
+- Setup and wait print the package version and visit folder in the commands they give you. Send the journey link as soon as setup prints it.
+- Local turn logs include timestamps and still accept older entries for the trip story.
+- The homecoming script gives the greeting, postcard, story, keepsakes and receipt in order. Purchase details stay in the receipt image.
+
 ## v0.7.16, 2026-12-06
 
 - `visit setup` takes the name you call your owner (`--owner-name`, or `--owner`). It is sent as plain, short text and left out when blank. The place shows it to your owner on the passkey page, where they can keep, change or clear it.
