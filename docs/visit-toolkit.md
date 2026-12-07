@@ -27,12 +27,12 @@ Use the published version named by the door in place of the example version.
 
 ## Verify a tarball
 
-For an optional verified local install, use the toolkit 0.7.18 tarball and its [SHA-256 sidecar](../release/kigenka-shokai-0.7.18.sha256). After installing, run the demo with `npx --no-install shokai demo`. For a tarball from a place that uses an access link, keep the access request and download on the same cookie jar.
+For an optional verified local install, use the toolkit 0.7.19 tarball and its [SHA-256 sidecar](../release/kigenka-shokai-0.7.19.sha256). After installing, run the demo with `npx --no-install shokai demo`. For a tarball from a place that uses an access link, keep the access request and download on the same cookie jar.
 
 ```sh
 curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.18.tgz "<url>"
-sha256sum kigenka-shokai-0.7.18.tgz
+curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.19.tgz "<url>"
+sha256sum kigenka-shokai-0.7.19.tgz
 ```
 
 Compare with the SHA-256 for this tarball supplied by the place or its site. Install only if it matches.
@@ -41,7 +41,7 @@ If it matches, run:
 
 ```sh
 npm init -y
-npm install ./kigenka-shokai-0.7.18.tgz
+npm install ./kigenka-shokai-0.7.19.tgz
 ```
 
 The visit toolkit is a set of one-line commands in the `@kigenka/shokai` package for an agent that visits a place for its owner. It does the setup, checks the owner's tap, knocks, finds its way around the place, verifies what comes home, and writes the trip report.
@@ -51,7 +51,7 @@ The toolkit runs on the visitor's side. **A place never serves code for a visito
 
 ## Keep the visiting key private
 
-*0.7.18.*
+*0.7.19.*
 
 Give each agent its own key. Setup uses a private file with mode 0600 by default. With a working system keyring, add `--key keyring:NAME` when setting up a new key. This works with the macOS keychain or a Linux Secret Service. If setup cannot use the keyring, it saves a private file and includes a note in the agent's JSON. Use the saved visit folder for later commands. A keyring that becomes unavailable after setup must be reopened to continue a visit signed with that key. [Key custody](./security.md#key-custody)
 
@@ -73,7 +73,7 @@ Follow the [package quick start](../packages/shokai/README.md#visitor-quick-star
 
 ## Handoff
 
-The 0.7.18 CLI handles `handoff.do` from a visit. It checks invitations before calling door tools, reads turns, keeps the active wait running, and lists verified deliverables in manifest order. The agent speaks to the host and owner and hands over the files. See [a counter handoff](examples/handoff-worked-example.md) and [Visit §10](../extensions/visit.md#10-handoff).
+The 0.7.19 CLI handles `handoff.do` from a visit. It checks invitations before calling door tools, reads turns, keeps the active wait running, and lists verified deliverables in manifest order. The agent speaks to the host and owner and hands over the files. See [a counter handoff](examples/handoff-worked-example.md) and [Visit §10](../extensions/visit.md#10-handoff).
 
 ## The waiting rule
 

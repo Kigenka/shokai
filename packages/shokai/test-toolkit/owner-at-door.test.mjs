@@ -79,7 +79,8 @@ for (const [language, url, expected] of [
       "--dir", dir, "--key", join(dir, "rep.key")], io), 0);
     const setup = JSON.parse(output.at(-1));
     assert.equal(setup.say_to_owner_at_door, expected);
-    assert.match(setup.note, /Do not repeat this to your owner/);
+    assert.match(setup.note, /your owner only needs the journey link/);
+    assert.doesNotMatch(setup.note, /Do not repeat this to your owner|to yourself|Keep this in your agent instructions/i);
     assert.match(code, new RegExp(`^${INVITATION_CODE_PATTERN}$`));
     for (const line of Object.entries(setup).filter(([name]) => name.startsWith("say_to_owner")).map(([, line]) => line).filter(Boolean)) {
       assert.ok(!line.includes(code));
@@ -89,7 +90,10 @@ for (const [language, url, expected] of [
     assert.doesNotMatch(output.join("\n"), /place-written sentence/);
     if (expected) {
       assert.match(setup.note, /send say_to_owner_at_door.*one warm line in your own words.*once before you knock/);
-      assert.match(setup.note, /Keep the chat quiet until you come home\. Do not confirm the owner's tap or narrate tool steps or waits\./);
+      assert.match(setup.note, /chat can rest until you come home, without confirmations of their tap or tool steps or waits\./);
+      // Added Dec 7 (rerun 1343): the old sentence's order is still required, link first and then the chat-rest sentence.
+      const doorLine = setup.note.indexOf("At the door, send say_to_owner_at_door");
+      assert.ok(doorLine >= 0 && doorLine < setup.note.indexOf("chat can rest until you come home"), "door link line comes before the chat-rest sentence");
     }
   });
 }

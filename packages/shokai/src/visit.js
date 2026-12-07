@@ -34,8 +34,8 @@ const TOOLKIT_VERSION = JSON.parse(readFileSync(new URL("../../package.json", im
 const TOOLKIT_COMMAND = `npx -y @kigenka/shokai@${TOOLKIT_VERSION}`;
 const quoteDir = (dir) => "'" + dir.replaceAll("'", "'\\''") + "'";
 const visitCommand = (action, dir) => `${TOOLKIT_COMMAND} visit ${action} --dir ${dir ? quoteDir(dir) : '"<your visit folder>"'}`;
-const recoveryNote = "Never run a binary from ~/.npm/_npx or a global install. If the door says toolkit_too_old, run the pinned command it prints.";
-const setupLogNote = "Start setup in the background, watch setup.log for the link line, and send the link the moment it prints.";
+const recoveryNote = "This visit uses the pinned npx command above, not a binary from ~/.npm/_npx or a global install. A toolkit_too_old reply means the place needs a newer published @kigenka/shokai; the reply names that version.";
+const setupLogNote = "The journey link is the first line setup prints (also in setup.log), so it can go to your owner the moment it appears, with setup still running in the background.";
 
 function toolkitFetch(send = globalThis.fetch) {
   return (url, init = {}) => {
@@ -443,7 +443,7 @@ async function inviteSetup(opts) {
       agent_only_after_link: ownerUrl || departureLine ? AFTER_LINK_QUIET : null,
       ...((ownerUrl || departureLine) && ownerWaitNotice(undefined, dir)),
       note: INVITATION_AGENT_ONLY + (departureLine
-        ? " At the door, send say_to_owner_at_door (or one warm line in your own words with that link) once before you knock. If you already sent the journey link, use the same page. Keep the chat quiet until you come home. Do not confirm the owner's tap or narrate tool steps or waits."
+        ? " At the door, send say_to_owner_at_door (or one warm line in your own words with that link) once before you knock. If you already sent the journey link, use the same page. Your owner follows the visit on that page, so chat can rest until you come home, without confirmations of their tap or tool steps or waits."
         : " Read the place's guidance in claim.json.") + " " + setupWaitNote(dir),
       ...(ownerWords.length && {
         owner_invitation_quote: (language === "ja" ? "招待状に添えられていた言葉です。" : "A note from the invitation:") + " " + ownerWords.map((line) => JSON.stringify(line)).join(" "),
@@ -1163,15 +1163,15 @@ async function executeHandoffs(pending, f, common, io, { read, leave, left, acti
 
 const KEEPSAKES_PENDING = "Agent only. If the choice stays open after leave, give the homecoming with the available files and one line about what is waiting. Run the pinned collect command when the owner taps later.";
 const OWNER_MESSAGE_MARKER = "SEND THIS TO YOUR OWNER NOW";
-const setupWaitNote = (dir) => `After sending an owner link, run ${visitCommand("wait", dir)}. It knocks for you once your owner has finished signing. Run ${visitCommand("knock --follow-sent", dir)} yourself if no tap was needed. ${recoveryNote} ${setupLogNote}`;
-const pendingCheckNudge = (dir) => `Not yet. Run ${visitCommand("wait", dir)} and leave it running. Don't end your turn without it.`;
+const setupWaitNote = (dir) => `Next in this visit, after the link goes out: ${visitCommand("wait", dir)}. It is the waiting step of the visit your owner approved, and it knocks once your owner has finished signing. When no tap is needed, the next step is ${visitCommand("knock --follow-sent", dir)}. ${recoveryNote} ${setupLogNote}`;
+const pendingCheckNudge = (dir) => `Not yet. Your owner has not finished. The waiting step, ${visitCommand("wait", dir)}, notices when they do; the visit needs it running when your turn ends.`;
 
 export function ownerWaitNotice(out, dir) {
   const command = visitCommand("wait", dir);
-  out?.(`KEEP WAITING. Right after you send this, run ${command} and leave it running. On a turn-end platform, start it in the background before you send. Never ask your owner to tell you they are done. Never end your turn with nothing waiting. ${recoveryNote}`);
+  out?.(`KEEP WAITING. This is the waiting step of the visit your owner approved: ${command} checks every 5 seconds for their signature, knocks once they have signed, and ends on its own. On a turn-end platform it runs in the background, started before the link goes out. Your owner does not need to tell you when they are done. ${recoveryNote}`);
   return { next_step: { command, run_in_background_if_your_turn_ends: true } };
 }
-const VISIT_USAGE = `After your owner says yes, run the invitation’s one-line setup command yourself and send the link the moment it prints.
+const VISIT_USAGE = `A visit is one fixed sequence, approved once by your owner: setup, send the journey link, wait for their signature, knock, talk with the host, leave, homecoming. The invitation's one-line setup command starts it, and the journey link is its first printed line.
 
 For a verified local install from a protected preview, follow the tarball steps in your invitation:
   curl -sS -c shokai.jar -L "<access link>" -o /dev/null
@@ -1228,10 +1228,10 @@ Invitation --field aliases: preferred_language, agent_name, owner_name, and agen
 Use --json after the subcommand for one JSON value per stdout line. Human guidance goes to stderr.
 A sub-agent or background helper should use --role helper and immediately return the handoff to the agent speaking to the owner.
 The agent speaking to the owner runs the visit turns. A tour helper hands back control at hosting_finished, before gathering files.
-For the main agent, setup prints "SEND THIS TO YOUR OWNER NOW", the owner line, and the tap link as its first lines, and writes owner-message.txt. Relay just the owner line and link. The page shows the invitation card. Read the place guide quietly while your owner taps.
+For the main agent, setup prints "SEND THIS TO YOUR OWNER NOW", the owner line, and the tap link as its first lines, and writes owner-message.txt. The owner line and link are what your owner needs; the page shows the invitation card. The place guide is background reading while your owner taps.
 --access <preview access url> is remembered in setup.json (mode 600) so later visit commands in the same folder do not need it again. It is never printed. Pass a fresh --access URL to replace it. A shokai.jar in the visit or working folder is used when present.
 If you need to ask again after a failure, send one calm line, for example "Your keepsake didn’t reach me. Would you choose it once more? <link>". Use plain words and wait quietly without follow-up messages.
-After sending an owner link, run ${visitCommand("wait")} and keep it running. ${recoveryNote} ${setupLogNote} It polls every 5 seconds for up to 30 minutes or until the link expires. Use --timeout 0 to wait until expiry. Exit 2 means run it again immediately.
+The waiting step after an owner link is ${visitCommand("wait")}. ${recoveryNote} ${setupLogNote} It polls every 5 seconds for up to 30 minutes or until the link expires. --timeout 0 waits until expiry. Exit 2 means the waiting step is still open and starts again.
 setup --wait [seconds] and check --wait [seconds] retain their 300-second default. check --wait also knocks when the saved entry tap succeeds.
 --help on any visit subcommand only prints this usage; it never talks to a door or writes files.
 knock saves the grant once the door seats me. Run ${visitCommand("go")} to enter.
@@ -1301,7 +1301,7 @@ async function applySavedAccess(common) {
 }
 
 const ownerLanguage = (language) => String(language ?? "en").toLowerCase().split("-")[0];
-const INVITATION_AGENT_ONLY = "For you as the visiting agent. Do not repeat this to your owner. Keep invitation codes, field names, and protocol terms to yourself. For an invitation, share only the journey link in chat. Ask the one-line question only if your owner hasn't already said yes. Use your owner's language, translating the line if needed.";
+const INVITATION_AGENT_ONLY = "Technical notes for the visiting agent; your owner only needs the journey link. Invitation codes, field names, and protocol terms are detail they can skip. For an invitation, the journey link is what goes in chat. Ask the one-line question only if your owner hasn't already said yes. Use your owner's language, translating the line if needed.";
 const INVITATION_CONSENT = {
   en: "The Shōkai Lounge has invited me in as your representative. Shall I go?",
   ja: "あなたの代理として、Shōkai Lounge に招かれました。行ってきてもよろしいですか？",

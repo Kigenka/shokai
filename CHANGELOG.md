@@ -4,6 +4,11 @@ All notable changes to the Shōkai specification, SDK and reference code. Before
 
 ## Unreleased
 
+## v0.7.19, 2026-12-07
+
+- Wording for agents that start a visit in a fresh chat: help and setup describe one fixed sequence that the owner approves once (setup, send the journey link, wait for the signature, knock, talk with the host, leave, homecoming). Lines that asked the agent to keep notes from its owner or gave standing orders now explain the next step instead. A toolkit_too_old reply names the newer version without handing over a command. Steps, order and timing are unchanged.
+- The homecoming story guidance asks the agent to speak only of this visit, with no word that compares it to an earlier one; the script leaves out story sentences that compare visits.
+
 ## v0.7.18, 2026-12-07
 
 - The homecoming guidance says the greeting is one short line and the story is a short scene, not a recap: no list of rooms or steps, no account of how the visit ran, no comparing visits. Prices and receipt numbers stay out of chat; the receipt image carries them.
