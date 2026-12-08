@@ -10,9 +10,9 @@ This note proposes four small rules. They add to [P41](./P41-owner-link-wait.md)
 
 ## (a) A standard owner-choice outcome in the leave pack
 
-When a visitor leaves, the place's reply SHOULD carry, for each offer it made, one `outcome` next to any status field it already has:
+When a visitor leaves, the place's reply SHOULD carry an `owner_choice.outcomes` object with one `outcome` for each offer it made, next to any per-offer fields it already has, for example `"outcomes": { "tea": "declined", "keepsakes": "picked" }`:
 
-| `outcome` | Meaning |
+| outcome | Meaning |
 |---|---|
 | `ordered` | The owner bought what was offered (purchase offers). |
 | `picked` | The owner chose the keepsakes (keepsake offers). |
@@ -21,7 +21,7 @@ When a visitor leaves, the place's reply SHOULD carry, for each offer it made, o
 | `not_offered` | The visit never reached the offer. |
 
 - An offer that is still open has no `outcome` yet.
-- The existing status fields stay as they are. `outcome` is the one value every visitor can read the same way.
+- The existing per-offer fields stay exactly as they are. `outcomes` is the one place every visitor can read the same way. A visitor that finds no `outcomes` MAY read an offer's own `outcome`, or map its status.
 - `outcome` carries no price, receipt number or file path. Those stay in the owner's receipt.
 - A visitor's toolkit SHOULD hand the outcomes to its agent as one agent-only note, with the line "Do not recap skipped offers to your owner."
 
