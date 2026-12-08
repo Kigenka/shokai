@@ -1235,7 +1235,7 @@ For the main agent, setup prints "SEND THIS TO YOUR OWNER NOW", the owner line, 
 --access <preview access url> is remembered in setup.json (mode 600) so later visit commands in the same folder do not need it again. It is never printed. Pass a fresh --access URL to replace it. A shokai.jar in the visit or working folder is used when present.
 If you need to ask again after a failure, send one calm line, for example "Your keepsake didn’t reach me. Would you choose it once more? <link>". Use plain words and wait quietly without follow-up messages.
 The waiting step after an owner link is ${visitCommand("wait")}. ${recoveryNote} ${setupLogNote} It polls every 5 seconds for up to 30 minutes or until the link expires. --timeout 0 waits until expiry. Exit 2 means the waiting step is still open and starts again.
-setup --wait [seconds] and check --wait [seconds] retain their 300-second default. check --wait also knocks when the saved entry tap succeeds.
+setup --wait [seconds] waits up to 1800 seconds (30 minutes) by default, knocks once the owner has signed, and stops earlier if the owner link expires first. check --wait [seconds] keeps its 300-second default. check --wait also knocks when the saved entry tap succeeds.
 --help on any visit subcommand only prints this usage; it never talks to a door or writes files.
 knock saves the grant once the door seats me. Run ${visitCommand("go")} to enter.
 Use the verified @kigenka/shokai ${TOOLKIT_VERSION} tarball for this visit toolkit.`;
@@ -1371,28 +1371,88 @@ async function waitForTap(common, setup, seconds, io) {
   }
   const sleep = io.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   const now = io.now ?? Date.now;
-  const limitMs = Math.max(0, Number(seconds) * 1000);
   const started = now();
-  io.out(JSON.stringify({ polling_every_seconds: 5, timeout_seconds: seconds }));
+  let limitMs = Math.max(0, Number(seconds) * 1000);
+  let linkExpiry = null;
+  let announced = false;
   for (;;) {
-    const { status, signed, place_name, recorded_at, recorded_at_local, resend_url, say_to_owner } =
+    const { status, signed, place_name, recorded_at, recorded_at_local, resend_url, say_to_owner, expires_at } =
       await checkTap({ ...common, origin: common.origin ?? setup?.origin, places: setup?.places,
         ownerJourneyUrl: setup?.owner_journey_url,
         placeName: listingPlaceName(setup ?? {}),
         resultUrl, timeZone: common.timeZone, now: now() });
+    // The owner link can expire before the wait does. Cap the wait at the link's remaining life.
+    const linkEnd = Date.parse(earlierExpiry(expires_at, setup?.owner_tap?.expires_at) ?? "");
+    if (Number.isFinite(linkEnd)) {
+      linkExpiry = new Date(linkEnd).toISOString();
+      limitMs = Math.min(limitMs, Math.max(0, linkEnd - started));
+    }
+    if (!announced) {
+      announced = true;
+      io.out(JSON.stringify({ polling_every_seconds: 5, timeout_seconds: Math.round(limitMs / 1000),
+        ...(linkExpiry && { owner_link_expires_at: linkExpiry }) }));
+    }
     if (signed) {
       io.out(SIGNED_QUIET);
       io.out(JSON.stringify({ status, place_name, recorded_at, recorded_at_local, agent_only: SIGNED_QUIET }, null, 2));
-      return 0;
+      return await knockAfterSetup(common, setup, resultUrl, io);
     }
     const elapsed = now() - started;
     if (status === "declined" || status === "expired" || elapsed >= limitMs) {
-      if (say_to_owner) io.out(say_to_owner);
-      io.out(JSON.stringify({ status, place_name, recorded_at, recorded_at_local, resend_url, waited_seconds: Math.round(elapsed / 1000) }, null, 2));
-      return (status === "pending" || String(status).startsWith("waiting_")) ? 2 : 3;
+      if (status === "expired") {
+        io.out(setupWaitEndedNote({ language: setup?.language ?? common.language, waitedSeconds: Math.round(elapsed / 1000),
+          capped: true, linkExpiry, timeZone: common.timeZone }));
+      }
+      if (status === "declined" || status === "expired") {
+        if (say_to_owner) io.out(say_to_owner);
+        io.out(JSON.stringify({ status, place_name, recorded_at, recorded_at_local, resend_url, waited_seconds: Math.round(elapsed / 1000) }, null, 2));
+        return 3;
+      }
+      const capped = Number.isFinite(linkEnd) && linkEnd - started <= Number(seconds) * 1000;
+      io.out(setupWaitEndedNote({ language: setup?.language ?? common.language, waitedSeconds: Math.round(elapsed / 1000),
+        capped, linkExpiry, timeZone: common.timeZone }));
+      io.out(JSON.stringify({ status, place_name, recorded_at, recorded_at_local, resend_url, waited_seconds: Math.round(elapsed / 1000),
+        wait_ended: capped ? "owner_link_expired" : "wait_time_reached",
+        ...(linkExpiry && { owner_link_expires_at: linkExpiry }),
+        next: `${visitCommand("wait", visitDirectory(common))} (restart it if your owner may still tap)` }, null, 2));
+      return 2;
     }
     await sleep(Math.min(5000, Math.max(0, limitMs - elapsed)));
   }
+}
+
+/** After setup sees the owner's signature, knock once, the way visit wait does. A saved grant or an earlier knock is left alone. */
+async function knockAfterSetup(common, setup, resultUrl, io) {
+  const dir = visitDirectory(common);
+  if (await hasGrantFile(dir)) return 0;
+  try {
+    const knock = await cliKnock(common, { resultUrl, followSent: true, auto: true });
+    if (!knock) return 0;
+    if (knock.signed) io.out(JSON.stringify(knockOutput(knock), null, 2));
+    return knock.seated ? 0 : 1;
+  } catch (error) {
+    io.out(JSON.stringify({ knocked: false, next: "visit knock --follow-sent", note: String(error.message ?? error).slice(0, 200) }));
+    return 0;
+  }
+}
+
+/** Homecoming-style note for the agent when the setup wait ends without the owner's tap. */
+function setupWaitEndedNote({ language, waitedSeconds, capped, linkExpiry, timeZone }) {
+  const minutes = Math.max(1, Math.round(waitedSeconds / 60));
+  const lang = ownerLanguage(language);
+  const until = linkExpiry ? formatRecordedTime(linkExpiry, { timeZone, locale: "en-US" }) : null;
+  const unit = minutes === 1 ? "minute" : "minutes";
+  const t = {
+    say: `I waited ${minutes} ${unit} for your passkey tap and didn't see it, so I've come home. Send me the invitation again whenever you're ready.`,
+    romaji: `Pasukī no tappu o ${minutes}-pun machimashita ga, miatarimasen deshita. Nanode modotte kimashita. Junbi ga dekitara, mata shōtai o okutte kudasai.`,
+    open: "Agent only. The waiting step ended, but the visit is not closed and the journey link still works" + (until ? ` until ${until}` : "") +
+      ". If your owner may still tap, start the waiting step again. Send the line above only if you are ending the wait for now.",
+    capped: "Agent only. The journey link has reached its end, so the waiting step stopped with it. Your owner would need a new invitation to go.",
+  };
+  const lines = ["Agent only. Suggested line for your owner, in their language:", t.say];
+  if (lang === "ja") lines.push("Japanese, in romaji: " + t.romaji);
+  lines.push(capped ? t.capped : t.open);
+  return lines.join("\n");
 }
 
 async function entries(path) {
@@ -2426,8 +2486,8 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
       if (result.owner_name_note) io.out(result.owner_name_note);
       io.out(JSON.stringify(result));
       if (f.wait !== undefined && f.wait !== false) {
-        const seconds = f.wait === true ? 300 : Number(f.wait);
-        if (!Number.isFinite(seconds) || seconds < 0) throw new Error("setup --wait needs a number of seconds, or no value for 300.");
+        const seconds = f.wait === true ? 1800 : Number(f.wait);
+        if (!Number.isFinite(seconds) || seconds < 0) throw new Error("setup --wait needs a number of seconds, or no value for 1800.");
         const setup = await applySavedAccess(common);
 
         common.result_url = result.result_url;

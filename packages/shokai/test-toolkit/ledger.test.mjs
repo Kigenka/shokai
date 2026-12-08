@@ -100,7 +100,7 @@ test("ledger show separates a 4800 USD pretend receipt from real spend", (t) => 
   const lines = [];
   assert.equal(ledgerCli("show", { ledger: path }, (line) => lines.push(line)), 0);
   assert.equal(lines[0], "Real spend today 0, month 0, this visit 0 (minor units).");
-  assert.match(lines[1], /^Pretend spend .*USD minor units\), today 4800, month 4800, this visit 4800\.$/);
+  assert.match(lines[1], /^Practice gift card spend .*USD minor units\), today 4800, month 4800, this visit 4800\.$/);
   const summary = JSON.parse(lines[2]);
   assert.equal(summary.visit_id, "practice");
   assert.equal(summary.real_only, true);

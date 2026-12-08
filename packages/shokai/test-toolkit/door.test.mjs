@@ -163,7 +163,7 @@ test("a second door lists without knocking and verifies signed calls on fresh se
   assert.equal(ledger.month_minor, 0);
   assert.ok(!ledger.note);
   assert.equal(ledger.pretend.by_currency.USD.visit_minor, 1200);
-  assert.match(output.at(-2), /Pretend spend.*USD.*visit 1200/);
+  assert.match(output.at(-2), /Practice gift card spend.*USD.*visit 1200/);
   assert.equal(await run("report"), 0);
   const report = JSON.parse(output.at(-1));
   const receipt = report.takeaways.find(({ kind }) => kind === "receipt");

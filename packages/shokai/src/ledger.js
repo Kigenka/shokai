@@ -230,7 +230,7 @@ export function openLedger(path, { timeZone = Intl.DateTimeFormat().resolvedOpti
         [code, totals(state, at, code, visit_id, place, practice)]));
       const practiceCurrency = practiceCurrencies.size === 1 ? [...practiceCurrencies][0] : null;
       const pretend = {
-        label: "Pretend spend (practice gift card, no real money)",
+        label: "Practice gift card spend",
         currency: practiceCurrency,
         ...(practiceCurrency ? practiceByCurrency[practiceCurrency] : { today_minor: 0, month_minor: 0, visit_minor: 0 }),
         spend: practice.map(({ place, visit_id, amount_minor, currency, item, at }) => ({

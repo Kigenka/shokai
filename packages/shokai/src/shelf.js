@@ -180,7 +180,11 @@ export async function visitShelf(command, flags, options, out) {
     const send = method === "POST" ? options.fetch ?? globalThis.fetch : fetch;
     const result = await withOwnerPacing(() => requestJson(send, jar, url, { method, body, token: grant.token }),
       { sleep: options.sleep, now: options.now, onHold: options.onOwnerHold });
-    if (result.status < 200 || result.status >= 300 || !result.data) throw new Error(`I couldn't get a response from ${name} (HTTP ${result.status}).${protectionHint(result.status, !!options.access || jar.size > 0)}`);
+    if (result.status < 200 || result.status >= 300 || !result.data) {
+      const error = new Error(`I couldn't get a response from ${name} (HTTP ${result.status}).${protectionHint(result.status, !!options.access || jar.size > 0)}`);
+      error.httpStatus = result.status;
+      throw error;
+    }
     return result.data;
   }
   const pendingPath = join(dir, "take-home", "selection.json");
@@ -253,8 +257,24 @@ export async function visitShelf(command, flags, options, out) {
     });
     if (!items.length) return 1;
     const item_ids = items.map(({ id }) => id);
-    const tap = !choose && items.every(standing) ? null : await request(grant.links?.take_home_tap ?? claim.links?.take_home_tap,
-      "POST", choose ? { shelf_digest, choose: true } : { shelf_digest, item_ids }, "the take-home tap link");
+    let tap;
+    try {
+      tap = !choose && items.every(standing) ? null : await request(grant.links?.take_home_tap ?? claim.links?.take_home_tap,
+        "POST", choose ? { shelf_digest, choose: true } : { shelf_digest, item_ids }, "the take-home tap link");
+    } catch (error) {
+      // Journey-page visits: the owner picks keepsakes on their journey page, so this link answers 409 while the visit is open and 410 after it ends.
+      if (command === "take" && error.httpStatus === 409) {
+        out("Your owner chooses keepsakes on their journey page, so there is no separate keepsakes link to open here. Read visit turns to see what they chose.");
+        out(JSON.stringify({ status: "owner_chooses_on_journey_page", collected: false }));
+        return 2;
+      }
+      if (command === "take" && error.httpStatus === 410) {
+        out("This visit has ended. Your pack is in the visit folder; run visit leave or visit report to list it.");
+        out(JSON.stringify({ status: "visit_ended", collected: false }));
+        return 2;
+      }
+      throw error;
+    }
     if (tap && !tap.owner_url) throw new Error(`I couldn't get a confirmation link from ${place}.`);
     await writeSecret(pendingPath, { shelf_digest, ...(choose ? { choose } : { item_ids }), result_url: tap?.result_url ? localUrl(tap.result_url, "the take-home result link") : null,
       ...(tap && !tap.result_url && { result_unavailable: true }), ...(tap?.expires_at && { expires_at: tap.expires_at }),

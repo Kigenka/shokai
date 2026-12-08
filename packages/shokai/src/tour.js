@@ -3,6 +3,7 @@ import { appendFile, readFile, readdir, stat } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { collectDeliverables, savedShelfReports, verifyShelf } from "./shelf.js";
+import { openLedger } from "./ledger.js";
 import { retryingFetch } from "./retry.js";
 import { withOwnerPacing } from "./owner-pacing.js";
 import { cookieHeader, openAccess, protectionHint, readBoundedBody, requestJson, visitOwnerName, visitUrl, writeSecret } from "./visit.js";
@@ -409,6 +410,17 @@ function numberedBatch(reply, cursor, seenRooms) {
   const gap = next - cursor !== numbered.size || (Number.isSafeInteger(reply.cursor) && reply.cursor > next) ||
     Object.entries(roomTurns).some(([room, n]) => n <= cursor ? seenRooms[room] !== n : numbered.get(n)?.room !== room);
   return { batch: batch.filter(({ n }, i) => !Number.isSafeInteger(n) || i === 0 || batch[i - 1].n !== n), next, roomTurns, gap };
+}
+
+// 0726 (audit issue 7): journey-page orders carry the price as { value: "22.00", currency: "USD" } in the pack's receipt,
+// not as amount_minor. Only an order the owner actually placed counts; a declined tea order stays no spend.
+export function journeyOrderSpend(left = {}, pack = {}, order) {
+  const journeyPrice = [left.bring_home?.receipt?.price, pack.bring_home?.receipt?.price, left.tea_order?.price, order?.price]
+    .find((price) => price && typeof price === "object" && price.value !== undefined);
+  const journeyMinor = journeyPrice && /^\d+(\.\d{1,2})?$/.test(String(journeyPrice.value)) ? Math.round(Number(journeyPrice.value) * 100) : null;
+  const journeyOrdered = [order?.status, left.tea_order?.status, pack.owner_choice?.tea?.status, left.owner_choice?.tea?.status].includes("ordered");
+  return journeyOrdered && journeyMinor > 0 && /^[A-Z]{3}$/.test(journeyPrice.currency ?? "")
+    ? { amount_minor: journeyMinor, currency: journeyPrice.currency, pretend: true } : null;
 }
 
 export async function openTour({ grant: grantPath, dir, key, access, accessOverride, fetch = globalThis.fetch, retry, sleep = delay, now = Date.now, onOwnerHold, onHeadingHome, onHomecomingReady, onHandoff } = {}) {
@@ -834,13 +846,26 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     const pretend = pack.pretend_order === true || Boolean(pack.pretend_order && typeof pack.pretend_order === "object")
       || Boolean((order?.pretend === true || order?.mode === "pretend") && (order.status === "ordered" || order.ordered === true));
     const charge = left.spend ?? pack.spend ?? left.charge ?? pack.charge ?? order?.spend ?? order?.price ?? order;
+    const journeySpend = journeyOrderSpend(left, pack, order);
     const pretendCharge = pretend || charge?.pretend === true;
     const spend = (pretendCharge || charge?.charged !== false) &&
       Number.isSafeInteger(charge?.amount_minor) && charge.amount_minor > 0 && /^[A-Z]{3}$/.test(charge.currency)
       ? { amount_minor: charge.amount_minor, currency: charge.currency, ...(pretendCharge && { pretend: true }) } : null;
-    const trip = { place_name: placeName, host_name: hostName, origin, visit_id: grant.visit_id, started_at: grant.started_at ?? null, ended_at: grant.ended_at, happened, takeaways, spend, ...(environment === "test" && { environment }) };
+    const trip = { place_name: placeName, host_name: hostName, origin, visit_id: grant.visit_id, started_at: grant.started_at ?? null, ended_at: grant.ended_at, happened, takeaways, spend: spend ?? journeySpend, ...(environment === "test" && { environment }) };
     const receipts = await tapReceipts(dirname(path));
     addTapReceipts(trip, receipts);
+    // A journey-page order leaves no tapped-receipt file, so record it in the owner's ledger from the pack.
+    if (!spend && journeySpend && !receipts.length) {
+      const tea = left.owner_choice?.tea ?? pack.owner_choice?.tea ?? {};
+      try {
+        openLedger("./shokai-ledger.json").recordReceipt({
+          place: placeName, item: tea.item ?? left.tea_order?.item ?? "order", amount_minor: journeySpend.amount_minor,
+          currency: journeySpend.currency, pretend: true, receipt_id: tea.receipt_id ?? left.tea_order?.receipt_id ?? `${grant.visit_id}-tea`,
+          at: tea.at ?? grant.ended_at ?? new Date(now()).toISOString(), visit_id: grant.visit_id,
+          ...(environment === "test" && { test: true }),
+        });
+      } catch { /* the report still carries the spend */ }
+    }
     await completeStory(trip, dirname(path), { records: [left, pack], grant });
     const homecoming = await saveHomecoming(out, trip, collected, accepted.postcard, { ...accepted, refusals }, publicHost, files, pack.deliverables);
     files.trip = await writeSecret(join(out, "trip.json"), redactReply(trip, token));
