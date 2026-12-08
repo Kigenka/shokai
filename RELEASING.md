@@ -5,7 +5,7 @@ Status: **v0.7.10 is published** (@kigenka/shokai@0.7.10, dist-tag `latest`, 202
 
 The 0.7.18 package is published. npm `latest` is `@kigenka/shokai@0.7.18`.
 
-The 0.7.19 package is a local candidate. npm `latest` is `@kigenka/shokai@0.7.18`.
+The 0.7.19 package is published. npm `latest` is `@kigenka/shokai@0.7.19`.
 
 ## Gate a place release
 
