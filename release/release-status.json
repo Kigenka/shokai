@@ -11,7 +11,7 @@
   "npm_status": "unpublished",
   "latest_on_npm": "0.7.19",
   "tarball": "kigenka-shokai-0.7.20.tgz",
-  "sha256": "36fc1936e7dccf3909566151cb6cd2dc38bd440a0163b661acc7f25836bbbcbc",
+  "sha256": "d960bcb15035fe2271891ef9afd02a48a2ae8bec7b3463bf0f4eeb81793745fb",
   "sdk_tests": {
     "passed": 670,
     "failed": 0,
@@ -19,7 +19,7 @@
     "complete": false
   },
   "toolkit_tests": {
-    "passed": 183,
+    "passed": 201,
     "failed": 0,
     "date": "2026-12-07"
   }

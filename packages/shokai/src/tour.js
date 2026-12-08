@@ -8,7 +8,7 @@ import { retryingFetch } from "./retry.js";
 import { withOwnerPacing } from "./owner-pacing.js";
 import { cookieHeader, openAccess, protectionHint, readBoundedBody, requestJson, visitOwnerName, visitUrl, writeSecret } from "./visit.js";
 import { listingPlaceName, placeFromDoor, plainOwnerText, receiptRoom, tripReport, verifyTakeaway } from "./toolkit.js";
-import { SIGNED_QUIET, DELIVERED_QUIET, AFTER_LINK_QUIET, formatHomecomingScript, headingHomeGuidance } from "./homecoming-script.js";
+import { SIGNED_QUIET, DELIVERED_QUIET, AFTER_LINK_QUIET, formatHomecomingScript, headingHomeGuidance, ownerChoices } from "./homecoming-script.js";
 export { SIGNED_QUIET, DELIVERED_QUIET, AFTER_LINK_QUIET, formatHomecomingScript } from "./homecoming-script.js";
 
 async function readJson(path, optional = false) {
@@ -788,7 +788,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     const files = manifestAttachments(ready.attachments, pack.deliverables);
     readyEmitted = true;
     await onHomecomingReady({ event: "homecoming_ready", ...files,
-      delivery: "Agent only. The listed attachments are ready. Deliver each once." });
+      delivery: "Agent only. The listed attachments are ready. Deliver each once.", ...ownerChoices(pack) });
   }
 
   async function conversationLeave({ out = join(dirname(path), "trip"), process } = {}) {
@@ -1153,7 +1153,7 @@ export async function reportFromFiles({ input, leave, dir, origin, language, tim
       else if (preferredPostcard(recordedLeave.deliverables)) protocol.postcard_error = "the verified postcard file is unavailable";
     }
     const attachments = verified?.paths ?? homecomingAttachments(trip, receipts);
-    return { text: redact(result.text), protocol, attachments,
+    return { text: redact(result.text), protocol, attachments, leave: recordedLeave,
       waitingForPostcard: !protocol.image_path && (verified
         ? Boolean(preferredPostcard(recordedLeave.deliverables)) : postcardStillExpected(trip)),
       homecoming: trip.pending ? [] : homecomingLines({ ...trip, image_path: protocol.image_path,

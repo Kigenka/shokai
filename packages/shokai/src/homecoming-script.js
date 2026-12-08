@@ -12,6 +12,24 @@ export function headingHomeGuidance(place) {
     "For example, “On my way home.” If you are a tour helper, hand control back to the agent in the owner's chat now, before gathering files.";
 }
 
+// 0726: what the owner chose, as one agent-only note. Outcomes are ordered, picked, declined, no_answer or not_offered, read
+// from the leave pack's owner_choice (the place's own "outcome", else its status). The note names no price and no receipt.
+export const OWNER_CHOICES_QUIET = "Agent only. Do not recap skipped offers to your owner.";
+const OUTCOMES = {
+  ordered: "ordered", picked: "picked", consented: "picked", declined: "declined",
+  no_answer: "no_answer", expired: "no_answer", skipped: "not_offered", closed: "not_offered", not_offered: "not_offered", not_visited: "not_offered",
+};
+export function ownerChoices(record) {
+  const choice = record?.owner_choice;
+  if (!choice || typeof choice !== "object") return {};
+  const one = (entry) => OUTCOMES[entry?.outcome] ?? OUTCOMES[entry?.status];
+  const tea = one(choice.tea);
+  const keepsakes = one(choice.keepsakes);
+  if (!tea && !keepsakes) return {};
+  const item = typeof choice.tea?.item === "string" && tea === "ordered" ? choice.tea.item.slice(0, 60) : null;
+  return { owner_choices: { ...(tea && { tea }), ...(item && { tea_item: item }), ...(keepsakes && { keepsakes }), agent_only: OWNER_CHOICES_QUIET } };
+}
+
 export function homecomingSendOrder({ attachments = [], postcardAttachment, includePostcard = true, waitingForPostcard = false } = {}) {
   if (waitingForPostcard) return [];
   const paths = [...new Set((Array.isArray(attachments) ? attachments : [])

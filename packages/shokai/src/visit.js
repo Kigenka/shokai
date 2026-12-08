@@ -17,7 +17,7 @@ import {
 } from "./index.js";
 import { checkTap, formatRecordedTime, listingPlaceName, placeNameFromDoor, readTapResult, receiptRoom, plainOwnerText, tapExpiryLine, tapOwnerLine, tapRecord, verifyTakeaway } from "./toolkit.js";
 import { declaredShelfOrigins, loadHostCard, namedHost, openTour, reportFromFiles, redactVisitText, redactReply } from "./tour.js";
-import { formatHomecomingScript, homecomingSendOrder, SIGNED_QUIET, DELIVERED_QUIET, AFTER_LINK_QUIET } from "./homecoming-script.js";
+import { formatHomecomingScript, homecomingSendOrder, ownerChoices, SIGNED_QUIET, DELIVERED_QUIET, AFTER_LINK_QUIET } from "./homecoming-script.js";
 import { shokaiFetch } from "./mcp.js";
 import { retryingFetch } from "./retry.js";
 import { visitShelf } from "./shelf.js";
@@ -1822,6 +1822,8 @@ async function runOwnerWait(f, common, io, collect, onHandoff) {
       if (result.status !== "signed") {
         event.next = kind === "card" ? "End this visit. Start a fresh visit if the owner asks to go." : readTurnsNext;
         event.say_to_owner = ownerWaitEnding(result.status, kind, common.language);
+        // 0726: a no to tea or keepsakes is a normal answer. The visit goes on, so say so and exit 0.
+        if (result.status === "declined" && kind !== "card") event.note = "declined, continue with visit turns";
       } else if (kind === "card") {
         event.next = grant ? "Read the saved grant and continue with visit go." : "visit knock --follow-sent";
         event.knocked = false;
@@ -1864,7 +1866,7 @@ async function runOwnerWait(f, common, io, collect, onHandoff) {
         await sleep(Math.min(handoffWaitDelay(handoffWait, interval), deadline - Number(now())));
         continue;
       }
-      return result.status === "signed" ? 0 : 3;
+      return result.status === "signed" || (result.status === "declined" && kind !== "card") ? 0 : 3;
     }
     const outcome = await applyHandoff(reading, result);
     if (outcome.finished || (!candidate && outcome.state === "your_turn" && !handoffWait)) return 0;
@@ -2371,7 +2373,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         if (result.files) {
           if (f.json !== true && result.pending) out(KEEPSAKES_PENDING);
           out(JSON.stringify({ files: result.files, attachments: result.attachments, delivery: result.delivery,
-            ...homecomingDetails(result),
+            ...homecomingDetails(result), ...ownerChoices(result.reply),
             ...(f.json === true && result.pending && { agent_only: KEEPSAKES_PENDING }) }));
         } else {
           await outputReply(result, 2);
@@ -2416,7 +2418,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         if (result.protocol.pending) io.out(KEEPSAKES_PENDING);
         for (const line of homecoming_script) io.out(line);
       }
-      io.out(JSON.stringify({ ...result.protocol, attachments: result.attachments, send_order,
+      io.out(JSON.stringify({ ...result.protocol, attachments: result.attachments, send_order, ...ownerChoices(result.leave),
         ...(f.json === true && { homecoming_script, ...(result.protocol.pending && { agent_only: KEEPSAKES_PENDING }) }) }, null, 2));
       return 0;
     } catch (error) {
