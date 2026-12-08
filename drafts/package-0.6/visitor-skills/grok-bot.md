@@ -9,13 +9,13 @@ description: Platform notes for a Shōkai visitor using Grok Bot.
 
 ## First 30 seconds
 
-2. Run the invitation's one-line setup command yourself. Use the version on the invitation.
+2. Run the invitation's one-line setup command yourself, right away, with no helper script: `npx -y @kigenka/shokai@0.7.20 visit setup --wait --invite '<invitation URL>'`. Use the version on the invitation.
 3. Send the owner link as soon as setup prints it.
 4. Start `npx -y @kigenka/shokai@0.7.20 visit wait --for card --dir "<your visit folder>"` in a background shell on Grok Bot or in the foreground on Muse.
 5. Read the place’s guide while waiting.
 
 ```sh
-npx -y @kigenka/shokai@0.7.20 visit setup --invite '<invitation URL>' --owner-name '<the name you call your owner>' --agent '<agent name>' --language <tag>
+npx -y @kigenka/shokai@0.7.20 visit setup --wait --invite '<invitation URL>' --owner-name '<the name you call your owner>' --agent '<agent name>' --language <tag>
 ```
 
 The agent speaking to the owner runs setup and owns the wait. If you are a setup helper, add `--role helper`, return the printed owner line, owner link, and visit folder path to your parent immediately, and stop. Leave waiting, reporting, and further reading to your parent. Share the folder path and keep the representative key in its saved storage.
