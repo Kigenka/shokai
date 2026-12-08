@@ -7,6 +7,8 @@ All notable changes to the Shōkai specification, SDK and reference code. Before
 ## v0.7.20, 2026-12-07
 
 - One first step: `visit --help` and the visitor skills open with the same first action, `npx -y @kigenka/shokai@0.7.20 visit setup --wait --invite "<invitation URL>"`, run by the agent itself with no helper script, and the tap link goes to the owner the moment it prints. The `--wait` flag is listed before `--invite` in the usage line; both orders keep working.
+- Leave and report print an agent-only `owner_choices` note: for tea and keepsakes, one of ordered, picked, declined, no_answer or not_offered, with the line "Do not recap skipped offers to your owner." It carries no price and no receipt number.
+- In `visit wait`, a no to tea or keepsakes is a normal outcome: it exits 0 with `next` pointing at the visit turns and the note "declined, continue with visit turns". An expired choice still exits 3, and a declined owner card still exits 3.
 
 ## v0.7.19, 2026-12-07
 
