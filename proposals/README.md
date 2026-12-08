@@ -40,6 +40,7 @@ Numbered proposals for changing the Shōkai specification. A proposal isn't norm
 | P41 | [Wait for every owner link](./P41-owner-link-wait.md) | Design proposal (2026-12-02) |
 | P42 | [Personhood proof at a door](./P42-personhood-proof.md) | Draft proposal |
 | P43 | [Cold-agent visits: pre-commitment and armed-wait](./P43-cold-agent-visits.md) | Draft note (2026-12-07) |
+| P44 | [Owner-choice outcomes: one standard result per offer, declines as normal, waits that end well](./P44-owner-choice-outcomes.md) | Draft note (2026-12-07) |
 | Notes | [Short notes shipped with v0.5.0](./NOTES-V050.md): several doors for one place, passkeys on phones, Shōkai on calls, other languages | Notes; not normative |
 
 **Provisional adoption in v0.5.0.** P27, P28 and P31 §2.9 are adopted provisionally: GOVERNANCE.md asks for a 14-day open discussion before a proposal is adopted, and that discussion hasn't happened yet because the repository isn't public. It will run before v0.5.0 is released, and any change it brings will be recorded in CHANGELOG.md (SPEC §13 item 29).
