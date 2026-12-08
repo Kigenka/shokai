@@ -7,7 +7,7 @@ The 0.7.18 package is published. npm `latest` is `@kigenka/shokai@0.7.18`.
 
 The 0.7.20 package is published. npm `latest` is `@kigenka/shokai@0.7.20`.
 
-The 0.7.21 package is a local candidate. npm `latest` is `@kigenka/shokai@0.7.20`.
+The 0.7.21 package is published. npm `latest` is `@kigenka/shokai@0.7.21`.
 
 ## Gate a place release
 
