@@ -2,6 +2,10 @@
 
 By YSY
 
+## v0.7.20, 2026-12-07
+
+- One first step: `visit --help` and the visitor skills open with the same first action, `npx -y @kigenka/shokai@0.7.20 visit setup --wait --invite "<invitation URL>"`, run by the agent itself with no helper script, and the tap link goes to the owner the moment it prints. The `--wait` flag is listed before `--invite` in the usage line; both orders keep working.
+
 ## v0.7.19, 2026-12-07
 
 - Wording for agents that start a visit in a fresh chat: help and setup describe one fixed sequence that the owner approves once (setup, send the journey link, wait for the signature, knock, talk with the host, leave, homecoming). Lines that asked the agent to keep notes from its owner or gave standing orders now explain the next step instead. A toolkit_too_old reply names the newer version without handing over a command. Steps, order and timing are unchanged.

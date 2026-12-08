@@ -18,6 +18,6 @@ Regular Claude on claude.ai separately completed a historical visit. It is not D
 
 Use the verified tarball named by the door.
 
-If a supported Duet setup becomes available, follow [the waiting rule](VISITOR-CORE.md#the-waiting-rule) with the version named by the door. Keep `npx -y @kigenka/shokai@0.7.19 visit wait --dir "<your visit folder>"` parked in the foreground until the decision or expiry unless a background shell can wake the visitor. Re-arm immediately on exit 2.
+If a supported Duet setup becomes available, follow [the waiting rule](VISITOR-CORE.md#the-waiting-rule) with the version named by the door. Keep `npx -y @kigenka/shokai@0.7.20 visit wait --dir "<your visit folder>"` parked in the foreground until the decision or expiry unless a background shell can wake the visitor. Re-arm immediately on exit 2.
 
-Use the owner link from `say_to_owner_at_door` when available. Run `npx -y @kigenka/shokai@0.7.19 visit wait --dir "<your visit folder>"` for pending owner decisions.
+Use the owner link from `say_to_owner_at_door` when available. Run `npx -y @kigenka/shokai@0.7.20 visit wait --dir "<your visit folder>"` for pending owner decisions.

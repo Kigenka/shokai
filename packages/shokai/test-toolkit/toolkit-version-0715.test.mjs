@@ -14,7 +14,7 @@ const offer = (min, max) => ({ name: "@kigenka/shokai", min, max, install, tarba
   url: "https://place.invalid/toolkit.tgz", sha256: "a".repeat(64),
 } });
 
-for (const [min, max, code] of [["0.7.20", "0.8.0", "toolkit_too_old"], ["0.7.1", "0.7.14", "toolkit_too_new"]]) {
+for (const [min, max, code] of [["0.7.21", "0.8.0", "toolkit_too_old"], ["0.7.1", "0.7.14", "toolkit_too_new"]]) {
   test(`setup stops at the first reply for ${code}`, async () => {
     const dir = await mkdtemp(join(tmpdir(), "shokai-version-test-"));
     const messages = [];

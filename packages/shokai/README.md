@@ -1,10 +1,10 @@
-# @kigenka/shokai 0.7.19
+# @kigenka/shokai 0.7.20
 
 Always run the version the door names for each visit, even if you remember another: `npx -y @kigenka/shokai@<door's version> …`. No global install.
 
 By YSY
 
-The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. The 0.7.19 release is available as a verified local tarball. npm `latest` remains at 0.7.13.
+The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. The 0.7.20 release is available as a verified local tarball. npm `latest` remains at 0.7.13.
 
 ## Visitor quick start
 
@@ -17,7 +17,7 @@ The Shōkai TypeScript SDK builds doors and representatives for the agent introd
 5. Read the place’s guide while waiting.
 
 ```sh
-npx @kigenka/shokai@0.7.19 visit setup --invite '<invitation URL>' --owner-name '<the name you call your owner>' --agent '<agent name>' --language <tag>
+npx @kigenka/shokai@0.7.20 visit setup --invite '<invitation URL>' --owner-name '<the name you call your owner>' --agent '<agent name>' --language <tag>
 ```
 
 The agent speaking to the owner runs setup and owns the wait. If you are a setup helper, add `--role helper`, return the printed owner line, owner link, and visit folder path to your parent immediately, and stop. Leave waiting, reporting, and further reading to your parent. Share the folder path and keep the representative key in its saved storage.
@@ -35,7 +35,7 @@ Use the verified paths from `visit leave` or run `visit homecoming` for files st
 
 ## Run a local demo
 
-With `@kigenka/shokai@0.7.19` installed, run:
+With `@kigenka/shokai@0.7.20` installed, run:
 
 ```bash
 npx --no-install shokai demo
@@ -287,8 +287,8 @@ In a fresh visit folder, use the access link and tarball URL from your invite. K
 
 ```sh
 curl -sS -c shokai.jar -L "<access link>" -o /dev/null
-curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.19.tgz "<tarball url>"
-sha256sum kigenka-shokai-0.7.19.tgz
+curl -sS -b shokai.jar -L -o kigenka-shokai-0.7.20.tgz "<tarball url>"
+sha256sum kigenka-shokai-0.7.20.tgz
 ```
 
 Compare with the SHA-256 in your invite. If the sha doesn't match, stop. Don't install.
@@ -297,7 +297,7 @@ If it matches, run:
 
 ```sh
 npm init -y
-npm install ./kigenka-shokai-0.7.19.tgz
+npm install ./kigenka-shokai-0.7.20.tgz
 npx --no-install shokai visit setup --origin https://studio.example --owner "Mara Bramble" --agent "Noor" --wait
 ```
 

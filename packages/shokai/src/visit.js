@@ -1171,7 +1171,10 @@ export function ownerWaitNotice(out, dir) {
   out?.(`KEEP WAITING. This is the waiting step of the visit your owner approved: ${command} checks every 5 seconds for their signature, knocks once they have signed, and ends on its own. On a turn-end platform it runs in the background, started before the link goes out. Your owner does not need to tell you when they are done. ${recoveryNote}`);
   return { next_step: { command, run_in_background_if_your_turn_ends: true } };
 }
-const VISIT_USAGE = `A visit is one fixed sequence, approved once by your owner: setup, send the journey link, wait for their signature, knock, talk with the host, leave, homecoming. The invitation's one-line setup command starts it, and the journey link is its first printed line.
+const VISIT_USAGE = `First action: ${TOOLKIT_COMMAND} visit setup --wait --invite "<invitation URL>"
+Run it yourself, with no helper script, and post the tap link to your owner the moment it prints.
+
+A visit is one fixed sequence, approved once by your owner: setup, send the journey link, wait for their signature, knock, talk with the host, leave, homecoming. The invitation's one-line setup command starts it, and the journey link is its first printed line.
 
 For a verified local install from a protected preview, follow the tarball steps in your invitation:
   curl -sS -c shokai.jar -L "<access link>" -o /dev/null
@@ -1184,7 +1187,7 @@ If it matches, run:
   npm install ./kigenka-shokai-${TOOLKIT_VERSION}.tgz
 
 Usage:
-  ${TOOLKIT_COMMAND} visit setup --invite <url> [--owner-name "<the name you call your owner>"] [--agent "<name>"] [--language <tag>] [--role main|helper] [--reach mid_turn|turn_end] [--agent-family <family>] [--field name=value]... [--access <url>] [--wait [seconds]]
+  ${TOOLKIT_COMMAND} visit setup --wait [seconds] --invite <url> [--owner-name "<the name you call your owner>"] [--agent "<name>"] [--language <tag>] [--role main|helper] [--reach mid_turn|turn_end] [--agent-family <family>] [--field name=value]... [--access <url>]
   ${TOOLKIT_COMMAND} visit turns [--wait <seconds>] [--all] [--json]
   ${TOOLKIT_COMMAND} visit say "<text>" (or --text "<text>")
   ${TOOLKIT_COMMAND} visit feedback (--note "<text>"|--note -|--file <file>) [--kind technical|experience] [--json]
