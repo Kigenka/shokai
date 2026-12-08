@@ -43,7 +43,7 @@ Opt-in composition is intentional: conformance classes name what you claim (`Cor
 | Do | Avoid |
 |---|---|
 | Enable `purchaseHoldSeconds` / `policy.limit_calls` when the place actually holds purchases | Turning on holds, allowances, context asks, and every extension “just in case” |
-| Use `memoryStore()` for a single process; graduate to `fileStore` / `kvStore` when you need shared state | Pretending separate in-memory instances are one place |
+| Use `memoryStore()` for a single process; graduate to `fileStore` / `kvStore` when you need shared state | Treating separate in-memory instances as one place |
 | Call outside classifiers only when house rules name them (`system1` / third-party list) | Fetching arbitrary URLs or payment APIs on the hot path before a pass exists |
 | Keep MCP / place APIs **behind** the door | Letting unsigned traffic wake expensive workers |
 

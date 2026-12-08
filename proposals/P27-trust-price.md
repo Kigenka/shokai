@@ -160,7 +160,7 @@ A refusal is never the end of the conversation; it is directions home. An agent 
 
 ### 6.1 What it is
 
-An issuer's signed statement: "the owner behind this Shōkai visitor card paid a fee (or holds a deposit) of this value, for these offerings at this place, until this time." It is presented with the Shōkai visitor card. It is neither a Shōkai visitor card nor a Shōkai host card, and never replaces a Shōkai visitor card.
+An issuer's signed statement: "the owner behind this Shōkai visitor card paid a fee (or holds a deposit) of this value, for these offerings at this place, until the stated expiry." It is presented with the Shōkai visitor card. It is neither a Shōkai visitor card nor a Shōkai host card, and never replaces a Shōkai visitor card.
 
 ```ts
 type TrustReceipt = {

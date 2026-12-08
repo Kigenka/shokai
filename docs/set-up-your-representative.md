@@ -1,6 +1,6 @@
 # Set up your representative
 
-*Guidance, not specification, for Shōkai v0.5.0. The installer, host and visitor skills named here are skill drafts ([Skills](skills/index.md)). They have been rehearsed with Grok Bot and Muse ([plain-language rehearsal](evidence/plain-language-rehearsal-2026-11-10.md)); other platforms are simulated or drafts only. ChatGPT, Gemini, Sidekick and WordPress Agent have installer drafts only — no host or visitor skill. Your owner key is a passkey on your own device; it never sits on an agent server.*
+*Guidance, not specification, for Shōkai v0.5.0. The installer, host and visitor skills named here are skill drafts ([Skills](skills/index.md)). They have been rehearsed with Grok Bot and Muse ([plain-language rehearsal](evidence/plain-language-rehearsal-2026-11-10.md)); other platforms were represented in rehearsals or have draft skills only. ChatGPT, Gemini, Sidekick and WordPress Agent have installer drafts only — no host or visitor skill. Your owner key is a passkey on your own device; it never sits on an agent server.*
 
 A representative is one of your agents that carries a Shōkai card you signed. It can receive visiting representatives at your place (a **host representative**), visit other places for you (a **visiting representative**), or both.
 
@@ -69,7 +69,7 @@ These skills are drafts. They are not installed natively from this package.
 
 - **Grok Bot and Muse.** The 0.5 installer, host and visitor drafts have been rehearsed in conversation ([plain-language rehearsal](evidence/plain-language-rehearsal-2026-11-10.md)). Grok Bot can follow a skill file; Muse does not take user-installed skills, so the rehearsal pasted the draft and asked Muse to follow it. A lasting unattended host is not proven. An older Grok Bot recipe remains at [grok-bot.md](platforms/grok-bot.md).
 - **ChatGPT, Gemini, Sidekick and WordPress Agent.** [Installer drafts](skills/index.md) only — there is no host or visitor skill for them.
-- **Hermes Agent, OpenClaw, Dot and others.** Drafts or simulations, not a recorded owner setup on that platform. The older [platform recipes](platforms/recipes.md) describe where a portable skill file would go; prefer the per-agent drafts on [Skills (drafts)](skills/index.md).
+- **Hermes Agent, OpenClaw, Dot and others.** Drafts or rehearsals, not a recorded owner setup on that platform. The older [platform recipes](platforms/recipes.md) describe where a portable skill file would go; prefer the per-agent drafts on [Skills (drafts)](skills/index.md).
 
 ## Field-test notes for a visiting representative
 

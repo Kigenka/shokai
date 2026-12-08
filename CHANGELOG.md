@@ -113,9 +113,9 @@ By YSY
 ## v0.7.6, 2026-12-01
 
 - Proposal P40 (draft, informative): an optional visit progress feed, stops marked done, now or upcoming with order and times, for an owner following along. Not part of core 0.5.0.
-- A no is an answer. When the owner skips an order or chooses nothing to take home, `visit check` and `visit take --collect` say the choice back in one plain line (“You chose not to order at …, so nothing was spent.” / “You chose nothing from … this time, so nothing is coming home.”), with no re-asking and no new link unless the owner asks.
-- `visit report` includes the owner's no's (“My owner skipped the tea, so nothing was spent.” / “My owner chose nothing to take home this time.”), and `visit turns` keeps a local `turns.log` so the report can say what happened at the visit.
-- The ledger shows real spend before pretend gift card spend. The existing JSON totals and spend list are marked real-only, and the pretend block carries its own totals and spend list.
+- A no is an answer. When the owner skips an order or chooses nothing to take home, `visit check` and `visit take --collect` say the choice back in one plain line (“You chose not to order at …, so nothing was spent.” / “You chose nothing from …, so nothing is coming home.”), with no re-asking and no new link unless the owner asks.
+- `visit report` includes the owner's no's (“My owner skipped the tea, so nothing was spent.” / “My owner chose nothing to take home.”), and `visit turns` keeps a local `turns.log` so the report can say what happened at the visit.
+- The ledger shows real spend before practice gift card spend. The existing JSON totals and spend list are marked real-only, and the practice gift card block carries its own totals and spend list.
 - At the place, the idle clock pauses while an owner link for the visit is open and unexpired. It resumes when the owner signs or declines, or the link expires.
 - At the place, preview visits go straight to the backup host.
 - The place’s Tea Counter page says it in one plain line: “Your passkey confirms this pick.”
@@ -127,7 +127,7 @@ By YSY
 
 - Collection and trip reports list verified paths for file delivery.
 - The protected preview runbook uses one cookie jar and verifies the download before installation. Conversation visits prompt the guest to greet the host.
-- The ledger defaults to the latest recorded visit for real and pretend spend. Collection shows the signed approval time in Pacific Time and uses one test-copy label.
+- The ledger defaults to the latest recorded visit for real spend and practice gift card use. Collection shows the signed approval time in Pacific Time and uses one test-copy label.
 - Passkey-signed owner cards remain `person`; cards signed with a test stand-in key remain `company`, consistent with core v0.5.0.
 - Core v0.5.0 and schema 0.6.1 stay unchanged. The wire is `shokai/0.5` and also accepts `shokai/0.3`. The published npm package is 0.6.1.
 
@@ -148,7 +148,7 @@ By YSY
 ## v0.7.1 (local candidate, unpublished)
 
 - The owner picks on one page and confirms with one passkey tap. The keepsakes page can offer “Bring them all.” [Visit §8](extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page)
-- Test doors declare their environment and mark test signatures. The visit stays open through leave, and the report and ledger preserve take-homes and describe pretend credit. [Visit §9](extensions/visit.md#9-live-and-test-environments)
+- Test doors declare their environment and mark test signatures. The visit stays open through leave, and the report and ledger preserve take-homes and describe practice credit. [Visit §9](extensions/visit.md#9-live-and-test-environments)
 - The Visit draft defines the owner-signed host handbook, and the toolkit adds handbook build, test-sign, check and prompt commands. [Visit extension](extensions/visit.md)
 
 ## v0.7.0 (local toolkit)
@@ -461,7 +461,7 @@ Found when the field-test computer restarted and rolled its files back a few min
 
 - **Reference door: message ids stay unique across a restart (§2.2 MUST).** A restarted door numbered its replies from `-h1` again, reusing ids it had already sent. A door that restores its state file (or has a `stateEpoch`) now adds a random per-start tag (`enc-…-<tag>-h1`). A door with no state file is unchanged, so the golden traces stay byte-equal.
 - **Reference door: an act whose seat was lost in a restart gets a clear courtesy text** ("That visit is no longer open here; it may have been interrupted when the place restarted. Please knock again…", new key `act_seat_gone` in all five locales). The disposition is still `not_a_fit` / `SEAT_SCOPE_EXCEEDED`, as §7.2 requires.
-- **Reference door: simulated act references no longer repeat.** With `uniqueActRefs` (the SDK's `Door` sets it), or after a restart, the reference is `<tool>-<msg_id>` instead of `<tool>-<n>`.
+- **Reference door: test act references no longer repeat.** With `uniqueActRefs` (the SDK's `Door` sets it), or after a restart, the reference is `<tool>-<msg_id>` instead of `<tool>-<n>`.
 - **SDK:** `visit.act()` throws `SHOKAI_PLACE_UNREACHABLE` when the place doesn't answer, and marks the visit `interrupted` (`"unreachable"`, or `"seat_gone"` when the place no longer knows the seat). The report home says which actions weren't carried out and which got no answer, and that the representative will knock again without repeating a purchase it can't confirm. Interrupted actions aren't counted as refused.
 - New test `packages/shokai/test/restart.test.ts` (12 checks, including a file rollback: a rolled-back door forgets a revocation until the owner's side delivers it again) and example trace [`examples/traces/restart.mjs`](./examples/traces/restart.mjs), which kills the demo tea house by its exact pid mid-visit.
 
@@ -557,7 +557,7 @@ Gaps found in field tests and an expert-style review. The wire tag stays `shokai
 - SDK door fetches: `https` only, and never a loopback, private, link-local or metadata address literal or a `localhost` / `.local` / `.internal` name (a hardening toward proposal P8; refused means unreachable, which fails closed), read for at most 2 seconds and 256 KiB (§12.2 now notes these bounds, informative). Tests: fetch policy (9).
 - [`deploy/HOST-A-PLACE.md`](./deploy/HOST-A-PLACE.md): host a real place (stable keys, durable state, limits, a kill switch, egress); `npm run quickstart` now runs its `place.mjs` as written, visits it with the quickstart's scripts and runs conformance against it. The demo place gains `KEY_DIR` (stable keys, `keys.mjs`; 10 checks).
 - [`.github/workflows/release.yml`](./.github/workflows/release.yml): publishes on a version tag with provenance, behind a reviewer-gated environment. Not run.
-- [`deploy/`](./deploy/DEPLOY.md): a demo place (simulated tea shop; rate limit, body cap, kill switch, durable state; 9 checks), the copy-paste prompt for any agent, and a deployment plan. Nothing is deployed. [RELEASING.md](./RELEASING.md): the package is publish-ready and not published.
+- [`deploy/`](./deploy/DEPLOY.md): a demo place (fictional tea shop; rate limit, body cap, kill switch, durable state; 9 checks), the copy-paste prompt for any agent, and a deployment plan. Nothing is deployed. [RELEASING.md](./RELEASING.md): the package is publish-ready and not published.
 
 **Proposals (not normative)**
 

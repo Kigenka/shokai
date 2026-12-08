@@ -28,7 +28,7 @@ People will change agents. They will move from one vendor to another, run two ag
 A representative belongs to its owner, not to the agent vendor. A company's representative belongs to the company: the owner is the organization (`kind: "company"`), and the history is the organization's. An employee's own share is a matter for their contract, outside the protocol.
 
 Text for the Continuity extension:
-- *A Shōkai-compatible agent MUST let its owner export the owner's full Shōkai history at any time, in the format of §2.2: cards, receipts, introductions (vouches given and received), successions and handovers, and the lineage (§5.3). It MUST NOT make an export depend on keeping the vendor's service, and MUST NOT leave out unfavourable items.*
+- *A Shōkai-compatible agent MUST let its owner export the owner's full Shōkai history at any time, in the format of §2.2: cards, receipts, introductions (vouches given and received), successions and handovers, and the lineage (§5.3). It MUST NOT make an export depend on keeping the vendor's service, and MUST NOT leave out unfavorable items.*
 - *An agent SHOULD let its owner export its private memory too, and if it does, only as a `MemoryHandover` envelope (§7). The protocol never defines or reads what is inside.*
 
 A specification can't force a vendor to do this. It can make it part of what "Shōkai-compatible" means, so owners and places can prefer agents that do it.
@@ -106,10 +106,10 @@ type HistoryReceipt = {
 ```
 
 Proposed text:
-- *A place that adopts this proposal SHOULD give the visiting representative a receipt for every final decision and every seated visit, unfavourable ones included. It MAY give receipts for the other kinds.* Giving an owner a signed `never` is the protocol's clear answer (a decision with a reason and a retry, never a silent 403) applied to history.
+- *A place that adopts this proposal SHOULD give the visiting representative a receipt for every final decision and every seated visit, unfavorable ones included. It MAY give receipts for the other kinds.* Giving an owner a signed `never` is the protocol's clear answer (a decision with a reason and a retry, never a silent 403) applied to history.
 - *A place MUST sign receipts with its principal key, MUST number them per (place, owner facet) with `seq` and `prev` as above, and MUST NOT put in a receipt anything the visit did not already carry.* No scores, no inferred traits and no data the owner didn't share.
 - *A receipt MUST NOT contain a visit-receipt nonce, a bearer secret, a payment reference or an introducer's private reasons.*
-- *A representative MUST keep every receipt it is given in its owner's log, including unfavourable ones, and MUST NOT drop a receipt without the owner's instruction.*
+- *A representative MUST keep every receipt it is given in its owner's log, including unfavorable ones, and MUST NOT drop a receipt without the owner's instruction.*
 
 ### 4.2 The log
 
@@ -118,7 +118,7 @@ The owner's history is an append-only collection of receipts plus the owner's ow
 - the owner, or the issuing place, can see a gap in that place's chain;
 - a third place shown receipt `seq = n` learns that `n − 1` earlier receipts from that place exist, without seeing them.
 
-**What a log can't prove (normative intent).** An owner shows what they choose. A log proves that the receipts in it happened. It doesn't prove that nothing else happened. Proposed text: *A place MUST NOT treat the absence of unfavourable receipts as evidence of good conduct, and MUST weigh receipts itself, by issuer, as evidence at most (§2.5 proof levels; never `verified` for the conduct described).* The defense against hiding a bad record is §5 (at the place that made the decision), not the log.
+**What a log can't prove (normative intent).** An owner shows what they choose. A log proves that the receipts in it happened. It doesn't prove that nothing else happened. Proposed text: *A place MUST NOT treat the absence of unfavorable receipts as evidence of good conduct, and MUST weigh receipts itself, by issuer, as evidence at most (§2.5 proof levels; never `verified` for the conduct described).* The defense against hiding a bad record is §5 (at the place that made the decision), not the log.
 
 ### 4.3 Presenting history: per facet, owner-chosen
 
@@ -292,7 +292,7 @@ None of this makes the protocol humane by itself. It only stops the protocol fro
 | Forged receipt | — | Place signature over JCS; issuer is the signer | A place's key theft forges its receipts (as for any place statement) |
 | Another owner presents my receipts | — | Presentation must be signed by each subject facet's passkey, audience- and nonce-bound | A stolen owner passkey can present (as it can sign a card) |
 | Replay of a presentation | — | Fresh audience nonce, 10-minute lifetime | — |
-| Owner hides unfavourable receipts | — | Absence is never evidence (§4.2); the issuing place keeps its own record (§5.2) | A third place sees only what it's shown |
+| Owner hides unfavorable receipts | — | Absence is never evidence (§4.2); the issuing place keeps its own record (§5.2) | A third place sees only what it's shown |
 | Laundering a record by switching agents | Same principal: record kept (§9.1) | Succession is add-only; A's per-representative bindings carry to B | Fresh owner identity = newcomer (§5.2, case 3) |
 | Hijack by succession | — | Needs the owner's passkey; a representative key can't sign it | Owner passkey theft (P18) |
 | Two live agents double limits | Per-card mandates | `max_active`; per-owner counting (§6) | Places that don't set the policy |

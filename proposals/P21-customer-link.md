@@ -58,7 +58,7 @@ type CustomerLink = {
   signing_profile: "place_hosted" | "owner_page";
   scope: { actions: string[] };    // the most this place will ever serve under this link (listing action names, §3.1)
   place_limits?: Limits;           // the place's own caps for this link, shown to the owner (e.g. transfers ≤ USD 2000/day)
-  money_from?: Timestamp;          // cooling-off: no money-moving act before this time (RECOMMENDED ≥ 24 h after issued_at)
+  money_from?: Timestamp;          // cooling-off: no money-moving act before that timestamp (RECOMMENDED ≥ 24 h after issued_at)
   link_nonce: string;              // issued in the place's authenticated session; single use
   issued_at: Timestamp;
   expires_at: Timestamp;           // at most 400 days after issued_at (as OwnerLink, §2.8); a place MAY require shorter
@@ -119,7 +119,7 @@ A transfer MUST be bound to its exact terms by the owner's passkey. Two paths, b
 ## 6. Account identifiers stay at the bank
 - Read tools return `PlaceRef`s: `Signed<{ref, kind: "account" | "payee", link_id, display: {name, mask}, issued_at, expires_at}>`, signed by the place's principal. `ref` is opaque and scoped to the link: it means nothing elsewhere and dies with the link. `mask` shows at most the last 4 characters (e.g. "Checking ••42"). [CL-16]
 - Card, mandate, act, report and history export MUST NOT carry an account number, IBAN, routing number, card number or payee account number; only `ref`s and masks. [CL-17]
-- A signing page that shows a pinned act SHOULD verify any `PlaceRef` it names (signature by the mandate's counterparty) and show its `display`; under `owner_page` it MUST mark an unverified name as unverified. This stops a steered agent from labelling an attacker's payee "Landlord". [CL-18]
+- A signing page that shows a pinned act SHOULD verify any `PlaceRef` it names (signature by the mandate's counterparty) and show its `display`; under `owner_page` it MUST mark an unverified name as unverified. This stops a steered agent from labeling an attacker's payee "Landlord". [CL-18]
 - The visit report (§8.2) names the link and the masks the place returned, never more.
 
 ## 7. Unlinking, expiry and lost keys

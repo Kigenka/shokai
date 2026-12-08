@@ -157,7 +157,7 @@ ChoiceOption {
   id:        string                           // stable within the offer
   label:     string
   kind?:     string                           // e.g. "tea", "pamphlet", "film"
-  price?:    { amount_minor: integer, currency: string, note?: string }   // note e.g. "pretend gift card"
+  price?:    { amount_minor: integer, currency: string, note?: string }   // note e.g. "practice gift card"
   bytes?:    integer
   image_url?: string                          // same origin, or listed on the signed shelf
   digest?:   "sha-256:<base64url>"            // REQUIRED for shelf items: the shelf digest

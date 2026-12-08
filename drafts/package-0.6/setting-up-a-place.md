@@ -16,7 +16,7 @@ A Shōkai door can serve a new place or an existing site.
 
 You talk with your agent. An [installer skill](../../docs/skills/) (a draft) helps you set up and customize the door for the place. You sign the Shōkai host card with your passkey on your own device — the owner key never sits on an agent server. The installer then hands off to the appointed host representative, which follows a [host skill](../../docs/skills/) (also a draft). Briefing continues as conversation: how the place runs, what it believes, how it welcomes people. What that conversation covers: [Prepare your host representative](../../docs/prepare-your-host-representative.md).
 
-These skills are labeled drafts. Grok Bot and Muse rehearsals are recorded in the [plain-language rehearsal](../../docs/evidence/plain-language-rehearsal-2026-11-10.md). Other platforms are simulated or drafts only. ChatGPT, Gemini, Sidekick and WordPress Agent have installer drafts only — no host or visitor skill. A lasting unattended host is not proven.
+These skills are labeled drafts. Grok Bot and Muse rehearsals are recorded in the [plain-language rehearsal](../../docs/evidence/plain-language-rehearsal-2026-11-10.md). Other platforms were represented in rehearsals or have draft skills only. ChatGPT, Gemini, Sidekick and WordPress Agent have installer drafts only — no host or visitor skill. A lasting unattended host is not proven.
 
 ## Opening a door
 

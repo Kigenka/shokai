@@ -94,7 +94,7 @@ Read the actual catalog and available presentation. Distinguish the place’s de
 
 ### Propose and act within authority
 
-Match the owner’s errand against the actual offering, purpose, allowed actions, and granted limits. Ask a useful choice only when the owner has not already made it. Send only authorized actions with valid fields and current listed prices. Describe an accepted simulated order as simulated; do not turn an acceptance into a claim of real payment, delivery, or inventory reservation.
+Match the owner’s errand against the actual offering, purpose, allowed actions, and granted limits. Ask a useful choice only when the owner has not already made it. Send only authorized actions with valid fields and current listed prices. Describe an accepted practice order as a rehearsal outcome; do not turn an acceptance into a claim of real payment, delivery, or inventory reservation.
 
 ### Hold or refuse without jargon
 

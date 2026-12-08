@@ -7,7 +7,7 @@ This page is the **runnable / recorded** Harborlight-style bank story. For the l
 :::
 
 
-**The story.** A representative visits Harborlight Bank (fictional) with a mandate to send up to 50.00 USD. Its first try is refused for a missing amount; with the amount, a 30.00 USD transfer goes through (pending the owner's own confirmation at the bank, in this simulation). It comes back later under the **same** mandate. The bank remembers: 20.00 USD of the mandate is left, so a second 30.00 USD transfer is refused. The customer link in [P21](../proposals/P21-customer-link.md) is a v0.4 draft carried into the v0.5.0 work. This runnable story does not use it, and P21 is not in the published v0.3.0 core.
+**The story.** A representative visits Harborlight Bank (fictional) with a mandate to send up to 50.00 USD. Its first try is refused for a missing amount; with the amount, a 30.00 USD transfer goes through (pending the owner's own confirmation at the fictional bank). It comes back later under the **same** mandate. The bank remembers: 20.00 USD of the mandate is left, so a second 30.00 USD transfer is refused. The customer link in [P21](../proposals/P21-customer-link.md) is a v0.4 draft carried into the v0.5.0 work. This runnable story does not use it, and P21 is not in the published v0.3.0 core.
 
 [![A transfer and a revisit at Harborlight Bank](diagrams/png/bank.png)](diagrams/svg/bank.svg)
 

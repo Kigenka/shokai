@@ -19,16 +19,16 @@ sequenceDiagram
   Note over D: The door verifies the card in code before any conversation.
   D->>H: Wakes the host. The host claims the visit.
   H->>A: Reception, tea, the keynote, the door tour, the retell (in English)
-  H->>A: Optional test-visit gift: $50 in pretend credit.
-  Note over H,A: Pretend credit, owned by the place, not by the owner.
+  H->>A: Optional test-visit gift: $50 in practice credit.
+  Note over H,A: Practice credit issued by the place.
   A->>C: visit door tea_counter --tool choose_order
   Note over C: Second door, its own signed card. Tools stay closed until the grant.
   C->>A: Grant and choice tap
   A->>O: Sends one gracious line with the Tea Counter link
   O->>C: Picks on the checkout page and approves with one passkey tap
-  Note over C: Pretend order. Nothing is really bought or charged.
+  Note over C: Practice order. The receipt stays in the trial.
   A->>C: visit check --offer choose_order
-  C->>A: Tap result with signed selection and pretend receipt
+  C->>A: Tap result with signed selection and practice receipt
   H->>A: Owner-signed list of keepsakes: deck PDF, soundtrack, and film
   A->>O: Sends one gracious line with the keepsakes link
   O->>D: Chooses keepsakes and confirms with one passkey tap

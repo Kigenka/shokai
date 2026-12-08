@@ -18,7 +18,7 @@ The primary approach is an installation skill that anyone can give to an agent t
 
 An official hosted Shōkai installer also has a place. It serves owners who do not yet have an agent, provides a reference that stays current with the protocol, and supports the commerce offering. It is not the only way in. The same skill powers it; owners should not get a different standard of care depending on where they begin.
 
-A skill does not give an agent capabilities it lacks. An agent may be able to learn the store and draft the setup without being able to deploy a door, keep a lasting key, or receive incoming visitors. It should explain the missing capability plainly and arrange the next step, not pretend the installation is complete.
+A skill does not give an agent capabilities it lacks. An agent may be able to learn the store and draft the setup without being able to deploy a door, keep a lasting key, or receive incoming visitors. It should explain the missing capability plainly and arrange the next step, report the installation status accurately.
 
 The earlier onboarding design explored a hosted guide as the launch default. November 6 establishes the portable skill as the primary design approach, with the hosted installer using that same work. It does not settle the default location of the door or turn the installer into a service that automatically hosts the owner’s representative.
 

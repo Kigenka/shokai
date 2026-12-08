@@ -85,7 +85,7 @@ What we ran on our own code (first November 1, 2026; refreshed November 5). Thes
 
 ## What we learned building demo 1
 
-Demo 1 is the Lanternmoss tea house, a fictional place. A builder asks their own agent to buy a USD 20 gift card there. The agent is turned away kindly, brings a leaflet home, comes back with a Shōkai visitor card its owner signed with a passkey, and is admitted with a pass. If the owner then prefers the USD 40 gift card, the door holds it over the limit, and one passkey tap approves that purchase only. The money and the gift cards are pretend; the Shōkai cards, the checks, the holds and the signatures are real.
+Demo 1 is the Lanternmoss tea house, a fictional place. A builder asks their own agent to buy a USD 20 gift card there. The agent is turned away kindly, brings a leaflet home, comes back with a Shōkai visitor card its owner signed with a passkey, and is admitted with a pass. If the owner then prefers the USD 40 gift card, the door holds it over the limit, and one passkey tap approves that purchase only. The demo uses practice credit and gift cards. The door verifies the Shōkai cards and signatures and applies the holds.
 
 We built it as a small strict host beside the unchanged v0.4.0 SDK, and the strict host became v0.5.0's strict mode. The demo's build spec went through six review rounds and two code reviews before and during the build (it is at revision 4.15). These are the lessons that became rules:
 

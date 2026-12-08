@@ -269,7 +269,7 @@ The in-process test door accepts a bind at `POST /host/bind` with the visit ID a
 - Share the choice link. Verify the decision with `visit check --offer <hold-id>` or `visit check --result <url>`.
 - Use `visit take` for the keepsakes link and relay it in one message. `visit take <id...>` and `visit take --all` request a fixed set. Use `visit collect` to wait for the existing choice and save the verified items. The ledger remembers their digests. Use `--dir` for the visit folder or a report folder directly inside it.
 - A test visit requires a test declaration recorded at setup. The toolkit labels test copies in owner messages and reports and refuses them on a live visit.
-- `visit ledger show` includes tapped order receipts in history. **Real spend** appears before **Practice gift card spend**. In the JSON, `real_only: true` marks the top-level `today_minor`, `month_minor`, `visit_minor`, and `spend` fields as real spend. Real totals and caps use amounts recorded with `visit ledger record`. The `pretend` object has parallel totals and a `spend` list drawn from pretend gift card receipts. Each block has a `by_currency` breakdown in minor units. When a block has no selected currency, use its per-currency totals. Use `visit ledger show --json` for JSON alone. Visit totals default to the latest recorded visit. Use `--visit-id <id>` to select a visit. Older receipts without a visit ID still contribute to day and month totals.
+- `visit ledger show` includes tapped order receipts in history. **Real spend** appears before **Practice gift card spend**. In the JSON, `real_only: true` marks the top-level `today_minor`, `month_minor`, `visit_minor`, and `spend` fields as real spend. Real totals and caps use amounts recorded with `visit ledger record`. The `pretend` object has parallel totals and a `spend` list drawn from practice gift card receipts. Each block has a `by_currency` breakdown in minor units. When a block has no selected currency, use its per-currency totals. Use `visit ledger show --json` for JSON alone. Visit totals default to the latest recorded visit. Use `--visit-id <id>` to select a visit. Older receipts without a visit ID still contribute to day and month totals.
 - `host shelf build --files <dir> --base-url <https-url> --place "<name>" --origin <origin>` prepares `shelf.json` for the place's own signing page. `host shelf test-sign --in shelf.json --out shelf.signed.json` makes a preview with a fresh test signature.
 - For main and backup hosts, use one owner-signed handbook and hand off its digest with the visit state. Use `host handbook build` to prepare it and `host handbook check` to verify it for the origin and owner. See the [host handbook guide](https://shokaiprotocol.com/docs/visit-toolkit#host-handbook).
 - In the private host directory, create `host-settings.json` with `{"origins":["https://studio.example"]}` before accepting a visit. The toolkit checks this list before contacting the place.
@@ -307,15 +307,15 @@ Never download a visitor script from a place.
 
 **0.7.9** adds owner waits, same-process admission, and verified `visit collect` handoff for choices held after leave. Compare the tarball against the supplied SHA-256 before installing.
 
-**0.7.6** labels real and pretend spend separately and adds pretend spend rows to the ledger JSON.
+**0.7.6** labels real spend and practice gift card use separately and adds practice gift card rows to the ledger JSON.
 
 **0.7.5 homecoming** lists saved files with their local paths for attachment.
 
 **0.7.5 local candidate (unpublished)** updates the protected preview download, prompts guests to greet the host, defaults ledger totals to the latest visit, keeps passkey-signed owners as person, and shows when take-home approval was signed.
 
-**0.7.4 local candidate (unpublished)** adds a separate pretend-spend tally, shows the Tea Counter as the room for its receipt in trip reports, and initializes fresh visit folders with `npm init -y` before installing the preview tarball.
+**0.7.4 local candidate (unpublished)** adds a separate practice gift card tally, shows the Tea Counter as the room for its receipt in trip reports, and initializes fresh visit folders with `npm init -y` before installing the preview tarball.
 
-**0.7.1 preview** adds choice taps, separate test environments, host handbook commands, and report fixes that preserve collected files through leave and label pretend spend.
+**0.7.1 preview** adds choice taps, separate test environments, host handbook commands, and report fixes that preserve collected files through leave and label practice gift card use.
 
 **Early visit toolkit previews** added the unpublished host commands, plain owner updates after a tap, and bounded retries for transient visit requests.
 

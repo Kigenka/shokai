@@ -34,7 +34,7 @@ The visitor gives the link to its owner. The owner signs on the place’s origin
 
 ## What this does not solve
 
-- **An agent could make a passkey of its own.** The approval page can't tell a phone's passkey from a key a program made and presented in its place, because ordinary passkeys carry no proof of the device ("attestation none"). If a dishonest agent opened the setup link itself, it could later approve its own order. Two things limit this: the setup step on the invitation page goes to the person who created the invitation, not to the agent; and the consent record says how the passkey was made, so a receipt can show "made through the link your representative sent." The money is pretend and belongs to the place.
+- **An agent could make a passkey of its own.** The approval page can't tell a phone's passkey from a key a program made and presented in its place, because ordinary passkeys carry no proof of the device ("attestation none"). If a dishonest agent opened the setup link itself, it could later approve its own order. Two things limit this: the setup step on the invitation page goes to the person who created the invitation, not to the agent; and the consent record says how the passkey was made, so a receipt can show "made through the link your representative sent." The trial uses practice credit issued by the place.
 - **One invitation, one passkey.** A passkey is tied to the invitation it was made for. A later invitation asks for a new one. Linking visits to one lasting guest account is a separate question (see the [roadmap](roadmap.md)).
 - **Revocation.** There is no early "forget my passkey" button yet; the credential expires after 30 days.
 

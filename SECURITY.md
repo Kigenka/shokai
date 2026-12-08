@@ -40,7 +40,7 @@ Before 1.0, a fix may need a specification change; it then ships as a new 0.5.x 
 - **Delegated authority** (a Shōkai visitor card, mandate or allowance) records what the owner allowed their representative agent to do; whether an act binds the owner is a question for the applicable law.
 - **Financial authorization and payment execution** belong to the bank or payment provider and its rules. Shōkai is not a payment rail and moves no money.
 - **Place-enforced limits** are enforced by each place for its own passes. **Aggregate budgets across places** are managed by the representative (or a service the owner adds); Shōkai does not provide a universally enforced cross-place ledger.
-- **Real-money integrations are a separate, higher-risk launch category**, with their own legal and security review. v0.5.0, package 0.6.1, and their demos (including the Shōkai Lounge's $50 gift card and Tea Counter) use pretend or fictional money only.
+- **Real-money integrations are a separate, higher-risk launch category**, with their own legal and security review. v0.5.0, package 0.6.1, and their demos (including the Shōkai Lounge's $50 gift card and Tea Counter) use practice credit.
 
 ## What happens after you report
 

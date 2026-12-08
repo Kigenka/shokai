@@ -10,7 +10,7 @@
 
 ### 1.1 What it is
 
-A visiting representative can ask a place to **hold** something reservable (a table, an appointment slot, a room, a limited item) while its owner decides. The hold has a signed expiry. Nothing is charged while it is held. If the owner says yes in time, it becomes a booking. If the owner says no, or says nothing, it is released. Silence is no (§8.1).
+A visiting representative can ask a place to **hold** something reservable (a table, an appointment slot, a room, a limited item) while its owner decides. The hold has a signed expiry. The hold keeps the reservation open while the owner decides. If the owner says yes in time, it becomes a booking. If the owner says no, or says nothing, it is released. Silence is no (§8.1).
 
 v0.4.0 already has this for one case: a purchase held for the owner's live approval, for at most 15 minutes (§7.3). P29 keeps that case exactly as it is, and adds a second kind: a **reservation hold**, which is asynchronous. The visit can end, and the owner answers at their own rhythm.
 

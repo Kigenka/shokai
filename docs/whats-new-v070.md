@@ -29,7 +29,7 @@ The following changes ship in visit toolkit 0.7.1.
 - **Live and test environments.** Preview refusals led to separate test appointments and keys. [Live and test environments](live-and-test-environments.md)
 - **Choice taps.** In Kiran's visit on 29 November 2026, the owner was asked twice for one decision. Now the owner picks on a checkout-style page and approves the choice with one passkey tap. [Visit §8](../extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page)
 - **Bring them all.** The owner can choose “Bring them all” to take home every item offered on the shelf tap page. [Visit §8](../extensions/visit.md#8-choice-taps-the-owner-picks-on-the-tap-page)
-- **Leave, report, and ledger fixes.** Kiran's visit led to [leave handling](../extensions/visit.md#closing-a-visit) and reporting fixes that preserve what came home and label the gift card “pretend.”
+- **Leave, report, and ledger fixes.** Kiran's visit led to [leave handling](../extensions/visit.md#closing-a-visit) and reporting fixes that preserve what came home and label the gift card as a practice gift card.
 
 ## 0.7.1 release evidence
 
@@ -49,7 +49,7 @@ Before publishing, check the built CLI entry points and run the toolkit test run
 
 - Take-home collection and reports list verified local paths for file delivery.
 - Open the preview access link and download the toolkit with the same cookie jar, then check the SHA-256 before installing. Guests now get a prompt to greet the host before waiting for replies.
-- The ledger shows real and pretend totals for the latest recorded visit by default. A passkey-signed visitor card reads person (test stand-in keys still read company, as the core requires), and take-home collection shows when the owner approved the files in Pacific time.
+- The ledger shows real spend and practice gift card totals for the latest recorded visit by default. A passkey-signed visitor card reads person (test stand-in keys still read company, as the core requires), and take-home collection shows when the owner approved the files in Pacific time.
 - The signing page identifies the scope of the passkey and what the owner is approving.
 
 ## 0.7.6

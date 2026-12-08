@@ -17,7 +17,7 @@ A door can serve a new place or an existing site. Start with the [starter place 
 
 An [installer skill](https://shokaiprotocol.com/docs/skills/installer/) can prepare the door configuration and the card for the owner’s review. The owner signs with their own passkey. See [Prepare your host representative](prepare-your-host-representative.md).
 
-These skills are unpublished drafts. Grok Bot and Muse rehearsals are recorded in the [plain-language rehearsal](evidence/plain-language-rehearsal-2026-11-10.md). Other platforms are simulated or drafts only. ChatGPT, Gemini, Sidekick and WordPress Agent have installer drafts only — no host or visitor skill. A lasting unattended host is not proven.
+These skills are unpublished drafts. Grok Bot and Muse rehearsals are recorded in the [plain-language rehearsal](evidence/plain-language-rehearsal-2026-11-10.md). Other platforms were represented in rehearsals or have draft skills only. ChatGPT, Gemini, Sidekick and WordPress Agent have installer drafts only — no host or visitor skill. A lasting unattended host is not proven.
 
 Configure the expiry and polling behavior for pending owner decisions.
 

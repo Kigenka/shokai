@@ -11,9 +11,9 @@
 
 **How to read it.**
 - "Must happen" lines are the normative outcomes that S2 turns into MUSTs.
-- 🟢 means **agreed**: reviewed and simulated, or traced.
+- 🟢 means **agreed**: reviewed and run in rehearsal, or traced.
 - 🟡 **CANDIDATE** means it's in, but the detail is unsure. It links to a decision.
-- ⚪ **NOT YET SIMULATED** means it's specified in a golden trace but has no reference run.
+- ⚪ **NO REFERENCE RUN** means it's specified in a golden trace but has no reference run.
 
 Links:
 - traces: [`conformance/golden-traces.md`](../conformance/golden-traces.md)
@@ -138,7 +138,7 @@ A copycat replaying Aya's Shōkai card fails the possession proof. At another pl
 ### SC-R1: Tamper, skipped step, determinism 🟢
 **Story.** A request whose limit is altered in transit, from $150 to $15,000, is rejected and gets no answer. Two over-mandate requests show the D2 order: a mixed request is narrowed and its limit lowered in one `conditional`, and a request with nothing inside the mandate is declined `not_now`. A visitor that skips the introduction step gets `not_now RITUAL_ORDER`. Two requests that differ only in pitch, one plain and one flattering and urgent, get identical decisions, and re-running the gate on the recorded inputs reproduces every decision.
 
-### SC-H1 / SC-H2: Helper direction ⏸ DEFERRED to v0.3 (not yet simulated)
+### SC-H1 / SC-H2: Helper direction ⏸ DEFERRED to v0.3 (no reference run yet)
 **Story.** A creative-tools host extends an invitation to a product's coach representative (Runway pattern). The coach gets a pass advise-only and advises (H1). Asked to *act* outside that seat, it refuses explicitly with `SEAT_SCOPE_EXCEEDED` and escalates to a human (H2).
 **Must happen.**
 - A helper's grant never widens `proposed_seat` (C10).

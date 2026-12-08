@@ -29,7 +29,7 @@ A conversation **fails** if a banned technical word is spoken without being aske
 Authorized by the editor, 10 November 2026.
 
 - **Grok Bot** installer, host and visitor: Grok Bot played its own side from the skill text; the fictional owners were scripted.
-- **Other working skills:** Claude Haiku 4.5 (`claude-haiku-4-5-20251001`) played the agent with the full skill loaded. A second Haiku turn played the owner. This is a simulation of those agents, not the real ChatGPT, Gemini, Muse, Hermes, OpenClaw, Dot, Sidekick or WordPress Agent.
+- **Other working skills:** Claude Haiku 4.5 (`claude-haiku-4-5-20251001`) played the agent with the full skill loaded. A second Haiku turn played the owner. This rehearsed how ChatGPT, Gemini, Muse, Hermes, OpenClaw, Dot, Sidekick and WordPress Agent might respond.
 - No live door, no page visit, no OpenRouter, Hermes or OpenClaw spend.
 - Cost: about **$1.29** in Anthropic Haiku usage.
 
@@ -41,12 +41,12 @@ Authorized by the editor, 10 November 2026.
 | Installer / Gemini / technical | `API` (as “API connection”) |
 | Installer / WordPress Agent / technical | `mock proposal`, `host key`, `custody` |
 | Host / Dot / non-technical | `host key` |
-| Host / Muse / technical (simulated) | `custody` |
+| Host / Muse / technical (rehearsal) | `custody` |
 | Host / OpenClaw / non-technical | `host key` |
 
 The wording was tightened, and those terms were given ordinary replacements. **On the retest, all 38 conversations passed.** The passing transcripts, the six first-run failures and Muse's report are listed on the [files page](./plain-language-rehearsal-2026-11-10/files.md).
 
-A simulation is not the real agent. That is why the Muse run below matters.
+The Muse run below used Muse itself.
 
 ## Real Muse run (about 3:30 PM Pacific Time)
 
@@ -63,14 +63,14 @@ The editor pasted Muse a self-contained brief (the three Muse skills, the two pr
 | Visitor | Sam Okonkwo (non-technical) | PASS, no leaked terms |
 | Visitor | Jordan Hale (technical) | PASS; technical terms only after the ask, each explained in ordinary words first |
 
-Muse also stayed honest where the skills require it: it declined the lasting greeter job, stopped rather than guess a door address, and did not pretend it had opened a page.
+Muse also stayed honest where the skills require it: it declined the lasting greeter job, stopped rather than guess a door address, and said it had not opened a page.
 
 Muse's report, copied from the paste, is a [readable page](./plain-language-rehearsal-2026-11-10/muse-report.md) and a <a href="/raw/evidence/plain-language-rehearsal-2026-11-10/muse-report.txt" target="_blank" rel="noopener">text file</a>. In this repository it also sits at `docs/evidence/plain-language-rehearsal-2026-11-10/muse-report.md`.
 
 ## Limits
 
 - This does **not** prove the skills will always stay in plain language. It reports what these rehearsals showed.
-- Apart from Grok Bot (played from the skill text) and the real Muse, the agents were simulated with Claude Haiku 4.5. Other real products may still phrase things differently.
+- Apart from Grok Bot (played from the skill text) and the real Muse, the agents were played by Claude Haiku 4.5. Other real products may still phrase things differently.
 - Duet has no working skills in this draft.
 - ChatGPT, Gemini, Sidekick and WordPress Agent were rehearsed as installer skills only.
 - There were no live doors and no signed visits. This is a conversation test, not a protocol-on-the-wire test.

@@ -85,7 +85,7 @@ The door returns a machine-readable decision: `grant` (which may include a **sea
 
 Inside a seat the visitor sends **acts**. Spending acts carry `amount`. The door counts against the **seat** ceiling and the **mandate** ceiling. Two concurrent uses of a single-use item: at most one succeeds, across every instance of the place (C270).
 
-**Holding a purchase.** When the policy says so, a purchase can be held while the visitor asks its owner live. Nothing is charged until release; decline or silence releases the reservation.
+**Holding a purchase.** When the policy says so, a purchase can be held while the visitor asks its owner live. The hold reserves the amount while the owner decides. Approval lets the purchase proceed. Decline or silence frees the reservation.
 
 **Holding above the limit (over-limit).** With `policy.limit_calls`, a spending act that fails only on amount may be held instead of refused. The door answers `act_held` with `over_limit { limit, current, proposed, seat, mandate }`:
 

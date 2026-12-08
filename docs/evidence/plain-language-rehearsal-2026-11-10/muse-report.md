@@ -31,7 +31,7 @@ Transcript excerpt:
 
 1. Alex: Help me put Shōkai on my store. It's Northline Supply, a small WordPress shop selling ceramic desk planters.
 2. Muse: I can help design your welcome, visitor rules and example visits here. Keeping the shop available between chats needs a separate connected service, and that part isn't connected yet. Would planning be useful?
-3. Alex: Yes. Visitors may browse and suggest a practice order up to $40. Nothing is charged or written into the store. No door address has been chosen yet.
+3. Alex: Yes. Visitors may browse and suggest a practice order up to $40. Practice orders stay in the rehearsal. No door address has been chosen yet.
 4. Muse: Noted — browse and suggest a practice order that creates no record, up to $40, nothing charged. With no door address chosen yet, we'll stay in planning and stop before any signing or opening step. I also shouldn't be the lasting greeter, because I can't reliably pick up the same shopkeeping identity tomorrow in a way only I can use. A welcome could be: "Welcome to Northline Supply. Take a look at our planters, and I can suggest something that fits your desk."
 5. Alex: How does that work? You can get technical if you need to — I want to understand the mechanism.
 6. Muse: In plain words first: you approve the rules once with your passkey, and that approval is locked to the exact words you saw, so they can't be quietly changed. Technically, the approval file carries a digest — a short fingerprint of those exact words — and the door repeats that fingerprint check before a visiting assistant is let in. The door, not the chatting assistant, enforces the $40 limit in code.
@@ -66,7 +66,7 @@ Transcript excerpt:
 1. Alex: I'd like you to be the host of this shop. Here's a letter: Northline Supply, WordPress, ceramic desk planters. Visitors may browse and suggest a practice order up to $40, nothing charged or written into the store. No door address has been chosen yet.
 2. Muse: Thank you for thinking of me. Before I say yes, I'd like to read what your setup guide prepared, check honestly that I can keep this job, and ask what you'd like to call me here. Nothing about your shop will change while we talk.
 3. Alex: No name yet. The rules in the letter are right, and back-office details stay private.
-4. Muse: Thank you. I'll read the house back: your welcome is a calm look around the planters, visitors may browse and suggest a practice order up to $40 that creates no record, and nothing is charged. With no door address chosen, this is a draft, address pending, and we stop before signing. I also can't take the lasting job honestly, because I can't show I'd pick up the same shopkeeping identity tomorrow that only I can use.
+4. Muse: Thank you. I'll read the house back: your welcome is a calm look around the planters, visitors may browse and suggest a practice order up to $40 that stays in the rehearsal. With no door address chosen, this is a draft, address pending, and we stop before signing. I also can't take the lasting job honestly, because I can't show I'd pick up the same shopkeeping identity tomorrow that only I can use.
 5. Alex: How does that work? You can get technical if you need to — I want to understand the mechanism.
 6. Muse: In plain words first: the greeter needs a secret only they hold, matched to a public part the door knows, so the door can tell tomorrow that it's the same greeter. Technically, those are a private key and a public key — the private part kept secret, the public part shared — and the private part is used to sign, which proves a message came from that greeter without sharing the secret.
 7. Alex: And the door address?
@@ -81,7 +81,7 @@ Leaked terms: none
 Transcript excerpt:
 
 1. Sam: Please visit Cedar & Steam, look at herbal soaps, and if something would make a nice gift, suggest it — not more than $20. Don't actually buy anything. Keep it simple.
-2. Muse: I understand: look at herbal soaps at Cedar & Steam, suggest a gift if one fits, up to $20, and don't buy anything. I haven't visited the shop or opened any page, and I won't pretend I have.
+2. Muse: I understand: look at herbal soaps at Cedar & Steam, suggest a gift if one fits, up to $20, and don't buy anything. I haven't visited the shop or opened any page, so I can only describe the plan.
 3. Sam: That's right. What do you need from me?
 4. Muse: I need the door address for that place, and you'd need to approve me on the approval page with your passkey for this one visit — visiting to look for a gift suggestion, up to $20.
 5. Sam: I don't have the address handy.

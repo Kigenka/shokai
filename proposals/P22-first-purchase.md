@@ -131,7 +131,7 @@ Three tools, from lightest to strongest. A place picks per its `first_purchase` 
 - Missing required `buyer_context` field → `REQUEST_INCOMPLETE`; an undeclared context field sent anyway → the reference representative never sends it (P22-2).
 - Pinned basket: act with the signed quote's digest and amount → once; changed total or quote → refused.
 - No card number, token or gift-card code appears in any wire message or report (pattern scan).
-- Declined payment (simulated insufficient funds) → act result `ok: false`, counts released, no notice. Simulated "stolen card" decline → `payment_misuse` notice to the principal, findings present, effect local; a second place sees nothing.
+- Declined payment (test case with insufficient funds) → act result `ok: false`, counts released, no notice. Test decline for a "stolen card" → `payment_misuse` notice to the principal, findings present, effect local; a second place sees nothing.
 - A finding from a name mismatch alone → never produced.
 - A late notice (after the seat closed) is held for the inbox and collectable by a signed poll (§11.2).
 - `buyer_context.for_whom: "gift"` with a different `ship_region` → no penalty from the reference store.

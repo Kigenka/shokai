@@ -46,7 +46,7 @@ The owner's representative visits Brightwick Outfitters to see the new autumn de
 **Missing.** Nothing structural. What the store's agent says and shows inside the pass is the store's own service (MCP tools, §11.3), as intended.
 
 ## (b) Coming back later to buy, within a signed limit
-A week later the owner says "get the grey coat". The representative returns to Brightwick to buy it.
+A week later the owner says "get the gray coat". The representative returns to Brightwick to buy it.
 
 **Covered today.**
 - The return visit cites `relationship_ref` and `prior_response_ref` and is judged as a continuation (§9.1).
