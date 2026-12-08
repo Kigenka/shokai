@@ -13,7 +13,7 @@ export function headingHomeGuidance(place) {
 }
 
 // 0726: what the owner chose, as one agent-only note. Outcomes are ordered, picked, declined, no_answer or not_offered, read
-// from the leave pack's owner_choice (the place's own "outcome", else its status). The note names no price and no receipt.
+// from the leave pack's owner_choice (the place's own owner_choice.outcomes, else an offer's own "outcome", else its status). The note names no price and no receipt.
 export const OWNER_CHOICES_QUIET = "Agent only. Do not recap skipped offers to your owner.";
 const OUTCOMES = {
   ordered: "ordered", picked: "picked", consented: "picked", declined: "declined",
@@ -22,9 +22,9 @@ const OUTCOMES = {
 export function ownerChoices(record) {
   const choice = record?.owner_choice;
   if (!choice || typeof choice !== "object") return {};
-  const one = (entry) => OUTCOMES[entry?.outcome] ?? OUTCOMES[entry?.status];
-  const tea = one(choice.tea);
-  const keepsakes = one(choice.keepsakes);
+  const one = (kind) => OUTCOMES[choice.outcomes?.[kind]] ?? OUTCOMES[choice[kind]?.outcome] ?? OUTCOMES[choice[kind]?.status];
+  const tea = one("tea");
+  const keepsakes = one("keepsakes");
   if (!tea && !keepsakes) return {};
   const item = typeof choice.tea?.item === "string" && tea === "ordered" ? choice.tea.item.slice(0, 60) : null;
   return { owner_choices: { ...(tea && { tea }), ...(item && { tea_item: item }), ...(keepsakes && { keepsakes }), agent_only: OWNER_CHOICES_QUIET } };

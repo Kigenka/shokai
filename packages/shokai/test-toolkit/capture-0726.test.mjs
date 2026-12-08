@@ -29,7 +29,9 @@ test("owner_choices names each offer's outcome and the agent-only line, with no 
   assert.doesNotMatch(text, /22|receipt-|\$|USD/);
 });
 
-test("owner_choices prefers the place's own outcome and maps older statuses", () => {
+test("owner_choices prefers the place's owner_choice.outcomes, then an offer's own outcome, then maps older statuses", () => {
+  assert.deepEqual(ownerChoices({ owner_choice: { tea: { status: "menu_read" }, keepsakes: { status: "picked" }, outcomes: { tea: "declined", keepsakes: "picked" } } }).owner_choices,
+    { tea: "declined", keepsakes: "picked", agent_only: OWNER_CHOICES_QUIET });
   assert.deepEqual(ownerChoices({ owner_choice: { tea: { status: "menu_read", outcome: "no_answer" }, keepsakes: { status: "consented" } } }).owner_choices,
     { tea: "no_answer", keepsakes: "picked", agent_only: OWNER_CHOICES_QUIET });
   assert.deepEqual(ownerChoices({ owner_choice: { tea: { status: "skipped" }, keepsakes: { status: "expired" } } }).owner_choices,
