@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ownerAnswers } from "../dist/src/tour.js";
 
-test("homecoming mentions a keepsake decline without recapping the order", async () => {
+test("the report never mentions a keepsake decline, and the order is not recapped", async () => {
   const dir = mkdtempSync(join(tmpdir(), "shokai-answers-"));
   try {
     assert.deepEqual(await ownerAnswers(dir), []);
@@ -14,7 +14,10 @@ test("homecoming mentions a keepsake decline without recapping the order", async
     assert.deepEqual(await ownerAnswers(dir), []);
     mkdirSync(join(dir, "take-home"));
     writeFileSync(join(dir, "take-home", "selection.json"), JSON.stringify({ resolved: true, owner_answer: "declined" }));
-    assert.deepEqual(await ownerAnswers(dir), ["You chose to leave the keepsakes at the Lounge."]);
-    assert.deepEqual(await ownerAnswers(dir, "ja"), ["今回は記念品をラウンジに置いておくことにしましたね。"]);
+    // 0.7.21: a declined offer is not said back to the owner, in any language.
+    assert.deepEqual(await ownerAnswers(dir), []);
+    assert.deepEqual(await ownerAnswers(dir, "ja"), []);
+    assert.doesNotMatch(JSON.stringify([await ownerAnswers(dir), await ownerAnswers(dir, "ja")]), /declin|skipp|leave the keepsakes|記念品|置いて/i);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+

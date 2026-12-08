@@ -257,14 +257,9 @@ function firstPersonFacts(...records) {
     .filter((line) => typeof line === "string" && /^(?:I|I'm|I've|We)\b|^私/.test(line.trim())).map(storyText);
 }
 
-/** The owner's own no's, said back plainly in the report: an order skipped, nothing chosen to take home. */
-export async function ownerAnswers(dir, language) {
-  const lines = [];
-  const takeHome = await readJson(join(dir, "take-home", "selection.json"), true);
-  if (takeHome?.owner_answer === "declined") lines.push(language === "ja"
-    ? "今回は記念品をラウンジに置いておくことにしましたね。"
-    : "You chose to leave the keepsakes at the Lounge.");
-  return [...new Set(lines)];
+/** The owner's own no's stay out of the report story: what they declined is not recapped to them (0.7.21; P44). Kept for callers; always empty. */
+export async function ownerAnswers() {
+  return [];
 }
 
 const logPrefix = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z /;

@@ -7,7 +7,7 @@ The 0.7.18 package is published. npm `latest` is `@kigenka/shokai@0.7.18`.
 
 The 0.7.20 package is published. npm `latest` is `@kigenka/shokai@0.7.20`.
 
-The 0.7.20 package is a local candidate. npm `latest` is `@kigenka/shokai@0.7.19`.
+The 0.7.21 package is a local candidate. npm `latest` is `@kigenka/shokai@0.7.20`.
 
 ## Gate a place release
 
@@ -15,7 +15,7 @@ Before a place release goes live, run your conformance gate offline with several
 
 ## The package
 
-- `packages/shokai/package.json`: name `@kigenka/shokai`, version `0.7.20`, author the editor, Apache-2.0. `files`: `dist/src`, `src` (the TypeScript sources ship), `dist/examples`, `conformance-data`, `agent-install` (the agent install guide and manifest ship), `spec`, `README.md`, `LICENSE`, `NOTICE`. Bins: `shokai` (`demo`, `visit`, `conformance`, `detect`, `house`, `init`, `host-card`, `--version`) and `shokai-conformance`. `publishConfig`: `{ access: public, provenance: true, tag: latest }`.
+- `packages/shokai/package.json`: name `@kigenka/shokai`, version `0.7.21`, author the editor, Apache-2.0. `files`: `dist/src`, `src` (the TypeScript sources ship), `dist/examples`, `conformance-data`, `agent-install` (the agent install guide and manifest ship), `spec`, `README.md`, `LICENSE`, `NOTICE`. Bins: `shokai` (`demo`, `visit`, `conformance`, `detect`, `house`, `init`, `host-card`, `--version`) and `shokai-conformance`. `publishConfig`: `{ access: public, provenance: true, tag: latest }`.
 - **One source of truth for publish-day facts:** [`release/release-status.json`](release/release-status.json) holds the version, wire tag, dist-tag, npm status (`unpublished` or `published`), the latest version on npm and the tarball's sha256. `tools/pack-release.sh` writes the version and sha256; the site build reads the file for its status strings and digest; `tools/check-links-versions.mjs` (CI and the release job) fails if any repository Markdown file, the package README, the agent install guide, the site pages (when the site is checked out; `SHOKAI_REQUIRE_SITE=1` makes their absence a failure), the sidecar `.sha256`, `publishConfig.tag` or the CHANGELOG disagree with it.
 - `repository`, `homepage` and `bugs` point to `github.com/Kigenka/shokai`. npm compares `repository.url` with the publishing workflow's repository, case-sensitively: keep `Kigenka` capitalized.
 - Markdown links in the package's `spec/` that point at repository files the package doesn't ship are rewritten by `scripts/sync-core.mjs` to the same file at this version's tag (`https://github.com/Kigenka/shokai/blob/v<version>/…`). Push the tag with the release.

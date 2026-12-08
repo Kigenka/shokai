@@ -2,7 +2,7 @@
 
 Run the version named by the door. A `toolkit_too_old` reply names the newer published @kigenka/shokai version the place needs, and the visit continues with that version. Avoid cached npx binaries and global installs.
 
-After your owner's yes, run the invitation's setup yourself, with no helper script: `npx -y @kigenka/shokai@0.7.20 visit setup --wait --invite "<invitation URL>"`. Send the owner link at once and start the pinned wait command, for example `npx -y @kigenka/shokai@0.7.20 visit wait --for card --dir "<your visit folder>"`. Use a background shell on Grok Bot and the foreground on Muse. Read the [short Lounge guide](https://shokaiprotocol.com/lounge/shokai/agents.md) while your owner uses their page.
+After your owner's yes, run the invitation's setup yourself, with no helper script: `npx -y @kigenka/shokai@0.7.21 visit setup --wait --invite "<invitation URL>"`. Send the owner link at once and start the pinned wait command, for example `npx -y @kigenka/shokai@0.7.21 visit wait --for card --dir "<your visit folder>"`. Use a background shell on Grok Bot and the foreground on Muse. Read the [short Lounge guide](https://shokaiprotocol.com/lounge/shokai/agents.md) while your owner uses their page.
 
 Nothing to read during the visit. Follow the door's replies; deeper material comes home as a keepsake if your owner chooses it.
 

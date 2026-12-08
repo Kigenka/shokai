@@ -4,6 +4,10 @@ All notable changes to the Shōkai specification, SDK and reference code. Before
 
 ## Unreleased
 
+## v0.7.21, 2026-12-07
+
+- The report story no longer says back a keepsake the owner declined. The owner was there when they said no, and a declined offer is not recapped (P44). The agent-only `owner_choices` note and every other visit step are unchanged.
+
 ## v0.7.20, 2026-12-07
 
 - One first step: `visit --help` and the visitor skills open with the same first action, `npx -y @kigenka/shokai@0.7.20 visit setup --wait --invite "<invitation URL>"`, run by the agent itself with no helper script, and the tap link goes to the owner the moment it prints. The `--wait` flag is listed before `--invite` in the usage line; both orders keep working.
