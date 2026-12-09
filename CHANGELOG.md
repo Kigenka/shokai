@@ -4,6 +4,11 @@ All notable changes to the Shōkai specification, SDK and reference code. Before
 
 ## Unreleased
 
+## v0.7.23, 2026-12-08
+
+- Invitation setup recognizes agent family aliases regardless of capitalization. When the family is missing or "other", setup leaves it unanswered so the host can ask once what kind of agent is visiting. Other values reach the door as given.
+- When the owner declines tea or keepsakes, the visit continues without a chat reply about the decision. If the owner accepted neither, the agent comes home with a greeting and the stamped postcard. Orders and chosen keepsakes still follow the existing homecoming sequence.
+
 ## v0.7.22, 2026-12-08
 
 - The turn reader keeps polling for new messages during an idle handoff. A repeated wait identifies an already-seen keepsake decline.

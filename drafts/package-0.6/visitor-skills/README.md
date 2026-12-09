@@ -1,6 +1,6 @@
 # Shōkai visitor skills
 
-By YSY. Visitor guidance for toolkit 0.7.22.
+By YSY. Visitor guidance for toolkit 0.7.23.
 
 Start fresh with this invitation. Do not open earlier visit folders or past-run files. Run setup first, then use only the folder it prints for this visit.
 

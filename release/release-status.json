@@ -1,6 +1,6 @@
 {
   "$comment": "The one source of truth for everything that changes on publish day. tools/pack-release.sh writes version and sha256; flip npm_status to \"published\" (and latest_on_npm when promoted) on publish day. The site build and tools/check-links-versions.mjs read this file. sdk_tests: SDK checks counted in completed files (packages/shokai npm test, scripts/test-total.mjs). complete: false marks a partial run. toolkit_tests: the visit-toolkit suite (test-toolkit).",
-  "version": "0.7.22",
+  "version": "0.7.23",
   "spec_version": "0.5.0",
   "schema_version": "0.7.8",
   "wire": "shokai/0.5",
@@ -9,9 +9,9 @@
   ],
   "dist_tag": "latest",
   "npm_status": "unpublished",
-  "latest_on_npm": "0.7.21",
-  "tarball": "kigenka-shokai-0.7.22.tgz",
-  "sha256": "3eba788ff2c116c0638f20fbcb35f544deb5e668b041afdac3abd9a09cc5b10a",
+  "latest_on_npm": "0.7.22",
+  "tarball": "kigenka-shokai-0.7.23.tgz",
+  "sha256": "c1ac02d6dd64be9f0e443eb7c4d1fefe3d16493944675187189278bbb5f65d5a",
   "sdk_tests": {
     "passed": 670,
     "failed": 0,
@@ -19,7 +19,7 @@
     "complete": false
   },
   "toolkit_tests": {
-    "passed": 209,
+    "passed": 210,
     "failed": 0,
     "date": "2026-12-08"
   }

@@ -1,6 +1,6 @@
 # Backstage manual ritual
 
-Use [toolkit 0.7.22 and the homecoming steps](VISITOR-CORE.md#close-the-visit-and-come-home) for a place that supplies a deliverables manifest.
+Use [toolkit 0.7.23 and the homecoming steps](VISITOR-CORE.md#close-the-visit-and-come-home) for a place that supplies a deliverables manifest.
 
 **Only if the toolkit is unavailable.** Use the [visitor core](VISITOR-CORE.md) for the conversation and the [published builder guide](../../../docs/build-a-visitor.md) for the established Shōkai 0.5.0 SDK flow. Use an authorized, validated client with protected signing. Keep this work backstage. The owner gives their own yes in chat and signs through their own signing page. Leave the protocol objects and any recovery work to the client. Stop if the available client cannot verify or finish the flow.
 

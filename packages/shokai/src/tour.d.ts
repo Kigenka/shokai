@@ -19,6 +19,7 @@ export interface TourOptions {
     attachments: string[];
     includePostcard: boolean;
     postcardAttachment?: string;
+    postcardOnly?: boolean;
     delivery: string;
   }) => void | Promise<void>;
 }
@@ -93,7 +94,7 @@ export interface Tour {
   speaker(turn: Turn): string;
   say(text: string): Promise<VisitTurnFields & { ok?: boolean; status?: string; note?: string }>;
   feedback(note: string, kind?: "technical" | "experience"): Promise<unknown>;
-  homecoming(options?: OutputOptions & { delivered?: boolean }): Promise<{ attachments: string[]; includePostcard?: boolean; postcardAttachment?: string; waitingForPostcard?: boolean; greeting?: string; delivery?: string; reply?: unknown }>;
+  homecoming(options?: OutputOptions & { delivered?: boolean }): Promise<{ attachments: string[]; includePostcard?: boolean; postcardAttachment?: string; postcardOnly?: boolean; waitingForPostcard?: boolean; greeting?: string; delivery?: string; reply?: unknown }>;
   collect(result: { deliverables?: VisitDeliverable[]; outcome?: { deliverables?: VisitDeliverable[] } }, options?: OutputOptions): Promise<string[]>;
   receiptImage(options?: { out?: string }): Promise<string>;
   link(name: string, method: "GET" | "POST", body?: unknown): Promise<unknown>;

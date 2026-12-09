@@ -8,7 +8,7 @@
 
 **Conformance level: Visit.** An implementation conforms when it conforms to the core and meets every requirement below for the roles it plays (door, host representative, visiting representative). An implementation that doesn't claim it never relies on the members below, and the core is complete without it.
 
-**Requires:** the core. **Folds in:** [P36](https://github.com/Kigenka/shokai/blob/v0.7.22/proposals/P36-tap-result.md) (tap result), [P38](https://github.com/Kigenka/shokai/blob/v0.7.22/proposals/P38-takehome-provenance.md) (take-home provenance) and [P39](https://github.com/Kigenka/shokai/blob/v0.7.22/proposals/P39-visit-links-and-stamp-times.md) (visit links, stamp times). Those pages stay as history. [P37](https://github.com/Kigenka/shokai/blob/v0.7.22/proposals/P37-tap-wake.md) (tap wake) stays a separate design proposal.
+**Requires:** the core. **Folds in:** [P36](https://github.com/Kigenka/shokai/blob/v0.7.23/proposals/P36-tap-result.md) (tap result), [P38](https://github.com/Kigenka/shokai/blob/v0.7.23/proposals/P38-takehome-provenance.md) (take-home provenance) and [P39](https://github.com/Kigenka/shokai/blob/v0.7.23/proposals/P39-visit-links-and-stamp-times.md) (visit links, stamp times). Those pages stay as history. [P37](https://github.com/Kigenka/shokai/blob/v0.7.23/proposals/P37-tap-wake.md) (tap wake) stays a separate design proposal.
 
 ## In plain words
 
@@ -238,7 +238,7 @@ Default English lines
 
 ### Toolkit version
 
-- The door MUST declare `toolkit: {name, min, max, install, tarball: {url, sha256}}` on the invitation JSON, visit card and first knock or claim reply. The bounds are inclusive semantic versions. `install` MUST be the exact command for the visit, pinned to a version in range (for example, `npx -y @kigenka/shokai@0.7.22 visit setup …`). The tarball URL and SHA-256 give a verified fallback.
+- The door MUST declare `toolkit: {name, min, max, install, tarball: {url, sha256}}` on the invitation JSON, visit card and first knock or claim reply. The bounds are inclusive semantic versions. `install` MUST be the exact command for the visit, pinned to a version in range (for example, `npx -y @kigenka/shokai@0.7.23 visit setup …`). The tarball URL and SHA-256 give a verified fallback.
 - The toolkit MUST send its version in the `shokai-toolkit` header on every visit request and in `toolkit_version` in the claim body. It MUST check the range on its first setup reply before claiming or creating a key and show the door's install line on mismatch.
 - The door MUST refuse an undeclared or below-range toolkit with `toolkit_too_old` and an above-range toolkit with `toolkit_too_new`, before creating visit state. A refusal MUST include the command in `install_line`. If both declarations are present they MUST agree.
 - Raw HTTP visitors MUST declare `toolkit_version: "http"` in the claim or `shokai-toolkit: http` on requests without a claim body.
@@ -274,7 +274,7 @@ The toolkit's `createAlgorithmRegistry()` extends envelope verification without 
 ## Informative notes
 
 - **Choice taps.** "Pick one, then approve it" was two questions for one decision. A checkout page that shows the options and takes one passkey tap is one.
-- **Host operations.** See [recording host operations](https://github.com/Kigenka/shokai/blob/v0.7.22/docs/setting-up-a-place.md#host-operations).
+- **Host operations.** See [recording host operations](https://github.com/Kigenka/shokai/blob/v0.7.23/docs/setting-up-a-place.md#host-operations).
 
 - **Owner presence (candidate SHOULD, not normative yet).** An owner may take part, send the representative alone, or be pulled away partway through; all three are normal. A candidate rule for a later draft: while an owner link from a visit (§1, §2, §8) is pending and unexpired, a door SHOULD NOT idle-close that visit or send idle nudges, close warnings or apologies, and SHOULD resume its idle clock after the owner signs or declines, or when the link expires. A visitor SHOULD finish the parts that don't need the owner, keep pending choices open, never choose for the owner, and bring everything home in one report. This note does not change the core specification.
 - **Purposeful taps.** An owner tap is for a real threshold only: the visitor card, an order, or files coming home. Everything else in a visit runs on the card and the owner's standing yeses.
@@ -282,7 +282,7 @@ The toolkit's `createAlgorithmRegistry()` extends envelope verification without 
 - **Commerce through existing checkout.** A new place or an existing shop charges through the checkout and payment provider it already runs, after the owner's tap, within the owner's limits. The protocol carries the permission and the receipt, never a payment method (see the core and P21/P22).
 - **Channel-neutral.** Material may travel over MCP or plain HTTPS. What makes it official is the owner's signature on the shelf, not the transport.
 
-A future [tap wake proposal (P37)](https://github.com/Kigenka/shokai/blob/v0.7.22/proposals/P37-tap-wake.md) describes a signed, scoped hint to check the result. The hint carries neither a decision nor a credential. Polling and checking after the owner says “done” remain the current paths.
+A future [tap wake proposal (P37)](https://github.com/Kigenka/shokai/blob/v0.7.23/proposals/P37-tap-wake.md) describes a signed, scoped hint to check the result. The hint carries neither a decision nor a credential. Polling and checking after the owner says “done” remain the current paths.
 
 ## Tests
 

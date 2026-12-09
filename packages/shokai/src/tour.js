@@ -9,7 +9,7 @@ import { withOwnerPacing } from "./owner-pacing.js";
 import { validateHandoff } from "./handoff.js";
 import { cookieHeader, openAccess, protectionHint, readBoundedBody, requestJson, visitOwnerName, visitUrl, writeSecret } from "./visit.js";
 import { listingPlaceName, placeFromDoor, plainOwnerText, receiptRoom, tripReport, verifyTakeaway } from "./toolkit.js";
-import { SIGNED_QUIET, DELIVERED_QUIET, AFTER_LINK_QUIET, formatHomecomingScript, headingHomeGuidance, ownerChoices } from "./homecoming-script.js";
+import { SIGNED_QUIET, DELIVERED_QUIET, AFTER_LINK_QUIET, formatHomecomingScript, headingHomeGuidance, ownerChoices, postcardOnlyHomecoming } from "./homecoming-script.js";
 export { SIGNED_QUIET, DELIVERED_QUIET, AFTER_LINK_QUIET, formatHomecomingScript } from "./homecoming-script.js";
 
 async function readJson(path, optional = false) {
@@ -199,19 +199,20 @@ async function recordedManifestFiles(folder, leave, origin) {
 
 const HELPER_HANDOFF = "Agent only. If you are a helper, return the file paths to the agent speaking to the owner " +
   "as soon as this command finishes. That agent writes the homecoming.";
-const homecomingDelivery = (includePostcard, hasManifest = false) => `${HELPER_HANDOFF} Speak to your owner in this exact order. ` +
+const homecomingDelivery = (includePostcard, hasManifest = false, postcardOnly = false) => `${HELPER_HANDOFF} Speak to your owner in this exact order. ` +
   "Open with your own natural greeting in the owner's language. " +
   "Use the owner's name as given. In English, “I'm back, <owner>.” is fine (“I'm back.” without a usable name). " +
   "When the owner is Japanese, “Tadaima, <owner>.” or “ただいま、<owner>さん。” (tadaima, “I'm home”) is a natural choice. " +
   "Do not script a phrase that doesn't fit how you talk to them. " +
   (includePostcard ? "Send the stamped postcard image as a separate attachment and wait until it appears in your owner's chat. " : "") +
-  `${includePostcard ? "Once the postcard has landed, tell" : "Tell"} a 3–5 sentence story in the owner's language as a storyteller. ` +
-  "Give any Japanese words in the story in romaji with their English meanings. " +
-  "Tell the scene in your own words and name the tea if it was served. " +
-  "After the story, attach each chosen keepsake on its own, then the receipt last. Send nothing after the receipt. " +
-  "Keep amounts and receipt numbers in the receipt. Tell what you experienced and brought home. " +
-  "No purchase recap, file list, or narration of tool steps, waits, signature times, door admission, or that you acknowledged delivery. " +
-  "No technical notes for the owner. Leave them only with visit feedback if the place offers a drop. " +
+  (postcardOnly ? "Do not add a recap. " :
+    `${includePostcard ? "Once the postcard has landed, tell" : "Tell"} a 3–5 sentence story in the owner's language as a storyteller. ` +
+    "Give any Japanese words in the story in romaji with their English meanings. " +
+    "Tell the scene in your own words and name the tea if it was served. " +
+    "After the story, attach each chosen keepsake on its own, then the receipt last. Send nothing after the receipt. " +
+    "Keep amounts and receipt numbers in the receipt. Tell what you experienced and brought home. " +
+    "No purchase recap, file list, or narration of tool steps, waits, signature times, door admission, or that you acknowledged delivery. " +
+    "No technical notes for the owner. Leave them only with visit feedback if the place offers a drop. ") +
   (hasManifest ? "Run visit homecoming --delivered silently after the attachments reach the owner." : "");
 const HELD_DELIVERY = " If choices are still open, mention what is waiting before the receipt. Run visit collect when the owner taps later and hand over the verified files from this visit.";
 const hasHeldChoices = (held) => Object.values(held ?? {}).some((choice) =>
@@ -794,7 +795,8 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     const files = manifestAttachments(ready.attachments, pack.deliverables);
     readyEmitted = true;
     await onHomecomingReady({ event: "homecoming_ready", ...files,
-      delivery: "Agent only. The listed attachments are ready. Deliver each once.", ...ownerChoices(pack) });
+      delivery: "Agent only. The listed attachments are ready. Deliver each once.", ...ownerChoices(pack),
+      postcardOnly: postcardOnlyHomecoming(pack) });
   }
 
   async function conversationLeave({ out = join(dirname(path), "trip"), process } = {}) {
@@ -836,6 +838,7 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     });
     const refusals = takeaways.filter((item) => !item.kept);
     const recordedLeave = { ...left, ...(publicHost && { host_name: publicHost }), ...leaveManifestFields(pack.deliverables) };
+    if (!recordedLeave.owner_choice && pack.owner_choice) recordedLeave.owner_choice = pack.owner_choice;
     delete recordedLeave.take_home;
     delete recordedLeave.return_postcard;
     for (const kind of takeawayKinds) {
@@ -887,18 +890,19 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
       await saveGrant();
     }
     const late = hasHeldChoices(grant.held_choices) || trip.pending ? HELD_DELIVERY : "";
+    const postcardOnly = postcardOnlyHomecoming(pack);
     if (!pack.deliverables?.length) {
       const postcardAttachment = await savedPostcard(trip.image_path);
       const waitingForPostcard = !postcardAttachment && (!!pack.deliverables_pending || postcardStillExpected(trip));
       return { attachments: homecomingAttachments({ ...trip, image_path: postcardAttachment }, receipts),
         postcardAttachment, includePostcard: Boolean(postcardAttachment), waitingForPostcard,
-        delivery: homecomingDelivery(Boolean(postcardAttachment)) + (late || (pack.deliverables_pending ? " Run visit homecoming when the remaining files are ready." : "")) };
+        delivery: homecomingDelivery(Boolean(postcardAttachment), false, postcardOnly) + (late || (pack.deliverables_pending ? " Run visit homecoming when the remaining files are ready." : "")) };
     }
     const { attachments } = await prepareDeliverables(pack.deliverables, out);
     await recordVerifiedDeliverables(pack.deliverables, out);
     await rememberHomecomingFiles(pack.deliverables);
     const files = manifestAttachments(attachments, pack.deliverables);
-    return { ...files, delivery: homecomingDelivery(files.includePostcard, true) + late };
+    return { ...files, delivery: homecomingDelivery(files.includePostcard, true, postcardOnly) + late };
   }
 
   async function recordVerifiedDeliverables(rows, out) {
@@ -979,6 +983,9 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
     }) : saved ?? {};
     if (!delivered && (grant.ended_at || visitFinished(visit))) await onHeadingHome?.(headingHome());
     const pack = Array.isArray(visit.deliverables) || !grant.links?.take_home ? visit : await request(declared("take_home"), "GET");
+    const choiceRecord = pack.owner_choice ? pack : visit.owner_choice ? visit : saved;
+    const postcardOnly = postcardOnlyHomecoming(choiceRecord);
+    const choices = postcardOnly ? { postcardOnly, ...ownerChoices(choiceRecord) } : {};
     if (!pack.deliverables?.length) {
       const trip = await readJson(join(out, "trip.json"), true) ?? await readJson(join(dirname(path), "trip.json"), true);
       if (!trip && !pack.deliverables_pending) throw new Error("The visit has not supplied a deliverables manifest.");
@@ -987,17 +994,19 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
       const late = grant.held_choices || trip?.pending ? HELD_DELIVERY : "";
       const includePostcard = Boolean(postcardAttachment);
       const waitingForPostcard = !postcardAttachment && (!!pack.deliverables_pending || postcardStillExpected(trip));
-      const delivery = homecomingDelivery(includePostcard) + (late || (pack.deliverables_pending ? " Run visit homecoming when the remaining files are ready." : ""));
-      return { attachments, includePostcard, postcardAttachment, waitingForPostcard, delivery };
+      const delivery = homecomingDelivery(includePostcard, false, postcardOnly) + (late || (pack.deliverables_pending ? " Run visit homecoming when the remaining files are ready." : ""));
+      return { attachments, includePostcard, postcardAttachment, waitingForPostcard, delivery, ...choices };
     }
-    if (!delivered && (grant.ended_at || visitFinished(visit))) await announceReadyHomecoming(pack, out);
+    if (!delivered && (grant.ended_at || visitFinished(visit))) {
+      await announceReadyHomecoming({ ...pack, owner_choice: choiceRecord?.owner_choice }, out);
+    }
     const { attachments, delivered_sha256 } = await prepareDeliverables(pack.deliverables, out);
     if (!delivered) {
       await recordVerifiedDeliverables(pack.deliverables, out);
       await rememberHomecomingFiles(pack.deliverables);
       const files = manifestAttachments(attachments, pack.deliverables);
-      return { ...files,
-        delivery: homecomingDelivery(files.includePostcard, true) + (pack.held_choices || grant.held_choices ? HELD_DELIVERY : "") };
+      return { ...files, ...choices,
+        delivery: homecomingDelivery(files.includePostcard, true, postcardOnly) + (pack.held_choices || grant.held_choices ? HELD_DELIVERY : "") };
     }
     const action = visit.next_calls?.find(({ step, method }) => step === "homecoming" && method === "POST");
     const link = grant.links?.homecoming ?? action?.url;

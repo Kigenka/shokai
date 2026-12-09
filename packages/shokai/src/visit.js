@@ -17,7 +17,7 @@ import {
 } from "./index.js";
 import { checkTap, formatRecordedTime, listingPlaceName, placeNameFromDoor, readTapResult, receiptRoom, plainOwnerText, tapExpiryLine, tapOwnerLine, tapRecord, verifyTakeaway } from "./toolkit.js";
 import { declaredShelfOrigins, loadHostCard, namedHost, openTour, reportFromFiles, redactVisitText, redactReply } from "./tour.js";
-import { formatHomecomingScript, homecomingSendOrder, ownerChoices, SIGNED_QUIET, DELIVERED_QUIET, AFTER_LINK_QUIET } from "./homecoming-script.js";
+import { formatHomecomingScript, homecomingSendOrder, ownerChoices, postcardOnlyHomecoming, SIGNED_QUIET, DELIVERED_QUIET, AFTER_LINK_QUIET } from "./homecoming-script.js";
 import { shokaiFetch } from "./mcp.js";
 import { retryingFetch } from "./retry.js";
 import { visitShelf } from "./shelf.js";
@@ -369,11 +369,17 @@ async function inviteSetup(opts) {
   if (!["main", "helper"].includes(role)) throw new Error("Use --role main or helper.");
   if (agent === true) throw new Error("Use --agent <name>.");
   if (owner === true) throw new Error("Use --owner <name>.");
-  const suppliedFamily = opts.agentFamily ?? "other";
-  if (typeof suppliedFamily !== "string" || !suppliedFamily.trim()) throw new Error("Use --agent-family <family>.");
-  const aliases = new Map([["openai", "dot"], ["chatgpt", "dot"], ["grok", "grok-bot"], ["grokbot", "grok-bot"],
-    ["meta", "muse"], ["meta-ai", "muse"]]);
-  const family = aliases.get(suppliedFamily.trim().toLowerCase()) ?? suppliedFamily;
+  const suppliedFamily = opts.agentFamily;
+  if (suppliedFamily != null && typeof suppliedFamily !== "string") throw new Error("Use --agent-family <family>.");
+  const aliases = new Map([
+    ["dot", "dot"], ["openai", "dot"], ["chatgpt", "dot"],
+    ["grok-bot", "grok-bot"], ["grok", "grok-bot"], ["grokbot", "grok-bot"],
+    ["muse", "muse"], ["meta", "muse"], ["meta-ai", "muse"], ["muse by meta", "muse"],
+    ["openclaw", "openclaw"], ["hermes", "hermes"], ["duet", "duet"], ["gemini", "gemini"],
+  ]);
+  const familyKey = suppliedFamily?.trim().toLowerCase();
+  // Unknown values pass through as before (the door maps them); a missing value or "other" is left unanswered so the host asks once.
+  const family = aliases.get(familyKey) ?? (familyKey && familyKey !== "other" ? suppliedFamily.trim() : undefined);
   const url = visitUrl(opts.invite, "--invite");
   if (!url.pathname.endsWith(".json")) url.pathname += ".json";
   const fetchFn = toolkitFetch(opts.fetch);
@@ -394,7 +400,7 @@ async function inviteSetup(opts) {
   const representative = representativePublic(key);
   const response = await requestJson(fetchFn, jar, claimUrl.href, { method: "POST", body: {
     code, representative, agent_name: agent, owner_name: owner, preferred_language: language, agent_role: role,
-    agent_kind: { family, role: role === "helper" ? "background" : "main" }, owner_reach: reach, ...fields, toolkit_version: TOOLKIT_VERSION,
+    agent_kind: { ...(family && { family }), role: role === "helper" ? "background" : "main" }, owner_reach: reach, ...fields, toolkit_version: TOOLKIT_VERSION,
   } }).catch(() => { throw new Error("I could not reach the invitation claim endpoint."); });
   const claim = response.data;
   checkToolkit(claim, url.href.replace(/\.json(?=[?#]|$)/, ""));
@@ -1854,9 +1860,8 @@ async function runOwnerWait(f, common, io, collect, onHandoff) {
       };
       if (result.status !== "signed") {
         event.next = kind === "card" ? "End this visit. Start a fresh visit if the owner asks to go." : readTurnsNext;
-        event.say_to_owner = ownerWaitEnding(result.status, kind, common.language);
-        // 0726: a no to tea or keepsakes is a normal answer. The visit goes on, so say so and exit 0.
         if (result.status === "declined" && kind !== "card") event.note = "declined, continue with visit turns";
+        else event.say_to_owner = ownerWaitEnding(result.status, kind, common.language);
       } else if (kind === "card") {
         event.next = grant ? "Read the saved grant and continue with visit go." : "visit knock --follow-sent";
         event.knocked = false;
@@ -2326,7 +2331,8 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         if (send_order.length) homecomingAnnounced = true;
         return { send_order, ...(f.json === true && { homecoming_script }) };
       };
-      const readyHomecoming = (result) => out(JSON.stringify({ ...result, ...homecomingDetails(result) }));
+      const readyHomecoming = ({ postcardOnly, ...result }) =>
+        out(JSON.stringify({ ...result, ...homecomingDetails({ ...result, postcardOnly }) }));
       flow = visitHandoffFlow(f, common, io, { open: () => tour, read: (after) => showTurns({ after }) });
       tour = await openTour({ ...common, grant: f.grant, onHeadingHome: headingHome,
         onHandoff: ["turns", "say", "get", "go", "leave"].includes(cmd) ? flow.capture : undefined,
@@ -2401,11 +2407,11 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         }
         return (await flow.continueWait(waiting, wait > 0 ? remaining : undefined)) ?? 0;
       } else if (cmd === "homecoming") {
-        const result = await tour.homecoming({ ...options, delivered: f.delivered === true });
+        const { postcardOnly, ...result } = await tour.homecoming({ ...options, delivered: f.delivered === true });
         if (f.delivered) {
           out(f.json === true ? JSON.stringify({ ...result, agent_only: DELIVERED_QUIET }) : DELIVERED_QUIET);
         } else {
-          await outputReply({ ...result, ...homecomingDetails(result) });
+          await outputReply({ ...result, ...homecomingDetails({ ...result, postcardOnly }) });
         }
       } else if (cmd === "say") {
         await outputReply(await tour.say(f.text ?? f._.join(" ")));
@@ -2433,7 +2439,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         if (result.files) {
           if (f.json !== true && result.pending) out(KEEPSAKES_PENDING);
           out(JSON.stringify({ files: result.files, attachments: result.attachments, delivery: result.delivery,
-            ...homecomingDetails(result), ...ownerChoices(result.reply),
+            ...homecomingDetails({ ...result, postcardOnly: postcardOnlyHomecoming(result.reply) }), ...ownerChoices(result.reply),
             ...(f.json === true && result.pending && { agent_only: KEEPSAKES_PENDING }) }));
         } else {
           await outputReply(result, 2);
@@ -2471,6 +2477,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
         includePostcard: Boolean(result.protocol.image_path),
         waitingForPostcard: result.waitingForPostcard,
         story: result.protocol.pending ? null : result.text,
+        postcardOnly: postcardOnlyHomecoming(result.leave),
       };
       const homecoming_script = formatHomecomingScript(script);
       const send_order = homecomingSendOrder(script);

@@ -36,7 +36,7 @@ test("invitation setup saves private state and supports the optional tap check",
         assert.ok(representative.public_key);
         assert.ok(body.code === code);
         delete body.code;
-        assert.deepEqual(body, { agent_name: "Noor", preferred_language: "fr-CA", agent_role: role, agent_kind: { family: "other", role: role === "helper" ? "background" : "main" }, owner_name: "Mara Bramble", owner_reach: "turn_end", extra: { ok: true }, color: "green", toolkit_version: VERSION });
+        assert.deepEqual(body, { agent_name: "Noor", preferred_language: "fr-CA", agent_role: role, agent_kind: { role: role === "helper" ? "background" : "main" }, owner_name: "Mara Bramble", owner_reach: "turn_end", extra: { ok: true }, color: "green", toolkit_version: VERSION });
         return Response.json({ card: {}, owner_name: { name: "Name on the invitation" }, mandate: {}, tea_mandate: {}, places: origin + "/places", place,
           standing_instruction: "Private guidance", update_mode: "report_after",
           owner_follow: { url: journey, message: "Follow the visit at " + origin + "/private-follow" },
@@ -604,10 +604,19 @@ test("invitation setup maps claim fields and sends the declared agent family", a
   assert.deepEqual([saved.language, saved.agent_name, saved.owner_name], ["ja", "Ren", "Mara"]);
 
   for (const [alias, family] of [["openai", "dot"], ["grok", "grok-bot"], ["grokbot", "grok-bot"],
-    ["meta", "muse"], ["meta-ai", "muse"], ["openclaw", "openclaw"]]) {
+    ["meta", "muse"], ["meta-ai", "muse"], ["Muse by Meta", "muse"], ["MUSE", "muse"], ["DOT", "dot"],
+    ["GROK-BOT", "grok-bot"], ["CHATGPT", "dot"], ["openclaw", "openclaw"]]) {
     assert.equal(await runVisitCli([...args, "--agent-family", alias], io), 0, output.at(-1));
     assert.deepEqual(claim.agent_kind, { family, role: "main" });
   }
+
+  for (const flags of [[], ["--agent-family", "other"], ["--agent-family", " OTHER "]]) {
+    assert.equal(await runVisitCli([...args, ...flags], io), 0, output.at(-1));
+    assert.deepEqual(claim.agent_kind, { role: "main" });
+  }
+  // An unknown value still reaches the door as given; the door maps it (and treats "other" as unanswered).
+  assert.equal(await runVisitCli([...args, "--agent-family", "Zuck"], io), 0, output.at(-1));
+  assert.deepEqual(claim.agent_kind, { family: "Zuck", role: "main" });
 
   const agentKind = { family: "gemini", role: "main" };
   assert.equal(await runVisitCli([...args, "--field", 'agent_name="Noor"', "--field", "agent_kind=" + JSON.stringify(agentKind)], io), 0);

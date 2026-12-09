@@ -10,4 +10,5 @@ export function formatHomecomingScript(input?: {
   homecoming?: string[];
   story?: string;
   includePostcard?: boolean;
+  postcardOnly?: boolean;
 }): string[];
