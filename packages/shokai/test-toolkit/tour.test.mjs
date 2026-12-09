@@ -24,8 +24,49 @@ async function fixture(t, fields = {}) {
     assert.ok(!line.includes(token), "Visit token appeared in CLI output");
     output.push(line);
   };
-  return { dir, path, output, run: (args, fetch) => runVisitCli([...args, "--dir", dir], { out: capture, err: capture, fetch }) };
+  return { dir, path, output, run: (args, fetch, clock) =>
+    runVisitCli([...args, "--dir", dir], { out: capture, err: capture, fetch, ...clock }) };
 }
+
+test("turns --wait polls through idle handoffs until a turn or the deadline", async (t) => {
+  const f = await fixture(t, { visit_id: "fixture-visit", next: null, links: { turns: origin + "/turns" } });
+  const idle = { v: 1, state: "your_turn", line: "Read any new turns.", do: [] };
+  const hostWait = { v: 1, state: "waiting_on_host", line: "The host is joining.", resend: false,
+    retry_after_s: 2, do: [{ op: "wait", for: "host", retry_after_s: 2 }] };
+  let now = 0;
+  const clock = { now: () => now, sleep: async (ms) => { now += ms; } };
+  const turn = { n: 1, who: "Akari", from: "host", text: "Welcome to the lounge." };
+  const polls = [];
+  assert.equal(await f.run(["turns", "--wait", "90"], async (url) => {
+    polls.push(now);
+    assert.equal(new URL(url).searchParams.get("after"), "0");
+    return json({ turns: now < 4000 ? [] : [turn], handoff: now === 2000 ? hostWait : idle });
+  }, clock), 0);
+  assert.deepEqual(polls, [0, 2000, 4000]);
+  assert.deepEqual(f.output, ["Akari: Welcome to the lounge."]);
+
+  f.output.length = 0;
+  assert.equal(await f.run(["turns", "--wait", "90"], async (url) => {
+    assert.equal(new URL(url).searchParams.get("after"), "1");
+    return json({ turns: [], handoff: idle });
+  }, clock), 0);
+  assert.equal(now, 94_000);
+  assert.deepEqual(f.output, ["No new turns arrived."]);
+});
+
+test("the Tea Counter turn tells the guest to open it and rewords older gift card copy", async (t) => {
+  const f = await fixture(t, { next: null, links: { turns: origin + "/turns" } });
+  const text = "Your retell is accepted. At the Tea Counter, call see_menu for the pretend guest gift card.";
+  const fetch = async () => json({ turns: [{ n: 1, from: "host", text }] });
+  assert.equal(await f.run(["turns"], fetch), 0);
+  assert.match(f.output[0], /call see_menu for the guest gift card/);
+  assert.match(f.output[1], /open the counter yourself\. Do not wait for the host to invite you\./);
+  assert.doesNotMatch(f.output.join("\n"), /pretend/i);
+  assert.equal(await f.run(["turns", "--all", "--json"], fetch), 0);
+  const result = JSON.parse(f.output.at(-1));
+  assert.equal(result.turns[0].text, text.replace("pretend ", ""));
+  assert.match(result.agent_only, /open the counter yourself\./);
+});
 
 test("closing turns tell the agent to head home before leaving, including a closed door", async (t) => {
   const f = await fixture(t, { next: null, links: { turns: origin + "/turns", say: origin + "/say" } });

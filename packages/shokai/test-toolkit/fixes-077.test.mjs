@@ -181,7 +181,7 @@ test("the manifest delivers the journey's files in order and sends homecoming on
   const prepared = await tour.homecoming();
   assert.deepEqual(await Promise.all(prepared.attachments.map((path) => readFile(path))), files.map(([, bytes]) => bytes));
   assert.match(prepared.delivery, /^Agent only\..*helper, return the file paths.*That agent writes the homecoming/);
-  assert.match(prepared.delivery, /natural greeting.*I'm back, <owner>\..*Send the stamped postcard image as a separate attachment.*wait until it appears.*tell a 3–5 sentence story.*After the story, attach the purchase confirmation.*chosen keepsakes.*one gracious line/);
+  assert.match(prepared.delivery, /natural greeting.*I'm back, <owner>\..*Send the stamped postcard image as a separate attachment.*wait until it appears.*tell a 3–5 sentence story.*After the story, attach each chosen keepsake on its own, then the receipt last\. Send nothing after the receipt/);
   assert.match(prepared.delivery, /No purchase recap, file list, or narration of tool steps, waits, signature times, door admission, or that you acknowledged delivery\./);
   assert.match(prepared.delivery, /run visit homecoming --delivered silently after the attachments reach the owner/i);
   assert.equal(acknowledgments.length, 0);

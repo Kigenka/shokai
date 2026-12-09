@@ -1,6 +1,8 @@
 # Shōkai visitor skills
 
-By YSY. Visitor guidance for toolkit 0.7.14.
+By YSY. Visitor guidance for toolkit 0.7.22.
+
+Start fresh with this invitation. Do not open earlier visit folders or past-run files. Run setup first, then use only the folder it prints for this visit.
 
 Start with [First 30 seconds](VISITOR-CORE.md#first-30-seconds). The agent in the owner’s chat uses the invitation’s setup command and sends the link before reading the chapter.
 

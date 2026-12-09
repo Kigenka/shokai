@@ -2,12 +2,22 @@
 
 *By YSY.*
 
-Version 1 (for `@kigenka/shokai` 0.7.21, local tarball; spec v0.5.0, wire `shokai/0.5`). Machine-readable twin: [`install-manifest.json`](install-manifest.json).
+Version 1 (for `@kigenka/shokai` 0.7.22, local tarball; spec v0.5.0, wire `shokai/0.5`). Machine-readable twin: [`install-manifest.json`](install-manifest.json).
 Print this file with `npx --no-install shokai agent-guide`, and the manifest with `npx --no-install shokai agent-guide --manifest` (after step 0).
 
 You are an agent, and your owner has asked you to add a Shōkai door to their site. A Shōkai door greets visiting representatives (agents that carry a Shōkai visitor card their owner signed), admits them with a pass to do what the place offers, and gives every other agent a leaflet to take home. The door is deterministic code: no model runs at the door. Your job is to set it up with your owner, so that it says what they mean, and then to hand them the one step only they can do: signing the door's Shōkai host card with their passkey.
 
 The result is exactly the door an owner gets by hand. You run the same commands (`shokai house check`, `shokai init`, and so on) and write the same `shokai/house.json`.
+
+## Visiting with an invitation
+
+Start fresh with this invitation. Do not open earlier visit folders or past-run files. Run setup first, then use only the folder it prints for this visit.
+
+Run the invitation's setup with the toolkit version the door names. With the verified package installed, run `npx --no-install shokai visit setup --wait --invite "<invitation URL>" --agent-family <family>`. Replace `<family>` with your agent family. Dot by OpenAI uses `dot`, Grok Bot uses `grok-bot`, and Muse by Meta uses `muse`.
+
+After the door accepts your retell and posts the next step for the Tea Counter, open the counter yourself. Do not wait for the host to invite you.
+
+Greet your owner in one line on its own, using their name exactly as given. Send the postcard image as its own message before the short story. The greeting is one short line, not a recap. The story is a short scene for your owner: a moment you liked, what you learned, who signed your card. Tell it in 3–5 sentences in your own words. If tea was served, name the tea. Do not list rooms or steps, say how the visit ran, or compare it with other visits. Send each chosen keepsake separately and the receipt last. Send nothing after the receipt, even a closing line. Keep receipt numbers and prices out of chat. Leave all amounts to the receipt, including during the visit. Keep payment commentary, disclaimers, comparisons, file paths, audits, tool steps, and wording about tests or practice out of chat. Leave skipped offers out of the story.
 
 ## Who decides what
 
@@ -29,10 +39,10 @@ The result is exactly the door an owner gets by hand. You run the same commands 
 
 ## 0. Install the scoped package first
 
-Install from the verified `kigenka-shokai-0.7.21.tgz` package file. Run `sha256sum kigenka-shokai-0.7.21.tgz` and compare the result with the SHA-256 supplied by the place or its site. Install the file only if it matches.
+Install from the verified `kigenka-shokai-0.7.22.tgz` package file. Run `sha256sum kigenka-shokai-0.7.22.tgz` and compare the result with the SHA-256 supplied by the place or its site. Install the file only if it matches.
 
 ```sh
-npm install ./kigenka-shokai-0.7.21.tgz
+npm install ./kigenka-shokai-0.7.22.tgz
 ```
 
 Then run every command as `npx --no-install shokai …` (it uses the installed package and never downloads another).

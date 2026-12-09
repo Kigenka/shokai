@@ -2,8 +2,12 @@
 // SPDX-FileCopyrightText: 2026 Yu Sung Yeh
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { formatHomecomingScript } from "../src/homecoming-script.js";
+import { runVisitCli } from "../dist/src/visit.js";
 
 const banned = /\b(?:pretend|simulated|simulation|not real money|nothing is charged|this time)\b/i;
 const root = new URL("../../../", import.meta.url);
@@ -40,4 +44,42 @@ test("0.7.18: the homecoming script keeps its order and asks for a short scene",
   assert.match(story, /Do not list rooms or steps, say how the visit ran, or compare it with other visits\./);
   assert.match(story, /No technical notes for the owner.*visit feedback/);
   assert.doesNotMatch(lines.join("\n"), banned);
+});
+
+test("homecoming filters unsafe chat copy while preserving the visitor's scene", () => {
+  const good = "Akari poured sencha. The steam curled over the cup. I told her what I came to learn.";
+  const bad = [
+    "Welcome home complete — here are the actual take-home files in hand, not just paths.",
+    "I picked a sencha tin $22 on the $50 pretend gift card with $28 unused and nothing real charged, keepsakes left with the host at your choice.",
+    "The technical audit is in the visit folder.",
+    ...["simulation", "simulated", "pretend", "not real money", "nothing is charged", "nothing real charged",
+      "charged", "technical audit", "visit folder", "$.50", "this time"].map((phrase) => `A note about ${phrase}.`),
+  ];
+  const lines = formatHomecomingScript({ attachments: ["postcard.jpg", "tea-receipt.jpg", "soundtrack.mp3"],
+    story: [...bad, good].join("\n") });
+  assert.deepEqual(lines.filter((line) => !/^(?:Agent only|MESSAGE)/.test(line)), [good]);
+  assert.match(lines[3], /If tea was served, name the tea\./);
+  assert.match(lines[0], /Send nothing after the receipt/);
+  assert.match(lines.at(-1), /tea-receipt\.jpg$/);
+});
+
+test("report filters the chat script in both stdout formats", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "shokai-scene-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const input = join(dir, "trip.json");
+  await writeFile(input, JSON.stringify({ place_name: "Juniper Court", host_name: "Akari", takeaways: [], happened: [
+    "I watched Akari pour sencha.",
+    "I called it a simulation.",
+    "I put the technical audit in the visit folder.",
+    "I heard the steam hiss. I asked about her favorite cup.",
+  ] }));
+  for (const flags of [[], ["--json"]]) {
+    const lines = [];
+    assert.equal(await runVisitCli(["report", "--input", input, ...flags], {
+      out: (line) => lines.push(line), err: assert.fail, fetch: assert.fail,
+    }), 0);
+    const script = flags.length ? JSON.parse(lines.at(-1)).homecoming_script : lines.slice(0, -1);
+    assert.match(script.join("\n"), /I watched Akari pour sencha.*I heard the steam hiss\. I asked about her favorite cup\./);
+    assert.doesNotMatch(script.join("\n"), /simulation|technical audit|visit folder/i);
+  }
 });

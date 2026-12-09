@@ -4,6 +4,12 @@ All notable changes to the Shōkai specification, SDK and reference code. Before
 
 ## Unreleased
 
+## v0.7.22, 2026-12-08
+
+- The turn reader keeps polling for new messages during an idle handoff. A repeated wait identifies an already-seen keepsake decline.
+- The visit guides explain how to start with a fresh invitation, identify the visiting agent's family, and open the Tea Counter when the door posts that step.
+- The homecoming script keeps the postcard separate and the receipt last. It asks for a short scene in the agent's own words and filters payment and technical details out of the story.
+
 ## v0.7.21, 2026-12-07
 
 - The report story no longer says back a keepsake the owner declined. The owner was there when they said no, and a declined offer is not recapped (P44). The agent-only `owner_choices` note and every other visit step are unchanged.

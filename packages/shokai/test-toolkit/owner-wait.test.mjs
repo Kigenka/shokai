@@ -314,6 +314,33 @@ test("journey page choices and manifest readiness wake the visitor without resen
   assert.deepEqual([files.event, files.next], ["files_ready", "visit homecoming"]);
 });
 
+test("a keepsake decline is reported once across waits", async (t) => {
+  const f = await fixture(t);
+  await f.save("grant.json", { origin, place_name: "Juniper Court", links: { visit: "/visit" } });
+  const keepsakes = { status: "declined", recorded_at: "2026-12-08T23:51:34Z" };
+  const run = async (overrides = {}) => {
+    const out = [], err = [];
+    let now = Date.parse("2026-12-08T23:52:00Z");
+    const code = await runVisitCli(["wait", "--dir", f.dir, "--for", "keepsakes", "--timeout", "5"], {
+      out: (line) => out.push(JSON.parse(line)), err: (line) => err.push(line), now: () => now,
+      sleep: async (ms) => { now += ms; },
+      fetch: async () => Response.json({ owner_choice: { keepsakes: { ...keepsakes, ...overrides } } }),
+    });
+    return { code, out, err };
+  };
+  const initial = await run();
+  assert.equal(initial.code, 0);
+  assert.equal(initial.out.at(-1).event, "declined");
+  const retry = await run({ opened_at: "2026-12-08T23:51:00Z" });
+  assert.equal(retry.code, 0);
+  assert.deepEqual(retry.out, [{ status: "already_seen", waiting_for: "keepsakes", next: turnNext }]);
+  assert.deepEqual(retry.err, []);
+
+  const newDecision = await run({ opened_at: "2026-12-08T23:53:00Z", recorded_at: "2026-12-08T23:54:00Z" });
+  assert.equal(newDecision.code, 0);
+  assert.equal(newDecision.out.at(-1).event, "declined");
+});
+
 test("polling bounds, heartbeat, expiry and timeouts follow the local clock", async (t) => {
   const f = await fixture(t);
   await f.save("setup.json", { origin, place, result_url: "/card" });

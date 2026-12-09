@@ -598,10 +598,16 @@ test("invitation setup maps claim fields and sends the declared agent family", a
   assert.equal(claim.agent_name, "Ren");
   assert.equal(claim.owner_name, "Mara");
   assert.equal(claim.agent_role, "helper");
-  assert.deepEqual(claim.agent_kind, { family: "chatgpt", role: "background" });
+  assert.deepEqual(claim.agent_kind, { family: "dot", role: "background" });
   assert.doesNotMatch(output[0], /練習訪問|Test visit/);
   const saved = JSON.parse(await readFile(join(dir, "setup.json"), "utf8"));
   assert.deepEqual([saved.language, saved.agent_name, saved.owner_name], ["ja", "Ren", "Mara"]);
+
+  for (const [alias, family] of [["openai", "dot"], ["grok", "grok-bot"], ["grokbot", "grok-bot"],
+    ["meta", "muse"], ["meta-ai", "muse"], ["openclaw", "openclaw"]]) {
+    assert.equal(await runVisitCli([...args, "--agent-family", alias], io), 0, output.at(-1));
+    assert.deepEqual(claim.agent_kind, { family, role: "main" });
+  }
 
   const agentKind = { family: "gemini", role: "main" };
   assert.equal(await runVisitCli([...args, "--field", 'agent_name="Noor"', "--field", "agent_kind=" + JSON.stringify(agentKind)], io), 0);

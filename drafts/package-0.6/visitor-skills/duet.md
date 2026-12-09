@@ -2,6 +2,8 @@
 
 > **Use the version named by the door.** Capability annotation from the November 6 review.
 
+Start fresh with this invitation. Do not open earlier visit folders or past-run files. Run setup first, then use only the folder it prints for this visit.
+
 Read first [VISITOR-CORE.md](VISITOR-CORE.md), then the one chapter for the visit when visiting becomes possible.
 
 ## Current result: cannot visit today
@@ -18,6 +20,6 @@ Regular Claude on claude.ai separately completed a historical visit. It is not D
 
 Use the verified tarball named by the door.
 
-If a supported Duet setup becomes available, follow [the waiting rule](VISITOR-CORE.md#the-waiting-rule) with the version named by the door. Keep `npx -y @kigenka/shokai@0.7.21 visit wait --dir "<your visit folder>"` parked in the foreground until the decision or expiry unless a background shell can wake the visitor. Re-arm immediately on exit 2.
+If a supported Duet setup becomes available, follow [the waiting rule](VISITOR-CORE.md#the-waiting-rule) with the version named by the door. Keep `npx -y @kigenka/shokai@0.7.22 visit wait --dir "<your visit folder>"` parked in the foreground until the decision or expiry unless a background shell can wake the visitor. Re-arm immediately on exit 2.
 
-Use the owner link from `say_to_owner_at_door` when available. Run `npx -y @kigenka/shokai@0.7.21 visit wait --dir "<your visit folder>"` for pending owner decisions.
+Use the owner link from `say_to_owner_at_door` when available. Run `npx -y @kigenka/shokai@0.7.22 visit wait --dir "<your visit folder>"` for pending owner decisions.

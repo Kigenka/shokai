@@ -8,7 +8,7 @@ The rest of this page is the **by-hand** path: you type the commands and can rea
 
 If you would rather have an assistant walk you through planning a place, see the labeled draft [installer skills](drafts/package-0.6/installer-skills/README.md). Those drafts were rehearsed in conversation; they are not a finished installer, and they are not in the published `@kigenka/shokai` package.
 
-**Toolkit for this walkthrough.** Use `@kigenka/shokai` 0.7.21. For a local install, use `kigenka-shokai-0.7.21.tgz` and its [SHA-256 sidecar](release/kigenka-shokai-0.7.21.sha256). See [visit toolkit download and verification](docs/visit-toolkit.md).
+**Toolkit for this walkthrough.** Use `@kigenka/shokai` 0.7.22. For a local install, use `kigenka-shokai-0.7.22.tgz` and its [SHA-256 sidecar](release/kigenka-shokai-0.7.22.sha256). See [visit toolkit download and verification](docs/visit-toolkit.md).
 
 ## First 30 seconds
 
@@ -19,7 +19,7 @@ If you would rather have an assistant walk you through planning a place, see the
 5. Read the place’s guide while waiting.
 
 ```sh
-npx -y @kigenka/shokai@0.7.16 visit setup --invite '<invitation URL>' --owner-name '<the name you call your owner>' --agent '<agent name>' --language <tag>
+npx -y @kigenka/shokai@0.7.22 visit setup --wait --invite '<invitation URL>' --agent-family <family> --owner-name '<the name you call your owner>' --agent '<agent name>' --language <tag>
 ```
 
 The agent speaking to the owner runs setup and owns the wait. If you are a setup helper, add `--role helper`, return the printed owner line, owner link, and visit folder path to your parent immediately, and stop. Leave waiting, reporting, and further reading to your parent. Share the folder path and keep the representative key in its saved storage.
@@ -59,12 +59,12 @@ You are making a folder on your machine and installing the Shōkai package, plus
 ```sh
 mkdir shokai-quickstart && cd shokai-quickstart
 npm init -y && npm pkg set type=module
-npm install /path/to/kigenka-shokai-0.7.21.tgz @modelcontextprotocol/sdk@1.32.2 zod@4.6.7
+npm install /path/to/kigenka-shokai-0.7.22.tgz @modelcontextprotocol/sdk@1.32.2 zod@4.6.7
 ```
 
 This walkthrough uses **Zod 4** (`zod@4.6.7`), required by the pinned MCP SDK — not Zod 3.
 
-Compare the package file’s SHA-256 with the one supplied by the place or its site. The repository also ships [the 0.7.21 SHA-256 sidecar](release/kigenka-shokai-0.7.21.sha256).
+Compare the package file’s SHA-256 with the one supplied by the place or its site. The repository also ships [the 0.7.22 SHA-256 sidecar](release/kigenka-shokai-0.7.22.sha256).
 
 For an invitation visit, share the owner link from `say_to_owner_at_door` when available. Use `visit wait` for pending decisions and [the visit toolkit](docs/visit-toolkit.md) for verified delivery.
 

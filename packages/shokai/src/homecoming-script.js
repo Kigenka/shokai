@@ -53,7 +53,8 @@ function storyForChat(story) {
   if (typeof story !== "string") return "";
   return story.split(/(?<=[.!?。！？])\s+|\n+/u).filter((sentence) =>
     !/[$€£¥]\s*\d|\b\d+(?:\.\d+)?\s*(?:USD|EUR|GBP|JPY)\b|\b[A-Z0-9]{3,}(?:-[A-Z0-9]{3,})+\b|\breceipt (?:number|no\.?|id)\b/i.test(sentence) &&
-    !/\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|several|many|first|second|third)\s+(?:visits?|runs?|tests?)\b|\b(?:test run|test visit|replay)\b|\bthis time\b/i.test(sentence)).join(" ").trim();
+    !/\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|several|many|first|second|third)\s+(?:visits?|runs?|tests?)\b|\b(?:test run|test visit|replay)\b|\bthis time\b/i.test(sentence) &&
+    !/\b(?:simulation|simulated|pretend|not\s+real\s+money|nothing\s+is\s+charged|nothing\s+real\s+charged|charged|audit|visit\s+folder|file paths?|not just paths|take[- ]home files|keepsakes? (?:left|stayed) with)\b|\$\s*(?:\d|\.\d)/i.test(sentence)).join(" ").trim();
 }
 
 export function formatHomecomingScript({ delivery, story, ...options } = {}) {
@@ -65,16 +66,15 @@ export function formatHomecomingScript({ delivery, story, ...options } = {}) {
   const total = order.length;
   const chatStory = storyForChat(story);
   return [
-    "Agent only. Keep receipt numbers or prices out of chat. The receipt image carries them. Leave out commentary about runs, visits, tests, or counts. Send each message on its own, in this order.",
+    ["Agent only. Keep receipt numbers or prices and other amounts out of chat. Leave them to the receipt. Keep payment commentary, disclaimers, comparisons, tool steps, audits, file paths, and test or practice wording out of chat. Tell what you experienced and brought home. Send each message on its own, in this order. Send nothing after the receipt, even a closing line.", delivery].filter(Boolean).join(" "),
     `MESSAGE 1 of ${total}: greeting only. Greet your owner in one short line in your own natural words and their language. Use your owner's name exactly as given.`,
     postcard
       ? `MESSAGE 2 of ${total}: postcard only. Attach this image on its own: ${postcard}. Wait until it appears in your owner's chat before sending the story.`
       : `MESSAGE 2 of ${total}: postcard only. Skip this message if the place supplied no postcard.`,
-    `MESSAGE 3 of ${total}: story only. Tell the visit in 3–5 sentences in your owner's language, as a short scene (a moment you liked, what you learned, who signed your card), not a recap. Do not list rooms or steps, say how the visit ran, or compare it with other visits. Speak only of this visit, with no word that compares it to an earlier one. No technical notes for the owner. Leave them only with visit feedback if the place offers a drop.`,
+    `MESSAGE 3 of ${total}: story only. Tell the visit in 3–5 sentences in your owner's language, as a short scene (a moment you liked, what you learned, who signed your card), not a recap. Use your own words. If tea was served, name the tea. Do not list rooms or steps, say how the visit ran, or compare it with other visits. Speak only of this visit, with no word that compares it to an earlier one. No technical notes for the owner. Leave them only with visit feedback if the place offers a drop.`,
     ...(chatStory ? [chatStory] : []),
     ...order.slice(3).map(({ message, attachments: [file] }) => file
       ? `MESSAGE ${message} of ${total}: files only. Attach this file on its own: ${file}`
       : `MESSAGE ${message} of ${total}: files only. Skip this message if there are no remaining files.`),
-    ...(delivery ? [delivery] : []),
   ];
 }

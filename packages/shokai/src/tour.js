@@ -6,6 +6,7 @@ import { collectDeliverables, savedShelfReports, verifyShelf } from "./shelf.js"
 import { openLedger } from "./ledger.js";
 import { retryingFetch } from "./retry.js";
 import { withOwnerPacing } from "./owner-pacing.js";
+import { validateHandoff } from "./handoff.js";
 import { cookieHeader, openAccess, protectionHint, readBoundedBody, requestJson, visitOwnerName, visitUrl, writeSecret } from "./visit.js";
 import { listingPlaceName, placeFromDoor, plainOwnerText, receiptRoom, tripReport, verifyTakeaway } from "./toolkit.js";
 import { SIGNED_QUIET, DELIVERED_QUIET, AFTER_LINK_QUIET, formatHomecomingScript, headingHomeGuidance, ownerChoices } from "./homecoming-script.js";
@@ -200,17 +201,19 @@ const HELPER_HANDOFF = "Agent only. If you are a helper, return the file paths t
   "as soon as this command finishes. That agent writes the homecoming.";
 const homecomingDelivery = (includePostcard, hasManifest = false) => `${HELPER_HANDOFF} Speak to your owner in this exact order. ` +
   "Open with your own natural greeting in the owner's language. " +
-  "In English, “I'm back, <owner>.” is fine (“I'm back.” without a usable name). " +
+  "Use the owner's name as given. In English, “I'm back, <owner>.” is fine (“I'm back.” without a usable name). " +
   "When the owner is Japanese, “Tadaima, <owner>.” or “ただいま、<owner>さん。” (tadaima, “I'm home”) is a natural choice. " +
   "Do not script a phrase that doesn't fit how you talk to them. " +
   (includePostcard ? "Send the stamped postcard image as a separate attachment and wait until it appears in your owner's chat. " : "") +
   `${includePostcard ? "Once the postcard has landed, tell" : "Tell"} a 3–5 sentence story in the owner's language as a storyteller. ` +
   "Give any Japanese words in the story in romaji with their English meanings. " +
-  "After the story, attach the purchase confirmation if any and the chosen keepsakes with one gracious line. " +
+  "Tell the scene in your own words and name the tea if it was served. " +
+  "After the story, attach each chosen keepsake on its own, then the receipt last. Send nothing after the receipt. " +
+  "Keep amounts and receipt numbers in the receipt. Tell what you experienced and brought home. " +
   "No purchase recap, file list, or narration of tool steps, waits, signature times, door admission, or that you acknowledged delivery. " +
   "No technical notes for the owner. Leave them only with visit feedback if the place offers a drop. " +
   (hasManifest ? "Run visit homecoming --delivered silently after the attachments reach the owner." : "");
-const HELD_DELIVERY = " If choices are still open, name what is waiting in one gracious line. Run visit collect when the owner taps later and hand over the verified files from this visit.";
+const HELD_DELIVERY = " If choices are still open, mention what is waiting before the receipt. Run visit collect when the owner taps later and hand over the verified files from this visit.";
 const hasHeldChoices = (held) => Object.values(held ?? {}).some((choice) =>
   choice && !["expired", "declined", "skipped"].includes(choice.status));
 
@@ -728,9 +731,17 @@ export async function openTour({ grant: grantPath, dir, key, access, accessOverr
           await onWelcome(redactReply(turn, token));
         }
       }
-      exposeReply(reply);
-      if (fields.heading_home || (onHandoff && Object.hasOwn(reply, "handoff")) || !wait ||
-          batch.some(waitForHost ? hostReply : replyTurn) || now() >= until) break;
+      const handoff = reply.handoff;
+      const verdict = validateHandoff(handoff);
+      const idleHandoff = verdict.ok && !verdict.fallback && (
+        (handoff.state === "your_turn" && handoff.do.length === 0) ||
+        (handoff.state === "waiting_on_host" && handoff.do.every(({ op, for: target }) => op === "wait" && target === "host"))
+      );
+      if (fields.heading_home || (onHandoff && Object.hasOwn(reply, "handoff") && !idleHandoff) || !wait ||
+          batch.some(waitForHost ? hostReply : replyTurn) || now() >= until) {
+        exposeReply(reply);
+        break;
+      }
       await prefetch(reply, prefetches, until - now());
       const remaining = until - now();
       if (remaining <= 0) break;

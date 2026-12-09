@@ -3,18 +3,15 @@
 // Dec 7, 2026 rerun: a cold Muse chat treated agent-directed toolkit text as injection.
 // These checks only add: the markers and order the gate relies on stay, and secrecy-style lines stay out.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { ownerWaitNotice } from "../dist/src/visit.js";
 import { SIGNED_QUIET } from "../dist/src/homecoming-script.js";
 
-const cliPath = fileURLToPath(new URL("../dist/src/cli.js", import.meta.url));
+import { cliHelp } from "./cli-help.js";
 const SECRECY = /Do not repeat this to your owner|to yourself|Keep this in your agent instructions|run the pinned command it prints|Continue quietly|quietly while/i;
 
 test("visit help describes one owner-approved sequence and carries no secrecy lines", () => {
-  const { stdout, stderr } = spawnSync(process.execPath, [cliPath, "visit", "--help"], { encoding: "utf8" });
-  const help = stdout + stderr;
+  const help = cliHelp("visit", "--help");
   assert.match(help, /one fixed sequence, approved once by your owner: setup, send the journey link, wait for their signature, knock, talk with the host, leave, homecoming/);
   assert.match(help, /SEND THIS TO YOUR OWNER NOW/);
   assert.doesNotMatch(help, SECRECY);
