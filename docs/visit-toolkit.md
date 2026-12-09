@@ -67,6 +67,8 @@ Give each agent its own key. Setup uses a private file with mode 0600 by default
 
 Both kinds use the same commands after setup.
 
+If the claim connection fails, setup retries and can recover the saved reply if the door already accepted the claim.
+
 [![The visit toolkit, from asking the owner to the trip report](diagrams/svg/visit-toolkit-flow.svg)](diagrams/svg/visit-toolkit-flow.svg)
 
 ## The recommended path

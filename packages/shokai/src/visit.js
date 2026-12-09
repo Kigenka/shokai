@@ -5,8 +5,10 @@
 
 import { createReadStream, readFileSync } from "node:fs";
 import { chmod, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, writeFile } from "node:fs/promises";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomUUID, sign } from "node:crypto";
+import http from "node:http";
 import { basename, dirname, join, resolve } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import {
   createRepresentative,
   exportRepresentativeKey,
@@ -53,14 +55,15 @@ function toolkitFetch(send = globalThis.fetch) {
   };
 }
 
-function checkToolkit(reply, invitation) {
+function checkToolkit(reply, invitation, redact = (text) => text) {
   const offer = reply?.toolkit;
   const error = reply?.error;
   const code = ["toolkit_too_old", "toolkit_too_new"].includes(error) ? error
     : offer?.min != null && offer?.max != null ? toolkitVersionError(TOOLKIT_VERSION, offer) : null;
   if (!code) return;
   const command = reply?.install_line ?? offer?.install;
-  const install_line = typeof command === "string" ? (/\/i\/[^/]+|[?&](?:code|token)=/i.test(invitation) ? command.replaceAll(invitation, "<invitation URL>") : command) : undefined;
+  const install_line = typeof command === "string" ? redact(/\/i\/[^/]+|[?&](?:code|token)=/i.test(invitation)
+    ? command.replaceAll(invitation, "<invitation URL>") : command) : undefined;
   const why = code === "toolkit_too_new" ? "Toolkit too new." : "Toolkit too old.";
   throw Object.assign(new Error(install_line ? `${why} Run ${install_line}` : why), { code, install_line });
 }
@@ -341,6 +344,62 @@ function ownerNameToSend(value) {
   return text || undefined;
 }
 
+const claimRetryDelays = [400, 1200, 2500];
+const claimProxyVariable = (env) => ["HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy"].find((name) => env[name]);
+
+export function canEnableClaimProxy(fetch, env = process.env, setProxy = http.setGlobalProxyFromEnv) {
+  return fetch == null && !!claimProxyVariable(env) && env.NODE_USE_ENV_PROXY !== "1" && typeof setProxy === "function";
+}
+
+async function sendInvitationClaim(fetchFn, jar, url, body, key, opts, replaySecrets) {
+  const connectionFailure = Symbol();
+  const claimFetch = async (...args) => {
+    try { return await fetchFn(...args); }
+    catch { throw connectionFailure; }
+  };
+  const post = (payload) => requestJson(claimFetch, jar, url, { method: "POST", body: payload })
+    .catch((error) => {
+      if (error === connectionFailure) return null;
+      throw new Error("I could not read the invitation claim reply.");
+    });
+
+  async function attempt(isRetry) {
+    const response = await post(body);
+    if (response?.status !== 409 || response.data?.reason_code !== "replay_needs_proof") return response;
+    const { nonce, sign: challenge } = response.data.replay_challenge ?? {};
+    if (typeof nonce === "string") replaySecrets.add(nonce);
+    if (typeof challenge === "string") replaySecrets.add(challenge);
+    if (!isRetry || typeof nonce !== "string" || !nonce || typeof challenge !== "string" || !challenge) return response;
+    const signature = sign(null, Buffer.from(challenge), key.priv).toString("base64url");
+    replaySecrets.add(signature);
+    return post({ ...body, replay_proof: { nonce, signature } });
+  }
+
+  const sleep = opts.retry?.sleep ?? delay;
+  for (let attemptIndex = 0; attemptIndex <= claimRetryDelays.length; attemptIndex++) {
+    if (attemptIndex > 0) await sleep(claimRetryDelays[attemptIndex - 1]);
+    const response = await attempt(attemptIndex > 0);
+    if (response) return response;
+  }
+
+  let proxyNote = "";
+  if (canEnableClaimProxy(opts.fetch)) {
+    try { http.setGlobalProxyFromEnv(); }
+    catch { proxyNote = " The proxy setting could not be enabled."; }
+    if (!proxyNote) {
+      const response = await attempt(true);
+      if (response) return response;
+    }
+  } else {
+    const variable = claimProxyVariable(process.env);
+    if (variable && process.env.NODE_USE_ENV_PROXY !== "1" && typeof http.setGlobalProxyFromEnv !== "function") {
+      proxyNote = ` ${variable.toUpperCase()} is set, but this Node version cannot use it automatically. Node 22.21 or newer, or NODE_USE_ENV_PROXY=1, would allow it.`;
+    }
+  }
+  throw new Error("The invitation was read fine, but the claim could not be sent from this agent's network. A proxy may be blocking requests that send data. Nothing was entered, signed or paid, and the invitation stays good until it is used." + proxyNote +
+    " You can tell your owner that this network blocked the last setup step and ask whether to retry from another network or with a proxy setting.");
+}
+
 async function inviteSetup(opts) {
   const extra = Object.fromEntries((opts.fields ?? []).map((field) => {
     const split = typeof field === "string" ? field.indexOf("=") : -1;
@@ -398,14 +457,16 @@ async function inviteSetup(opts) {
   const dir = visitDirectory(opts);
   const { key, storage } = await loadSetupKey(reference, dir);
   const representative = representativePublic(key);
-  const response = await requestJson(fetchFn, jar, claimUrl.href, { method: "POST", body: {
+  const body = {
     code, representative, agent_name: agent, owner_name: owner, preferred_language: language, agent_role: role,
     agent_kind: { ...(family && { family }), role: role === "helper" ? "background" : "main" }, owner_reach: reach, ...fields, toolkit_version: TOOLKIT_VERSION,
-  } }).catch(() => { throw new Error("I could not reach the invitation claim endpoint."); });
+  };
+  const replaySecrets = new Set();
+  const response = await sendInvitationClaim(fetchFn, jar, claimUrl.href, body, key, opts, replaySecrets);
   const claim = response.data;
-  checkToolkit(claim, url.href.replace(/\.json(?=[?#]|$)/, ""));
-  const redact = (text) => [code, representative.public_key, claim?.token]
+  const redact = (text) => [code, representative.public_key, claim?.token, ...replaySecrets]
     .reduce((line, secret) => redactVisitText(line, secret), text);
+  checkToolkit(claim, url.href.replace(/\.json(?=[?#]|$)/, ""), redact);
   if ([403, 409].includes(response.status)) {
     const reason = typeof claim?.carry_verbatim === "string" ? claim.carry_verbatim
       : claim?.carry_verbatim ? claim.note ?? claim.why : claim?.why ?? claim?.note;
@@ -2512,7 +2573,7 @@ export async function runVisitCli(argv, io = { out: console.log, err: console.er
       const setupOptions = { ...common, onOwnerMessage: (message) => io.out(ownerMessageText(message)) };
       const originalDir = visitDirectory(common);
       const result = f.invite !== undefined
-        ? await visitSetup({ ...setupOptions, invite: f.invite, owner: f.owner ?? f.owner_name, agent: f.agent, role: f.role, reach: f.reach, agentFamily: f.agent_family, fields: f.fields })
+        ? await visitSetup({ ...setupOptions, fetch: io.fetch, invite: f.invite, owner: f.owner ?? f.owner_name, agent: f.agent, role: f.role, reach: f.reach, agentFamily: f.agent_family, fields: f.fields })
         : await visitSetup({ ...setupOptions, owner: f.owner, agent: f.agent, signSession: f.sign_session, reach: f.reach });
       const setup = await readSetup(common);
       common.language = setup?.language ?? common.language;
