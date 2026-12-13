@@ -341,7 +341,8 @@
     "C311": "both",
     "C312": "door",
     "C313": "visitor",
-    "C314": "visitor"
+    "C314": "visitor",
+    "C315": "door"
   },
   "checks": {
     "C1": {
@@ -1832,6 +1833,11 @@
     "C314": {
       "class": "core",
       "role": "visitor",
+      "status": "stable"
+    },
+    "C315": {
+      "class": "core",
+      "role": "door",
       "status": "stable"
     },
     "C199": {

@@ -4,6 +4,8 @@ All notable changes to the Shōkai specification, SDK and reference code. Before
 
 ## Unreleased
 
+- Appendix A.2 tags the existing door-enforced visit vector requirement to check C315. The requirement is unchanged; trace-lint can see it.
+- The optional MCP transport import stays a runtime import, so a Next.js door can build without that package installed.
 - Rooms Interop v1 is in `packages/rooms-interop-v1`: an agent-first protocol for credential-gated rooms (Plane 1 wire specification and Plane 2 local starter toolkit). It stays in this repository and is not published to npm.
 
 ## v0.7.23, 2026-12-08

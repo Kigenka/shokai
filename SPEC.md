@@ -231,7 +231,7 @@ If a second instance of the door had answered step 5, step 6’s intervening bro
 When in doubt, implement the detail, test against the golden traces and the conformance runner, and keep the short core as the map you hand a new colleague.
 
 
-<!-- check-summary -->Check range: C1…C314; 299 distinct checks (gaps retained).<!-- /check-summary -->
+<!-- check-summary -->Check range: C1…C315; 300 distinct checks (gaps retained).<!-- /check-summary -->
 
 ## Conformance classes (what “core” means)
 

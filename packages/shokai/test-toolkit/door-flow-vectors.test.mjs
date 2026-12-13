@@ -7,6 +7,7 @@ import { toolkitVersionError } from "../dist/src/toolkit-version.js";
 
 const vectors = (file) => JSON.parse(readFileSync(new URL(`../conformance-data/${file}.json`, import.meta.url)));
 
+// C315: a door reproduces these toolkit-version and visit-mode cases; a toolkit reproduces the range checks.
 test("toolkit version conformance vectors use inclusive bounds", () => {
   const { toolkit, cases } = vectors("toolkit-version-vectors");
   for (const { version, error } of cases) assert.equal(toolkitVersionError(version, toolkit), error, version);
