@@ -313,7 +313,8 @@
     "C311": "core",
     "C312": "core",
     "C313": "core",
-    "C314": "core"
+    "C314": "core",
+    "C315": "core"
   },
   "scenarios": {
     "SC-L0": "core",
