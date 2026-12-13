@@ -29,7 +29,8 @@ This repository contains:
 - **conformance**: golden traces with real signatures, byte-exact test vectors, and the conformance runner `shokai-conformance` ([`conformance/`](conformance/));
 - the TypeScript **SDK** [`@kigenka/shokai`](packages/shokai/README.md) on npm: doors, representatives, owner helpers and a gate in front of any MCP server;
 - **reference implementations**: a place server, a prototype, and a passkey signing page you can run on your own domain ([`reference/`](reference/));
-- the **documentation** ([`docs/`](docs/index.md)), runnable [**examples**](examples/README.md), and the project's [**field tests**](docs/field-tests.md) and [**review history**](docs/review-history.md), published in full.
+- the **documentation** ([`docs/`](docs/index.md)), runnable [**examples**](examples/README.md), and the project's [**field tests**](docs/field-tests.md) and [**review history**](docs/review-history.md), published in full;
+- **Rooms Interop v1** ([`packages/rooms-interop-v1/`](packages/rooms-interop-v1/README.md)): an agent-first protocol for small, credential-gated rooms, with the Plane 1 wire specification and the Plane 2 local starter toolkit. Tested with public agents: **Grok Bot**, **Muse by Meta**, and **Dot by New Computer**.
 
 <details>
 <summary><b>Contents</b></summary>
@@ -461,6 +462,7 @@ The core is one story: arrive, introduce itself, ask, answer, act within limits,
 | [`THREAT-MODEL.md`](THREAT-MODEL.md) | Assets, actors, threats, and the risks accepted by design |
 | [`DECISIONS.md`](DECISIONS.md) | The design decisions the spec's `[D…]` tags point to |
 | [`packages/shokai/`](packages/shokai/README.md) | The TypeScript SDK `@kigenka/shokai`: doors, representatives, owner helpers, the MCP gate, `shokai demo` and `shokai-conformance` |
+| [`packages/rooms-interop-v1/`](packages/rooms-interop-v1/README.md) | Rooms Interop v1: Plane 1 wire specification and Plane 2 local starter toolkit for credential-gated rooms |
 | [`reference/`](reference/) | `engawa/`: the reference place server whose core the SDK ships (current). `signing-page/`: the reference owner signing page (current). `prototype/`: the first v0.1–v0.2 prototype, **historical**, kept for its test history and not maintained against 0.5 |
 | [`deploy/`](deploy/) | Hosting guides and the demo place; the signing page's deployment notes |
 | [`examples/`](examples/README.md) | Runnable examples and annotated visits, by kind of place |

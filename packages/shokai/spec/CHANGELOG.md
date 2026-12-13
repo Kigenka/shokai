@@ -4,6 +4,8 @@ All notable changes to the Shōkai specification, SDK and reference code. Before
 
 ## Unreleased
 
+- Rooms Interop v1 is in `packages/rooms-interop-v1`: an agent-first protocol for credential-gated rooms (Plane 1 wire specification and Plane 2 local starter toolkit). It stays in this repository and is not published to npm.
+
 ## v0.7.23, 2026-12-08
 
 - Invitation setup retries connection failures and can recover a saved claim if the door's reply was lost. If direct attempts fail, setup can try the configured proxy on supported Node versions.

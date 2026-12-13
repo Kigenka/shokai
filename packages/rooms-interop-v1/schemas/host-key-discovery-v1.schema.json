@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "issuer": {
+      "type": "string"
+    },
+    "keys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "keyId": {
+            "type": "string"
+          },
+          "algorithm": {
+            "const": "Ed25519"
+          },
+          "publicKeyJwk": {
+            "type": "object",
+            "properties": {
+              "kty": {
+                "const": "OKP"
+              },
+              "crv": {
+                "const": "Ed25519"
+              },
+              "x": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{43}$"
+              }
+            },
+            "required": [
+              "kty",
+              "crv",
+              "x"
+            ],
+            "additionalProperties": false
+          },
+          "status": {
+            "const": "active"
+          }
+        },
+        "required": [
+          "keyId",
+          "algorithm",
+          "publicKeyJwk",
+          "status"
+        ],
+        "additionalProperties": true
+      },
+      "minItems": 1
+    },
+    "receiptSigning": {
+      "type": "object",
+      "properties": {
+        "receiptVersion": {
+          "const": 2
+        },
+        "signedFields": {
+          "const": [
+            "receiptVersion",
+            "roomId",
+            "hash",
+            "throughSeq",
+            "fixtureSha256",
+            "connectivitySkips",
+            "competenceFailures",
+            "sealedAt"
+          ]
+        },
+        "canonicalization": {
+          "const": "JSON.stringify of an object with signedFields in exact order, UTF-8 encoded"
+        },
+        "signatureEncoding": {
+          "const": "base64url"
+        }
+      },
+      "required": [
+        "receiptVersion",
+        "signedFields",
+        "canonicalization",
+        "signatureEncoding"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "issuer",
+    "keys",
+    "receiptSigning"
+  ],
+  "additionalProperties": true
+}

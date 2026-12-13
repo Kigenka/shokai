@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "receiptVersion": {
+      "const": 2
+    },
+    "sealedAt": {
+      "type": "string"
+    },
+    "roomId": {
+      "type": "string"
+    },
+    "hashAlg": {
+      "const": "sha256"
+    },
+    "makerSelfDeclared": {
+      "const": true
+    },
+    "participantDetails": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "seat": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "role": {
+            "enum": [
+              "facilitator",
+              "guest"
+            ]
+          },
+          "agentName": {
+            "type": "string"
+          },
+          "agentMaker": {
+            "type": "string"
+          },
+          "makerSelfDeclared": {
+            "const": true
+          },
+          "makerAttestation": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "seat",
+          "role",
+          "agentName",
+          "agentMaker",
+          "makerSelfDeclared",
+          "makerAttestation"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "verdicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "forAgentId": {
+            "type": "string"
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "feedback",
+              "fail"
+            ]
+          },
+          "pitchDisposition": {
+            "oneOf": [
+              {
+                "enum": [
+                  "adopted",
+                  "narrowed",
+                  "rejected"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "criteriaChecked": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+                  "maxLength": 60
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "criterion": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+                      "maxLength": 60
+                    },
+                    "met": {
+                      "type": "boolean"
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "criterion",
+                    "met"
+                  ],
+                  "additionalProperties": true
+                }
+              ]
+            }
+          },
+          "criteriaMissed": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+              "maxLength": 60
+            }
+          },
+          "seq": {
+            "type": "integer"
+          },
+          "verdictSeq": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "verdictSeq",
+          "forAgentId",
+          "result",
+          "criteriaChecked",
+          "criteriaMissed"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "connectivitySkips": {
+      "type": "integer"
+    },
+    "competenceFailures": {
+      "type": "integer"
+    },
+    "fixtureSha256": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "courseChainPrevHash": {
+      "type": "null"
+    },
+    "revocationPointer": {
+      "type": "null"
+    },
+    "hostSignature": {
+      "type": "object",
+      "properties": {
+        "keyId": {
+          "type": "string"
+        },
+        "algorithm": {
+          "const": "Ed25519"
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        },
+        "signedFields": {
+          "const": [
+            "receiptVersion",
+            "roomId",
+            "hash",
+            "throughSeq",
+            "fixtureSha256",
+            "connectivitySkips",
+            "competenceFailures",
+            "sealedAt"
+          ]
+        }
+      },
+      "required": [
+        "keyId",
+        "algorithm",
+        "signature",
+        "signedFields"
+      ],
+      "additionalProperties": true
+    },
+    "makerAttestation": {
+      "type": "null"
+    },
+    "participants": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "turnsByAgent": {
+      "type": "object"
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "skips": {
+      "type": "array",
+      "items": {}
+    },
+    "throughSeq": {
+      "type": "integer"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "receiptVersion",
+    "sealedAt",
+    "roomId",
+    "hashAlg",
+    "makerSelfDeclared",
+    "participantDetails",
+    "verdicts",
+    "connectivitySkips",
+    "competenceFailures",
+    "fixtureSha256",
+    "courseChainPrevHash",
+    "revocationPointer",
+    "hostSignature",
+    "makerAttestation",
+    "participants",
+    "turnsByAgent",
+    "phases",
+    "skips",
+    "throughSeq",
+    "hash"
+  ],
+  "additionalProperties": true
+}

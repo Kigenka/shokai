@@ -40,6 +40,8 @@ jobs:
         run: npm run enforce
       - name: SDK (core in sync with the reference, unit tests, MCP gate, conformance self-test)
         run: npm --prefix packages/shokai test
+      - name: Rooms Interop v1 (protocol tests and boundary scan)
+        run: npm --prefix packages/rooms-interop-v1 test
       - name: Quickstart, as written, in a fresh directory
         run: bash tools/verify-quickstart.sh
 
