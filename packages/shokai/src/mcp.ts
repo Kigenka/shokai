@@ -242,7 +242,9 @@ function filterToolsList(res: ServerResponse, allowed: string[]) {
  */
 export function statelessMcp(build: () => { connect(t: unknown): Promise<void>; close?(): Promise<void> }): McpHttpHandler {
   return async (req, res, body) => {
-    const { StreamableHTTPServerTransport } = await import("@modelcontextprotocol/sdk/server/streamableHttp.js");
+    // Optional peer. A literal dynamic import is resolved at build time by Next.js 16 Turbopack,
+    // which fails a door that does not install this package. Leave the import for Node to resolve when this runs.
+    const { StreamableHTTPServerTransport } = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ "@modelcontextprotocol/sdk/server/streamableHttp.js");
     const server = build(); const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     res.on("close", () => { void transport.close(); void server.close?.(); });
     await server.connect(transport); await transport.handleRequest(req as any, res, body);

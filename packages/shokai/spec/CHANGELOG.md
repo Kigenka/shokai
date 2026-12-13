@@ -4,6 +4,9 @@ All notable changes to the Shōkai specification, SDK and reference code. Before
 
 ## Unreleased
 
+- Appendix A.2 tags the existing door-enforced visit vector requirement to check C315. The requirement is unchanged; trace-lint can see it.
+- The optional MCP transport import stays a runtime import, so a Next.js door can build without that package installed.
+
 ## v0.7.23, 2026-12-08
 
 - Invitation setup retries connection failures and can recover a saved claim if the door's reply was lost. If direct attempts fail, setup can try the configured proxy on supported Node versions.
