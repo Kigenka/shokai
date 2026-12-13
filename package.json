@@ -10,7 +10,7 @@
   },
   "scripts": {
     "setup": "npm --prefix reference/engawa ci && npm --prefix reference/prototype ci && npm --prefix packages/shokai ci && npm --prefix tools/schema ci",
-    "test": "bash tools/run-all-suites.sh && npm --prefix packages/shokai test",
+    "test": "bash tools/run-all-suites.sh && npm --prefix packages/shokai test && npm --prefix packages/rooms-interop-v1 test",
     "enforce": "( [ -f packages/shokai/dist/src/index.js ] || npm --prefix packages/shokai run build --silent ) && node tools/enforce/enforce.mjs",
     "demo2": "node tools/demo2/run.mjs",
     "trace-lint": "node tools/trace-lint.mjs",

@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "PracticeFixture/1"
+    },
+    "fixtureId": {
+      "type": "string"
+    },
+    "version": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "synthetic": {
+      "const": true
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "variant": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind"
+        ],
+        "additionalProperties": true
+      },
+      "minItems": 1,
+      "maxItems": 8,
+      "contains": {
+        "type": "object",
+        "properties": {
+          "variant": {
+            "const": true
+          }
+        },
+        "required": [
+          "variant"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "context": {},
+    "invariants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "op": {
+            "enum": [
+              "==",
+              "<=",
+              ">=",
+              "in"
+            ]
+          },
+          "value": {}
+        },
+        "required": [
+          "name",
+          "op",
+          "value"
+        ],
+        "additionalProperties": true
+      },
+      "minItems": 1,
+      "maxItems": 8
+    }
+  },
+  "required": [
+    "schema",
+    "fixtureId",
+    "version",
+    "synthetic",
+    "inputs",
+    "invariants"
+  ],
+  "additionalProperties": true
+}

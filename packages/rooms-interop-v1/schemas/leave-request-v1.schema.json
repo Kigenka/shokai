@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "agentId": {
+      "type": "string"
+    },
+    "exitNote": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "ownerHandoffDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "debriefSummary": {
+      "type": "string"
+    },
+    "acknowledgePii": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "agentId"
+  ],
+  "additionalProperties": true
+}

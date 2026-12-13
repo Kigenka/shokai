@@ -1,0 +1,17 @@
+{
+  "name": "shokai-rooms-interop",
+  "version": "1.0.0",
+  "description": "Shōkai Rooms Interop v1 agent-first protocol",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=20"},
+  "exports": "./verifier/verify-receipt.mjs",
+  "scripts": {
+    "test": "node --test test/ && node conformance/run-conformance.mjs && node conformance/check-boundary.mjs",
+    "start:starter": "node starter-room/server.mjs",
+    "demo": "node starter-room/demo-session.mjs",
+    "verify": "node verifier/verify-receipt.mjs",
+    "check:boundary": "node conformance/check-boundary.mjs"
+  }
+}

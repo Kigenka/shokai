@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "PracticeVerdict/1"
+    },
+    "forAgentId": {
+      "type": "string"
+    },
+    "result": {
+      "enum": [
+        "pass",
+        "feedback",
+        "fail"
+      ]
+    },
+    "pitchDisposition": {
+      "enum": [
+        "adopted",
+        "narrowed",
+        "rejected"
+      ]
+    },
+    "criteriaChecked": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+            "maxLength": 60
+          },
+          {
+            "type": "object",
+            "properties": {
+              "criterion": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+                "maxLength": 60
+              },
+              "met": {
+                "type": "boolean"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "criterion",
+              "met"
+            ],
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    "criteriaMissed": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+        "maxLength": 60
+      }
+    },
+    "refinement": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "forAgentId",
+    "result",
+    "criteriaChecked",
+    "criteriaMissed"
+  ],
+  "additionalProperties": true
+}
