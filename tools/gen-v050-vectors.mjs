@@ -76,6 +76,15 @@ const conduct = [
 ].map(([rules, why]) => ({ rules, why, valid: V.conductRulesValid(rules) }));
 
 const section = {
+  C316_agent_presentation: {
+    kinds: ["Cedar", "cEdAr", null, "", "Cеdar", "Elm"],
+    credentials: ["missing", "bad_signature"],
+    note: "Null stands for an omitted declaration. The look-alike uses Cyrillic е."
+  },
+  C317_agent_refusal: {
+    seated: ["Cedar", "cEdAr"], refused: [null, "", "Cеdar", "Elm"],
+    reason_code: "POLICY_DENY", pointer: "/later"
+  },
   note: "v0.5.0 vectors (C230–C254). Computed values come from the reference's pure core; expected answers are the specification's. Regenerate: node tools/gen-v050-vectors.mjs. Fictional parties only.",
   C230_over_limit: {
     worked_example: { limit: usd("30.00"), current: usd("20.00"), act_amount: usd("40.00"), proposed: usd("60.00"), superseding_max_amount: usd("60.00"), after_release: "spent 60.00 against a limit of 30.00; every later spending act is above the limit" },

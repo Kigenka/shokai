@@ -16,6 +16,10 @@
 
 <p align="center"><img src="docs/assets/hero.svg" alt="Shōkai: an arch of two halves, a visiting representative and a place, joined by a keystone: the introduction that completes it" width="760"></p>
 
+> **Current source.** The 0.7.24 candidate is unpublished. npm `latest` is 0.7.23.
+>
+> **Previous release record**
+>
 > This source prepares **`@kigenka/shokai@0.7.23`** and implements specification v0.5.0 (wire tag `shokai/0.5`). The Visit extension adds checked handoffs for door actions, waits, and delivering verified files. npm `latest` is 0.7.22. [Visit toolkit](docs/visit-toolkit.md)
 
 _New to Shōkai? Install the verified 0.7.23 tarball, run the local demo (`npx --no-install shokai demo`), then read [How Shōkai works](docs/how-it-works.md): one visit to a tea shop, in plain words._
@@ -121,7 +125,7 @@ npx --no-install shokai --version   # @kigenka/shokai 0.7.23 (shokai/0.5, spec 0
 
 Agents serve their owners. Shōkai is a way for an owner's agent to be introduced properly. Shōkai is not a channel for marketing to people through their agents. Owners see who is pitching and why. Offers are data and cannot give the agent instructions. Hidden text is flagged and shown to the owner, paid introductions get no priority by default, and the door can refuse an offer. [Inbound doors](docs/SPEC-DETAIL.md#10-the-inbound-door-d15-sc-m1-sc-l0) · [Sincere approaches, Part A](proposals/P16-sincerity-and-representation.md)
 
-Status: **specification v0.5.0, package 0.7.23**. Byline: YSY. Stewarded by Kigenka.
+Status: **specification v0.5.0, package 0.7.24**. Byline: YSY. Stewarded by Kigenka.
 
 ## Tested with existing public agents
 
@@ -474,7 +478,7 @@ The core is one story: arrive, introduce itself, ask, answer, act within limits,
 | [`tools/`](tools/) | The checks CI runs: trace lint, trace typecheck, links and versions, the schema, the quickstart as written |
 | [`.github/`](.github/) | CI, the release workflow, issue forms and the pull-request template |
 | [`QUICKSTART.md`](QUICKSTART.md) | The newcomer path, step by step (also ships in the package as `spec/QUICKSTART.md`) |
-| [`release/`](release/) | The release tarball `kigenka-shokai-0.7.23.tgz` and its `.sha256` sidecar (0.5.1 and 0.5.0 sidecars are kept), plus `release-status.json` (version, wire tag, dist-tag, npm status, digest: the one source of truth) |
+| [`release/`](release/) | The release tarball `kigenka-shokai-0.7.24.tgz` and its `.sha256` sidecar (0.5.1 and 0.5.0 sidecars are kept), plus `release-status.json` (version, wire tag, dist-tag, npm status, digest: the one source of truth) |
 | [`CHANGELOG.md`](CHANGELOG.md) | One entry per release (review bookkeeping: [docs/review-history.md](docs/review-history.md)) |
 | [`TESTING.md`](TESTING.md), [`AUDIT-METHOD.md`](AUDIT-METHOD.md) | How to run every suite; how the internal audits were run |
 | [`RELEASING.md`](RELEASING.md) | How a release is packed, checked and published |
@@ -485,7 +489,7 @@ The core is one story: arrive, introduce itself, ask, answer, act within limits,
 
 ## Status
 
-**Core and package versions.** This repository implements specification v0.5.0 (wire `shokai/0.5`) and contains `@kigenka/shokai` 0.7.23. Packages across the 0.5, 0.6 and 0.7 lines keeps the wire tag and `spec_ref.version` ("0.5.0"), so 0.5.0, 0.5.1, 0.6.0 and 0.6.1 peers keep talking to each other (0.5.1's and 0.6.1's JSON Schemas are new files with their own `$id`; the 0.5.0 file is unchanged). How earlier wire tags are treated is in the changelog too. The text is detailed and tested; review continues, and later fixes go into later releases.
+**Core and package versions.** This repository implements specification v0.5.0 (wire `shokai/0.5`) and contains `@kigenka/shokai` 0.7.24. Packages across the 0.5, 0.6 and 0.7 lines keeps the wire tag and `spec_ref.version` ("0.5.0"), so 0.5.0, 0.5.1, 0.6.0 and 0.6.1 peers keep talking to each other (0.5.1's and 0.6.1's JSON Schemas are new files with their own `$id`; the 0.5.0 file is unchanged). How earlier wire tags are treated is in the changelog too. The text is detailed and tested; review continues, and later fixes go into later releases.
 
 - Tested inside the project: a clean-room implementation written by a sandboxed agent from the spec alone and run by the editors, two adversarial red-team rounds, conformance suites, and field tests with the editor's own passkey and several agent platforms. **Implementations from other organizations and outside review are still needed.**
 - Signing: owners sign on a passkey signing page ([SIGNING.md](SIGNING.md)). Kigenka opens sign.kigenka.com for guided signing sessions, with no uptime promise; it is not an always-on service. The reference signing page ([reference/signing-page](reference/signing-page/README.md)) lets anyone run their own.

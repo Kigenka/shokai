@@ -111,7 +111,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 ### 0.1 Conformance classes, extensions and status
 A conformance class is a fixed set of checks an implementation is tested on. Appendix F assigns every check to exactly one class; check numbers are unchanged from earlier drafts.
 
-<!-- check-summary -->Check range: C1…C315; 300 distinct checks (gaps retained).<!-- /check-summary -->
+<!-- check-summary -->Check range: C1…C317; 302 distinct checks (gaps retained).<!-- /check-summary -->
 
 | Class | Who claims it | What it requires |
 |---|---|---|
@@ -543,6 +543,9 @@ Beside the spending cap, an owner can cap how much work an errand may take. [SC-
 
 ### 6.1 Invitation response
 - `decision` MUST be exactly one of `grant`, `conditional`, `deny` or `considering`. [G1, G3, G5a, C6]
+- A visitor's self-declared agent kind (family, maker or name) is a presentation hint. The door MUST check credentials and signatures before using the hint. The door MAY use it only to select what it shows, such as a seat or a leaflet. It never grants access, replaces a credential or counts as verified. [C316]
+- After the required checks pass, a place that does not yet seat that kind MUST return an `invitation_response` with `deny`, `not_now` and `POLICY_DENY`. Its `context_statement` MUST explain why and give a pointer to a leaflet or later notice. This happens before any seat or commitment. The refusal MUST spend nothing and leave state unchanged. [C317]
+
 - A `grant` MAY carry a seat, and the seat MUST NOT exceed policy ∩ mandate ∩ request, in actions and in every limit; an absent `max_amount` counts as zero, and the policy is the host's policy for the request's purpose. [G1, SC-S1, SC-A1, C10, C84]
 - **Seat limits as stated (clarification).** Each `Money` in a seat's limits is copied exactly as it appears in the limit it came from (policy, mandate or request: `"50.00"` stays `"50.00"`; the literal text is copied, and limits are compared in canonical form, §2.2). A seat states the caps of policy ∩ mandate ∩ request; they are not reduced by what earlier visits used under the same mandate. What remains of the mandate is enforced at each act (§5.1, C175), and a place MAY say what remains in its courtesy. [G1, SC-S1, C10, C175]
 - **No amount, no spend.** When the request carries no `max_amount`, the seat MUST carry no `max_amount` either, whatever the mandate allows. [SC-A1, L0b, C114, C84]
@@ -564,6 +567,8 @@ Tell visiting representatives what is required, never why their particular crede
 | `MANDATE_SCOPE_EXCEEDED`, `SEAT_SCOPE_EXCEEDED` | n/a | MAY |
 | `TRUST_REQUIRED` (v0.5.0, §6.9) | MUST NOT [C11] | MAY [C11] |
 | `INTRODUCTION_USED_UP` (v0.5.0, §4.1) | MUST NOT [C11] | MAY [C11] |
+
+For a kind the place does not yet seat, use the registered policy reason `POLICY_DENY` after credential checks (§6.1). [C317]
 
 - A `conditional` from §6.7 rules 1–2 MAY carry `MANDATE_SCOPE_EXCEEDED`; a narrowing by host policy alone carries no code. A request inside the mandate with an action outside host policy (§6.7, last paragraph) that doesn't go to §6.8 is `deny` / `not_a_fit` / `POLICY_DENY` with retry `after`; when some of its actions are in policy, a place MAY instead answer `conditional` with `narrow_actions` set to them. [SC-R1, C41, C66]
 - "Unverified" means the card did not verify at step 2. An unverified visiting representative MUST receive no credential-specific code. [G2a, SC-L0, C11]
@@ -1313,7 +1318,7 @@ Every check in its one class (§0.1). The role inside the core decides Core Door
 | Class | Status | Checks |
 |---|---|---|
 | Core Door and Core Visitor | stable | C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C16, C18, C19, C20, C23, C24, C28, C30, C31, C40, C41, C48, C49, C50, C51, C52, C55, C57, C58, C59, C61, C64, C65, C66, C68, C69, C71, C73, C74, C84, C88, C89, C90, C91, C92, C93, C94, C96, C101, C102, C103, C104, C106, C114, C115, C116, C117, C119, C120, C128, C129, C130, C133, C134, C135, C136, C146, C147, C148, C152, C171, C176, C177, C183, C184, C185, C189, C190, C191, C193, C195, C197, C199, C203, C204, C205, C206, C211, C233, C238, C239, C240, C241, C248, C249, C254, C256, C268, C269, C275, C281, C284, C287, C288, C289, C290, C291, C292, C294, C297, C298, C299, C300, C301, C311 |
-| Core Door only | stable | C21, C22, C32, C43, C53, C54, C72, C86, C113, C118, C139, C142, C145, C149, C150, C151, C164, C170, C172, C173, C174, C175, C186, C187, C188, C192, C194, C196, C198, C202, C214, C215, C234, C236, C242, C246, C265, C266, C270, C271, C276, C278, C280, C282, C285, C295, C312, C315 |
+| Core Door only | stable | C21, C22, C32, C43, C53, C54, C72, C86, C113, C118, C139, C142, C145, C149, C150, C151, C164, C170, C172, C173, C174, C175, C186, C187, C188, C192, C194, C196, C198, C202, C214, C215, C234, C236, C242, C246, C265, C266, C270, C271, C276, C278, C280, C282, C285, C295, C312, C315, C316, C317 |
 | Core Visitor only | stable | C178, C207, C302, C303, C304, C305, C306, C307, C308, C309, C310, C313, C314 |
 | `ext-spending` | stable | C45, C70, C75, C76, C77, C78, C82, C83, C85, C95, C97, C98, C99, C100, C141, C212, C213, C230, C231, C232, C237, C247, C286 |
 | `ext-institutions` | stable | C208, C209, C210, C235 |
@@ -1346,7 +1351,7 @@ Every check in its one class (§0.1). The role inside the core decides Core Door
 | preset `booking` | provisional | core-door + ext-reservations |
 | preset `members` | provisional | core-door + ext-sign-up-limits, ext-introduction-card |
 
-Check range: C1…C315; 300 distinct checks (gaps retained). Each check is in exactly one class (`informative`: tested by the reference, never part of a claim).
+Check range: C1…C317; 302 distinct checks (gaps retained). Each check is in exactly one class (`informative`: tested by the reference, never part of a claim).
 
 <!-- END check-map -->
 

@@ -4,6 +4,7 @@
 // serves MCP, plus the normative test vectors (Appendix A.2) against an implementation's own crypto functions. Core and MCP
 // checks always run (MCP only where the place advertises an endpoint, or one is named with `mcp`); extensions are opt-in, and
 // their results never change the core verdict.
+import { isDeepStrictEqual } from "node:util";
 import { readFileSync } from "node:fs";
 import { createRepresentative, verifySigned, makeSignedRaw, signRaw, Visit, httpTransport, PROTOCOL, SPEC_VERSION, type Representative } from "./internals.js";
 import { visitorRep, createPresignedRep, skipNeedOwnerSign, skipNeedMandate, skipNeedProbe, type PresignedMaterial } from "./presigned.js";
@@ -34,6 +35,17 @@ export type Report = { target: string; spec: string; protocol: string; started_a
  * - `isCanonicalDidJwk(did)` → the canonical did:jwk form (§2.1).
  */
 export type Implementation = {
+  /** A fresh admission fixture. In selective mode the place seats Cedar (case-insensitive).
+   * Supply a seat on successful admission and CREDENTIAL_REQUIRED / not_now for either invalid fixture credential.
+   * snapshot() returns seats, commitments, spending and consumable credentials.
+   * invite() exercises the normal door with an otherwise eligible request and returns its decision payload. */
+  presentationDoor?: (selective: boolean) => {
+    snapshot(): unknown;
+    invite(kind: string | undefined, credential: "valid" | "missing" | "bad_signature"): {
+      decision: string; type: string; reason_code?: string; disposition?: string; seat?: unknown;
+      retry?: {kind: string}; context_statement?: {text: string; locale: string};
+    };
+  };
   digest?: (payload: unknown) => string;
   verify?: (sig: any, digest: string, did: string, rpId?: string) => boolean;
   isTimestamp?: (s: string) => boolean;
@@ -448,7 +460,51 @@ async function coreHttp(ctx: Ctx, placeName: string | undefined, levels: Set<Lev
 function vectors(ctx: Ctx, impl: Implementation | undefined) {
   const L: Level = "vectors"; const TV = JSON.parse(readFileSync(vectorsPath, "utf8"));
   const I: Implementation = impl ?? {};
-  const run = (id: string, title: string, f: (() => boolean) | null) => add(ctx, { id, level: L, ref: "Appendix A.2", title, ok: f ? (() => { try { return f(); } catch { return false; } })() : "skip", detail: f ? undefined : "the implementation module exports no function for this" });
+  const run = (id: string, title: string, f: (() => boolean) | null, ref = "Appendix A.2") => add(ctx, { id, level: L, ref, title, ok: f ? (() => { try { return f(); } catch { return false; } })() : "skip", detail: f ? undefined : "the implementation module exports no function for this" });
+  const makeDoor = I.presentationDoor;
+  const hints = TV.v050.C316_agent_presentation;
+  const policy = TV.v050.C317_agent_refusal;
+  function seatsVisitor(door: ReturnType<NonNullable<Implementation["presentationDoor"]>>, kind: string | undefined) {
+    const before = structuredClone(door.snapshot());
+    const reply = door.invite(kind, "valid");
+    return reply.type === "invitation_response" && reply.decision === "grant" && reply.seat != null &&
+      !isDeepStrictEqual(before, door.snapshot());
+  }
+  run("vec.C316", "Credential checks precede presentation", makeDoor ? () => {
+    const open = makeDoor(false);
+    const selective = makeDoor(true);
+    for (const hint of hints.kinds) {
+      const kind = hint ?? undefined;
+      for (const credential of hints.credentials) {
+        const openBefore = structuredClone(open.snapshot());
+        const selectiveBefore = structuredClone(selective.snapshot());
+        const normal = open.invite(kind, credential);
+        const actual = selective.invite(kind, credential);
+        for (const reply of [normal, actual]) {
+          if (reply.type !== "invitation_response" || reply.decision !== "deny" ||
+              reply.reason_code !== "CREDENTIAL_REQUIRED" || reply.disposition !== "not_now" ||
+              reply.context_statement?.text.includes(policy.pointer) || "seat" in reply) return false;
+        }
+        if (!isDeepStrictEqual(actual.retry, normal.retry) || !isDeepStrictEqual(openBefore, open.snapshot()) ||
+            !isDeepStrictEqual(selectiveBefore, selective.snapshot())) return false;
+      }
+      if (!seatsVisitor(open, kind)) return false;
+    }
+    return true;
+  } : null, "§6.1 C316");
+  run("vec.C317", "A leaflet refusal preserves admission state", makeDoor ? () => {
+    const selective = makeDoor(true);
+    for (const hint of policy.refused) {
+      const before = structuredClone(selective.snapshot());
+      const reply = selective.invite(hint ?? undefined, "valid");
+      const context = reply.context_statement;
+      if (reply.type !== "invitation_response" || reply.decision !== "deny" || reply.disposition !== "not_now" ||
+          reply.reason_code !== policy.reason_code || reply.retry?.kind !== "after" || "seat" in reply ||
+          !context?.locale.trim() || !context.text.includes(policy.pointer) || !context.text.replaceAll(policy.pointer, "").trim() ||
+          !isDeepStrictEqual(before, selective.snapshot())) return false;
+    }
+    return policy.seated.every((kind: string) => seatsVisitor(selective, kind));
+  } : null, "§6.1 C317");
   const J = TV.jcs_digest; const E = TV.ed25519; const PK = TV.passkey;
   run("vec.jcs", "JCS (RFC 8785) + SHA-256 digest of the vector payload", I.digest ? () => I.digest!(J.payload) === J.digest : null);
   run("vec.ed25519", "Ed25519 signature over the 32 raw digest bytes verifies; over the digest string it fails", I.verify ? () => I.verify!(E.signature, J.digest, E.did) === true && I.verify!(E.negative_signature_over_digest_string, J.digest, E.did) === false : null);

@@ -2457,3 +2457,5 @@ export { toCents, AllowanceLedger as DecimalAllowanceLedger } from "./allowance-
 export { checkCritical, readDecision, readDisposition, readReasonCode, readRetryKind, actOnType, RESTRICTIVE_MEMBERS, KNOWN_DECISIONS, KNOWN_DISPOSITIONS, KNOWN_RETRY_KINDS, type CritVerdict } from "./critical.js";
 
 export { visitSetup, knockFromResult, openAccess, saveRepresentativeKey, loadOrCreateKey, cookieTransport, runVisitCli } from "./visit.js";
+
+export { decideAgentAdmission, type PresentationPolicy } from "./agent-presentation.js";

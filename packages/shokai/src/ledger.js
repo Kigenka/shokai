@@ -146,7 +146,9 @@ export function openLedger(path, { timeZone = Intl.DateTimeFormat().resolvedOpti
       return update(input, (state) => {
         const { place, scope, max_size, granted_via, note } = input;
         if (granted_via !== "tap" && granted_via !== "owner_words") throw new Error("Use tap or owner_words for the grant.");
-        const grant = { id: randomUUID(), place: required(place, "place"), scope: required(scope, "scope"),
+        let id;
+        do { id = randomUUID(); } while (looksLikeCard(id));
+        const grant = { id, place: required(place, "place"), scope: required(scope, "scope"),
           max_size: max_size === undefined ? undefined : amount(max_size), granted_at: new Date().toISOString(), granted_via, note };
         state.standing.push(grant);
         return grant;

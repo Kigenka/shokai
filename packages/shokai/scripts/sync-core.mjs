@@ -69,7 +69,10 @@ if (SCHEMA_V) SPEC_FILES["schema.json"] = pick(`schema/v${SCHEMA_V}/schema.json`
 // CONTRIBUTING.md, …) would break for a reader who has only the package (and on npmjs.com). Such links are rewritten to the
 // same file in the repository at this package version's tag (images to their raw bytes); links inside the bundle stay relative.
 const REPO = "https://github.com/Kigenka/shokai";
-const TAG = "v" + JSON.parse(readFileSync(join(here, "../package.json"), "utf8")).version;
+const packageVersion = JSON.parse(readFileSync(join(here, "../package.json"), "utf8")).version;
+const release = existsSync(RS) && JSON.parse(readFileSync(RS, "utf8"));
+// Outside links in a candidate point to the published tag until its own tag exists.
+const TAG = "v" + (release?.npm_status === "unpublished" ? release.latest_on_npm ?? packageVersion : packageVersion);
 const shipped = new Set(Object.entries(SPEC_FILES).filter(([, s]) => s).map(([rel]) => rel));
 const toPosix = (x) => x.split(sep).join("/");
 function outwardLinks(rel, srcPath, text) {

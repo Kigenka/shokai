@@ -128,6 +128,10 @@ Typical message order under HTTP:
 5. Zero or more `act` / `act_result` (or `act_held` → `act_confirmation`)
 6. `farewell`
 
+A visitor's self-declared agent kind (family, maker or name) is a presentation hint. The door MUST check credentials and signatures before using the hint. The door MAY use it only to select what it shows, such as a seat or a leaflet. It never grants access, replaces a credential or counts as verified. [C316]
+
+After the required checks pass, a place that does not yet seat that kind MUST return an `invitation_response` with `deny`, `not_now` and `POLICY_DENY`. Its `context_statement` MUST explain why and give a pointer to a leaflet or later notice. This happens before any seat or commitment. The refusal MUST spend nothing and leave state unchanged. [C317]
+
 Every answer that refuses says **why** in a `reason_code` and, when useful, how to retry (`after`, `with_credential`, …). The visitor never has to guess. Unknown decision values fail closed. Extension members are ignored unless listed in `crit` (must-understand).
 
 **Clock and freshness.** Messages carry `sent_at`. Places bound skew; nonces and encounter ids are large and single-use. Detail: §2.2, §3.2, §6.
@@ -231,7 +235,7 @@ If a second instance of the door had answered step 5, step 6’s intervening bro
 When in doubt, implement the detail, test against the golden traces and the conformance runner, and keep the short core as the map you hand a new colleague.
 
 
-<!-- check-summary -->Check range: C1…C315; 300 distinct checks (gaps retained).<!-- /check-summary -->
+<!-- check-summary -->Check range: C1…C317; 302 distinct checks (gaps retained).<!-- /check-summary -->
 
 ## Conformance classes (what “core” means)
 

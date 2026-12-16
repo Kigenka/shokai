@@ -115,3 +115,23 @@ test("ledger show separates a 4800 USD pretend receipt from real spend", (t) => 
   assert.equal(ledgerCli("show", { ledger: path, json: true }, (line) => json.push(line)), 0);
   assert.deepEqual(json.map(JSON.parse), [summary]);
 });
+
+test("grant generation retries an identifier that the ledger would refuse", async (t) => {
+  const { default: crypto } = await import("node:crypto");
+  const { syncBuiltinESMExports } = await import("node:module");
+  const original = crypto.randomUUID;
+  const safe = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa";
+  let draws = 0;
+  try {
+    crypto.randomUUID = () => draws++ === 0 ? "aa000000-0000-4002-aaaa-aaaaaaaaaaaa" : safe;
+    syncBuiltinESMExports();
+    const { ledger } = fixture(t);
+    const grant = ledger.grant({ place, scope: "visit", granted_via: "tap" });
+    assert.equal(grant.id, safe);
+    ledger.revoke(grant.id);
+    assert.equal(ledger.hasStanding(place, "visit"), false);
+  } finally {
+    crypto.randomUUID = original;
+    syncBuiltinESMExports();
+  }
+});
