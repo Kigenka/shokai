@@ -18,6 +18,13 @@ const run = (env: Record<string, string> = {}) => spawnSync(process.execPath, [c
 console.log("shokai-conformance exit status");
 const ok = run();
 check(ok.status === 0 && !/\bFAIL\b/.test(ok.stdout), "--self-test with the shipped vectors: exit 0, no FAIL");
+// Exercise URL-mode vector selection without opening a socket.
+const emptyListing = "data:text/javascript,globalThis.fetch=async()=>Response.json({places:[]})";
+const urlRun = spawnSync(process.execPath, ["--import", emptyListing, cli, "http://fixture.invalid", "--vectors", "--json"], { encoding: "utf8" });
+const urlReport = JSON.parse(urlRun.stdout);
+check(urlRun.status === 1 && urlReport.vectors_against === "this runner's own crypto and admission fixture" &&
+  urlReport.summary.vectors.pass === 10 && urlReport.summary.vectors.skip === 0 &&
+  urlReport.summary.vectors.fail === 0, "URL vectors run locally even when the target fails the core checks");
 let text = readFileSync(vectors, "utf8"); let changed = false;
 text = text.replace(/"sha-256:([A-Za-z0-9_-])/, (m, c) => { changed = true; return `"sha-256:${c === "A" ? "B" : "A"}`; });
 const dir = mkdtempSync(join(tmpdir(), "shokai-vectors-")); const bad = join(dir, "test-vectors.json"); writeFileSync(bad, text);

@@ -8,6 +8,8 @@ The rest of this page is the **by-hand** path: you type the commands and can rea
 
 If you would rather have an assistant walk you through planning a place, see the labeled draft [installer skills](drafts/package-0.6/installer-skills/README.md). Those drafts were rehearsed in conversation; they are not a finished installer, and they are not in the published `@kigenka/shokai` package.
 
+The conformance output below is for the unpublished 0.7.24 candidate. Its two admission vectors exercise a local fixture.
+
 **Toolkit for this walkthrough.** Use `@kigenka/shokai` 0.7.23. For a local install, use `kigenka-shokai-0.7.23.tgz` and its [SHA-256 sidecar](release/kigenka-shokai-0.7.23.sha256). See [visit toolkit download and verification](docs/visit-toolkit.md).
 
 ## First 30 seconds
@@ -60,6 +62,12 @@ You are making a folder on your machine and installing the Shōkai package, plus
 mkdir shokai-quickstart && cd shokai-quickstart
 npm init -y && npm pkg set type=module
 npm install /path/to/kigenka-shokai-0.7.23.tgz @modelcontextprotocol/sdk@1.32.2 zod@4.6.7
+```
+
+For the unpublished 0.7.24 candidate, use the local archive with the same dependency pins.
+
+```sh
+npm install /path/to/kigenka-shokai-0.7.24.tgz @modelcontextprotocol/sdk@1.32.2 zod@4.6.7
 ```
 
 This walkthrough uses **Zod 4** (`zod@4.6.7`), required by the pinned MCP SDK — not Zod 3.
@@ -287,9 +295,9 @@ core: v0.5.0 (C230–C255; a place on spec 0.5.0)
   → 21 pass, 0 fail, 0 warn, 5 skip, 12 N/A
 extension: visit-receipts (optional; doesn't affect the core verdict)
   → 1 pass, 0 fail, 0 warn, 0 skip, 0 N/A
-vectors (run against this runner's own crypto, NOT the door …)
-  → 8 pass, 0 fail, 0 warn, 0 skip, 0 N/A
-Core: all core checks that ran passed; 7 skipped, 12 not applicable (with their basis above).
+vectors (run against this runner's own crypto and admission fixture)
+  → 10 pass, 0 fail, 0 warn, 0 skip, 0 N/A
+Core: all core checks that ran passed; 7 skipped, 12 not applicable (with their basis above). A class claim is measured with --claim.
 ```
 
 **What this result lets you claim.** Exit status `0` with "all core checks that ran passed" is the runner's **black-box core verdict** for this door. It is **not** yet a named conformance claim. Named claims are optional; the box below explains them.

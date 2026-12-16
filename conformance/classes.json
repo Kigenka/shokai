@@ -1844,6 +1844,16 @@
       "class": "core",
       "role": "both",
       "status": "stable"
+    },
+    "C316": {
+      "class": "core",
+      "role": "door",
+      "status": "stable"
+    },
+    "C317": {
+      "class": "core",
+      "role": "door",
+      "status": "stable"
     }
   },
   "tests": {
@@ -2089,6 +2099,8 @@
     "rfc4647_lookup": "core-door",
     "inbound_door": "ext-inbound-door",
     "passkey_profile": "core-door",
+    "v050.C316_agent_presentation": "core-door",
+    "v050.C317_agent_refusal": "core-door",
     "v050.C230_over_limit": "ext-spending",
     "v050.C231_grace": "ext-spending",
     "v050.C232_hold_policies": "ext-spending",

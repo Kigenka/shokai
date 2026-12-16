@@ -6659,3 +6659,6 @@ The PolicyView each place in L0a, L0b, G6, G7 and PA2 decided with (not a wire m
   }
 }
 ```
+
+- [ ] C316 (§6.1): the door keeps credential and signature failures for every stated kind. An unrestricted door uses its usual admission rules.
+- [ ] C317 (§6.1): the door gives an otherwise eligible visitor a reason and a next step before spending, committing or allocating a seat. A refusal preserves admission state.

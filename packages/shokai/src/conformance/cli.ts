@@ -7,6 +7,7 @@
 //   <url>     the door's base address (where GET /places answers), e.g. http://127.0.0.1:3000/shokai
 //   <module>  a JS module exporting `door` (a @kigenka/shokai Door), `handler` (a node:http listener) or `createDoor()`,
 //             and optionally `implementation` (crypto functions the test vectors run against)
+import { presentationDoor } from "./presentation-fixture.js";
 import http from "node:http";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
@@ -28,7 +29,7 @@ const target = flag("self-test") ? "" : argv.find((a, i) => !a.startsWith("--") 
 if ((target === undefined && !flag("self-test")) || flag("help")) {
   console.log([
     "usage: shokai-conformance <url | module> [--ext visit-receipts,signed-listings | --ext all] [--vectors] [--place <name>] [--mcp <url>] [--spend <amount> [--spend-args <json>] [--spend-currency <ISO 4217>]] [--card <file> --key <file> [--mandate <role>=<file> ...] | --visitor-fixtures <dir>] [--json]",
-    "       shokai-conformance --self-test   (the vectors against this SDK's own crypto)",
+    "       shokai-conformance --self-test   (the vectors against this SDK's own crypto and admission fixture)",
     "",
     "  <url>      the door's base address (where GET /places answers)",
     "  <module>   a JS module exporting `door`, `createDoor()` or `handler` (a node:http listener), and optionally `implementation`",
@@ -46,6 +47,7 @@ if ((target === undefined && !flag("self-test")) || flag("help")) {
     "               isTimestamp(s) -> boolean                  isMoney(s) -> boolean   (each called with one argument)",
     "               lookupLocale(ranges, available, default) -> {locale, match: \"exact\" | \"fallback\" | \"none\"}",
     "               isCanonicalDidJwk(did) -> boolean          (a missing function makes its vector skip)",
+    "               presentationDoor(selective) -> { invite, snapshot }  (admission fixture for C316 and C317)",
     "",
     "  --claim <claim>  measure a conformance claim per class (SPEC §0.1, C290), e.g. \"Core Door; ext-spending\" or a preset (browse, shop,",
     "             booking, members). A class fails when a check of it failed or was skipped, or when none of its checks ran; N/A needs a declared",
@@ -74,7 +76,7 @@ const levels: Level[] = []; const ext = opt("ext");
 if (ext) for (const e of ext === "all" ? EXTENSIONS : ext.split(",")) { if (!EXTENSIONS.includes(e as Level)) { console.error(`unknown extension level ${e} (known: ${EXTENSIONS.join(", ")})`); process.exit(2); } levels.push(e as Level); }
 if (flag("vectors")) levels.push("vectors");
 
-const SELF: Implementation = { digest: digestOf, verify: (sig, d, did, rp) => { const k = resolveDid(did); return !!k && verifySig(sig, d, k, rp); }, isTimestamp, isMoney: (s) => MONEY_RE.test(s), lookupLocale, isCanonicalDidJwk };
+const SELF: Implementation = { presentationDoor, digest: digestOf, verify: (sig, d, did, rp) => { const k = resolveDid(did); return !!k && verifySig(sig, d, k, rp); }, isTimestamp, isMoney: (s) => MONEY_RE.test(s), lookupLocale, isCanonicalDidJwk };
 let base = target ?? ""; let impl: Implementation | undefined; let server: http.Server | undefined;
 if (target && !/^https?:\/\//.test(target)) {
   const mod = await import(pathToFileURL(resolve(target)).href);
@@ -86,10 +88,13 @@ if (target && !/^https?:\/\//.test(target)) {
   const port = (server.address() as any).port; base = `http://127.0.0.1:${port}` + (door ? new URL(door.base).pathname : (mod.basePath ?? ""));
   if (door) door.setBaseUrl(base);
 }
-if (flag("self-test")) { impl = SELF; levels.push("vectors"); }
-if (flag("vectors") && target && /^https?:\/\//.test(target)) console.error("note: with a URL target, --vectors runs the test vectors against this runner's own crypto, not the door's (see the vectors heading below).");
-const vectorsAgainst = impl === SELF ? (flag("self-test") ? "this SDK's own crypto (self-test)" : "this runner's own crypto, NOT the door: a door's crypto can't be reached over HTTP; to test yours, pass a module that exports `implementation`")
+if (flag("self-test")) levels.push("vectors");
+if (levels.includes("vectors") && !impl) impl = SELF;
+const vectorsAgainst = flag("self-test") ? "this SDK's own crypto and admission fixture (self-test)"
+  : impl === SELF ? "this runner's own crypto and admission fixture"
   : impl ? `the \`implementation\` exported by ${target}` : undefined;
+if (flag("vectors") && target && /^https?:\/\//.test(target))
+  console.error("URL targets use the runner's local implementation for vectors. Supply a module to test its implementation.");
 // C234: the reference host's console queue (a JSON command file in <dir>, its result in <dir>/done), polled by the host every second.
 const hc = opt("host-console");
 const consoleCmd = async (cmd: Record<string, unknown>): Promise<any> => {
@@ -115,7 +120,7 @@ try {
     });
   }
 } catch (e: any) { console.error("shokai-conformance: " + (e?.message ?? e)); process.exit(2); }
-const report = await runConformance(base, { levels, place: opt("place"), mcp: opt("mcp"), endSeat, tryConfig, holdGrace: opt("hold-grace") !== undefined ? Number(opt("hold-grace")) : undefined, spend: { value: opt("spend"), currency: opt("spend-currency"), args: opt("spend-args") ? JSON.parse(opt("spend-args")!) : undefined }, implementation: impl ?? (flag("vectors") ? SELF : undefined), vectorsAgainst: vectorsAgainst ?? (flag("vectors") && !impl ? "this runner's own crypto, NOT the door: a door's crypto can't be reached over HTTP; to test yours, pass a module that exports `implementation`" : undefined), presigned });
+const report = await runConformance(base, { levels, place: opt("place"), mcp: opt("mcp"), endSeat, tryConfig, holdGrace: opt("hold-grace") !== undefined ? Number(opt("hold-grace")) : undefined, spend: { value: opt("spend"), currency: opt("spend-currency"), args: opt("spend-args") ? JSON.parse(opt("spend-args")!) : undefined }, implementation: impl, vectorsAgainst, presigned });
 server?.close();
 const claimText = opt("claim"); const evPath = opt("evidence");
 if (evPath && !flag("accept-evidence-exec") && process.env.SHOKAI_ACCEPT_EVIDENCE_EXEC !== "1") {
@@ -124,7 +129,7 @@ if (evPath && !flag("accept-evidence-exec") && process.env.SHOKAI_ACCEPT_EVIDENC
 }
 const claim = claimText ? evaluateClaim(report, claimText, loadClasses(), evPath ? loadEvidence(evPath) : undefined) : undefined;
 console.log(flag("json") ? JSON.stringify(claim ? { ...report, claim: { text: claimText, ...claim } } : report, null, 2) : formatReport(report) + (claim ? "\n\n" + formatClaim(claimText!, claim) : ""));
-if (!flag("json") && flag("vectors") && target && /^https?:\/\//.test(target)) console.log("\nA passing vectors section here says nothing about the door at " + target + ": the vectors ran on this runner's own crypto. Only the core and extension checks above are about the door.");
+if (!flag("json") && flag("vectors") && target && /^https?:\/\//.test(target)) console.log("\nA passing vectors section here says nothing about the door at " + target + ": the vectors ran on this runner's own crypto and admission fixture. Only the core and extension checks above are about the door.");
 const v = verdict(report);
 const vectorFails = report.results.filter((x) => x.level === "vectors" && x.status === "fail").length;
 if (vectorFails && !flag("json")) console.error(`\n${vectorFails} test vector check(s) failed: exit 5.`);

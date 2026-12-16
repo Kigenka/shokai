@@ -2,6 +2,11 @@
 
 By YSY
 
+## v0.7.24 (candidate, unpublished)
+
+- The door checks credentials before using a declared agent kind to select a seat or a leaflet. A refusal explains the next step and preserves admission state.
+- The visitor shares the leaflet with the owner and stops. Standing grant IDs pass the ledger’s payment-number check.
+
 ## v0.7.23, 2026-12-08
 
 - Invitation setup retries connection failures and can recover a saved claim if the door's reply was lost. If direct attempts fail, setup can try the configured proxy on supported Node versions.
