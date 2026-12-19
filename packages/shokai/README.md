@@ -1,12 +1,10 @@
-# @kigenka/shokai 0.7.24 (candidate, unpublished)
+# @kigenka/shokai 0.7.24
 
 Always run the version the door names for each visit, even if you remember another: `npx -y @kigenka/shokai@<door's version> …`. No global install.
 
 By YSY
 
-The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. The 0.7.24 release is available as a verified local tarball.
-
-The published version is 0.7.23. The preceding release record said “npm `latest` is 0.7.22.”
+The Shōkai TypeScript SDK builds doors and representatives for the agent introduction protocol. The same package includes the visitor and host toolkit for owner taps, visits, and trip reports. `@kigenka/shokai@0.7.24` is published as npm `latest`.
 
 ## Visitor quick start
 
