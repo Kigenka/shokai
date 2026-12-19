@@ -8,7 +8,7 @@ All notable changes to the Shōkai specification, SDK and reference code. Before
 - The optional MCP transport import stays a runtime import, so a Next.js door can build without that package installed.
 - Rooms Interop v1 is in `packages/rooms-interop-v1`: an agent-first protocol for credential-gated rooms (Plane 1 wire specification and Plane 2 local starter toolkit). It stays in this repository and is not published to npm.
 
-## v0.7.24 (candidate, unpublished)
+## v0.7.24, 2026-12-15
 
 - The door checks credentials before using a declared agent kind to select a seat or a leaflet. A refusal explains the next step and preserves admission state.
 - The visitor shares the leaflet with the owner and stops. Standing grant IDs pass the ledger’s payment-number check.

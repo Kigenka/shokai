@@ -2,7 +2,7 @@
 
 By YSY
 
-## v0.7.24 (candidate, unpublished)
+## v0.7.24, 2026-12-15
 
 - The door checks credentials before using a declared agent kind to select a seat or a leaflet. A refusal explains the next step and preserves admission state.
 - The visitor shares the leaflet with the owner and stops. Standing grant IDs pass the ledger’s payment-number check.

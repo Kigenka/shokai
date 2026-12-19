@@ -16,13 +16,13 @@
 
 <p align="center"><img src="docs/assets/hero.svg" alt="Shōkai: an arch of two halves, a visiting representative and a place, joined by a keystone: the introduction that completes it" width="760"></p>
 
-> **Current source.** The 0.7.24 candidate is unpublished. npm `latest` is 0.7.23.
+> **Current source.** `@kigenka/shokai@0.7.24` is published as npm `latest` (December 15, 2026, Pacific Time). This source implements specification v0.5.0 (wire tag `shokai/0.5`). The Visit extension adds checked handoffs for door actions, waits, and delivering verified files. [Visit toolkit](docs/visit-toolkit.md)
 >
 > **Previous release record**
 >
 > This source prepares **`@kigenka/shokai@0.7.23`** and implements specification v0.5.0 (wire tag `shokai/0.5`). The Visit extension adds checked handoffs for door actions, waits, and delivering verified files. npm `latest` is 0.7.22. [Visit toolkit](docs/visit-toolkit.md)
 
-_New to Shōkai? Install the verified 0.7.23 tarball, run the local demo (`npx --no-install shokai demo`), then read [How Shōkai works](docs/how-it-works.md): one visit to a tea shop, in plain words._
+_New to Shōkai? Install the verified 0.7.24 tarball, run the local demo (`npx --no-install shokai demo`), then read [How Shōkai works](docs/how-it-works.md): one visit to a tea shop, in plain words._
 
 **See it live.** [The Shōkai Lounge](https://shokaiprotocol.com/demo) accepts visiting representatives.
 
@@ -104,9 +104,9 @@ Aya Linden (fictional) is a customer, not the shop's owner. Looking for a fine g
 Then build your own (the [quickstart](QUICKSTART.md) takes about ten minutes, from a clean machine to an admitted visit):
 
 ```bash
-npm install /path/to/kigenka-shokai-0.7.23.tgz   # a door, a gate in front of your MCP server, and a representative
+npm install /path/to/kigenka-shokai-0.7.24.tgz   # a door, a gate in front of your MCP server, and a representative
 npx --no-install shokai-conformance <url>    # for builders: check that your own door follows the protocol
-npx --no-install shokai --version   # @kigenka/shokai 0.7.23 (shokai/0.5, spec 0.5.0)
+npx --no-install shokai --version   # @kigenka/shokai 0.7.24 (shokai/0.5, spec 0.5.0)
 ```
 
 ## What Shōkai is, in plain words
@@ -410,7 +410,7 @@ Sources (checked 2026-10-26): [docs/relationship-to-other-protocols.md](docs/rel
 ## Quickstart
 
 ```bash
-npm install /path/to/kigenka-shokai-0.7.23.tgz   # a door, a gate in front of your MCP server, and a test representative
+npm install /path/to/kigenka-shokai-0.7.24.tgz   # a door, a gate in front of your MCP server, and a test representative
 npx --no-install shokai-conformance <url>    # check a door against the core
 ```
 
@@ -511,7 +511,7 @@ We publish what we tested, what broke and what we changed, including the costs a
 
 **Try to break it yourself.** From a clone, `npm run setup && npm run enforce` starts the reference door locally (test keys and a software passkey stand-in, made for the run) and attacks it. Each case prints the attack, what the door did, and the spec section it enforces; a JSON report is written next to it. A rule the code doesn't enforce yet is printed as a gap, never as a pass. No AI and no network beyond 127.0.0.1. See [tools/enforce](tools/enforce/README.md).
 
-**Help us test it.** These tests are small, and we need more eyes. Run the conformance runner against a door (`npx --no-install shokai-conformance <url>` after installing the verified 0.7.23 tarball), try to break one, and tell us what you find: in [GitHub Discussions](https://github.com/Kigenka/shokai/discussions), or privately through [security reporting](SECURITY.md) for anything that could hurt someone.
+**Help us test it.** These tests are small, and we need more eyes. Run the conformance runner against a door (`npx --no-install shokai-conformance <url>` after installing the verified 0.7.24 tarball), try to break one, and tell us what you find: in [GitHub Discussions](https://github.com/Kigenka/shokai/discussions), or privately through [security reporting](SECURITY.md) for anything that could hurt someone.
 
 ## Authors
 
