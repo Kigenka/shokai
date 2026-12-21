@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Releasing `@kigenka/shokai`
 
-Current candidate: **0.7.24 (unpublished).** npm `latest` is 0.7.23.
+**0.7.24 is published** (`@kigenka/shokai@0.7.24`, npm dist-tag `latest`, December 15, 2026, Pacific Time).
 
 ### Earlier release records
 

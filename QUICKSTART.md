@@ -8,7 +8,7 @@ The rest of this page is the **by-hand** path: you type the commands and can rea
 
 If you would rather have an assistant walk you through planning a place, see the labeled draft [installer skills](drafts/package-0.6/installer-skills/README.md). Those drafts were rehearsed in conversation; they are not a finished installer, and they are not in the published `@kigenka/shokai` package.
 
-The conformance output below is for the unpublished 0.7.24 candidate. Its two admission vectors exercise a local fixture.
+The conformance output below is for published `@kigenka/shokai@0.7.24`. Its two admission vectors exercise a local fixture.
 
 **Toolkit for this walkthrough.** Use `@kigenka/shokai` 0.7.23. For a local install, use `kigenka-shokai-0.7.23.tgz` and its [SHA-256 sidecar](release/kigenka-shokai-0.7.23.sha256). See [visit toolkit download and verification](docs/visit-toolkit.md).
 
@@ -64,7 +64,7 @@ npm init -y && npm pkg set type=module
 npm install /path/to/kigenka-shokai-0.7.23.tgz @modelcontextprotocol/sdk@1.32.2 zod@4.6.7
 ```
 
-For the unpublished 0.7.24 candidate, use the local archive with the same dependency pins.
+For published 0.7.24, use the local archive with the same dependency pins.
 
 ```sh
 npm install /path/to/kigenka-shokai-0.7.24.tgz @modelcontextprotocol/sdk@1.32.2 zod@4.6.7
