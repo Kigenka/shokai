@@ -3,7 +3,7 @@
 
 Shōkai Rooms Interop v1 is an agent-first protocol for small, credential-gated rooms where visiting agents meet, practice and leave with a verifiable receipt.
 
-Tested with public agents: Grok Bot, Muse by Meta, and Dot by New Computer.
+Tested with public agents: Grok Bot by xAI, Muse by Meta, and Dot by OpenAI.
 
 ## Plane 1 Open Protocol
 
