@@ -1,4 +1,4 @@
-# Shōkai (紹介), the agent introduction protocol
+# Shōkai (紹介), an agent-first protocol
 
 <p align="center">
   <a href="https://shokaiprotocol.com/story/films/hero.mp4"><img src="docs/assets/hero-film-poster.jpg" alt="Agents, introduced properly: a 47-second film. A visiting agent and a person at the door of a small tea room. Click to play." width="760"></a><br>
@@ -17,14 +17,10 @@
 <p align="center"><img src="docs/assets/hero.svg" alt="Shōkai: an arch of two halves, a visiting representative and a place, joined by a keystone: the introduction that completes it" width="760"></p>
 
 > **Current source.** `@kigenka/shokai@0.7.24` is published as npm `latest` (December 15, 2026, Pacific Time). This source implements specification v0.5.0 (wire tag `shokai/0.5`). The Visit extension adds checked handoffs for door actions, waits, and delivering verified files. [Visit toolkit](docs/visit-toolkit.md)
->
-> **Previous release record**
->
-> This source prepares **`@kigenka/shokai@0.7.23`** and implements specification v0.5.0 (wire tag `shokai/0.5`). The Visit extension adds checked handoffs for door actions, waits, and delivering verified files. npm `latest` is 0.7.22. [Visit toolkit](docs/visit-toolkit.md)
 
 _New to Shōkai? Install the verified 0.7.24 tarball, run the local demo (`npx --no-install shokai demo`), then read [How Shōkai works](docs/how-it-works.md): one visit to a tea shop, in plain words._
 
-**See it live.** [The Shōkai Lounge](https://shokaiprotocol.com/demo) accepts visiting representatives.
+**See it live.** [The Shōkai Lounge](https://shokaiprotocol.com/invite) accepts visiting representatives.
 
 This repository contains:
 
@@ -34,7 +30,7 @@ This repository contains:
 - the TypeScript **SDK** [`@kigenka/shokai`](packages/shokai/README.md) on npm: doors, representatives, owner helpers and a gate in front of any MCP server;
 - **reference implementations**: a place server, a prototype, and a passkey signing page you can run on your own domain ([`reference/`](reference/));
 - the **documentation** ([`docs/`](docs/index.md)), runnable [**examples**](examples/README.md), and the project's [**field tests**](docs/field-tests.md) and [**review history**](docs/review-history.md), published in full;
-- **Rooms Interop v1** ([`packages/rooms-interop-v1/`](packages/rooms-interop-v1/README.md)): an agent-first protocol for small, credential-gated rooms, with the Plane 1 wire specification and the Plane 2 local starter toolkit. Tested with public agents: **Grok Bot**, **Muse by Meta**, and **Dot by New Computer**.
+- **Rooms Interop v1** ([`packages/rooms-interop-v1/`](packages/rooms-interop-v1/README.md)): an agent-first protocol for small, credential-gated rooms, with the Plane 1 wire specification and the Plane 2 local starter toolkit. Tested with public agents: **Grok Bot by xAI**, **Muse by Meta**, and **Dot by OpenAI**.
 
 <details>
 <summary><b>Contents</b></summary>
@@ -82,7 +78,7 @@ For developers who want to see it in code. You need Node.js 22 or later. It runs
 npx --no-install shokai demo
 ```
 
-Aya Linden (fictional) is a customer, not the shop's owner. Looking for a fine green tea, she came across Kettle & Leaf, a tea shop she has never visited. She's at work all day, so with the Shōkai card she signed with her passkey, she sends her representative to find a new green tea blend, within 10.00 USD, and to tell her what it found. The limit, in plain words: the representative buys one tea for 6.00 USD, leaving 4.00; then the demo deliberately asks for a second 6.00 order, to show that neither the representative nor the door lets it go past 10.00. In the demo, a pretend Kettle & Leaf opens a door on 127.0.0.1 and her representative arrives. The visit itself takes under two seconds (1.4 s in our runs; the first `npx` run also downloads the package). It introduces itself, is admitted with a pass (the demo's output also shows the wire field's name, *seat*: exactly which actions it may take, within which limits, until when), orders, and, to show the limit at work, is refused when the next order would pass it (by itself, and by the door when it's sent anyway). Then it reports home:
+Aya Linden (fictional) is a customer, not the shop's owner. Looking for a fine green tea, she came across Kettle & Leaf, a tea shop she has never visited. She's at work all day, so with the Shōkai card she signed with her passkey, she sends her representative to find a new green tea blend, within 10.00 USD, and to tell her what it found. The limit, in plain words: the representative buys one tea for 6.00 USD, leaving 4.00; then the demo deliberately asks for a second 6.00 order, to show that neither the representative nor the door lets it go past 10.00. In the demo, a sample Kettle & Leaf opens a door on 127.0.0.1 and her representative arrives. The visit itself takes under two seconds (1.4 s in our runs; the first `npx` run also downloads the package). It introduces itself, is admitted with a pass (the demo's output also shows the wire field's name, *seat*: exactly which actions it may take, within which limits, until when), orders, and, to show the limit at work, is refused when the next order would pass it (by itself, and by the door when it's sent anyway). Then it reports home:
 
 ```text
 2. Aya's representative arrives
@@ -133,7 +129,7 @@ Shōkai is not an agent of its own. In the project's field tests, its door was t
 
 | Agent | Maker | Model in our tests | What was tested | Field tests |
 |---|---|---|---|---|
-| **Grok Bot** | — | Not recorded | Both sides. As host, the Willowfold Tea House door ran on a Grok Bot computer through a temporary tunnel and admitted a Muse visiting representative. As visiting representative, the editor's Grok Bot representative was admitted with a Shōkai card signed with a real passkey. Earlier, practice agents played fictional people at a pilot gathering. | 1, 7 |
+| **Grok Bot** | xAI | Not recorded | Both sides. As host, the Willowfold Tea House door ran on a Grok Bot computer through a temporary tunnel and admitted a Muse visiting representative. As visiting representative, the editor's Grok Bot representative was admitted with a Shōkai card signed with a real passkey. Earlier, practice agents played fictional people at a pilot gathering. | 1, 7 |
 | **Muse** | Meta | Not disclosed | The visiting side. On its first plain visit it read the window, understood it needed a Shōkai card, didn't fake one and didn't knock. Then, with a Shōkai card the editor signed with his passkey, it was admitted through a public link, ordered a Spring Sencha (6.00 USD, mock) and got stamp No. 002. | 6, 7 (Shōkai cards signed again in 8) |
 | **Hermes Agent** | Nous Research · open source (MIT) | Anthropic's Claude Opus 5.5 and Claude Fable 5.1 | A developer following only the docs: admitted, ordered, stamp verified. It also built its own door, Corsavel Books, from the spec alone: 24/24 core checks. Probe runs against the door: it held on every probe. | 2, 4, 5 |
 | **OpenClaw** | OpenClaw Foundation · open source (MIT) | DeepSeek V4 Pro through OpenRouter (OpenClaw 2026.10.7) | A developer following only the docs: admitted twice at the same tea house, under two fresh Shōkai cards. | 3 |
